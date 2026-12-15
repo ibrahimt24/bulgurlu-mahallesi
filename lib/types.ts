@@ -28,6 +28,9 @@ export interface NobetciEczane {
   created_at: string;
 }
 
+export type IhbarTuru = "genel" | "kayip_hayvan" | "bulunan_hayvan" | "kayip_esya" | "bulunan_esya";
+export type KayipBulunanTuru = Exclude<IhbarTuru, "genel">;
+
 export interface Ihbar {
   id: string;
   gonderen_ad: string | null;
@@ -36,9 +39,34 @@ export interface Ihbar {
   aciklama: string;
   gorsel_url: string | null;
   cihaz_id: string;
+  tur?: IhbarTuru;
   durum: "bekliyor" | "onaylandi" | "reddedildi";
   created_at: string;
 }
+
+export interface OnayliIhbar {
+  id: string;
+  sokak_adi: string;
+  aciklama: string;
+  gorsel_url: string | null;
+  tur?: IhbarTuru;
+  created_at: string;
+}
+
+export const IHBAR_TURU_BILGI: Record<IhbarTuru, { etiket: string; kisa: string; rozet: string; serit: string; kayipMi?: boolean }> = {
+  genel: { etiket: "Mahalleli Bildirimi", kisa: "Genel", rozet: "bg-slate-100 text-slate-700 border-slate-200", serit: "border-l-slate-500" },
+  kayip_hayvan: { etiket: "Kayıp Hayvan", kisa: "KAYIP HAYVAN", rozet: "bg-red-100 text-red-700 border-red-200", serit: "border-l-acil", kayipMi: true },
+  kayip_esya: { etiket: "Kayıp Eşya", kisa: "KAYIP EŞYA", rozet: "bg-red-100 text-red-700 border-red-200", serit: "border-l-acil", kayipMi: true },
+  bulunan_hayvan: { etiket: "Bulunan Hayvan", kisa: "BULUNAN HAYVAN", rozet: "bg-green-100 text-green-700 border-green-200", serit: "border-l-green-600", kayipMi: false },
+  bulunan_esya: { etiket: "Bulunan Eşya", kisa: "BULUNAN EŞYA", rozet: "bg-green-100 text-green-700 border-green-200", serit: "border-l-green-600", kayipMi: false },
+};
+
+export const KAYIP_BULUNAN_TURLERI: KayipBulunanTuru[] = [
+  "kayip_hayvan",
+  "bulunan_hayvan",
+  "kayip_esya",
+  "bulunan_esya",
+];
 
 export interface Esnaf {
   id: string;

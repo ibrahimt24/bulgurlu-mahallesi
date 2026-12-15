@@ -13,7 +13,13 @@ const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
   loading: () => <div className="flex h-80 items-center justify-center rounded-2xl bg-gumus-koyu text-sm text-slate-500">Harita yükleniyor…</div>,
 });
 
-export default function HaritaBolumu({ noktalar }: { noktalar: HaritaNoktasi[] }) {
+export default function HaritaBolumu({
+  noktalar,
+  tamEkran = false,
+}: {
+  noktalar: HaritaNoktasi[];
+  tamEkran?: boolean;
+}) {
   const [filtre, setFiltre] = useState<HaritaKategori | "tumu">("tumu");
   const [secili, setSecili] = useState<HaritaNoktasi | null>(null);
   const gorunen = filtre === "tumu" ? noktalar : noktalar.filter((n) => n.kategori === filtre);
@@ -41,7 +47,7 @@ export default function HaritaBolumu({ noktalar }: { noktalar: HaritaNoktasi[] }
         ))}
       </div>
 
-      <HaritaCanvas noktalar={gorunen} onSec={setSecili} />
+      <HaritaCanvas noktalar={gorunen} onSec={setSecili} tamEkran={tamEkran} />
       {noktalar.length === 0 && <p className="mt-2 text-xs text-slate-500">Henüz haritaya eklenmiş nokta yok.</p>}
 
       {secili && (() => {

@@ -23,14 +23,16 @@ function pinIkonu(kategori: HaritaNoktasi["kategori"]) {
 export default function HaritaCanvas({
   noktalar,
   onSec,
+  tamEkran = false,
 }: {
   noktalar: HaritaNoktasi[];
   onSec: (n: HaritaNoktasi) => void;
+  tamEkran?: boolean;
 }) {
   const [harita, setHarita] = useState<L.Map | null>(null);
 
   return (
-    <div className="relative isolate z-0 h-72 overflow-hidden rounded-2xl border border-slate-200/80 shadow-sm">
+    <div className={`relative isolate z-0 overflow-hidden rounded-2xl border border-slate-200/80 shadow-sm ${tamEkran ? "h-[calc(100dvh-235px)] min-h-[400px]" : "h-72"}`}>
       <MapContainer
         center={merkez}
         zoom={BULGURLU_MERKEZ.zoom}

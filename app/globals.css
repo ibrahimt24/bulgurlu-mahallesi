@@ -7,3 +7,12 @@ body {
   color: #0F172A;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Geliştirme ortamındaki Next.js dev rozetinin sol altta BottomNav üstüne binmesini engelle */
+nextjs-portal {
+  position: fixed !important;
+  inset: 0 !important;
+  bottom: 80px !important;
+  pointer-events: none !important;
+  transform: translateZ(0);
+}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bell, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, ImageOff, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
+import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
 
 /** Kompakt ihbar kartı: solda foto önizleme, sağda yeşil ONAYLA / kırmızı REDDET. */
 export function IhbarKarti({
@@ -15,6 +15,7 @@ export function IhbarKarti({
 }) {
   const rozet =
     i.durum === "onaylandi" ? "bg-green-100 text-green-700" : i.durum === "reddedildi" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700";
+  const turBilgi = IHBAR_TURU_BILGI[i.tur ?? "genel"] ?? IHBAR_TURU_BILGI.genel;
   return (
     <div className="flex gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
       <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gumus">
@@ -27,7 +28,12 @@ export function IhbarKarti({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <p className="truncate text-sm font-bold text-lacivert">{i.sokak_adi}</p>
+          <div className="min-w-0">
+            <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${turBilgi.rozet}`}>
+              {turBilgi.etiket}
+            </span>
+            <p className="mt-0.5 truncate text-sm font-bold text-lacivert">{i.sokak_adi}</p>
+          </div>
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${rozet}`}>{i.durum}</span>
         </div>
         <p className="line-clamp-2 text-xs text-slate-600">{i.aciklama}</p>
