@@ -1,0 +1,150 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Bell, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, ImageOff, type LucideIcon } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
+
+/** Kompakt ihbar kartı: solda foto önizleme, sağda yeşil ONAYLA / kırmızı REDDET. */
+export function IhbarKarti({
+  i, onDurum, onSil,
+}: {
+  i: Ihbar;
+  onDurum: (id: string, d: Ihbar["durum"]) => void;
+  onSil?: (id: string) => void;
+}) {
+  const rozet =
+    i.durum === "onaylandi" ? "bg-green-100 text-green-700" : i.durum === "reddedildi" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700";
+  return (
+    <div className="flex gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
+      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gumus">
+        {i.gorsel_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={i.gorsel_url} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-slate-400"><ImageOff size={20} /></div>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-2">
+          <p className="truncate text-sm font-bold text-lacivert">{i.sokak_adi}</p>
+          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${rozet}`}>{i.durum}</span>
+        </div>
+        <p className="line-clamp-2 text-xs text-slate-600">{i.aciklama}</p>
+        <p className="mt-0.5 truncate text-[11px] text-slate-500">
+          Gönderen: {[i.gonderen_ad, i.gonderen_iletisim].filter(Boolean).join(" · ") || "Anonim"}
+        </p>
+        <div className="mt-2 flex items-center gap-2">
+          {i.durum !== "onaylandi" && (
+            <button onClick={() => onDurum(i.id, "onaylandi")} className="rounded-md bg-green-600 px-3 py-1 text-[11px] font-extrabold tracking-wide text-white active:scale-95">ONAYLA</button>
+          )}
+          {i.durum !== "reddedildi" && (
+            <button onClick={() => onDurum(i.id, "reddedildi")} className="rounded-md bg-acil px-3 py-1 text-[11px] font-extrabold tracking-wide text-white active:scale-95">REDDET</button>
+          )}
+          {onSil && <button onClick={() => onSil(i.id)} className="ml-auto text-[11px] font-semibold text-slate-400 underline">Sil</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Istatistik({ deger, etiket, vurgu }: { deger: number | string; etiket: string; vurgu?: boolean }) {
+  return (
+    <div className="rounded-2xl border border-slate-200/80 bg-white px-2 py-3 text-center shadow-sm">
+      <p className="text-[11px] font-medium text-slate-500">{etiket}</p>
+      <p className={`text-2xl font-extrabold ${vurgu ? "text-vurgu" : "text-lacivert"}`}>{deger}</p>
+    </div>
+  );
+}
+
+type Hedef = "duyurular" | "ihbarlar" | "eczaneler" | "esnaf" | "sponsorlar" | "harita";
+
+/** Yönetici özet ekranı: 3'lü istatistik, hızlı aksiyonlar, onay bekleyen ihbarlar, aktif duyurular. */
+export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
+  const [say, setSay] = useState({ duyuru: 0, ihbar: 0, nokta: 0, esnaf: 0 });
+  const [bekleyen, setBekleyen] = useState<Ihbar[]>([]);
+  const [aktifler, setAktifler] = useState<Duyuru[]>([]);
+
+  const yukle = useCallback(async () => {
+    const db = createClient();
+    const sayim = (t: string, kosul?: [string, string | boolean]) => {
+      let q = db.from(t).select("*", { count: "exact", head: true });
+      if (kosul) q = q.eq(kosul[0], kosul[1]);
+      return q;
+    };
+    const [d, ih, n, e, bl, ad] = await Promise.all([
+      sayim("duyurular", ["aktif_mi", true]),
+      sayim("ihbarlar", ["durum", "bekliyor"]),
+      sayim("harita_noktalari"),
+      sayim("esnaf_rehberi", ["aktif_mi", true]),
+      db.from("ihbarlar").select("*").eq("durum", "bekliyor").order("created_at", { ascending: false }),
+      db.from("duyurular").select("*").eq("aktif_mi", true).order("created_at", { ascending: false }).limit(5),
+    ]);
+    setSay({ duyuru: d.count ?? 0, ihbar: ih.count ?? 0, nokta: n.count ?? 0, esnaf: e.count ?? 0 });
+    setBekleyen((bl.data ?? []) as Ihbar[]);
+    setAktifler((ad.data ?? []) as Duyuru[]);
+  }, []);
+  useEffect(() => { yukle(); }, [yukle]);
+
+  const durum = async (id: string, d: Ihbar["durum"]) => {
+    await createClient().from("ihbarlar").update({ durum: d }).eq("id", id);
+    yukle();
+  };
+
+  const aksiyonlar: { ad: string; Ikon: LucideIcon; renk: string; hedef: Hedef }[] = [
+    { ad: "Acil Bildirim Gönder (Push)", Ikon: Bell, renk: "text-acil", hedef: "duyurular" },
+    { ad: "Yeni Duyuru / Kesinti Ekle", Ikon: PlusCircle, renk: "text-vurgu", hedef: "duyurular" },
+    { ad: "Esnaf / İlan Yönetimi", Ikon: Store, renk: "text-lacivert", hedef: "esnaf" },
+    { ad: "Nöbetçi Eczaneler", Ikon: Pill, renk: "text-acil", hedef: "eczaneler" },
+    { ad: "Harita Noktaları", Ikon: Map, renk: "text-green-700", hedef: "harita" },
+    { ad: "Sponsor Kartları", Ikon: Megaphone, renk: "text-vurgu", hedef: "sponsorlar" },
+  ];
+
+  return (
+    <>
+      <div className="grid grid-cols-3 gap-2.5">
+        <Istatistik deger={say.duyuru} etiket="Aktif Duyuru" />
+        <Istatistik deger={say.ihbar} etiket="Bekleyen İhbar" vurgu={say.ihbar > 0} />
+        <Istatistik deger={`${say.nokta}/${say.esnaf}`} etiket="Nokta / Esnaf" />
+      </div>
+
+      <div className="space-y-2">
+        {aksiyonlar.map(({ ad, Ikon, renk, hedef }) => (
+          <button key={ad} onClick={() => git(hedef)} className="flex w-full items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-left shadow-sm active:scale-[.99]">
+            <Ikon size={20} className={renk} />
+            <span className="flex-1 text-sm font-semibold text-lacivert">{ad}</span>
+            <ChevronRight size={18} className="text-slate-400" />
+          </button>
+        ))}
+      </div>
+
+      <div>
+        <h2 className="mb-2 text-[13px] font-extrabold uppercase tracking-wider text-lacivert">Onay Bekleyen İhbarlar ({bekleyen.length})</h2>
+        <div className="space-y-2.5">
+          {bekleyen.length === 0 && <p className="text-sm text-slate-500">Bekleyen ihbar yok.</p>}
+          {bekleyen.map((i) => <IhbarKarti key={i.id} i={i} onDurum={durum} />)}
+        </div>
+      </div>
+
+      <div>
+        <h2 className="mb-2 text-[13px] font-extrabold uppercase tracking-wider text-lacivert">Aktif Duyurular</h2>
+        <div className="space-y-2">
+          {aktifler.length === 0 && <p className="text-sm text-slate-500">Aktif duyuru yok.</p>}
+          {aktifler.map((d) => (
+            <button
+              key={d.id}
+              onClick={() => git("duyurular")}
+              className={`flex w-full items-center gap-2 rounded-2xl border border-slate-200/80 border-l-4 bg-white px-4 py-3 text-left shadow-sm ${d.kategori === "acil_kesinti" ? "border-l-acil" : "border-l-lacivert"}`}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-lacivert">{d.baslik}</p>
+                <p className="text-[11px] text-slate-500">{KATEGORI_ETIKET[d.kategori]} · {d.push_gonderildi ? "Bildirim gönderildi" : "Bildirim gönderilmedi"}</p>
+              </div>
+              <ChevronRight size={18} className="shrink-0 text-slate-400" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
