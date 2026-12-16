@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Phone, MapPin, Camera, MessageCircle, Landmark, Navigation, Pill, ShoppingBasket,
   Zap, PawPrint, Construction, Megaphone, TriangleAlert, Plus, X, ChevronRight,
-  Package, CheckCircle2, Eye, Send, Sparkles, Tag, ExternalLink,
+  Package, CheckCircle2, Eye, Send, Sparkles, Tag, ExternalLink, ZoomIn,
   type LucideIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -15,7 +15,7 @@ import {
   type HaritaNoktasi, type IhbarTuru, type KayipBulunanTuru, type NobetciEczane,
   type OnayliIhbar, type Sponsor,
 } from "@/lib/types";
-import SponsorKarti from "@/components/SponsorKarti";
+import SponsorHeroVitrin from "@/components/SponsorHeroVitrin";
 import HaritaBolumu from "@/components/map/HaritaBolumu";
 import BottomNav, { type PortalSekme } from "@/components/BottomNav";
 import IhbarForm from "@/components/IhbarForm";
@@ -144,6 +144,14 @@ function GordumForm({ hedef }: { hedef: GordumHedef }) {
   );
 }
 
+interface BuyukGorsel {
+  url: string;
+  baslik: string;
+  rozet: string;
+  rozetStil: string;
+  aciklama?: string | null;
+}
+
 export default function PortalClient({
   duyurular,
   eczaneler,
@@ -165,9 +173,18 @@ export default function PortalClient({
   const [duyuruFiltre, setDuyuruFiltre] = useState<DuyuruKategori | "tumu">("tumu");
   const [eczaneIdx, setEczaneIdx] = useState(0);
   const [modalMod, setModalMod] = useState<null | "genel" | "kayip">(null);
-  const [buyukGorsel, setBuyukGorsel] = useState<{ url: string; alt: string } | null>(null);
+  const [buyukGorsel, setBuyukGorsel] = useState<BuyukGorsel | null>(null);
   const [gordumHedef, setGordumHedef] = useState<GordumHedef | null>(null);
   const [seciliEsnaf, setSeciliEsnaf] = useState<Esnaf | null>(null);
+
+  useEffect(() => {
+    if (!buyukGorsel) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setBuyukGorsel(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [buyukGorsel]);
 
   const acil = duyurular.find((d) => d.kategori === "acil_kesinti");
   const aktifEczane = eczaneler[eczaneIdx] ?? eczaneler[0];
@@ -246,6 +263,41 @@ export default function PortalClient({
   const standartEsnaf = gorunenEsnaf.filter((x) => !esnafSponsorAktifMi(x));
   const gorunenDuyuru = duyuruFiltre === "tumu" ? duyurular : duyurular.filter((x) => x.kategori === duyuruFiltre);
 
+  const sponsorIncele = (s: Sponsor) => {
+    createClient()
+      .rpc("increment_sponsor_click", { sponsor_id: s.id })
+      .then(
+        () => {},
+        () => {}
+      );
+    const normTel = (v: string | null | undefined) => (v ?? "").replace(/\D/g, "");
+    const sTel = normTel(s.whatsapp_no);
+    const eslesen = esnaf.find(
+      (x) =>
+        x.isletme_adi.trim().toLocaleLowerCase("tr-TR") === s.firma_adi.trim().toLocaleLowerCase("tr-TR") ||
+        (sTel.length >= 10 && normTel(x.whatsapp_no) === sTel)
+    );
+    setSeciliEsnaf(
+      eslesen ?? {
+        id: s.id,
+        isletme_adi: s.firma_adi,
+        kategori: "diger",
+        telefon: s.whatsapp_no,
+        whatsapp_no: s.whatsapp_no,
+        adres: null,
+        aciklama: null,
+        sira_no: s.sira_no,
+        aktif_mi: s.aktif_mi,
+        sponsorlu: true,
+        sponsor_bitis: s.bitis_tarihi,
+        siparis_url: s.instagram_url,
+        kampanya_metni: s.kisa_etiket,
+        gorsel_url: s.gorsel_url,
+        created_at: s.created_at,
+      }
+    );
+  };
+
   return (
     <>
       <main className="px-4 pb-28">
@@ -267,6 +319,9 @@ export default function PortalClient({
                 </div>
               </div>
             )}
+
+            {/* SPONSOR HERO VİTRİN (Üst Header / Acil Duyuru hemen altı) */}
+            <SponsorHeroVitrin sponsorlar={sponsorlar} onIncele={sponsorIncele} />
 
             {/* BUGÜN BULGURLU — 2 Eşit Sütun (grid-cols-2) */}
             <Baslik>Bugün Bulgurlu</Baslik>
@@ -373,8 +428,27 @@ export default function PortalClient({
                   return (
                     <article key={o.key} className={`flex gap-3 rounded-2xl border border-slate-200/80 border-l-4 bg-white p-3 shadow-sm ${st.serit}`}>
                       {o.gorsel && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={o.gorsel} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setBuyukGorsel({
+                              url: o.gorsel!,
+                              baslik: o.baslik,
+                              rozet: KATEGORI_ETIKET[o.duyuruKat!],
+                              rozetStil: "border-slate-200 bg-slate-100 text-lacivert",
+                              aciklama: o.aciklama,
+                            });
+                          }}
+                          aria-label="Fotoğrafı büyüt"
+                          className="group relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-gumus active:scale-95"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={o.gorsel} alt={o.baslik} loading="lazy" className="h-full w-full object-cover" />
+                          <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-md bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+                            <ZoomIn size={11} />
+                          </span>
+                        </button>
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
@@ -410,8 +484,27 @@ export default function PortalClient({
                     }`}
                   >
                     {o.gorsel && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={o.gorsel} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setBuyukGorsel({
+                            url: o.gorsel!,
+                            baslik: o.baslik,
+                            rozet: cozuldu ? "BULUNDU / SAHİBİNE ULAŞTI" : kb ? bilgi.kisa : bilgi.etiket,
+                            rozetStil: cozuldu ? "border-green-300 bg-green-100 text-green-800" : bilgi.rozet,
+                            aciklama: o.aciklama,
+                          });
+                        }}
+                        aria-label="Fotoğrafı büyüt"
+                        className="group relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-gumus active:scale-95"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={o.gorsel} alt={o.baslik} loading="lazy" className="h-full w-full object-cover" />
+                        <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-md bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+                          <ZoomIn size={11} />
+                        </span>
+                      </button>
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
@@ -439,15 +532,6 @@ export default function PortalClient({
                 );
               })}
             </div>
-
-            {sponsorlar.length > 0 && (
-              <>
-                <Baslik>Mahallemizin Firmaları</Baslik>
-                <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {sponsorlar.map((s) => <SponsorKarti key={s.id} s={s} />)}
-                </div>
-              </>
-            )}
           </>
         )}
 
@@ -529,12 +613,24 @@ export default function PortalClient({
                       {item.gorsel ? (
                         <button
                           type="button"
-                          onClick={() => setBuyukGorsel({ url: item.gorsel!, alt: item.konum })}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setBuyukGorsel({
+                              url: item.gorsel!,
+                              baslik: item.konum,
+                              rozet: item.cozuldu ? "BULUNDU / SAHİBİNE ULAŞTI" : bilgi.kisa,
+                              rozetStil: item.cozuldu ? "border-green-300 bg-green-100 text-green-800" : bilgi.rozet,
+                              aciklama: item.aciklama,
+                            });
+                          }}
                           aria-label="Fotoğrafı büyüt"
-                          className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-gumus active:scale-95"
+                          className="group relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-gumus active:scale-95"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={item.gorsel} alt={item.konum} loading="lazy" className="h-full w-full object-cover" />
+                          <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-md bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+                            <ZoomIn size={11} />
+                          </span>
                         </button>
                       ) : (
                         <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border ${kutuStil}`}>
@@ -891,24 +987,42 @@ export default function PortalClient({
       {/* Fotoğraf Tam Ekran / Lightbox Modalı */}
       {buyukGorsel && (
         <div
-          className="fixed inset-0 z-[3500] flex items-center justify-center bg-black/85 p-4"
+          className="fixed inset-0 z-[3500] flex flex-col items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
           onClick={() => setBuyukGorsel(null)}
         >
           <button
             type="button"
             onClick={() => setBuyukGorsel(null)}
             aria-label="Fotoğrafı kapat"
-            className="absolute right-4 top-4 rounded-full bg-white/15 p-2.5 text-white backdrop-blur active:scale-95"
+            className="absolute right-4 top-4 rounded-full bg-white/15 p-2.5 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
           >
             <X size={22} />
           </button>
+
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={buyukGorsel.url}
-            alt={buyukGorsel.alt}
+            alt={buyukGorsel.baslik}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-full rounded-2xl object-contain shadow-2xl"
+            className="max-h-[75dvh] max-w-[92vw] rounded-2xl object-contain shadow-2xl"
           />
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="mt-3 w-full max-w-md rounded-2xl bg-white/95 p-3.5 text-left shadow-xl backdrop-blur"
+          >
+            <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${buyukGorsel.rozetStil}`}>
+              {buyukGorsel.rozet}
+            </span>
+            <p className="mt-1.5 flex items-center gap-1 text-sm font-bold text-lacivert">
+              <MapPin size={13} className="shrink-0 text-vurgu" /> {buyukGorsel.baslik}
+            </p>
+            {buyukGorsel.aciklama && buyukGorsel.aciklama.trim() !== buyukGorsel.baslik.trim() && (
+              <p className="mt-1 max-h-32 overflow-y-auto whitespace-pre-line text-xs leading-relaxed text-slate-700">
+                {buyukGorsel.aciklama}
+              </p>
+            )}
+          </div>
         </div>
       )}
 
