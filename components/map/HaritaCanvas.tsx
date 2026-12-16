@@ -9,6 +9,20 @@ import { BULGURLU_MERKEZ, HARITA_KATEGORI, type HaritaNoktasi, type IhbarTuru, t
 const MERKEZ_LNGLAT: [number, number] = [BULGURLU_MERKEZ.lng, BULGURLU_MERKEZ.lat];
 const HARITA_STIL = "https://tiles.openfreemap.org/styles/liberty";
 
+const OSM_FALLBACK_STIL: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    osm: {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: "&copy; OpenStreetMap",
+    },
+  },
+  layers: [{ id: "osm-raster", type: "raster", source: "osm" }],
+};
+
 function rozetElemaniOlustur(renk: string, golge: string, ikon: string, onTikla: () => void): HTMLButtonElement {
   const btn = document.createElement("button");
   btn.type = "button";
@@ -49,6 +63,7 @@ export default function HaritaCanvas({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerlarRef = useRef<maplibregl.Marker[]>([]);
   const kullaniciMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const fallbackRef = useRef(false);
 
   const onSecRef = useRef(onSec);
   onSecRef.current = onSec;
@@ -58,11 +73,14 @@ export default function HaritaCanvas({
   const [kullaniciKonum, setKullaniciKonum] = useState<[number, number] | null>(null);
   const [konumAliniyor, setKonumAliniyor] = useState(false);
   const [konumUyari, setKonumUyari] = useState<string | null>(null);
+  const [fallbackAktif, setFallbackAktif] = useState(false);
 
-  // MapLibre GL JS vektör haritasını başlat
+  // MapLibre GL JS vektör haritasını başlat (+ güvenli fallback & ResizeObserver)
   useEffect(() => {
     const el = kapsayiciRef.current;
     if (!el || mapRef.current) return;
+
+    fallbackRef.current = false;
 
     const map = new maplibregl.Map({
       container: el,
@@ -75,7 +93,21 @@ export default function HaritaCanvas({
 
     map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
+    map.on("load", () => {
+      try {
+        map.resize();
+      } catch {
+        // yoksay
+      }
+    });
+
     map.on("style.load", () => {
+      try {
+        map.resize();
+      } catch {
+        // yoksay
+      }
+      if (fallbackRef.current) return;
       const katmanlar = map.getStyle()?.layers ?? [];
       for (const layer of katmanlar) {
         const id = layer.id.toLowerCase();
@@ -84,21 +116,57 @@ export default function HaritaCanvas({
           try {
             map.setLayoutProperty(layer.id, "visibility", "none");
           } catch {
-            // Bazı katmanlarda layout özelliği olmayabilir
+            // yoksay
           }
         }
       }
     });
 
+    // Stil veya ağ/CORS hatası olursa beyaz kalmayı önlemek için sade OSM raster fallback'e geç
+    map.on("error", () => {
+      if (fallbackRef.current) return;
+      fallbackRef.current = true;
+      setFallbackAktif(true);
+      try {
+        map.setStyle(OSM_FALLBACK_STIL);
+      } catch {
+        // yoksay
+      }
+    });
+
+    const gozlemci = new ResizeObserver(() => {
+      try {
+        mapRef.current?.resize();
+      } catch {
+        // yoksay
+      }
+    });
+    gozlemci.observe(el);
+
     mapRef.current = map;
 
     return () => {
-      markerlarRef.current.forEach((m) => m.remove());
+      gozlemci.disconnect();
+      try {
+        markerlarRef.current.forEach((m) => m.remove());
+      } catch {
+        // yoksay
+      }
       markerlarRef.current = [];
-      kullaniciMarkerRef.current?.remove();
+      try {
+        kullaniciMarkerRef.current?.remove();
+      } catch {
+        // yoksay
+      }
       kullaniciMarkerRef.current = null;
-      map.remove();
-      mapRef.current = null;
+      if (mapRef.current) {
+        try {
+          mapRef.current.remove();
+        } catch {
+          // StrictMode unmount sırasında yarım kalan fetch/worker hatalarını bastır
+        }
+        mapRef.current = null;
+      }
     };
   }, []);
 
@@ -107,7 +175,11 @@ export default function HaritaCanvas({
     const map = mapRef.current;
     if (!map) return;
 
-    markerlarRef.current.forEach((m) => m.remove());
+    try {
+      markerlarRef.current.forEach((m) => m.remove());
+    } catch {
+      // yoksay
+    }
     markerlarRef.current = [];
 
     for (const n of noktalar) {
@@ -198,10 +270,10 @@ export default function HaritaCanvas({
   return (
     <div
       className={`relative isolate z-0 overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] shadow-[0_4px_20px_rgba(27,67,50,0.06)] ${
-        tamEkran ? "h-[calc(100dvh-235px)] min-h-[400px]" : "h-72"
-      }`}
+        tamEkran ? "h-[calc(100dvh-235px)] min-h-[420px]" : "min-h-[420px] h-[420px]"
+      } ${fallbackAktif ? "map-fallback" : ""}`}
     >
-      <div ref={kapsayiciRef} className="h-full w-full" />
+      <div ref={kapsayiciRef} className="h-full min-h-[420px] w-full" />
 
       <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
         <button

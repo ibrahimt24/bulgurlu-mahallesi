@@ -2,11 +2,25 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BULGURLU_MERKEZ } from "@/lib/types";
 
 const MERKEZ_LNGLAT: [number, number] = [BULGURLU_MERKEZ.lng, BULGURLU_MERKEZ.lat];
 const HARITA_STIL = "https://tiles.openfreemap.org/styles/liberty";
+
+const OSM_FALLBACK_STIL: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    osm: {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: "&copy; OpenStreetMap",
+    },
+  },
+  layers: [{ id: "osm-raster", type: "raster", source: "osm" }],
+};
 
 export default function MapPicker({
   enlem,
@@ -22,12 +36,17 @@ export default function MapPicker({
   const kapsayiciRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
+  const fallbackRef = useRef(false);
   const onSecRef = useRef(onSec);
   onSecRef.current = onSec;
+
+  const [fallbackAktif, setFallbackAktif] = useState(false);
 
   useEffect(() => {
     const el = kapsayiciRef.current;
     if (!el || mapRef.current) return;
+
+    fallbackRef.current = false;
 
     const map = new maplibregl.Map({
       container: el,
@@ -38,7 +57,21 @@ export default function MapPicker({
       attributionControl: false,
     });
 
+    map.on("load", () => {
+      try {
+        map.resize();
+      } catch {
+        // yoksay
+      }
+    });
+
     map.on("style.load", () => {
+      try {
+        map.resize();
+      } catch {
+        // yoksay
+      }
+      if (fallbackRef.current) return;
       for (const layer of map.getStyle()?.layers ?? []) {
         if (layer.id.toLowerCase().includes("poi")) {
           try {
@@ -50,17 +83,48 @@ export default function MapPicker({
       }
     });
 
+    map.on("error", () => {
+      if (fallbackRef.current) return;
+      fallbackRef.current = true;
+      setFallbackAktif(true);
+      try {
+        map.setStyle(OSM_FALLBACK_STIL);
+      } catch {
+        // yoksay
+      }
+    });
+
     map.on("click", (e: maplibregl.MapMouseEvent) => {
       onSecRef.current(e.lngLat.lat, e.lngLat.lng);
     });
 
+    const gozlemci = new ResizeObserver(() => {
+      try {
+        mapRef.current?.resize();
+      } catch {
+        // yoksay
+      }
+    });
+    gozlemci.observe(el);
+
     mapRef.current = map;
 
     return () => {
-      markerRef.current?.remove();
+      gozlemci.disconnect();
+      try {
+        markerRef.current?.remove();
+      } catch {
+        // yoksay
+      }
       markerRef.current = null;
-      map.remove();
-      mapRef.current = null;
+      if (mapRef.current) {
+        try {
+          mapRef.current.remove();
+        } catch {
+          // StrictMode unmount hatasını bastır
+        }
+        mapRef.current = null;
+      }
     };
   }, []);
 
@@ -69,7 +133,11 @@ export default function MapPicker({
     if (!map) return;
 
     if (enlem == null || boylam == null) {
-      markerRef.current?.remove();
+      try {
+        markerRef.current?.remove();
+      } catch {
+        // yoksay
+      }
       markerRef.current = null;
       return;
     }
@@ -86,8 +154,8 @@ export default function MapPicker({
   }, [enlem, boylam]);
 
   return (
-    <div className={`${yukseklik} overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]`}>
-      <div ref={kapsayiciRef} className="h-full w-full" />
+    <div className={`${yukseklik} min-h-[192px] overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] ${fallbackAktif ? "map-fallback" : ""}`}>
+      <div ref={kapsayiciRef} className="h-full min-h-[192px] w-full" />
     </div>
   );
 }
