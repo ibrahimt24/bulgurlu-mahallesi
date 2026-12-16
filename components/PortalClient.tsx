@@ -39,8 +39,8 @@ function Baslik({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-2.5 mt-5 text-[12px] font-extrabold uppercase tracking-wider text-lacivert">{children}</h2>;
 }
 
-function zamanOnce(iso: string): string {
-  const dk = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+function zamanOnce(iso: string, simdiMs: number): string {
+  const dk = Math.max(1, Math.round((simdiMs - new Date(iso).getTime()) / 60000));
   if (dk < 60) return `${dk} dk önce`;
   const sa = Math.round(dk / 60);
   if (sa < 24) return `${sa} sa önce`;
@@ -163,6 +163,8 @@ export default function PortalClient({
   noktalar,
   ihbarlar,
   hikayeler,
+  simdiMs,
+  bugun,
 }: {
   duyurular: Duyuru[];
   eczaneler: NobetciEczane[];
@@ -171,7 +173,15 @@ export default function PortalClient({
   noktalar: HaritaNoktasi[];
   ihbarlar: OnayliIhbar[];
   hikayeler: MahalleHikayesi[];
+  simdiMs: number;
+  bugun: string;
 }) {
+  const [guncelMs, setGuncelMs] = useState(simdiMs);
+
+  useEffect(() => {
+    const aralik = setInterval(() => setGuncelMs(Date.now()), 60_000);
+    return () => clearInterval(aralik);
+  }, []);
   const [sekme, setSekme] = useState<PortalSekme>("ana");
   const [kayipFiltre, setKayipFiltre] = useState<"tumu" | "kayip" | "bulunan">("tumu");
   const [esnafFiltre, setEsnafFiltre] = useState<EsnafKategori | "tumu">("tumu");
@@ -283,8 +293,8 @@ export default function PortalClient({
     });
 
   const gorunenEsnaf = esnafFiltre === "tumu" ? esnaf : esnaf.filter((x) => x.kategori === esnafFiltre);
-  const sponsorluEsnaf = gorunenEsnaf.filter((x) => esnafSponsorAktifMi(x));
-  const standartEsnaf = gorunenEsnaf.filter((x) => !esnafSponsorAktifMi(x));
+  const sponsorluEsnaf = gorunenEsnaf.filter((x) => esnafSponsorAktifMi(x, bugun));
+  const standartEsnaf = gorunenEsnaf.filter((x) => !esnafSponsorAktifMi(x, bugun));
   const gorunenDuyuru = duyuruFiltre === "tumu" ? duyurular : duyurular.filter((x) => x.kategori === duyuruFiltre);
 
   const sponsorIncele = (s: Sponsor) => {
@@ -487,7 +497,7 @@ export default function PortalClient({
                             <st.Ikon size={13} /> {KATEGORI_ETIKET[o.duyuruKat]}
                           </span>
                           <span className="shrink-0 rounded-full bg-gumus px-2 py-0.5 text-[10px] font-semibold text-slate-500">
-                            {zamanOnce(o.zaman)}
+                            {zamanOnce(o.zaman, guncelMs)}
                           </span>
                         </div>
                         <h3 className="mt-0.5 truncate text-sm font-bold text-lacivert">{o.baslik}</h3>
@@ -555,7 +565,7 @@ export default function PortalClient({
                           </span>
                         )}
                         <span className="shrink-0 rounded-full bg-gumus px-2 py-0.5 text-[10px] font-semibold text-slate-500">
-                          {zamanOnce(o.zaman)}
+                          {zamanOnce(o.zaman, guncelMs)}
                         </span>
                       </div>
                       <h3 className="mt-1 flex items-center gap-1 truncate text-sm font-bold text-lacivert">
@@ -741,7 +751,7 @@ export default function PortalClient({
                               {esyaMi ? <Package size={11} /> : <PawPrint size={11} />} {bilgi.kisa}
                             </span>
                           )}
-                          <span className="shrink-0 text-[11px] font-medium text-slate-400">{zamanOnce(item.zaman)}</span>
+                          <span className="shrink-0 text-[11px] font-medium text-slate-400">{zamanOnce(item.zaman, guncelMs)}</span>
                         </div>
 
                         <p className="mt-1 flex items-center gap-1 truncate text-sm font-bold text-lacivert">
@@ -984,7 +994,7 @@ export default function PortalClient({
                         <st.Ikon size={13} /> {KATEGORI_ETIKET[d.kategori]}
                         {d.kurum_adi && <span className="font-semibold text-slate-400">· {d.kurum_adi}</span>}
                       </span>
-                      <span className="text-[10px] font-semibold text-slate-400">{zamanOnce(d.created_at)}</span>
+                      <span className="text-[10px] font-semibold text-slate-400">{zamanOnce(d.created_at, guncelMs)}</span>
                     </div>
                     <h3 className="mt-1 font-bold text-lacivert">{d.baslik}</h3>
                     <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">{d.aciklama}</p>

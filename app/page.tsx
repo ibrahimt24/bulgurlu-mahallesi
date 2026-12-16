@@ -1,4 +1,4 @@
-import { Landmark, Cloud, Sun, CloudRain, Snowflake } from "lucide-react";
+import { Cloud, Sun, CloudRain, Snowflake } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import {
   bugunIstanbul,
@@ -59,8 +59,9 @@ export default async function Home() {
   } catch (err) {
     console.error("[page] Supabase istemcisi oluşturulamadı:", err);
   }
+  const simdiMs = Date.now();
   const bugun = bugunIstanbul();
-  const simdi = new Date().toISOString();
+  const simdi = new Date(simdiMs).toISOString();
 
   const [hava, [duyurular, eczaneler, esnaf, sponsorlar, noktalar, ihbarlar, hikayeler]] = await Promise.all([
     havaDurumu(),
@@ -126,21 +127,26 @@ export default async function Home() {
     day: "numeric",
     month: "short",
     timeZone: "Europe/Istanbul",
-  }).format(new Date());
+  }).format(new Date(simdiMs));
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-lg bg-gumus">
       {/* Kompakt Mobil Üst Bar */}
       <header className="sticky top-0 z-30 flex items-center gap-3 bg-lacivert px-4 py-3 text-white shadow-md">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-lacivert">
-          <Landmark size={22} />
+        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/app-icon.png"
+            alt="Bulgurlu Mahallesi"
+            className="h-full w-full scale-125 object-cover"
+          />
         </div>
         <div className="min-w-0 flex-1 leading-tight">
           <h1 className="truncate text-[15px] font-bold">Bulgurlu Mahallesi</h1>
           <p className="text-[11px] text-white/60">Üsküdar, İstanbul</p>
         </div>
         <PushButton />
-        <div className="flex flex-col items-end rounded-xl bg-white/10 px-2.5 py-1 text-[11px] leading-tight">
+        <div suppressHydrationWarning className="flex flex-col items-end rounded-xl bg-white/10 px-2.5 py-1 text-[11px] leading-tight">
           <span className="flex items-center gap-1 font-semibold">
             {hava ? (
               <>
@@ -163,6 +169,8 @@ export default async function Home() {
         noktalar={noktalar}
         ihbarlar={ihbarlar}
         hikayeler={hikayeler}
+        simdiMs={simdiMs}
+        bugun={bugun}
       />
     </div>
   );

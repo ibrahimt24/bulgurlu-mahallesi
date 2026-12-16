@@ -7,15 +7,15 @@ export const metadata: Metadata = {
   description: "Bulgurlu Mahallesi İletişim & Dayanışma Portalı",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Bulgurlu", statusBarStyle: "black-translucent" },
-  icons: { icon: "/icons/icon.svg", apple: "/icons/icon.svg" },
+  icons: { icon: "/app-icon.png", apple: "/app-icon.png" },
 };
 
 export const viewport: Viewport = { themeColor: "#0F172A", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr">
-      <body className="min-h-screen overflow-x-hidden antialiased">
+    <html lang="tr" suppressHydrationWarning>
+      <body suppressHydrationWarning className="min-h-screen overflow-x-hidden antialiased">
         {children}
         <Script id="sw-register" strategy="afterInteractive">{`
           if ('serviceWorker' in navigator) {
