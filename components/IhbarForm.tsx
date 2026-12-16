@@ -24,6 +24,7 @@ export default function IhbarForm({
   const [tur, setTur] = useState<IhbarTuru>(varsayilanTur);
   const [ad, setAd] = useState("");
   const [iletisim, setIletisim] = useState("");
+  const [telefonPaylas, setTelefonPaylas] = useState(false);
   const [sokak, setSokak] = useState("");
   const [aciklama, setAciklama] = useState("");
   const [dosya, setDosya] = useState<File | null>(null);
@@ -82,7 +83,8 @@ export default function IhbarForm({
     const { error } = await supabase.from("ihbarlar").insert({
       tur,
       gonderen_ad: ad || null,
-      gonderen_iletisim: iletisim || null,
+      gonderen_iletisim: iletisim.trim() || null,
+      telefon_paylas: telefonPaylas && Boolean(iletisim.trim()),
       sokak_adi: sokak,
       aciklama,
       gorsel_url,
@@ -99,6 +101,7 @@ export default function IhbarForm({
     setDurum("tamam");
     setAd("");
     setIletisim("");
+    setTelefonPaylas(false);
     setSokak("");
     setAciklama("");
     dosyaSec(null);
@@ -157,8 +160,24 @@ export default function IhbarForm({
       />
       <div className="grid grid-cols-2 gap-2">
         <input className={girdi} placeholder="Adınız (opsiyonel)" value={ad} onChange={(e) => setAd(e.target.value)} />
-        <input className={girdi} placeholder="İletişim (opsiyonel)" value={iletisim} onChange={(e) => setIletisim(e.target.value)} />
+        <input className={girdi} placeholder="Telefon / İletişim (opsiyonel)" value={iletisim} onChange={(e) => setIletisim(e.target.value)} />
       </div>
+
+      {/* KVKK Açık Rıza — İletişim Paylaşımı */}
+      <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-200/80 bg-gumus/70 px-3 py-2 text-xs text-slate-700">
+        <input
+          type="checkbox"
+          checked={telefonPaylas}
+          onChange={(e) => setTelefonPaylas(e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-vurgu"
+        />
+        <span>
+          <strong className="font-semibold text-lacivert">İletişim Numaram İlanda Görünsün (KVKK Açık Rıza)</strong>
+          <span className="block text-[11px] text-slate-500">
+            İşaretlenmezse numaranız ilanda gizli kalır, yalnızca yönetici görebilir.
+          </span>
+        </span>
+      </label>
 
       {/* Fotoğraf Ekleme: Kamera + Galeri */}
       <div>

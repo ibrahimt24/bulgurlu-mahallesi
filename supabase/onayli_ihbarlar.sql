@@ -1,9 +1,17 @@
 -- Onaylı ihbarları ana ekranda ("MAHALLE AKIŞI") ve "Kayıp & Bulunan" sekmesinde göstermek için GÜVENLİ görünüm.
--- ihbarlar tablosunun RLS kuralları DEĞİŞMEZ; görünüm yalnızca onaylı kayıtların
--- kamuya açık alanlarını verir (gonderen_ad, gonderen_iletisim, cihaz_id GİZLİ kalır).
+-- ihbarlar tablosunun RLS kuralları DEĞİŞMEZ; gonderen_ad ve cihaz_id GİZLİ kalır.
+-- gonderen_iletisim yalnızca telefon_paylas = TRUE ise paylasilan_iletisim olarak döner.
 -- Not: Önce supabase/ihbar_turleri.sql dosyasını çalıştırın.
 CREATE OR REPLACE VIEW public.onayli_ihbarlar AS
-SELECT id, sokak_adi, aciklama, gorsel_url, created_at, tur
+SELECT
+  id,
+  sokak_adi,
+  aciklama,
+  gorsel_url,
+  created_at,
+  tur,
+  CASE WHEN telefon_paylas THEN gonderen_iletisim ELSE NULL END AS paylasilan_iletisim,
+  cozuldu
 FROM public.ihbarlar
 WHERE durum = 'onaylandi';
 

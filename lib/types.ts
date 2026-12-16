@@ -40,6 +40,8 @@ export interface Ihbar {
   gorsel_url: string | null;
   cihaz_id: string;
   tur?: IhbarTuru;
+  telefon_paylas?: boolean;
+  cozuldu?: boolean;
   durum: "bekliyor" | "onaylandi" | "reddedildi";
   created_at: string;
 }
@@ -50,6 +52,8 @@ export interface OnayliIhbar {
   aciklama: string;
   gorsel_url: string | null;
   tur?: IhbarTuru;
+  paylasilan_iletisim?: string | null;
+  cozuldu?: boolean;
   created_at: string;
 }
 
@@ -78,6 +82,12 @@ export interface Esnaf {
   aciklama: string | null;
   sira_no: number;
   aktif_mi: boolean;
+  sponsorlu?: boolean;
+  sponsor_bitis?: string | null;
+  siparis_url?: string | null;
+  kampanya_metni?: string | null;
+  gorsel_url?: string | null;
+  tiklanma_sayaci?: number;
   created_at: string;
 }
 
@@ -163,4 +173,20 @@ export function haritaAra(q: string): string {
 
 export function yolTarifi(enlem: number, boylam: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${enlem},${boylam}`;
+}
+
+export function esnafSponsorAktifMi(e: Esnaf, bugun = bugunIstanbul()): boolean {
+  return Boolean(e.sponsorlu) && (!e.sponsor_bitis || e.sponsor_bitis >= bugun);
+}
+
+export function utmEkle(rawUrl: string): string {
+  const temiz = rawUrl.trim();
+  const tam = /^https?:\/\//i.test(temiz) ? temiz : `https://${temiz}`;
+  try {
+    const u = new URL(tam);
+    u.searchParams.set("utm_source", "bulgurlu_app");
+    return u.toString();
+  } catch {
+    return tam;
+  }
 }
