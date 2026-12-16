@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { Clock, MapPin, Navigation, Phone, X } from "lucide-react";
+import { Clock, Eye, MapPin, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
 import {
-  HARITA_KATEGORI, yolTarifi,
-  type HaritaKategori, type HaritaNoktasi,
+  HARITA_KATEGORI, IHBAR_TURU_BILGI, KAYIP_BULUNAN_TURLERI, yolTarifi,
+  type HaritaKategori, type HaritaNoktasi, type OnayliIhbar,
 } from "@/lib/types";
 
 const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
@@ -13,21 +13,46 @@ const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
   loading: () => <div className="flex h-80 items-center justify-center rounded-2xl bg-gumus-koyu text-sm text-slate-500">Harita yükleniyor…</div>,
 });
 
+type HaritaFiltre = "tumu" | "kayip_bulunan" | HaritaKategori;
+
 export default function HaritaBolumu({
   noktalar,
+  ihbarlar = [],
+  onIlanaGit,
   tamEkran = false,
 }: {
   noktalar: HaritaNoktasi[];
+  ihbarlar?: OnayliIhbar[];
+  onIlanaGit?: (i: OnayliIhbar) => void;
   tamEkran?: boolean;
 }) {
-  const [filtre, setFiltre] = useState<HaritaKategori | "tumu">("tumu");
+  const [filtre, setFiltre] = useState<HaritaFiltre>("tumu");
   const [secili, setSecili] = useState<HaritaNoktasi | null>(null);
-  const gorunen = filtre === "tumu" ? noktalar : noktalar.filter((n) => n.kategori === filtre);
+  const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
 
-  const sekmeler: ["tumu" | HaritaKategori, string][] = [
+  const kayipPinleri = ihbarlar.filter(
+    (i) =>
+      !i.cozuldu &&
+      i.enlem != null &&
+      i.boylam != null &&
+      (KAYIP_BULUNAN_TURLERI as string[]).includes(i.tur ?? "")
+  );
+
+  const gorunenNoktalar =
+    filtre === "kayip_bulunan"
+      ? []
+      : filtre === "tumu"
+        ? noktalar
+        : noktalar.filter((n) => n.kategori === filtre);
+
+  const gorunenIhbarlar =
+    filtre === "tumu" || filtre === "kayip_bulunan" ? kayipPinleri : [];
+
+  const sekmeler: [HaritaFiltre, string][] = [
     ["tumu", "Tümü"],
+    ["kayip_bulunan", "Kayıp & Bulunan"],
     ...(Object.entries(HARITA_KATEGORI) as [HaritaKategori, { etiket: string }][]).map(
-      ([k, v]) => [k, v.etiket] as [HaritaKategori, string]
+      ([k, v]) => [k, v.etiket] as [HaritaFiltre, string]
     ),
   ];
 
@@ -47,9 +72,24 @@ export default function HaritaBolumu({
         ))}
       </div>
 
-      <HaritaCanvas noktalar={gorunen} onSec={setSecili} tamEkran={tamEkran} />
-      {noktalar.length === 0 && <p className="mt-2 text-xs text-slate-500">Henüz haritaya eklenmiş nokta yok.</p>}
+      <HaritaCanvas
+        noktalar={gorunenNoktalar}
+        onSec={(n) => {
+          setSeciliIhbar(null);
+          setSecili(n);
+        }}
+        ihbarPinleri={gorunenIhbarlar}
+        onIhbarSec={(i) => {
+          setSecili(null);
+          setSeciliIhbar(i);
+        }}
+        tamEkran={tamEkran}
+      />
+      {noktalar.length === 0 && kayipPinleri.length === 0 && (
+        <p className="mt-2 text-xs text-slate-500">Henüz haritaya eklenmiş nokta yok.</p>
+      )}
 
+      {/* Sabit Mahalle Noktası Detay Modalı */}
       {secili && (() => {
         const k = HARITA_KATEGORI[secili.kategori];
         return (
@@ -89,6 +129,100 @@ export default function HaritaBolumu({
                     <Navigation size={16} /> Yol Tarifi Al
                   </a>
                 </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Kayıp & Bulunan İlan Pini Önizleme Kartı */}
+      {seciliIhbar && (() => {
+        const tur = seciliIhbar.tur ?? "genel";
+        const bilgi = IHBAR_TURU_BILGI[tur] ?? IHBAR_TURU_BILGI.genel;
+        const kayipMi = tur === "kayip_hayvan" || tur === "kayip_esya";
+        const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
+        const KutuIkon = esyaMi ? Package : PawPrint;
+
+        return (
+          <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setSeciliIhbar(null)}>
+            <div
+              className="w-full max-w-lg rounded-t-3xl bg-white p-4 pb-6 shadow-2xl sm:rounded-3xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-200 sm:hidden" />
+              <div className="flex items-start gap-3">
+                {seciliIhbar.gorsel_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={seciliIhbar.gorsel_url}
+                    alt={seciliIhbar.sokak_adi}
+                    className="h-16 w-16 shrink-0 rounded-xl border border-slate-200 object-cover"
+                  />
+                ) : (
+                  <div
+                    className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border ${
+                      kayipMi ? "border-red-200 bg-red-50 text-acil" : "border-green-200 bg-green-50 text-green-700"
+                    }`}
+                  >
+                    <KutuIkon size={24} />
+                  </div>
+                )}
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${bilgi.rozet}`}>
+                      <KutuIkon size={11} /> {bilgi.kisa}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSeciliIhbar(null)}
+                      aria-label="Kapat"
+                      className="rounded-full bg-gumus p-1.5 text-lacivert"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                  <h3 className="mt-1 flex items-center gap-1 truncate text-sm font-bold text-lacivert">
+                    <MapPin size={13} className="shrink-0 text-vurgu" /> {seciliIhbar.sokak_adi}
+                  </h3>
+                  {seciliIhbar.aciklama && (
+                    <p className="mt-1 line-clamp-3 whitespace-pre-line text-xs leading-relaxed text-slate-600">
+                      {seciliIhbar.aciklama}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {seciliIhbar.paylasilan_iletisim && (
+                  <a
+                    href={`tel:${seciliIhbar.paylasilan_iletisim}`}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-green-600 py-2.5 text-xs font-bold text-white active:scale-95"
+                  >
+                    <Phone size={14} /> Ara
+                  </a>
+                )}
+                {onIlanaGit && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const hedef = seciliIhbar;
+                      setSeciliIhbar(null);
+                      onIlanaGit(hedef);
+                    }}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-vurgu py-2.5 text-xs font-bold text-white active:scale-95"
+                  >
+                    <Eye size={14} /> İlana Git / Haber Ver
+                  </button>
+                )}
+                <a
+                  href={yolTarifi(seciliIhbar.enlem!, seciliIhbar.boylam!)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-lacivert py-2.5 text-xs font-bold text-white active:scale-95"
+                >
+                  <Navigation size={14} /> Yol Tarifi
+                </a>
               </div>
             </div>
           </div>

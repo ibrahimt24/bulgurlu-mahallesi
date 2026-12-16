@@ -1,9 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, Image as ImageIcon, Send, X } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Camera, ChevronDown, ChevronUp, Image as ImageIcon, LocateFixed, MapPin, Send, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, KAYIP_BULUNAN_TURLERI, type IhbarTuru } from "@/lib/types";
+
+const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-48 items-center justify-center rounded-xl bg-gumus text-xs text-slate-500">
+      Harita yükleniyor…
+    </div>
+  ),
+});
 
 function cihazId(): string {
   let id = localStorage.getItem("cihaz_id");
@@ -29,6 +39,11 @@ export default function IhbarForm({
   const [aciklama, setAciklama] = useState("");
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState<string | null>(null);
+  const [haritaAcik, setHaritaAcik] = useState(false);
+  const [enlem, setEnlem] = useState<number | null>(null);
+  const [boylam, setBoylam] = useState<number | null>(null);
+  const [konumAliniyor, setKonumAliniyor] = useState(false);
+  const [konumHata, setKonumHata] = useState("");
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
   const [mesaj, setMesaj] = useState("");
 
@@ -53,6 +68,28 @@ export default function IhbarForm({
     setDosya(f);
     if (kameraRef.current) kameraRef.current.value = "";
     if (galeriRef.current) galeriRef.current.value = "";
+  };
+
+  const konumumuAl = () => {
+    if (!navigator.geolocation) {
+      setKonumHata("Tarayıcınız konum özelliğini desteklemiyor.");
+      return;
+    }
+    setKonumAliniyor(true);
+    setKonumHata("");
+    setHaritaAcik(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setEnlem(Number(pos.coords.latitude.toFixed(6)));
+        setBoylam(Number(pos.coords.longitude.toFixed(6)));
+        setKonumAliniyor(false);
+      },
+      () => {
+        setKonumAliniyor(false);
+        setKonumHata("Konum izni alınamadı; haritadan sokak üzerine dokunarak seçebilirsiniz.");
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
   };
 
   const gonder = async (e: React.FormEvent) => {
@@ -88,6 +125,8 @@ export default function IhbarForm({
       sokak_adi: sokak,
       aciklama,
       gorsel_url,
+      enlem,
+      boylam,
       cihaz_id: cihazId(),
       durum: "bekliyor",
     });
@@ -104,6 +143,10 @@ export default function IhbarForm({
     setTelefonPaylas(false);
     setSokak("");
     setAciklama("");
+    setEnlem(null);
+    setBoylam(null);
+    setHaritaAcik(false);
+    setKonumHata("");
     dosyaSec(null);
   };
 
@@ -226,6 +269,63 @@ export default function IhbarForm({
             >
               <X size={14} />
             </button>
+          </div>
+        )}
+      </div>
+
+      {/* İsteğe Bağlı Harita Pin Seçici */}
+      <div className="rounded-xl border border-slate-200/80 bg-gumus/60 p-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setHaritaAcik((v) => !v)}
+            className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs font-bold text-lacivert"
+          >
+            <MapPin size={14} className="shrink-0 text-vurgu" />
+            <span className="truncate">Haritada Nokta İşaretle (İsteğe Bağlı)</span>
+            {enlem != null && boylam != null && (
+              <span className="h-2 w-2 shrink-0 rounded-full bg-green-600" title="Konum seçildi" />
+            )}
+            {haritaAcik ? <ChevronUp size={14} className="shrink-0 text-slate-400" /> : <ChevronDown size={14} className="shrink-0 text-slate-400" />}
+          </button>
+          <button
+            type="button"
+            onClick={konumumuAl}
+            disabled={konumAliniyor}
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-lacivert px-2.5 py-1.5 text-[11px] font-semibold text-white active:scale-95 disabled:opacity-60"
+          >
+            <LocateFixed size={12} /> {konumAliniyor ? "Alınıyor…" : "Konumumu Al"}
+          </button>
+        </div>
+
+        {haritaAcik && (
+          <div className="mt-2.5 space-y-2">
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-900">
+              Güvenliğiniz için ev/daire numarası yerine ilanın ilgili olduğu sokak veya cadde noktasını işaretleyiniz.
+            </p>
+            <MapPicker
+              enlem={enlem}
+              boylam={boylam}
+              yukseklik="h-48"
+              onSec={(la, lo) => {
+                setEnlem(Number(la.toFixed(6)));
+                setBoylam(Number(lo.toFixed(6)));
+                setKonumHata("");
+              }}
+            />
+            {enlem != null && boylam != null && (
+              <div className="flex items-center justify-between text-[11px] text-slate-600">
+                <span>Seçilen konum: {enlem.toFixed(5)}, {boylam.toFixed(5)}</span>
+                <button
+                  type="button"
+                  onClick={() => { setEnlem(null); setBoylam(null); }}
+                  className="inline-flex items-center gap-1 font-semibold text-acil"
+                >
+                  <Trash2 size={12} /> Konumu Kaldır
+                </button>
+              </div>
+            )}
+            {konumHata && <p className="text-[11px] font-medium text-acil">{konumHata}</p>}
           </div>
         )}
       </div>

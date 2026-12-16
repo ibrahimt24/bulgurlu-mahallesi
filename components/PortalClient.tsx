@@ -543,7 +543,22 @@ export default function PortalClient({
               <span className="text-[11px] font-medium text-slate-500">{noktalar.length} nokta</span>
             </div>
             <div className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
-              <HaritaBolumu noktalar={noktalar} tamEkran />
+              <HaritaBolumu
+                noktalar={noktalar}
+                ihbarlar={ihbarlar}
+                onIlanaGit={(i) => {
+                  setSekme("kayip");
+                  if (!i.paylasilan_iletisim && kayipBulunanMi(i.tur)) {
+                    setGordumHedef({
+                      key: `kb-${i.id}`,
+                      konum: i.sokak_adi,
+                      tur: i.tur,
+                      ozet: i.aciklama,
+                    });
+                  }
+                }}
+                tamEkran
+              />
             </div>
           </div>
         )}

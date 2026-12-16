@@ -5,7 +5,7 @@ import L from "leaflet";
 import { useState } from "react";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import { Crosshair } from "lucide-react";
-import { BULGURLU_MERKEZ, HARITA_KATEGORI, type HaritaNoktasi } from "@/lib/types";
+import { BULGURLU_MERKEZ, HARITA_KATEGORI, type HaritaNoktasi, type IhbarTuru, type OnayliIhbar } from "@/lib/types";
 
 const merkez: [number, number] = [BULGURLU_MERKEZ.lat, BULGURLU_MERKEZ.lng];
 
@@ -20,13 +20,31 @@ function pinIkonu(kategori: HaritaNoktasi["kategori"]) {
   });
 }
 
+function ihbarPinIkonu(tur?: IhbarTuru) {
+  const kayipMi = tur === "kayip_hayvan" || tur === "kayip_esya";
+  const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
+  const renk = kayipMi ? "#DC2626" : "#16A34A";
+  const ikon = esyaMi ? "📦" : "🐾";
+  return L.divIcon({
+    className: "",
+    iconSize: [36, 44],
+    iconAnchor: [18, 44],
+    html: `<div style="width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${renk};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;margin-top:4px">
+      <span style="transform:rotate(45deg);font-size:16px;line-height:1;color:#fff">${ikon}</span></div>`,
+  });
+}
+
 export default function HaritaCanvas({
   noktalar,
   onSec,
+  ihbarPinleri = [],
+  onIhbarSec,
   tamEkran = false,
 }: {
   noktalar: HaritaNoktasi[];
   onSec: (n: HaritaNoktasi) => void;
+  ihbarPinleri?: OnayliIhbar[];
+  onIhbarSec?: (i: OnayliIhbar) => void;
   tamEkran?: boolean;
 }) {
   const [harita, setHarita] = useState<L.Map | null>(null);
@@ -50,6 +68,14 @@ export default function HaritaCanvas({
             position={[n.enlem, n.boylam]}
             icon={pinIkonu(n.kategori)}
             eventHandlers={{ click: () => onSec(n) }}
+          />
+        ))}
+        {ihbarPinleri.map((i) => (
+          <Marker
+            key={`ihbar-${i.id}`}
+            position={[i.enlem!, i.boylam!]}
+            icon={ihbarPinIkonu(i.tur)}
+            eventHandlers={{ click: () => onIhbarSec?.(i) }}
           />
         ))}
       </MapContainer>

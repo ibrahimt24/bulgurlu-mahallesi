@@ -42,6 +42,8 @@ export interface Ihbar {
   tur?: IhbarTuru;
   telefon_paylas?: boolean;
   cozuldu?: boolean;
+  enlem?: number | null;
+  boylam?: number | null;
   durum: "bekliyor" | "onaylandi" | "reddedildi";
   created_at: string;
 }
@@ -54,6 +56,8 @@ export interface OnayliIhbar {
   tur?: IhbarTuru;
   paylasilan_iletisim?: string | null;
   cozuldu?: boolean;
+  enlem?: number | null;
+  boylam?: number | null;
   created_at: string;
 }
 
