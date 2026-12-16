@@ -194,3 +194,27 @@ export function utmEkle(rawUrl: string): string {
     return tam;
   }
 }
+
+/* ---------- 24 Saatlik Mahalle Hikayeleri ---------- */
+export interface MahalleHikayesi {
+  id: string;
+  baslik: string;
+  aciklama: string | null;
+  gorsel_url: string;
+  telefon: string | null;
+  whatsapp_no: string | null;
+  link_url: string | null;
+  onayli: boolean;
+  yayin_bitis: string | null;
+  created_at: string;
+}
+
+export function kalanSureMetni(yayinBitis: string | null): string {
+  if (!yayinBitis) return "Süre belirsiz";
+  const farkMs = new Date(yayinBitis).getTime() - Date.now();
+  if (farkMs <= 0) return "Süresi doldu";
+  const dk = Math.max(1, Math.floor(farkMs / 60000));
+  if (dk < 60) return `${dk} dk kaldı`;
+  const sa = Math.floor(dk / 60);
+  return `${sa} sa kaldı`;
+}

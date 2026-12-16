@@ -2,7 +2,7 @@ import { Landmark, Cloud, Sun, CloudRain, Snowflake } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import {
   bugunIstanbul,
-  type Duyuru, type Esnaf, type HaritaNoktasi, type NobetciEczane, type OnayliIhbar, type Sponsor,
+  type Duyuru, type Esnaf, type HaritaNoktasi, type MahalleHikayesi, type NobetciEczane, type OnayliIhbar, type Sponsor,
 } from "@/lib/types";
 import PushButton from "@/components/PushButton";
 import PortalClient from "@/components/PortalClient";
@@ -62,7 +62,7 @@ export default async function Home() {
   const bugun = bugunIstanbul();
   const simdi = new Date().toISOString();
 
-  const [hava, [duyurular, eczaneler, esnaf, sponsorlar, noktalar, ihbarlar]] = await Promise.all([
+  const [hava, [duyurular, eczaneler, esnaf, sponsorlar, noktalar, ihbarlar, hikayeler]] = await Promise.all([
     havaDurumu(),
     supabase
       ? Promise.all([
@@ -101,14 +101,24 @@ export default async function Home() {
             "onayli_ihbarlar",
             supabase.from("onayli_ihbarlar").select("*").order("created_at", { ascending: false }).limit(30)
           ),
+          guvenli<MahalleHikayesi>(
+            "mahalle_hikayeleri",
+            supabase
+              .from("mahalle_hikayeleri")
+              .select("*")
+              .eq("onayli", true)
+              .gt("yayin_bitis", simdi)
+              .order("created_at", { ascending: false })
+          ),
         ])
-      : Promise.resolve([[], [], [], [], [], []] as [
+      : Promise.resolve([[], [], [], [], [], [], []] as [
           Duyuru[],
           NobetciEczane[],
           Esnaf[],
           Sponsor[],
           HaritaNoktasi[],
           OnayliIhbar[],
+          MahalleHikayesi[],
         ]),
   ]);
 
@@ -152,6 +162,7 @@ export default async function Home() {
         sponsorlar={sponsorlar}
         noktalar={noktalar}
         ihbarlar={ihbarlar}
+        hikayeler={hikayeler}
       />
     </div>
   );

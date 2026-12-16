@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Bell, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, ImageOff, CheckCircle2, type LucideIcon } from "lucide-react";
+import { Bell, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, ImageOff, CheckCircle2, Sparkles, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
 
@@ -90,7 +90,7 @@ function Istatistik({ deger, etiket, vurgu }: { deger: number | string; etiket: 
   );
 }
 
-type Hedef = "duyurular" | "ihbarlar" | "eczaneler" | "esnaf" | "sponsorlar" | "harita";
+type Hedef = "duyurular" | "ihbarlar" | "eczaneler" | "esnaf" | "sponsorlar" | "harita" | "hikayeler";
 
 /** Yönetici özet ekranı: 3'lü istatistik, hızlı aksiyonlar, onay bekleyen ihbarlar, aktif duyurular. */
 export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
@@ -130,6 +130,7 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
     { ad: "Esnaf / İlan Yönetimi", Ikon: Store, renk: "text-lacivert", hedef: "esnaf" },
     { ad: "Nöbetçi Eczaneler", Ikon: Pill, renk: "text-acil", hedef: "eczaneler" },
     { ad: "Harita Noktaları", Ikon: Map, renk: "text-green-700", hedef: "harita" },
+    { ad: "Mahalle Hikayeleri (24 Sa)", Ikon: Sparkles, renk: "text-orange-700", hedef: "hikayeler" },
     { ad: "Sponsor Kartları", Ikon: Megaphone, renk: "text-vurgu", hedef: "sponsorlar" },
   ];
 

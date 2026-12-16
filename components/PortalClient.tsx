@@ -12,10 +12,13 @@ import {
   ESNAF_ETIKET, IHBAR_TURU_BILGI, KATEGORI_ETIKET, KAYIP_BULUNAN_TURLERI,
   esnafSponsorAktifMi, haritaAra, waLink, yolTarifi,
   type Duyuru, type DuyuruKategori, type Esnaf, type EsnafKategori,
-  type HaritaNoktasi, type IhbarTuru, type KayipBulunanTuru, type NobetciEczane,
+  type HaritaNoktasi, type IhbarTuru, type KayipBulunanTuru, type MahalleHikayesi, type NobetciEczane,
   type OnayliIhbar, type Sponsor,
 } from "@/lib/types";
 import SponsorHeroVitrin from "@/components/SponsorHeroVitrin";
+import MahalleHikayeleriBar from "@/components/MahalleHikayeleriBar";
+import HikayeViewerModal from "@/components/HikayeViewerModal";
+import HikayeEkleModal from "@/components/HikayeEkleModal";
 import HaritaBolumu from "@/components/map/HaritaBolumu";
 import BottomNav, { type PortalSekme } from "@/components/BottomNav";
 import IhbarForm from "@/components/IhbarForm";
@@ -159,6 +162,7 @@ export default function PortalClient({
   sponsorlar,
   noktalar,
   ihbarlar,
+  hikayeler,
 }: {
   duyurular: Duyuru[];
   eczaneler: NobetciEczane[];
@@ -166,6 +170,7 @@ export default function PortalClient({
   sponsorlar: Sponsor[];
   noktalar: HaritaNoktasi[];
   ihbarlar: OnayliIhbar[];
+  hikayeler: MahalleHikayesi[];
 }) {
   const [sekme, setSekme] = useState<PortalSekme>("ana");
   const [kayipFiltre, setKayipFiltre] = useState<"tumu" | "kayip" | "bulunan">("tumu");
@@ -177,6 +182,8 @@ export default function PortalClient({
   const [gordumHedef, setGordumHedef] = useState<GordumHedef | null>(null);
   const [seciliEsnaf, setSeciliEsnaf] = useState<Esnaf | null>(null);
   const [odakIlanId, setOdakIlanId] = useState<string | null>(null);
+  const [aktifHikayeIdx, setAktifHikayeIdx] = useState<number | null>(null);
+  const [hikayeEkleAcik, setHikayeEkleAcik] = useState(false);
 
   const konumuGor = (ihbarId: string) => {
     setOdakIlanId(ihbarId);
@@ -337,7 +344,14 @@ export default function PortalClient({
               </div>
             )}
 
-            {/* SPONSOR HERO VİTRİN (Üst Header / Acil Duyuru hemen altı) */}
+            {/* MAHALLE HİKAYELERİ (24 Saatlik Günün Paylaşımları) */}
+            <MahalleHikayeleriBar
+              hikayeler={hikayeler}
+              onHikayeAc={(idx) => setAktifHikayeIdx(idx)}
+              onEkleAc={() => setHikayeEkleAcik(true)}
+            />
+
+            {/* SPONSOR HERO VİTRİN */}
             <SponsorHeroVitrin sponsorlar={sponsorlar} onIncele={sponsorIncele} />
 
             {/* BUGÜN BULGURLU — 2 Eşit Sütun (grid-cols-2) */}
@@ -1123,6 +1137,18 @@ export default function PortalClient({
           }}
         />
       )}
+
+      {/* 24 Saatlik Hikaye Oynatıcı */}
+      {aktifHikayeIdx !== null && (
+        <HikayeViewerModal
+          hikayeler={hikayeler}
+          baslangicIdx={aktifHikayeIdx}
+          onKapat={() => setAktifHikayeIdx(null)}
+        />
+      )}
+
+      {/* Hikaye Gönderme Modalı */}
+      {hikayeEkleAcik && <HikayeEkleModal onKapat={() => setHikayeEkleAcik(false)} />}
 
       {/* 5 Sekmeli Sabit Alt Menü */}
       <BottomNav

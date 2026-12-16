@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { LogOut, Trash2, Check, X, Bell } from "lucide-react";
+import { LogOut, Trash2, Check, X, Bell, Clock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { gorselSikistir } from "@/lib/gorselSikistir";
 import AdminOzet, { IhbarKarti } from "./AdminOzet";
 import {
   bugunIstanbul, ESNAF_ETIKET, KATEGORI_ETIKET, MAHALLELER,
-  HARITA_KATEGORI, BULGURLU_MERKEZ,
-  type Duyuru, type Esnaf, type HaritaNoktasi, type Ihbar, type NobetciEczane, type Sponsor,
+  HARITA_KATEGORI, BULGURLU_MERKEZ, kalanSureMetni,
+  type Duyuru, type Esnaf, type HaritaNoktasi, type Ihbar, type MahalleHikayesi, type NobetciEczane, type Sponsor,
 } from "@/lib/types";
 
 const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
@@ -16,9 +17,9 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   loading: () => <div className="flex h-64 items-center justify-center rounded-xl bg-gumus-koyu text-sm text-slate-500">Harita yükleniyor…</div>,
 });
 
-type Sekme = "ozet" | "duyurular" | "ihbarlar" | "eczaneler" | "esnaf" | "sponsorlar" | "harita";
+type Sekme = "ozet" | "duyurular" | "ihbarlar" | "hikayeler" | "eczaneler" | "esnaf" | "sponsorlar" | "harita";
 const SEKMELER: [Sekme, string][] = [
-  ["ozet", "Özet"], ["duyurular", "Duyurular"], ["ihbarlar", "İhbarlar"], ["eczaneler", "Eczaneler"],
+  ["ozet", "Özet"], ["duyurular", "Duyurular"], ["ihbarlar", "İhbarlar"], ["hikayeler", "Hikayeler"], ["eczaneler", "Eczaneler"],
   ["esnaf", "Esnaf"], ["sponsorlar", "Sponsorlar"], ["harita", "Harita Noktaları"],
 ];
 
@@ -59,6 +60,7 @@ export default function AdminPanel({ email }: { email: string }) {
         {sekme === "ozet" && <AdminOzet git={setSekme} />}
         {sekme === "duyurular" && <Duyurular />}
         {sekme === "ihbarlar" && <Ihbarlar />}
+        {sekme === "hikayeler" && <HikayelerBolum />}
         {sekme === "eczaneler" && <Eczaneler />}
         {sekme === "esnaf" && <EsnafBolum />}
         {sekme === "sponsorlar" && <Sponsorlar />}
@@ -466,6 +468,209 @@ function HaritaNoktalari() {
           <button onClick={() => sil(n.id)} className="text-acil"><Trash2 size={16} /></button>
         </div>
       ))}
+    </>
+  );
+}
+
+/* ---------------- MAHALLE HİKAYELERİ (24 SAAT) ---------------- */
+function HikayelerBolum() {
+  const [liste, yenile] = useListe<MahalleHikayesi>("mahalle_hikayeleri", "created_at");
+  const [f, setF] = useState({ baslik: "", aciklama: "", telefon: "", whatsapp_no: "", link_url: "" });
+  const [hemenYayinla, setHemenYayinla] = useState(true);
+  const [dosya, setDosya] = useState<File | null>(null);
+  const [mesaj, setMesaj] = useState("");
+  const [mesgul, setMesgul] = useState(false);
+
+  const yirmiDortSaatSonra = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+  const ekle = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!dosya) {
+      setMesaj("Görsel seçmek zorunludur.");
+      return;
+    }
+    setMesgul(true);
+    setMesaj("");
+    try {
+      const sikisik = await gorselSikistir(dosya, 1080, 0.82);
+      const uzanti = sikisik.name.split(".").pop() || "webp";
+      const yol = `${crypto.randomUUID()}.${uzanti}`;
+      const supabase = createClient();
+      const { error: yukleHata } = await supabase.storage
+        .from("hikaye-gorselleri")
+        .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
+      if (yukleHata) throw yukleHata;
+
+      const gorsel_url = supabase.storage
+        .from("hikaye-gorselleri")
+        .getPublicUrl(yol).data.publicUrl;
+
+      const { error } = await supabase.from("mahalle_hikayeleri").insert({
+        baslik: f.baslik.trim(),
+        aciklama: f.aciklama.trim() || null,
+        gorsel_url,
+        telefon: f.telefon.trim() || null,
+        whatsapp_no: f.whatsapp_no.trim() || null,
+        link_url: f.link_url.trim() || null,
+        onayli: hemenYayinla,
+        yayin_bitis: hemenYayinla ? yirmiDortSaatSonra() : null,
+      });
+      if (error) throw error;
+
+      setMesaj(hemenYayinla ? "Hikaye 24 saatliğine yayınlandı." : "Hikaye onaysız taslak olarak eklendi.");
+      setF({ baslik: "", aciklama: "", telefon: "", whatsapp_no: "", link_url: "" });
+      setDosya(null);
+      yenile();
+    } catch (err: any) {
+      setMesaj(err?.message ?? "Hikaye eklenemedi.");
+    }
+    setMesgul(false);
+  };
+
+  const onayla = async (id: string) => {
+    const { error } = await createClient()
+      .from("mahalle_hikayeleri")
+      .update({ onayli: true, yayin_bitis: yirmiDortSaatSonra() })
+      .eq("id", id);
+    if (error) setMesaj(error.message);
+    yenile();
+  };
+
+  const sil = async (id: string) => {
+    if (!confirm("Hikaye silinsin mi?")) return;
+    await createClient().from("mahalle_hikayeleri").delete().eq("id", id);
+    yenile();
+  };
+
+  const bekleyenler = liste.filter((h) => !h.onayli);
+  const onaylilar = liste.filter((h) => h.onayli);
+
+  return (
+    <>
+      <form onSubmit={ekle} className={`${kart} space-y-2.5`}>
+        <h2 className="font-bold text-lacivert">Yeni Mahalle Hikayesi Ekle</h2>
+        <input
+          className={girdi}
+          placeholder="Başlık / İşletme adı *"
+          required
+          value={f.baslik}
+          onChange={(e) => setF({ ...f, baslik: e.target.value })}
+        />
+        <textarea
+          className={girdi}
+          placeholder="Kısa açıklama (opsiyonel)"
+          rows={2}
+          value={f.aciklama}
+          onChange={(e) => setF({ ...f, aciklama: e.target.value })}
+        />
+        <div className="grid grid-cols-2 gap-2">
+          <input
+            className={girdi}
+            placeholder="Telefon"
+            value={f.telefon}
+            onChange={(e) => setF({ ...f, telefon: e.target.value })}
+          />
+          <input
+            className={girdi}
+            placeholder="WhatsApp (905...)"
+            value={f.whatsapp_no}
+            onChange={(e) => setF({ ...f, whatsapp_no: e.target.value })}
+          />
+        </div>
+        <input
+          className={girdi}
+          placeholder="Instagram / Web Linki"
+          value={f.link_url}
+          onChange={(e) => setF({ ...f, link_url: e.target.value })}
+        />
+        <input
+          type="file"
+          accept="image/*"
+          className="text-xs"
+          onChange={(e) => setDosya(e.target.files?.[0] ?? null)}
+        />
+        <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-lacivert">
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-vurgu"
+            checked={hemenYayinla}
+            onChange={(e) => setHemenYayinla(e.target.checked)}
+          />
+          Doğrudan 24 Saat Yayınla (işaretlenmezse onaysız olarak kaydedilir)
+        </label>
+        <button disabled={mesgul} className={btn}>
+          {mesgul ? "Yükleniyor…" : hemenYayinla ? "Yayınla (24 Saat)" : "Onaysız Ekle"}
+        </button>
+        {mesaj && <p className="text-sm text-lacivert">{mesaj}</p>}
+      </form>
+
+      <div>
+        <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-lacivert">
+          Onay Bekleyen Hikayeler ({bekleyenler.length})
+        </h3>
+        <div className="space-y-2.5">
+          {bekleyenler.length === 0 && <p className="text-sm text-slate-500">Onay bekleyen hikaye yok.</p>}
+          {bekleyenler.map((h) => (
+            <div key={h.id} className={`${kart} flex gap-3`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={h.gorsel_url} alt={h.baslik} className="h-20 w-14 shrink-0 rounded-lg border border-slate-200 object-cover" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-lacivert">{h.baslik}</p>
+                {h.aciklama && <p className="line-clamp-2 text-xs text-slate-600">{h.aciklama}</p>}
+                <p className="mt-0.5 truncate text-[11px] text-slate-400">
+                  {[h.telefon, h.whatsapp_no, h.link_url].filter(Boolean).join(" · ") || "Ek iletişim yok"}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    onClick={() => onayla(h.id)}
+                    className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white active:scale-95"
+                  >
+                    <Check size={12} /> Onayla (24 Saat Yayınla)
+                  </button>
+                  <button
+                    onClick={() => sil(h.id)}
+                    className="inline-flex items-center gap-1 rounded-md bg-acil px-2.5 py-1 text-[11px] font-bold text-white active:scale-95"
+                  >
+                    <X size={12} /> Reddet / Sil
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-lacivert">
+          Onaylı / Yayınlanan Hikayeler ({onaylilar.length})
+        </h3>
+        <div className="space-y-2.5">
+          {onaylilar.length === 0 && <p className="text-sm text-slate-500">Onaylı hikaye yok.</p>}
+          {onaylilar.map((h) => {
+            const sure = kalanSureMetni(h.yayin_bitis);
+            const doldu = sure === "Süresi doldu";
+            return (
+              <div key={h.id} className={`${kart} flex items-center gap-3 ${doldu ? "opacity-65" : ""}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={h.gorsel_url} alt={h.baslik} className="h-16 w-12 shrink-0 rounded-lg border border-slate-200 object-cover" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-lacivert">{h.baslik}</p>
+                  <p className={`flex items-center gap-1 text-[11px] font-semibold ${doldu ? "text-acil" : "text-orange-700"}`}>
+                    <Clock size={11} /> {sure}
+                  </p>
+                </div>
+                <button
+                  onClick={() => onayla(h.id)}
+                  className="shrink-0 rounded-lg bg-gumus px-2.5 py-1 text-[11px] font-semibold text-lacivert"
+                >
+                  +24 Sa Uzat
+                </button>
+                <button onClick={() => sil(h.id)} className="shrink-0 text-acil"><Trash2 size={16} /></button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </>
   );
 }
