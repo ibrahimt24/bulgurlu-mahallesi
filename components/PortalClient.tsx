@@ -224,6 +224,24 @@ export default function PortalClient({
     const aralik = setInterval(() => setGuncelMs(Date.now()), 60_000);
     return () => clearInterval(aralik);
   }, []);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const cihazId = getCihazId();
+    const channel = supabase.channel("bulgurlu-online", {
+      config: { presence: { key: cihazId } },
+    });
+
+    channel.subscribe(async (status) => {
+      if (status === "SUBSCRIBED") {
+        await channel.track({ online_at: new Date().toISOString() });
+      }
+    });
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
   const [sekme, setSekme] = useState<PortalSekme>("ana");
   const [akisFiltre, setAkisFiltre] = useState<"tumu" | "kayip_hayvan" | "bulunan_esya" | "sorun" | "cozulenler">("tumu");
   const [kayipFiltre, setKayipFiltre] = useState<"tumu" | "kayip" | "bulunan">("tumu");
@@ -1281,12 +1299,12 @@ export default function PortalClient({
           <button
             type="button"
             onClick={() => setModalMod("genel")}
-            className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-[#1B4332] py-2.5 pl-3 pr-5 text-left text-white shadow-[0_10px_28px_rgba(27,67,50,0.32)] ring-1 ring-white/15 transition-transform duration-200 active:scale-95"
+            className="pointer-events-auto flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#1e3d32]/80 py-2 pl-2 pr-3.5 text-left text-white shadow-lg backdrop-blur-md transition-transform duration-200 active:scale-95"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EA580C]"><Plus size={18} /></span>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f97316]/90"><Plus size={16} /></span>
             <span className="leading-tight">
-              <span className="block text-sm font-bold">Mahallende Ne Var?</span>
-              <span className="block text-[11px] text-white/75">(Sorun Bildir)</span>
+              <span className="block text-xs font-semibold leading-tight">Mahallende Ne Var?</span>
+              <span className="block text-[10px] leading-tight text-white/80">(Sorun Bildir)</span>
             </span>
           </button>
         </div>

@@ -1,18 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Bell, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, ImageOff, CheckCircle2, Sparkles, type LucideIcon } from "lucide-react";
+import { Bell, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, ImageOff, CheckCircle2, Sparkles, Edit3, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
 
 /** Kompakt ihbar kartı: solda foto önizleme, sağda yeşil ONAYLA / kırmızı REDDET ve çözüldü butonu. */
 export function IhbarKarti({
-  i, onDurum, onSil, onCozuldu,
+  i, onDurum, onSil, onCozuldu, onDuzenle,
 }: {
   i: Ihbar;
   onDurum: (id: string, d: Ihbar["durum"]) => void;
   onSil?: (id: string) => void;
   onCozuldu?: (id: string, cozuldu: boolean) => void;
+  onDuzenle?: (i: Ihbar) => void;
 }) {
   const rozet =
     i.durum === "onaylandi" ? "bg-green-100 text-green-700" : i.durum === "reddedildi" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700";
@@ -77,6 +78,15 @@ export function IhbarKarti({
               </button>
             )
           )}
+          {onDuzenle && (
+            <button
+              type="button"
+              onClick={() => onDuzenle(i)}
+              className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-lacivert active:scale-95"
+            >
+              <Edit3 size={12} /> Düzenle
+            </button>
+          )}
           {onSil && <button onClick={() => onSil(i.id)} className="ml-auto text-[11px] font-semibold text-slate-400 underline">Sil</button>}
         </div>
       </div>
@@ -100,6 +110,27 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
   const [say, setSay] = useState({ duyuru: 0, ihbar: 0, nokta: 0, esnaf: 0 });
   const [bekleyen, setBekleyen] = useState<Ihbar[]>([]);
   const [aktifler, setAktifler] = useState<Duyuru[]>([]);
+  const [anlikAktif, setAnlikAktif] = useState(0);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase.channel("bulgurlu-online");
+
+    const guncelle = () => {
+      const state = channel.presenceState();
+      setAnlikAktif(Object.keys(state).length);
+    };
+
+    channel
+      .on("presence", { event: "sync" }, guncelle)
+      .on("presence", { event: "join" }, guncelle)
+      .on("presence", { event: "leave" }, guncelle)
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
 
   const yukle = useCallback(async () => {
     const db = createClient();
@@ -139,6 +170,16 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
 
   return (
     <>
+      <div className="flex items-center justify-between">
+        <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 shadow-xs">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
+          </span>
+          Anlık Aktif: {anlikAktif} cihaz
+        </span>
+      </div>
+
       <div className="grid grid-cols-3 gap-2.5">
         <Istatistik deger={say.duyuru} etiket="Aktif Duyuru" />
         <Istatistik deger={say.ihbar} etiket="Bekleyen İhbar" vurgu={say.ihbar > 0} />

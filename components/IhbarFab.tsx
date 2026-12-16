@@ -13,12 +13,12 @@ export default function IhbarFab() {
       <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 mx-auto flex max-w-lg justify-end px-4">
         <button
           onClick={() => setAcik(true)}
-          className="pointer-events-auto flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full bg-lacivert py-2.5 pl-3 pr-5 text-left text-white shadow-xl shadow-slate-900/30 ring-1 ring-white/10 active:scale-95"
+          className="pointer-events-auto flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#1e3d32]/80 py-2 pl-2 pr-3.5 text-left text-white shadow-lg backdrop-blur-md active:scale-95"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-vurgu"><Plus size={18} /></span>
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f97316]/90"><Plus size={16} /></span>
           <span className="leading-tight">
-            <span className="block text-sm font-bold">Mahallende Ne Var?</span>
-            <span className="block text-[11px] text-white/70">(Sorun Bildir)</span>
+            <span className="block text-xs font-semibold leading-tight">Mahallende Ne Var?</span>
+            <span className="block text-[10px] leading-tight text-white/80">(Sorun Bildir)</span>
           </span>
         </button>
       </div>
