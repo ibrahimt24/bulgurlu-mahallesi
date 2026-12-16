@@ -24,8 +24,8 @@ import BottomNav, { type PortalSekme } from "@/components/BottomNav";
 import IhbarForm from "@/components/IhbarForm";
 import EsnafDetayModal from "@/components/EsnafDetayModal";
 
-const KART = "rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm";
-const PILL = "inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold active:scale-95";
+const KART = "rounded-3xl border border-[#EAE5DC] bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)]";
+const PILL = "inline-flex items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-transform duration-200 active:scale-95";
 const FILTRE_SATIR = "-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
 const KAT_STIL: Record<DuyuruKategori, { Ikon: LucideIcon; renk: string; serit: string }> = {
@@ -109,12 +109,12 @@ function GordumForm({ hedef }: { hedef: GordumHedef }) {
     setIletisim("");
   };
 
-  const girdi = "w-full rounded-xl border border-gumus-koyu bg-white px-3 py-2 text-sm text-lacivert outline-none focus:border-vurgu";
+  const girdi = "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2 text-sm text-[#1B4332] outline-none focus:border-[#EA580C]";
 
   return (
-    <form onSubmit={gonder} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
-      <div className="rounded-xl bg-gumus p-2.5 text-xs text-slate-600">
-        <p className="font-bold text-lacivert">{hedef.konum}</p>
+    <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
+      <div className="rounded-2xl bg-[#FAF8F5] p-3 text-xs text-slate-600">
+        <p className="font-bold text-[#1B4332]">{hedef.konum}</p>
         {hedef.ozet.trim() && hedef.ozet.trim() !== hedef.konum.trim() && (
           <p className="mt-0.5 line-clamp-2">{hedef.ozet}</p>
         )}
@@ -135,7 +135,7 @@ function GordumForm({ hedef }: { hedef: GordumHedef }) {
       />
       <button
         disabled={durum === "gonderiliyor"}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-lacivert py-2.5 text-sm font-semibold text-white active:scale-95 disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:bg-[#143326] active:scale-95 disabled:opacity-60"
       >
         <Send size={15} /> {durum === "gonderiliyor" ? "Gönderiliyor…" : "Yöneticiye İlet"}
       </button>
@@ -335,17 +335,18 @@ export default function PortalClient({
   return (
     <>
       <main className="px-4 pb-28">
+        <div key={sekme} className="animate-fade-slide-up">
         {/* ==================== 1. ANA SAYFA ==================== */}
         {sekme === "ana" && (
           <>
             {acil && (
-              <div className="mt-4 flex gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3.5 shadow-sm animate-nefes">
+              <div className="mt-4 flex gap-2.5 rounded-3xl border border-red-200/90 bg-red-50/90 p-3.5 shadow-[0_4px_20px_rgba(220,38,38,0.08)] animate-nefes">
                 <span className="mt-1.5 h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-acil" />
                 <div className="min-w-0">
                   <p className="flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-acil">
                     <TriangleAlert size={13} /> Acil Duyuru{acil.kurum_adi ? ` · ${acil.kurum_adi}` : ""}
                   </p>
-                  <p className="mt-0.5 text-sm font-bold text-lacivert">{acil.baslik}</p>
+                  <p className="mt-0.5 text-sm font-bold text-[#1B4332]">{acil.baslik}</p>
                   <p className="mt-0.5 line-clamp-2 text-xs text-slate-700">{acil.aciklama}</p>
                   {acil.etkilenen_sokaklar && (
                     <p className="mt-1 text-[11px] font-medium text-slate-600">{acil.etkilenen_sokaklar}</p>
@@ -368,7 +369,7 @@ export default function PortalClient({
             <Baslik>Bugün Bulgurlu</Baslik>
             <div className="grid grid-cols-2 gap-2.5">
               {/* Sol Kart: NÖBETÇİ ECZANE */}
-              <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
+              <div className="flex flex-col justify-between rounded-3xl border border-[#EAE5DC] bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
                 <div>
                   <div className="flex items-center justify-between gap-1">
                     <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-acil">
@@ -378,7 +379,7 @@ export default function PortalClient({
                       <button
                         type="button"
                         onClick={() => setEczaneIdx((i) => (i + 1) % eczaneler.length)}
-                        className="inline-flex items-center rounded-full bg-gumus px-1.5 py-0.5 text-[10px] font-bold text-lacivert"
+                        className="inline-flex items-center rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-bold text-[#1B4332] transition-transform duration-200 active:scale-95"
                         title="Sonraki nöbetçi eczane"
                       >
                         {eczaneIdx + 1}/{eczaneler.length}
@@ -388,7 +389,7 @@ export default function PortalClient({
                   </div>
                   {aktifEczane ? (
                     <>
-                      <p className="mt-1.5 line-clamp-1 text-[13px] font-bold text-lacivert">{aktifEczane.eczane_adi}</p>
+                      <p className="mt-1.5 line-clamp-1 text-[13px] font-bold text-[#1B4332]">{aktifEczane.eczane_adi}</p>
                       <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-600">{aktifEczane.adres}</p>
                     </>
                   ) : (
@@ -397,14 +398,14 @@ export default function PortalClient({
                 </div>
                 {aktifEczane && (
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    <a href={`tel:${aktifEczane.telefon}`} className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-vurgu px-2 py-1 text-[11px] font-semibold text-white active:scale-95">
+                    <a href={`tel:${aktifEczane.telefon}`} className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-1.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95">
                       <Phone size={11} /> Ara
                     </a>
                     <a
                       href={aktifEczane.harita_url || haritaAra(`${aktifEczane.eczane_adi} ${aktifEczane.adres}`)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-gumus px-2 py-1 text-[11px] font-semibold text-lacivert active:scale-95"
+                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
                     >
                       <Navigation size={11} /> Yol Tarifi
                     </a>
@@ -413,9 +414,9 @@ export default function PortalClient({
               </div>
 
               {/* Sağ Kart: SEMT PAZARI / MUHTARLIK */}
-              <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
+              <div className="flex flex-col justify-between rounded-3xl border border-[#EAE5DC] bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
                 <div>
-                  <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-vurgu">
+                  <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-[#EA580C]">
                     <ShoppingBasket size={12} /> Pazar / Muhtarlık
                   </p>
                   <div className="mt-1.5 space-y-1.5">
@@ -423,17 +424,17 @@ export default function PortalClient({
                       <p className="text-[10px] font-bold uppercase text-slate-400">Semt Pazarı</p>
                       {pazar ? (
                         <>
-                          <p className="line-clamp-1 text-[12px] font-bold text-lacivert">{pazar.ad}</p>
+                          <p className="line-clamp-1 text-[12px] font-bold text-[#1B4332]">{pazar.ad}</p>
                           {pazar.calisma_saatleri && <p className="line-clamp-1 text-[10px] text-slate-500">{pazar.calisma_saatleri}</p>}
                         </>
                       ) : (
                         <p className="text-[11px] text-slate-500">Haritadan eklenebilir</p>
                       )}
                     </div>
-                    <div className="border-t border-slate-100 pt-1">
+                    <div className="border-t border-[#EAE5DC]/70 pt-1">
                       <p className="text-[10px] font-bold uppercase text-slate-400">Muhtarlık</p>
                       {muhtarlik ? (
-                        <p className="line-clamp-1 text-[12px] font-bold text-lacivert">{muhtarlik.ad}</p>
+                        <p className="line-clamp-1 text-[12px] font-bold text-[#1B4332]">{muhtarlik.ad}</p>
                       ) : (
                         <p className="text-[11px] text-slate-500">Haritadan eklenebilir</p>
                       )}
@@ -441,16 +442,16 @@ export default function PortalClient({
                   </div>
                 </div>
                 {(muhtarlik || pazar) && (
-                  <div className="mt-2 flex gap-1.5">
+                  <div className="mt-2.5 flex gap-1.5">
                     {muhtarlik?.telefon && (
-                      <a href={`tel:${muhtarlik.telefon}`} className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-lacivert px-2 py-1 text-[11px] font-semibold text-white active:scale-95">
+                      <a href={`tel:${muhtarlik.telefon}`} className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-[#1B4332] px-2.5 py-1.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95">
                         <Phone size={11} /> Ara
                       </a>
                     )}
                     <button
                       type="button"
                       onClick={() => setSekme("harita")}
-                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-gumus px-2 py-1 text-[11px] font-semibold text-lacivert active:scale-95"
+                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
                     >
                       <MapPin size={11} /> Harita
                     </button>
@@ -467,7 +468,7 @@ export default function PortalClient({
                 if (o.kaynak === "duyuru" && o.duyuruKat) {
                   const st = KAT_STIL[o.duyuruKat];
                   return (
-                    <article key={o.key} className={`flex gap-3 rounded-2xl border border-slate-200/80 border-l-4 bg-white p-3 shadow-sm ${st.serit}`}>
+                    <article key={o.key} className={`flex gap-3 rounded-3xl border border-[#EAE5DC] border-l-4 bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] ${st.serit}`}>
                       {o.gorsel && (
                         <button
                           type="button"
@@ -477,16 +478,16 @@ export default function PortalClient({
                               url: o.gorsel!,
                               baslik: o.baslik,
                               rozet: KATEGORI_ETIKET[o.duyuruKat!],
-                              rozetStil: "border-slate-200 bg-slate-100 text-lacivert",
+                              rozetStil: "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]",
                               aciklama: o.aciklama,
                             });
                           }}
                           aria-label="Fotoğrafı büyüt"
-                          className="group relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-gumus active:scale-95"
+                          className="group relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] transition-transform duration-200 active:scale-95"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={o.gorsel} alt={o.baslik} loading="lazy" className="h-full w-full object-cover" />
-                          <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-md bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+                          <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
                             <ZoomIn size={11} />
                           </span>
                         </button>
@@ -496,15 +497,15 @@ export default function PortalClient({
                           <span className={`flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wide ${st.renk}`}>
                             <st.Ikon size={13} /> {KATEGORI_ETIKET[o.duyuruKat]}
                           </span>
-                          <span className="shrink-0 rounded-full bg-gumus px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+                          <span className="shrink-0 rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-semibold text-slate-500">
                             {zamanOnce(o.zaman, guncelMs)}
                           </span>
                         </div>
-                        <h3 className="mt-0.5 truncate text-sm font-bold text-lacivert">{o.baslik}</h3>
+                        <h3 className="mt-0.5 truncate text-sm font-bold text-[#1B4332]">{o.baslik}</h3>
                         <p className="line-clamp-2 text-xs text-slate-600">{o.aciklama}</p>
                         {o.yer && <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500"><MapPin size={11} />{o.yer}</p>}
                         {o.link && (
-                          <a href={o.link} target="_blank" rel="noopener noreferrer" className={`${PILL} mt-1.5 bg-lacivert text-white`}>
+                          <a href={o.link} target="_blank" rel="noopener noreferrer" className={`${PILL} mt-2 bg-[#1B4332] text-white`}>
                             <Camera size={12} /> Detay
                           </a>
                         )}
@@ -526,8 +527,8 @@ export default function PortalClient({
                 return (
                   <article
                     key={o.key}
-                    className={`flex gap-3 rounded-2xl border border-slate-200/80 border-l-4 p-3 shadow-sm ${
-                      cozuldu ? "border-l-green-600 bg-slate-50/90 opacity-75" : `bg-white ${bilgi.serit}`
+                    className={`flex gap-3 rounded-3xl border border-[#EAE5DC] border-l-4 p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] ${
+                      cozuldu ? "border-l-emerald-700 bg-white/75 opacity-80" : `bg-white ${bilgi.serit}`
                     }`}
                   >
                     {o.gorsel && (
@@ -539,16 +540,16 @@ export default function PortalClient({
                             url: o.gorsel!,
                             baslik: o.baslik,
                             rozet: cozuldu ? "BULUNDU / SAHİBİNE ULAŞTI" : kb ? bilgi.kisa : bilgi.etiket,
-                            rozetStil: cozuldu ? "border-green-300 bg-green-100 text-green-800" : bilgi.rozet,
+                            rozetStil: cozuldu ? "border-emerald-300 bg-emerald-50 text-emerald-800" : bilgi.rozet,
                             aciklama: o.aciklama,
                           });
                         }}
                         aria-label="Fotoğrafı büyüt"
-                        className="group relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-gumus active:scale-95"
+                        className="group relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] transition-transform duration-200 active:scale-95"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={o.gorsel} alt={o.baslik} loading="lazy" className="h-full w-full object-cover" />
-                        <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-md bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+                        <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
                           <ZoomIn size={11} />
                         </span>
                       </button>
@@ -556,37 +557,37 @@ export default function PortalClient({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         {cozuldu ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-green-800">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-800">
                             <CheckCircle2 size={11} /> BULUNDU / SAHİBİNE ULAŞTI
                           </span>
                         ) : (
-                          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${bilgi.rozet}`}>
+                          <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${bilgi.rozet}`}>
                             {kb ? <PawPrint size={11} /> : <Megaphone size={11} />} {kb ? bilgi.kisa : bilgi.etiket}
                           </span>
                         )}
-                        <span className="shrink-0 rounded-full bg-gumus px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+                        <span className="shrink-0 rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-semibold text-slate-500">
                           {zamanOnce(o.zaman, guncelMs)}
                         </span>
                       </div>
-                      <h3 className="mt-1 flex items-center gap-1 truncate text-sm font-bold text-lacivert">
-                        <MapPin size={12} className="shrink-0 text-vurgu" /> {o.baslik}
+                      <h3 className="mt-1 flex items-center gap-1 truncate text-sm font-bold text-[#1B4332]">
+                        <MapPin size={12} className="shrink-0 text-[#EA580C]" /> {o.baslik}
                       </h3>
                       {o.aciklama.trim() && o.aciklama.trim() !== o.baslik.trim() && (
                         <p className="line-clamp-2 text-xs text-slate-600">{o.aciklama}</p>
                       )}
                       {!cozuldu && konumVar && "ihbarId" in o && o.ihbarId && (
-                        <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5">
+                        <div className="mt-2.5 flex flex-wrap items-center justify-end gap-1.5">
                           <button
                             type="button"
                             onClick={() => konumuGor(o.ihbarId)}
-                            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 active:scale-95"
+                            className="inline-flex items-center gap-1 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 hover:bg-[#EFECE6] active:scale-95"
                           >
                             <MapPin size={12} /> Konumu Gör
                           </button>
                           {telVar ? (
                             <a
                               href={`tel:${telVar}`}
-                              className="inline-flex items-center gap-1 rounded-full bg-green-600 px-3 py-1.5 text-xs font-bold text-white active:scale-95"
+                              className="inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-3 py-1.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
                             >
                               <Phone size={12} /> Ara
                             </a>
@@ -602,7 +603,7 @@ export default function PortalClient({
                                     ozet: o.aciklama,
                                   })
                                 }
-                                className="inline-flex items-center gap-1 rounded-full bg-lacivert px-3 py-1.5 text-xs font-bold text-white active:scale-95"
+                                className="inline-flex items-center gap-1 rounded-full bg-[#1B4332] px-3 py-1.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
                               >
                                 <Eye size={12} /> Gördüm / Haber Ver
                               </button>
@@ -622,10 +623,10 @@ export default function PortalClient({
         {sekme === "harita" && (
           <div className="mt-4">
             <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-[13px] font-extrabold uppercase tracking-wider text-lacivert">Mahalle Haritası</h2>
+              <h2 className="text-[13px] font-extrabold uppercase tracking-wider text-[#1B4332]">Mahalle Haritası</h2>
               <span className="text-[11px] font-medium text-slate-500">{noktalar.length} nokta</span>
             </div>
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
+            <div className="rounded-3xl border border-[#EAE5DC] bg-white p-3 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
               <HaritaBolumu
                 noktalar={noktalar}
                 ihbarlar={ihbarlar}
@@ -653,11 +654,11 @@ export default function PortalClient({
         {sekme === "kayip" && (
           <div className="mt-4">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-[13px] font-extrabold uppercase tracking-wider text-lacivert">Kayıp &amp; Bulunan</h2>
+              <h2 className="text-[13px] font-extrabold uppercase tracking-wider text-[#1B4332]">Kayıp &amp; Bulunan</h2>
               <button
                 type="button"
                 onClick={() => setModalMod("kayip")}
-                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-vurgu px-3.5 py-2 text-xs font-bold text-white shadow-sm active:scale-95"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#EA580C] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-transform duration-200 active:scale-95"
               >
                 <Plus size={14} /> İlan Ekle
               </button>
@@ -673,8 +674,8 @@ export default function PortalClient({
                   key={k}
                   type="button"
                   onClick={() => setKayipFiltre(k)}
-                  className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
-                    kayipFiltre === k ? "border-lacivert bg-lacivert text-white" : "border-slate-200 bg-white text-lacivert"
+                  className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+                    kayipFiltre === k ? "border-[#1B4332] bg-[#1B4332] text-white" : "border-[#EAE5DC] bg-white text-[#1B4332]"
                   }`}
                 >
                   {ad}
@@ -684,7 +685,7 @@ export default function PortalClient({
 
             {kayipListesi.length === 0 ? (
               <div className={`${KART} text-center`}>
-                <p className="text-sm font-semibold text-lacivert">Henüz onaylı ilan yok.</p>
+                <p className="text-sm font-semibold text-[#1B4332]">Henüz onaylı ilan yok.</p>
                 <p className="mt-1 text-xs text-slate-500">Kayıp veya bulduğunuz bir hayvan/eşya varsa yukarıdaki butondan ilan ekleyebilirsiniz.</p>
               </div>
             ) : (
@@ -695,10 +696,10 @@ export default function PortalClient({
                   const esyaMi = item.tur === "kayip_esya" || item.tur === "bulunan_esya";
                   const KutuIkon = item.cozuldu ? CheckCircle2 : esyaMi ? Package : PawPrint;
                   const kutuStil = item.cozuldu
-                    ? "border-green-200 bg-green-50 text-green-700"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                     : kayipMi
                       ? "border-red-200 bg-red-50 text-acil"
-                      : "border-green-200 bg-green-50 text-green-700";
+                      : "border-emerald-200 bg-emerald-50 text-emerald-700";
 
                   const aciklamaTemiz = item.aciklama.trim();
                   const gosterAciklama = aciklamaTemiz.length > 0 && aciklamaTemiz !== item.konum.trim();
@@ -706,8 +707,8 @@ export default function PortalClient({
                   return (
                     <article
                       key={item.key}
-                      className={`flex gap-3 rounded-2xl border border-slate-200/80 border-l-4 p-3.5 shadow-sm transition ${
-                        item.cozuldu ? "border-l-green-600 bg-slate-50/90 opacity-75" : `bg-white ${bilgi.serit}`
+                      className={`flex gap-3 rounded-3xl border border-[#EAE5DC] border-l-4 p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition ${
+                        item.cozuldu ? "border-l-emerald-700 bg-white/75 opacity-80" : `bg-white ${bilgi.serit}`
                       }`}
                     >
                       {/* Sol 64x64px Kare Thumbnail veya Renkli Kategori İkon Kutusu */}
@@ -720,21 +721,21 @@ export default function PortalClient({
                               url: item.gorsel!,
                               baslik: item.konum,
                               rozet: item.cozuldu ? "BULUNDU / SAHİBİNE ULAŞTI" : bilgi.kisa,
-                              rozetStil: item.cozuldu ? "border-green-300 bg-green-100 text-green-800" : bilgi.rozet,
+                              rozetStil: item.cozuldu ? "border-emerald-300 bg-emerald-50 text-emerald-800" : bilgi.rozet,
                               aciklama: item.aciklama,
                             });
                           }}
                           aria-label="Fotoğrafı büyüt"
-                          className="group relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-gumus active:scale-95"
+                          className="group relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] transition-transform duration-200 active:scale-95"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={item.gorsel} alt={item.konum} loading="lazy" className="h-full w-full object-cover" />
-                          <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-md bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+                          <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
                             <ZoomIn size={11} />
                           </span>
                         </button>
                       ) : (
-                        <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border ${kutuStil}`}>
+                        <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border ${kutuStil}`}>
                           <KutuIkon size={24} />
                         </div>
                       )}
@@ -743,19 +744,19 @@ export default function PortalClient({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
                           {item.cozuldu ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-green-800">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-800">
                               <CheckCircle2 size={11} /> BULUNDU / SAHİBİNE ULAŞTI
                             </span>
                           ) : (
-                            <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${bilgi.rozet}`}>
+                            <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${bilgi.rozet}`}>
                               {esyaMi ? <Package size={11} /> : <PawPrint size={11} />} {bilgi.kisa}
                             </span>
                           )}
                           <span className="shrink-0 text-[11px] font-medium text-slate-400">{zamanOnce(item.zaman, guncelMs)}</span>
                         </div>
 
-                        <p className="mt-1 flex items-center gap-1 truncate text-sm font-bold text-lacivert">
-                          <MapPin size={13} className="shrink-0 text-vurgu" /> {item.konum}
+                        <p className="mt-1 flex items-center gap-1 truncate text-sm font-bold text-[#1B4332]">
+                          <MapPin size={13} className="shrink-0 text-[#EA580C]" /> {item.konum}
                         </p>
 
                         {gosterAciklama && (
@@ -767,7 +768,7 @@ export default function PortalClient({
                         {(!item.cozuldu || item.link) && (
                           <div className="mt-2.5 flex flex-wrap items-center justify-end gap-1.5">
                             {item.link && (
-                              <a href={item.link} target="_blank" rel="noopener noreferrer" className={`${PILL} bg-gumus text-lacivert`}>
+                              <a href={item.link} target="_blank" rel="noopener noreferrer" className={`${PILL} border border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]`}>
                                 <Camera size={12} /> Detay
                               </a>
                             )}
@@ -775,7 +776,7 @@ export default function PortalClient({
                               <button
                                 type="button"
                                 onClick={() => konumuGor(item.ihbarId!)}
-                                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 active:scale-95"
+                                className="inline-flex items-center gap-1 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 hover:bg-[#EFECE6] active:scale-95"
                               >
                                 <MapPin size={12} /> Konumu Gör
                               </button>
@@ -784,7 +785,7 @@ export default function PortalClient({
                               item.telefon ? (
                                 <a
                                   href={`tel:${item.telefon}`}
-                                  className="inline-flex items-center gap-1 rounded-full bg-green-600 px-3 py-1.5 text-[11px] font-bold text-white active:scale-95"
+                                  className="inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-3 py-1.5 text-[11px] font-bold text-white transition-transform duration-200 active:scale-95"
                                 >
                                   <Phone size={12} /> Ara
                                 </a>
@@ -799,7 +800,7 @@ export default function PortalClient({
                                       ozet: item.aciklama,
                                     })
                                   }
-                                  className="inline-flex items-center gap-1 rounded-full bg-lacivert px-3 py-1.5 text-[11px] font-bold text-white active:scale-95"
+                                  className="inline-flex items-center gap-1 rounded-full bg-[#1B4332] px-3 py-1.5 text-[11px] font-bold text-white transition-transform duration-200 active:scale-95"
                                 >
                                   <Eye size={12} /> Gördüm / Haber Ver
                                 </button>
@@ -819,13 +820,13 @@ export default function PortalClient({
         {/* ==================== 4. ESNAF REHBERİ SEKMESİ ==================== */}
         {sekme === "esnaf" && (
           <div className="mt-4">
-            <h2 className="mb-2.5 text-[13px] font-extrabold uppercase tracking-wider text-lacivert">Esnaf &amp; Acil Hizmet Rehberi</h2>
+            <h2 className="mb-2.5 text-[13px] font-extrabold uppercase tracking-wider text-[#1B4332]">Esnaf &amp; Acil Hizmet Rehberi</h2>
             <div className={FILTRE_SATIR}>
               <button
                 type="button"
                 onClick={() => setEsnafFiltre("tumu")}
-                className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
-                  esnafFiltre === "tumu" ? "border-vurgu bg-vurgu text-white" : "border-slate-200 bg-white text-lacivert"
+                className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+                  esnafFiltre === "tumu" ? "border-[#EA580C] bg-[#EA580C] text-white" : "border-[#EAE5DC] bg-white text-[#1B4332]"
                 }`}
               >
                 Tümü
@@ -835,8 +836,8 @@ export default function PortalClient({
                   key={k}
                   type="button"
                   onClick={() => setEsnafFiltre(k)}
-                  className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
-                    esnafFiltre === k ? "border-vurgu bg-vurgu text-white" : "border-slate-200 bg-white text-lacivert"
+                  className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+                    esnafFiltre === k ? "border-[#EA580C] bg-[#EA580C] text-white" : "border-[#EAE5DC] bg-white text-[#1B4332]"
                   }`}
                 >
                   {ad}
@@ -849,7 +850,7 @@ export default function PortalClient({
             {/* ÖNE ÇIKAN / SPONSORLU VİTRİN */}
             {sponsorluEsnaf.length > 0 && (
               <div className="mb-5">
-                <p className="mb-2 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-vurgu">
+                <p className="mb-2 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#EA580C]">
                   <Sparkles size={13} /> Öne Çıkan · Sponsorlu İşletmeler
                 </p>
                 <div className="space-y-3">
@@ -860,41 +861,41 @@ export default function PortalClient({
                       tabIndex={0}
                       onClick={() => setSeciliEsnaf(x)}
                       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSeciliEsnaf(x); } }}
-                      className="cursor-pointer overflow-hidden rounded-2xl border-2 border-orange-300/90 bg-gradient-to-br from-orange-50/70 via-white to-white shadow-sm transition active:scale-[0.99]"
+                      className="cursor-pointer overflow-hidden rounded-3xl border-2 border-orange-300/90 bg-gradient-to-br from-orange-50/70 via-white to-white shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-transform duration-200 active:scale-[0.99]"
                     >
                       {x.gorsel_url && (
-                        <div className="relative h-36 w-full bg-gumus-koyu">
+                        <div className="relative h-36 w-full bg-[#FAF8F5]">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={x.gorsel_url} alt={x.isletme_adi} loading="lazy" className="h-full w-full object-cover" />
-                          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-vurgu px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white shadow">
+                          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white shadow">
                             <Sparkles size={10} /> Sponsorlu
                           </span>
                         </div>
                       )}
-                      <div className="p-3.5">
+                      <div className="p-4">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             {!x.gorsel_url && (
-                              <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-vurgu px-2 py-0.5 text-[10px] font-extrabold uppercase text-white">
+                              <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white">
                                 <Sparkles size={10} /> Sponsorlu
                               </span>
                             )}
-                            <p className="truncate text-base font-bold text-lacivert">{x.isletme_adi}</p>
+                            <p className="truncate text-base font-bold text-[#1B4332]">{x.isletme_adi}</p>
                           </div>
-                          <span className="shrink-0 rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold uppercase text-vurgu">
+                          <span className="shrink-0 rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#EA580C]">
                             {ESNAF_ETIKET[x.kategori]}
                           </span>
                         </div>
 
                         {x.kampanya_metni && (
-                          <p className="mt-1.5 inline-flex items-center gap-1 rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-vurgu">
+                          <p className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-[11px] font-bold text-[#EA580C]">
                             <Tag size={12} className="shrink-0" /> {x.kampanya_metni}
                           </p>
                         )}
                         {x.aciklama && <p className="mt-1.5 line-clamp-2 text-xs text-slate-600">{x.aciklama}</p>}
                         {x.adres && (
                           <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-slate-500">
-                            <MapPin size={11} className="shrink-0 text-vurgu" /> {x.adres}
+                            <MapPin size={11} className="shrink-0 text-[#EA580C]" /> {x.adres}
                           </p>
                         )}
 
@@ -904,7 +905,7 @@ export default function PortalClient({
                             e.stopPropagation();
                             setSeciliEsnaf(x);
                           }}
-                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-vurgu py-2.5 text-xs font-bold text-white shadow-sm active:scale-95"
+                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#EA580C] py-2.5 text-xs font-bold text-white shadow-sm transition-transform duration-200 active:scale-95"
                         >
                           <ExternalLink size={14} /> İncele &amp; Sipariş Ver
                         </button>
@@ -929,20 +930,20 @@ export default function PortalClient({
                     tabIndex={0}
                     onClick={() => setSeciliEsnaf(x)}
                     onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSeciliEsnaf(x); } }}
-                    className={`${KART} cursor-pointer transition active:scale-[0.99]`}
+                    className={`${KART} cursor-pointer transition-transform duration-200 active:scale-[0.99]`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-bold text-lacivert">{x.isletme_adi}</p>
-                      <span className="shrink-0 rounded-full bg-gumus px-2 py-0.5 text-[10px] font-bold uppercase text-slate-500">
+                      <p className="font-bold text-[#1B4332]">{x.isletme_adi}</p>
+                      <span className="shrink-0 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-600">
                         {ESNAF_ETIKET[x.kategori]}
                       </span>
                     </div>
                     {x.aciklama && <p className="mt-1 text-xs text-slate-600">{x.aciklama}</p>}
                     {x.adres && <p className="mt-1 text-xs text-slate-500">{x.adres}</p>}
                     <div className="mt-3 flex gap-2" onClick={(e) => e.stopPropagation()}>
-                      <a href={`tel:${x.telefon}`} className={`${PILL} flex-1 bg-vurgu text-white`}><Phone size={13} /> Ara</a>
-                      {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={`${PILL} flex-1 bg-green-600 text-white`}><MessageCircle size={13} /> WhatsApp</a>}
-                      {x.adres && <a href={haritaAra(`${x.isletme_adi} ${x.adres}`)} target="_blank" rel="noopener noreferrer" className={`${PILL} flex-1 bg-gumus text-lacivert`}><MapPin size={13} /> Harita</a>}
+                      <a href={`tel:${x.telefon}`} className={`${PILL} flex-1 bg-[#EA580C] text-white`}><Phone size={13} /> Ara</a>
+                      {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={`${PILL} flex-1 bg-[#1B4332] text-white`}><MessageCircle size={13} /> WhatsApp</a>}
+                      {x.adres && <a href={haritaAra(`${x.isletme_adi} ${x.adres}`)} target="_blank" rel="noopener noreferrer" className={`${PILL} flex-1 border border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]`}><MapPin size={13} /> Harita</a>}
                     </div>
                   </div>
                 );
@@ -954,13 +955,13 @@ export default function PortalClient({
         {/* ==================== 5. DUYURULAR SEKMESİ ==================== */}
         {sekme === "duyurular" && (
           <div className="mt-4">
-            <h2 className="mb-2.5 text-[13px] font-extrabold uppercase tracking-wider text-lacivert">Mahalle Duyuruları</h2>
+            <h2 className="mb-2.5 text-[13px] font-extrabold uppercase tracking-wider text-[#1B4332]">Mahalle Duyuruları</h2>
             <div className={FILTRE_SATIR}>
               <button
                 type="button"
                 onClick={() => setDuyuruFiltre("tumu")}
-                className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
-                  duyuruFiltre === "tumu" ? "border-vurgu bg-vurgu text-white" : "border-slate-200 bg-white text-lacivert"
+                className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+                  duyuruFiltre === "tumu" ? "border-[#EA580C] bg-[#EA580C] text-white" : "border-[#EAE5DC] bg-white text-[#1B4332]"
                 }`}
               >
                 Tümü
@@ -970,8 +971,8 @@ export default function PortalClient({
                   key={k}
                   type="button"
                   onClick={() => setDuyuruFiltre(k)}
-                  className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
-                    duyuruFiltre === k ? "border-vurgu bg-vurgu text-white" : "border-slate-200 bg-white text-lacivert"
+                  className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+                    duyuruFiltre === k ? "border-[#EA580C] bg-[#EA580C] text-white" : "border-[#EAE5DC] bg-white text-[#1B4332]"
                   }`}
                 >
                   {ad}
@@ -987,7 +988,7 @@ export default function PortalClient({
                 return (
                   <article
                     key={d.id}
-                    className={`rounded-2xl border border-slate-200/80 border-l-4 bg-white p-4 shadow-sm ${st.serit} ${acilMi ? "animate-nefes" : ""}`}
+                    className={`rounded-3xl border border-[#EAE5DC] border-l-4 bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] ${st.serit} ${acilMi ? "animate-nefes" : ""}`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className={`flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wide ${st.renk}`}>
@@ -996,17 +997,17 @@ export default function PortalClient({
                       </span>
                       <span className="text-[10px] font-semibold text-slate-400">{zamanOnce(d.created_at, guncelMs)}</span>
                     </div>
-                    <h3 className="mt-1 font-bold text-lacivert">{d.baslik}</h3>
+                    <h3 className="mt-1 font-bold text-[#1B4332]">{d.baslik}</h3>
                     <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">{d.aciklama}</p>
                     {d.etkilenen_sokaklar && (
-                      <p className="mt-2 flex gap-1 text-xs text-slate-600"><MapPin size={13} className="mt-0.5 shrink-0 text-vurgu" />{d.etkilenen_sokaklar}</p>
+                      <p className="mt-2 flex gap-1 text-xs text-slate-600"><MapPin size={13} className="mt-0.5 shrink-0 text-[#EA580C]" />{d.etkilenen_sokaklar}</p>
                     )}
                     {d.gorsel_url && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={d.gorsel_url} alt={d.baslik} loading="lazy" className="mt-3 w-full rounded-xl object-cover" />
+                      <img src={d.gorsel_url} alt={d.baslik} loading="lazy" className="mt-3 w-full rounded-2xl object-cover" />
                     )}
                     {d.instagram_url && (
-                      <a href={d.instagram_url} target="_blank" rel="noopener noreferrer" className={`${PILL} mt-2.5 bg-lacivert text-white`}>
+                      <a href={d.instagram_url} target="_blank" rel="noopener noreferrer" className={`${PILL} mt-2.5 bg-[#1B4332] text-white`}>
                         <Camera size={12} /> Instagram’da Gör
                       </a>
                     )}
@@ -1016,6 +1017,7 @@ export default function PortalClient({
             </div>
           </div>
         )}
+        </div>
       </main>
 
       {/* Yüzen Aksiyon Butonu (FAB) — Harita ve Kayıp & Bulunan sekmesinde çakışmayı önlemek için gizli */}
@@ -1024,12 +1026,12 @@ export default function PortalClient({
           <button
             type="button"
             onClick={() => setModalMod("genel")}
-            className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-lacivert py-2.5 pl-3 pr-5 text-left text-white shadow-xl shadow-slate-900/30 ring-1 ring-white/10 active:scale-95"
+            className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-[#1B4332] py-2.5 pl-3 pr-5 text-left text-white shadow-[0_10px_28px_rgba(27,67,50,0.32)] ring-1 ring-white/15 transition-transform duration-200 active:scale-95"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-vurgu"><Plus size={18} /></span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EA580C]"><Plus size={18} /></span>
             <span className="leading-tight">
               <span className="block text-sm font-bold">Mahallende Ne Var?</span>
-              <span className="block text-[11px] text-white/70">(Sorun Bildir)</span>
+              <span className="block text-[11px] text-white/75">(Sorun Bildir)</span>
             </span>
           </button>
         </div>
@@ -1039,13 +1041,13 @@ export default function PortalClient({
       {modalMod && (
         <div className="fixed inset-0 z-[3000] flex items-end justify-center bg-black/50" onClick={() => setModalMod(null)}>
           <div
-            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-gumus p-4 pb-8 shadow-2xl"
+            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-[#FAF8F5] p-4 pb-8 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300" />
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-lacivert">
+                <h2 className="text-lg font-bold text-[#1B4332]">
                   {modalMod === "kayip" ? "Kayıp / Bulunan İlanı Ekle" : "Mahallende Ne Var?"}
                 </h2>
                 <p className="text-xs text-slate-500">Yönetici onayından sonra otomatik yayınlanır.</p>
@@ -1054,7 +1056,7 @@ export default function PortalClient({
                 type="button"
                 onClick={() => setModalMod(null)}
                 aria-label="Kapat"
-                className="rounded-full bg-white p-2 text-lacivert shadow-sm"
+                className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition-transform duration-200 active:scale-95"
               >
                 <X size={18} />
               </button>
@@ -1071,20 +1073,20 @@ export default function PortalClient({
       {gordumHedef && (
         <div className="fixed inset-0 z-[3200] flex items-end justify-center bg-black/50" onClick={() => setGordumHedef(null)}>
           <div
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-gumus p-4 pb-8 shadow-2xl"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-[#FAF8F5] p-4 pb-8 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300" />
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-lacivert">Görüldü / Bilgi Ver</h2>
+                <h2 className="text-lg font-bold text-[#1B4332]">Görüldü / Bilgi Ver</h2>
                 <p className="text-xs text-slate-500">Notunuz yönetici paneline iletilir.</p>
               </div>
               <button
                 type="button"
                 onClick={() => setGordumHedef(null)}
                 aria-label="Kapat"
-                className="rounded-full bg-white p-2 text-lacivert shadow-sm"
+                className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition-transform duration-200 active:scale-95"
               >
                 <X size={18} />
               </button>

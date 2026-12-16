@@ -5,13 +5,16 @@ import { Clock, ExternalLink, MessageCircle, Phone, X } from "lucide-react";
 import { kalanSureMetni, utmEkle, waLink, type MahalleHikayesi } from "@/lib/types";
 
 const HIKAYE_SURESI_MS = 5000;
+const SWIPE_ESIK_PX = 50;
 
 /**
  * Instagram Stories tarzı tam ekran geçişli hikaye oynatıcısı.
  * - Üstte segmentli ilerleme çubukları (her hikaye 5 sn)
  * - Sol %35 önceki, sağ %65 sonraki hikaye
- * - Basılı tutunca (onPointerDown / onTouchStart) duraklar, bırakınca devam eder
- * - Son hikaye bitince otomatik kapanır
+ * - Sağa kaydırma (>50px): önceki hikaye veya ilk hikayedeyse modalı kapat
+ * - Sola kaydırma (>50px): sonraki hikaye veya son hikayedeyse modalı kapat
+ * - Tarayıcı geri çıkışını engeller (overscroll-behavior-x: none + pushState/popstate)
+ * - Basılı tutunca duraklar, bırakınca devam eder
  */
 export default function HikayeViewerModal({
   hikayeler,
@@ -27,21 +30,27 @@ export default function HikayeViewerModal({
   );
   const [ilerleme, setIlerleme] = useState(0); // 0..1 arası
   const [duraklatildi, setDuraklatildi] = useState(false);
+  const [suruklemeX, setSuruklemeX] = useState(0);
 
   const gecenRef = useRef(0);
   const basimZamaniRef = useRef(0);
+  const touchStartXRef = useRef<number | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
+  const poppedRef = useRef(false);
+  const onKapatRef = useRef(onKapat);
+  onKapatRef.current = onKapat;
 
   const aktif = hikayeler[idx];
 
   const sonraki = useCallback(() => {
     if (idx + 1 >= hikayeler.length) {
-      onKapat();
+      onKapatRef.current();
     } else {
       gecenRef.current = 0;
       setIlerleme(0);
       setIdx((i) => i + 1);
     }
-  }, [idx, hikayeler.length, onKapat]);
+  }, [idx, hikayeler.length]);
 
   const onceki = useCallback(() => {
     gecenRef.current = 0;
@@ -49,15 +58,44 @@ export default function HikayeViewerModal({
     setIdx((i) => (i > 0 ? i - 1 : 0));
   }, []);
 
+  // Tarayıcı geri çıkışını ve yatay overscroll kaymasını engelle
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const eskiHtmlOverscroll = html.style.overscrollBehaviorX;
+    const eskiBodyOverscroll = body.style.overscrollBehaviorX;
+
+    html.style.overscrollBehaviorX = "none";
+    body.style.overscrollBehaviorX = "none";
+
+    poppedRef.current = false;
+    window.history.pushState({ hikayeAcik: true }, "");
+
+    const onPopState = () => {
+      poppedRef.current = true;
+      onKapatRef.current();
+    };
+    window.addEventListener("popstate", onPopState);
+
+    return () => {
+      html.style.overscrollBehaviorX = eskiHtmlOverscroll;
+      body.style.overscrollBehaviorX = eskiBodyOverscroll;
+      window.removeEventListener("popstate", onPopState);
+      if (!poppedRef.current && window.history.state?.hikayeAcik) {
+        window.history.back();
+      }
+    };
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onKapat();
+      if (e.key === "Escape") onKapatRef.current();
       else if (e.key === "ArrowRight") sonraki();
       else if (e.key === "ArrowLeft") onceki();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onKapat, sonraki, onceki]);
+  }, [sonraki, onceki]);
 
   // Hikaye değiştiğinde sayacı sıfırla
   useEffect(() => {
@@ -95,15 +133,84 @@ export default function HikayeViewerModal({
     `Merhaba, Bulgurlu Mahallesi hikayeniz ("${aktif.baslik}") üzerinden ulaşıyorum.`
   );
 
-  const dokunmaBaslat = () => {
+  // Mobil dokunma (Swipe Right / Swipe Left + Tap + Basılı Tutma)
+  const onTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    const t = e.touches[0];
+    if (!t) return;
+    touchStartXRef.current = t.clientX;
+    touchStartYRef.current = t.clientY;
+    basimZamaniRef.current = Date.now();
+    setDuraklatildi(true);
+  };
+
+  const onTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    const t = e.touches[0];
+    if (!t || touchStartXRef.current == null || touchStartYRef.current == null) return;
+    const dx = t.clientX - touchStartXRef.current;
+    const dy = t.clientY - touchStartYRef.current;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
+      setSuruklemeX(Math.max(-140, Math.min(140, dx)));
+    }
+  };
+
+  const onTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    setDuraklatildi(false);
+    const startX = touchStartXRef.current;
+    const endX = e.changedTouches[0]?.clientX ?? startX;
+    touchStartXRef.current = null;
+    touchStartYRef.current = null;
+    setSuruklemeX(0);
+
+    if (startX == null || endX == null) return;
+    const dx = endX - startX;
+
+    // Sağa kaydırma (Swipe Right > 50px)
+    if (dx > SWIPE_ESIK_PX) {
+      if (idx > 0) onceki();
+      else onKapatRef.current();
+      return;
+    }
+
+    // Sola kaydırma (Swipe Left > 50px)
+    if (-dx > SWIPE_ESIK_PX) {
+      sonraki();
+      return;
+    }
+
+    // Hızlı dokunuş (< 250ms ve belirgin kaydırma yoksa)
+    const basiliSure = Date.now() - basimZamaniRef.current;
+    if (basiliSure <= 250 && Math.abs(dx) <= 15) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const xOrani = (endX - rect.left) / Math.max(1, rect.width);
+      if (xOrani <= 0.35) onceki();
+      else sonraki();
+    }
+  };
+
+  const onTouchCancel = (e: React.TouchEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    touchStartXRef.current = null;
+    touchStartYRef.current = null;
+    setSuruklemeX(0);
+    setDuraklatildi(false);
+  };
+
+  // Masaüstü fare tıklama / basılı tutma (dokunmatik cihazlarda touch olaylarıyla çakışmaz)
+  const dokunmaBaslat = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return;
+    e.stopPropagation();
     basimZamaniRef.current = Date.now();
     setDuraklatildi(true);
   };
 
   const dokunmaBitir = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return;
+    e.stopPropagation();
     setDuraklatildi(false);
     const basiliSure = Date.now() - basimZamaniRef.current;
-    // 250ms'den uzun basılı tutulduysa sadece duraklatma amaçlıdır, geçiş yapma
     if (basiliSure > 250) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
@@ -112,19 +219,27 @@ export default function HikayeViewerModal({
     else sonraki();
   };
 
+  const olayDurdur = {
+    onPointerDown: (e: React.PointerEvent) => e.stopPropagation(),
+    onPointerUp: (e: React.PointerEvent) => e.stopPropagation(),
+    onTouchStart: (e: React.TouchEvent) => e.stopPropagation(),
+    onTouchMove: (e: React.TouchEvent) => e.stopPropagation(),
+    onTouchEnd: (e: React.TouchEvent) => e.stopPropagation(),
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex select-none flex-col bg-slate-950 text-white"
+      className="fixed inset-0 z-50 flex select-none flex-col overscroll-x-none touch-pan-y bg-slate-950 text-white"
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={onTouchCancel}
       onPointerDown={dokunmaBaslat}
       onPointerUp={dokunmaBitir}
       onPointerCancel={() => setDuraklatildi(false)}
     >
       {/* Üst Kısım: Segmentli İlerleme Çubukları + Başlık + Kapat */}
-      <div
-        className="relative z-20 mx-auto w-full max-w-lg px-3 pt-3"
-        onPointerDown={(e) => e.stopPropagation()}
-        onPointerUp={(e) => e.stopPropagation()}
-      >
+      <div className="relative z-20 mx-auto w-full max-w-lg px-3 pt-3" {...olayDurdur}>
         <div className="flex gap-1">
           {hikayeler.map((h, i) => {
             const genislik = i < idx ? 100 : i === idx ? Math.round(ilerleme * 100) : 0;
@@ -159,20 +274,29 @@ export default function HikayeViewerModal({
             type="button"
             onClick={onKapat}
             aria-label="Hikayeyi kapat"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur active:scale-95"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition-transform duration-200 active:scale-95"
           >
             <X size={20} />
           </button>
         </div>
       </div>
 
-      {/* Orta Kısım: Dikey Afiş / Fotoğraf */}
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden px-3 py-2">
+      {/* Orta Kısım: Dikey Afiş / Fotoğraf (Kaydırma & Opaklık Geçişi) */}
+      <div
+        className={`relative flex flex-1 items-center justify-center overflow-hidden px-3 py-2 ${
+          suruklemeX === 0 ? "transition-all duration-200 ease-out" : ""
+        }`}
+        style={{
+          transform: `translateX(${suruklemeX}px)`,
+          opacity: Math.max(0.45, 1 - Math.abs(suruklemeX) / 280),
+        }}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          key={aktif.id}
           src={aktif.gorsel_url}
           alt={aktif.baslik}
-          className="max-h-[76dvh] max-w-full rounded-xl object-contain"
+          className="animate-fade-slide-up max-h-[76dvh] max-w-full rounded-xl object-contain"
         />
       </div>
 
@@ -180,8 +304,7 @@ export default function HikayeViewerModal({
       {(aktif.aciklama || aktif.telefon || wa || aktif.link_url) && (
         <div
           className="relative z-20 mx-auto w-full max-w-lg border-t border-white/10 bg-slate-950/90 px-4 pb-6 pt-3 backdrop-blur"
-          onPointerDown={(e) => e.stopPropagation()}
-          onPointerUp={(e) => e.stopPropagation()}
+          {...olayDurdur}
         >
           {aktif.aciklama && (
             <p className="mb-2.5 line-clamp-3 whitespace-pre-line text-xs leading-relaxed text-slate-200">
@@ -192,7 +315,7 @@ export default function HikayeViewerModal({
             {aktif.telefon && (
               <a
                 href={`tel:${aktif.telefon}`}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-orange-700 px-3 py-2.5 text-xs font-bold text-white active:scale-95"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#EA580C] px-3 py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
               >
                 <Phone size={14} /> Hemen Ara
               </a>
@@ -202,7 +325,7 @@ export default function HikayeViewerModal({
                 href={`${wa}?text=${waMesaj}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs font-bold text-white active:scale-95"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-[#1B4332] px-3 py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
               >
                 <MessageCircle size={14} /> WhatsApp
               </a>
@@ -212,7 +335,7 @@ export default function HikayeViewerModal({
                 href={utmEkle(aktif.link_url)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-xs font-bold text-slate-900 active:scale-95"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-3 py-2.5 text-xs font-bold text-[#1B4332] transition-transform duration-200 active:scale-95"
               >
                 <ExternalLink size={14} /> Detaya Git
               </a>

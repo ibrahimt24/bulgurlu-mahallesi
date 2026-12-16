@@ -83,8 +83,8 @@ export default function HaritaBolumu({
           <button
             key={k}
             onClick={() => setFiltre(k)}
-            className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
-              filtre === k ? "border-vurgu bg-vurgu text-white" : "border-slate-200 bg-white text-lacivert"
+            className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+              filtre === k ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm" : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white"
             }`}
           >
             {ad}
@@ -117,7 +117,7 @@ export default function HaritaBolumu({
         return (
           <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setSecili(null)}>
             <div
-              className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+              className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl sm:rounded-3xl"
               onClick={(e) => e.stopPropagation()}
             >
               {secili.gorsel_url && (
@@ -143,11 +143,11 @@ export default function HaritaBolumu({
 
                 <div className="mt-5 flex gap-2">
                   {secili.telefon && (
-                    <a href={`tel:${secili.telefon}`} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-vurgu py-3 text-sm font-semibold text-white">
+                    <a href={`tel:${secili.telefon}`} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#EA580C] py-3 text-sm font-semibold text-white transition-transform duration-200 active:scale-95">
                       <Phone size={16} /> Ara
                     </a>
                   )}
-                  <a href={yolTarifi(secili.enlem, secili.boylam)} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-lacivert py-3 text-sm font-semibold text-white">
+                  <a href={yolTarifi(secili.enlem, secili.boylam)} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#1B4332] py-3 text-sm font-semibold text-white transition-transform duration-200 active:scale-95">
                     <Navigation size={16} /> Yol Tarifi Al
                   </a>
                 </div>
@@ -173,7 +173,7 @@ export default function HaritaBolumu({
         return (
           <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={ihbarKapat}>
             <div
-              className="w-full max-w-lg rounded-t-3xl bg-white p-4 pb-6 shadow-2xl sm:rounded-3xl"
+              className="w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-6 shadow-2xl sm:rounded-3xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-200 sm:hidden" />
@@ -224,7 +224,7 @@ export default function HaritaBolumu({
                 {seciliIhbar.paylasilan_iletisim && (
                   <a
                     href={`tel:${seciliIhbar.paylasilan_iletisim}`}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-green-600 py-2.5 text-xs font-bold text-white active:scale-95"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#EA580C] py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
                   >
                     <Phone size={14} /> Ara
                   </a>
@@ -237,7 +237,7 @@ export default function HaritaBolumu({
                       ihbarKapat();
                       onIlanaGit(hedef);
                     }}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-vurgu py-2.5 text-xs font-bold text-white active:scale-95"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1B4332] py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
                   >
                     <Eye size={14} /> İlana Git / Haber Ver
                   </button>
@@ -246,7 +246,7 @@ export default function HaritaBolumu({
                   href={yolTarifi(seciliIhbar.enlem!, seciliIhbar.boylam!)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-lacivert py-2.5 text-xs font-bold text-white active:scale-95"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-bold text-[#1B4332] transition-transform duration-200 active:scale-95"
                 >
                   <Navigation size={14} /> Yol Tarifi
                 </a>

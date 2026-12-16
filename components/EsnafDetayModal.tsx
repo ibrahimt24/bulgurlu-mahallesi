@@ -65,20 +65,20 @@ export default function EsnafDetayModal({
 
         <div className={`p-5 ${esnaf.gorsel_url ? "" : "pt-1"}`}>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full bg-gumus px-2.5 py-1 text-[11px] font-bold uppercase text-lacivert">
+            <span className="rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-1 text-[11px] font-bold uppercase text-[#1B4332]">
               {ESNAF_ETIKET[esnaf.kategori]}
             </span>
             {sponsorAktif && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-vurgu px-2.5 py-1 text-[11px] font-extrabold uppercase text-white">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-1 text-[11px] font-extrabold uppercase text-white">
                 <Sparkles size={11} /> Öne Çıkan · Sponsorlu
               </span>
             )}
           </div>
 
-          <h3 className="mt-2 text-xl font-bold text-lacivert">{esnaf.isletme_adi}</h3>
+          <h3 className="mt-2 text-xl font-bold text-[#1B4332]">{esnaf.isletme_adi}</h3>
 
           {esnaf.kampanya_metni && (
-            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-xs font-semibold text-vurgu">
+            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-xs font-semibold text-[#EA580C]">
               <Tag size={15} className="mt-0.5 shrink-0" />
               <span>{esnaf.kampanya_metni}</span>
             </div>
@@ -87,7 +87,7 @@ export default function EsnafDetayModal({
           <div className="mt-3 space-y-2 text-sm text-slate-700">
             {esnaf.adres && (
               <p className="flex gap-2">
-                <MapPin size={16} className="mt-0.5 shrink-0 text-vurgu" />
+                <MapPin size={16} className="mt-0.5 shrink-0 text-[#EA580C]" />
                 <span>{esnaf.adres}</span>
               </p>
             )}
@@ -104,7 +104,7 @@ export default function EsnafDetayModal({
                   tiklaSay(esnaf.id);
                   window.open(utmEkle(esnaf.siparis_url!), "_blank", "noopener,noreferrer");
                 }}
-                className="flex items-center justify-center gap-2 rounded-xl bg-vurgu py-3 text-sm font-bold text-white shadow-sm active:scale-95 sm:col-span-2"
+                className="flex items-center justify-center gap-2 rounded-full bg-[#EA580C] py-3 text-sm font-bold text-white shadow-sm transition-transform duration-200 active:scale-95 sm:col-span-2"
               >
                 <ExternalLink size={16} /> Online Sipariş Ver
               </button>
@@ -117,7 +117,7 @@ export default function EsnafDetayModal({
                   tiklaSay(esnaf.id);
                   window.open(`${wa}?text=${waMesaj}`, "_blank", "noopener,noreferrer");
                 }}
-                className="flex items-center justify-center gap-2 rounded-xl bg-green-600 py-3 text-sm font-bold text-white active:scale-95"
+                className="flex items-center justify-center gap-2 rounded-full bg-[#1B4332] py-3 text-sm font-bold text-white transition-transform duration-200 active:scale-95"
               >
                 <MessageCircle size={16} /> WhatsApp&apos;tan Sipariş
               </button>
@@ -127,7 +127,7 @@ export default function EsnafDetayModal({
               <a
                 href={`tel:${esnaf.telefon}`}
                 onClick={() => tiklaSay(esnaf.id)}
-                className="flex items-center justify-center gap-2 rounded-xl bg-lacivert py-3 text-sm font-bold text-white active:scale-95"
+                className="flex items-center justify-center gap-2 rounded-full bg-[#1B4332]/90 py-3 text-sm font-bold text-white transition-transform duration-200 active:scale-95"
               >
                 <Phone size={16} /> Hemen Ara
               </a>
@@ -138,7 +138,7 @@ export default function EsnafDetayModal({
                 href={haritaAra(`${esnaf.isletme_adi} ${esnaf.adres}`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 rounded-xl bg-gumus py-3 text-sm font-bold text-lacivert active:scale-95 sm:col-span-2"
+                className="flex items-center justify-center gap-2 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-3 text-sm font-bold text-[#1B4332] transition-transform duration-200 active:scale-95 sm:col-span-2"
               >
                 <MapPin size={16} /> Haritada Gör
               </a>
@@ -150,7 +150,7 @@ export default function EsnafDetayModal({
                     onKapat();
                     onHaritaGit();
                   }}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-gumus py-3 text-sm font-bold text-lacivert active:scale-95 sm:col-span-2"
+                  className="flex items-center justify-center gap-2 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-3 text-sm font-bold text-[#1B4332] transition-transform duration-200 active:scale-95 sm:col-span-2"
                 >
                   <MapPin size={16} /> Haritada Gör
                 </button>

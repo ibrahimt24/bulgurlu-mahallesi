@@ -130,9 +130,9 @@ export default async function Home() {
   }).format(new Date(simdiMs));
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-lg bg-gumus">
+    <div className="mx-auto min-h-screen w-full max-w-lg bg-[#FAF8F5]">
       {/* Kompakt Mobil Üst Bar */}
-      <header className="sticky top-0 z-30 flex items-center gap-3 bg-lacivert px-4 py-3 text-white shadow-md">
+      <header className="sticky top-0 z-30 flex items-center gap-3 rounded-b-3xl bg-[#1B4332] px-4 py-3 text-white shadow-[0_6px_24px_rgba(27,67,50,0.22)]">
         <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

@@ -12,9 +12,10 @@
   - **Push Bildirim:** OneSignal Web Push SDK & REST API (Ücretsiz Plan)
   - **Hosting & Cron:** Vercel (Otomatik Nöbetçi Eczane Cron Job desteği)
 - **Tasarım ve Renk Paleti:**
-  - Kurumsal, minimalist ve yüksek okunabilirlikli arayüz.
-  - **Ana Renkler:** Koyu Lacivert (`#0F172A`), Gümüş Gri (`#F1F5F9` / `#E2E8F0`), Beyaz kart yüzeyleri (`#FFFFFF`).
-  - **Vurgu & Uyarı Renkleri:** Koyu Turuncu (`#EA580C`) aksiyon/bildirim butonları; Acil Kesinti kartları için Kırmızı (`#DC2626`) ince sol şerit ve hafif nefes alma (pulse/breathing) animasyonu.
+  - Sıcak, samimi, kurumsal ve yüksek okunabilirlikli mobil öncelikli arayüz.
+  - **Ana Renkler:** Koyu Orman Yeşili (`#1B4332`) üst başlık barı ve koyu aksiyon butonları, Fildişi Krem (`#FAF8F5` / `#EAE5DC`) genel sayfa arka planı ve yumuşak kenarlıklar, Beyaz kart yüzeyleri (`#FFFFFF`).
+  - **Vurgu & Uyarı Renkleri:** Sıcak Turuncu (`#EA580C`) aksiyon/çağrı butonları ("Ara", "Mahallende Ne Var?" artı ikonu), aktif sekme göstergeleri ve hikaye çerçevesi; Acil Kesinti kartları için Kırmızı (`#DC2626`) ince sol şerit ve hafif nefes alma (pulse/breathing) animasyonu.
+  - **Yumuşak Hatlar & Hareket:** Alt köşeleri yuvarlatılmış (`rounded-b-3xl`) başlık, yumuşak kenarlı (`rounded-3xl`) ve hafif derinlik gölgeli (`shadow-[0_4px_20px_rgba(27,67,50,0.06)]`) kartlar, hap (`rounded-full`) butonlar (`active:scale-95 transition-transform duration-200`), yumuşak hatlı alt navigasyon (`rounded-t-3xl`) ve sekmeler arası `fadeSlideUp` geçiş animasyonu.
 
 ---
 
@@ -139,4 +140,28 @@ CREATE POLICY "Admin tum kovalara yukleme ve silme yapabilir" ON storage.objects
 FOR ALL USING (
   auth.role() = 'authenticated'
   AND bucket_id IN ('duyuru-gorselleri', 'ihbar-gorselleri', 'sponsor-gorselleri')
+
+
+## 3. Kesin Dokunulmazlıklar ve Korunan Sistemler (ASLA DEĞİŞTİRME)
+
+- **Mimari & Kimlik Doğrulama:** Kullanıcı ekranı (`/`) kesinlikle kayıt/giriş (login) gerektirmeden doğrudan açılmalıdır. Yönetici paneli (`/admin`) yalnızca Supabase Auth ile korunur.
+- **Veritabanı & RLS:** Mevcut 5 tablo (`duyurular`, `nobetci_eczaneler`, `ihbarlar`, `esnaf_rehberi`, `sponsor_tanitimlar`), `check_max_active_sponsors` tetikleyicisi (maksimum 5 sponsor limiti), `increment_sponsor_click` RPC fonksiyonu ve RLS politikaları değiştirilemez.
+- **Çalışan Özellikler:**
+  - Mahalle Hikayeleri (ekleme, 24 saatlik görünüm, hikaye izleyicisi)
+  - "Mahallende Ne Var?" anonim ihbar formu (`cihaz_id` spam koruması ve fotoğraf yükleme)
+  - Nöbetçi Eczane günlük otomatik veri akışı, "Ara" ve "Yol Tarifi" aksiyonları
+  - Harita görünümü ve konum pinleri
+  - Sponsor vitrini WhatsApp/Instagram yönlendirmeleri ve tıklanma sayacı
+  - OneSignal Web Push bildirim entegrasyonu ve PWA manifest/ikon (`public/app-icon.png`) yapısı
+- **Görsel Güncelleme Sınırı:** UI ve tema değişiklikleri yalnızca Tailwind CSS sınıfları, renk değişkenleri ve geçiş animasyonları üzerinde yapılır; veri çekme (fetch/Supabase sorguları) ve state mantığına dokunulmaz.
+
+
 );
+
+
+---
+
+## 3. Kesin Dokunulmazlıklar ve Korunan Sistemler
+- **Erişim Modeli:** Kullanıcı ekranı (`/`) kayıt/giriş gerektirmeden doğrudan açılır; yönetici paneli (`/admin`) yalnızca Supabase Auth (E-posta + Şifre) ile korunur.
+- **Veritabanı ve Güvenlik Bütünlüğü:** Supabase tabloları, maksimum 5 aktif sponsor tetikleyicisi (`trg_max_active_sponsors` / `check_max_active_sponsors`), `increment_sponsor_click` (ve `artir_esnaf_tiklanma`) RPC fonksiyonları, KVKK uyumlu anonim görünümler (`onayli_ihbarlar`) ve RLS politikaları değiştirilemez.
+- **Korunan Özellikler ve UI Sınırı:** Mahalle Hikayeleri ekleme/izleme akışı, "Mahallende Ne Var?" ihbar formu, Nöbetçi Eczane akışı, Harita pinleri ve odaklama, Sponsor WhatsApp/Instagram bağlantıları, OneSignal Push bildirim entegrasyonu ve `public/app-icon.png` logosu korunur; UI/tasarım güncellemelerinde veri sorgularına, form gönderimlerine ve iş/state mantığına dokunulmaz.

@@ -3,9 +3,24 @@
 @tailwind utilities;
 
 body {
-  background: #F1F5F9;
-  color: #0F172A;
+  background: #FAF8F5;
+  color: #1B4332;
   -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Geliştirme ortamındaki Next.js dev rozetinin sol altta BottomNav üstüne binmesini engelle */
@@ -15,4 +30,9 @@ nextjs-portal {
   bottom: 80px !important;
   pointer-events: none !important;
   transform: translateZ(0);
+}
+
+/* Harita altlığını yumuşat (yalnızca tile katmanı; özel pinler etkilenmez) */
+.leaflet-tile-pane {
+  filter: sepia(12%) hue-rotate(45deg) saturate(115%) contrast(96%);
 }

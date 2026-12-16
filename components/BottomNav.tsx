@@ -12,7 +12,7 @@ const SEKMELER: { id: PortalSekme; ad: string; Ikon: LucideIcon }[] = [
   { id: "duyurular", ad: "Duyurular", Ikon: Megaphone },
 ];
 
-/** 5 sekmeli kompakt mobil alt navigasyon barı. */
+/** 5 sekmeli yumuşak hatlı, akıcı animasyonlu mobil alt navigasyon barı. */
 export default function BottomNav({
   aktif,
   onDegistir,
@@ -21,7 +21,7 @@ export default function BottomNav({
   onDegistir: (s: PortalSekme) => void;
 }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg rounded-t-3xl border-t border-[#EAE5DC]/90 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-6px_24px_rgba(27,67,50,0.08)] backdrop-blur-md">
       <ul className="grid grid-cols-5">
         {SEKMELER.map(({ id, ad, Ikon }) => {
           const secili = aktif === id;
@@ -33,12 +33,27 @@ export default function BottomNav({
                   onDegistir(id);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className={`flex w-full flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition ${
-                  secili ? "text-vurgu" : "text-slate-500"
-                }`}
+                className="relative flex w-full flex-col items-center gap-0.5 rounded-2xl py-2 text-[10px] font-semibold transition-all duration-300 ease-out active:scale-95"
               >
-                <Ikon size={19} strokeWidth={secili ? 2.4 : 1.9} />
-                <span className="truncate">{ad}</span>
+                <span
+                  className={`mb-0.5 h-1 w-6 rounded-full bg-[#EA580C] transition-all duration-300 ease-out ${
+                    secili ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                  }`}
+                />
+                <span
+                  className={`transition-all duration-300 ease-out ${
+                    secili ? "-translate-y-0.5 scale-110 text-[#EA580C]" : "text-[#1B4332]/55"
+                  }`}
+                >
+                  <Ikon size={19} strokeWidth={secili ? 2.4 : 1.9} />
+                </span>
+                <span
+                  className={`truncate transition-colors duration-300 ease-out ${
+                    secili ? "font-bold text-[#EA580C]" : "text-[#1B4332]/60"
+                  }`}
+                >
+                  {ad}
+                </span>
               </button>
             </li>
           );

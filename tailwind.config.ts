@@ -5,8 +5,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        lacivert: "#0F172A",
-        gumus: { DEFAULT: "#F1F5F9", koyu: "#E2E8F0" },
+        orman: "#1B4332",
+        krem: { DEFAULT: "#FAF8F5", koyu: "#EAE5DC" },
+        lacivert: "#1B4332", // mevcut sınıfların tümünü Koyu Orman Yeşiline çeviren uyumlu takma ad
+        gumus: { DEFAULT: "#FAF8F5", koyu: "#EAE5DC" },
         vurgu: "#EA580C",
         acil: "#DC2626",
       },

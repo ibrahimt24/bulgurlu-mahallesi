@@ -151,11 +151,11 @@ export interface HaritaNoktasi {
 }
 
 export const HARITA_KATEGORI: Record<HaritaKategori, { etiket: string; renk: string; ikon: string }> = {
-  muhtarlik: { etiket: "Muhtarlık", renk: "#0F172A", ikon: "🏛️" },
-  saglik_ocagi: { etiket: "Sağlık Ocağı", renk: "#DC2626", ikon: "✚" },
-  market_pazar: { etiket: "Market & Pazar", renk: "#EA580C", ikon: "🛒" },
-  park_spor: { etiket: "Park & Spor", renk: "#16A34A", ikon: "🌳" },
-  egitim_cami: { etiket: "Eğitim & Cami", renk: "#7C3AED", ikon: "🕌" },
+  muhtarlik: { etiket: "Muhtarlık", renk: "#1B4332", ikon: "🏛️" },
+  saglik_ocagi: { etiket: "Sağlık Ocağı", renk: "#EA580C", ikon: "✚" },
+  market_pazar: { etiket: "Market & Pazar", renk: "#1B4332", ikon: "🛒" },
+  park_spor: { etiket: "Park & Spor", renk: "#2D6A4F", ikon: "🌳" },
+  egitim_cami: { etiket: "Eğitim & Cami", renk: "#1B4332", ikon: "🕌" },
 };
 
 export const BULGURLU_MERKEZ = { lat: 41.0155, lng: 29.0765, zoom: 15 };

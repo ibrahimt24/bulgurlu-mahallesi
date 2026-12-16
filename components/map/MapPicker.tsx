@@ -23,9 +23,9 @@ function Odakla({ enlem, boylam }: { enlem: number | null; boylam: number | null
 
 const isaret = L.divIcon({
   className: "",
-  iconSize: [20, 20],
-  iconAnchor: [10, 10],
-  html: '<div style="width:20px;height:20px;border-radius:50%;background:#EA580C;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5)"></div>',
+  iconSize: [22, 22],
+  iconAnchor: [11, 11],
+  html: '<div style="width:22px;height:22px;border-radius:9999px;background:#EA580C;border:3px solid #FAF8F5;box-shadow:0 3px 10px rgba(234,88,12,0.45)"></div>',
 });
 
 export default function MapPicker({
@@ -40,11 +40,20 @@ export default function MapPicker({
   yukseklik?: string;
 }) {
   return (
-    <div className={`${yukseklik} overflow-hidden rounded-xl border border-slate-200`}>
+    <div className={`${yukseklik} overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]`}>
       <MapContainer center={[BULGURLU_MERKEZ.lat, BULGURLU_MERKEZ.lng]} zoom={BULGURLU_MERKEZ.zoom} className="h-full w-full">
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          key="esri-light-gray-base"
+          attribution="&copy; Esri"
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+          maxNativeZoom={16}
+          maxZoom={18}
+        />
+        <TileLayer
+          key="esri-light-gray-ref"
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+          maxNativeZoom={16}
+          maxZoom={18}
         />
         <Tikla onSec={onSec} />
         <Odakla enlem={enlem} boylam={boylam} />

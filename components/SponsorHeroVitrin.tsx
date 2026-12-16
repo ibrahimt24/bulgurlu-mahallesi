@@ -114,8 +114,8 @@ export default function SponsorHeroVitrin({
                 slaytaGit(i);
                 devamEt();
               }}
-              className={`h-1.5 rounded-full transition-all ${
-                aktif ? "w-5 bg-lacivert" : "w-1.5 bg-slate-300 hover:bg-slate-400"
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                aktif ? "w-5 bg-[#EA580C]" : "w-1.5 bg-[#1B4332]/20 hover:bg-[#1B4332]/35"
               }`}
             />
           );

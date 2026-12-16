@@ -154,10 +154,10 @@ export default function IhbarForm({
     ? KAYIP_BULUNAN_TURLERI
     : ["genel", ...KAYIP_BULUNAN_TURLERI];
 
-  const girdi = "w-full rounded-xl border border-gumus-koyu bg-white px-3 py-2 text-sm text-lacivert outline-none focus:border-vurgu";
+  const girdi = "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2 text-sm text-[#1B4332] outline-none focus:border-[#EA580C]";
 
   return (
-    <form onSubmit={gonder} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+    <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
       <div>
         <p className="mb-1.5 text-xs font-bold text-slate-600">Bildirim / İlan Türü</p>
         <div className="flex flex-wrap gap-1.5">
@@ -175,8 +175,8 @@ export default function IhbarForm({
                 key={t}
                 type="button"
                 onClick={() => setTur(t)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
-                  secili ? aktifStil : "border-slate-200 bg-gumus text-lacivert"
+                className={`rounded-full border px-3 py-1 text-xs font-semibold transition-transform duration-200 active:scale-95 ${
+                  secili ? aktifStil : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]"
                 }`}
               >
                 {t === "genel" ? "Genel Sorun" : bilgi.etiket}
@@ -244,16 +244,16 @@ export default function IhbarForm({
           <button
             type="button"
             onClick={() => kameraRef.current?.click()}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-gumus py-2.5 text-xs font-semibold text-lacivert active:scale-95"
+            className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
           >
-            <Camera size={15} className="text-vurgu" /> Kamera ile Çek
+            <Camera size={15} className="text-[#EA580C]" /> Kamera ile Çek
           </button>
           <button
             type="button"
             onClick={() => galeriRef.current?.click()}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-gumus py-2.5 text-xs font-semibold text-lacivert active:scale-95"
+            className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
           >
-            <ImageIcon size={15} className="text-lacivert" /> Galeriden Seç
+            <ImageIcon size={15} className="text-[#1B4332]" /> Galeriden Seç
           </button>
         </div>
 
@@ -292,7 +292,7 @@ export default function IhbarForm({
             type="button"
             onClick={konumumuAl}
             disabled={konumAliniyor}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-lacivert px-2.5 py-1.5 text-[11px] font-semibold text-white active:scale-95 disabled:opacity-60"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1B4332] px-3 py-1.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95 disabled:opacity-60"
           >
             <LocateFixed size={12} /> {konumAliniyor ? "Alınıyor…" : "Konumumu Al"}
           </button>
@@ -332,7 +332,7 @@ export default function IhbarForm({
 
       <button
         disabled={durum === "gonderiliyor"}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-vurgu py-2.5 text-sm font-semibold text-white active:scale-95 disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#EA580C] py-2.5 text-sm font-semibold text-white transition-transform duration-200 active:scale-95 disabled:opacity-60"
       >
         <Send size={15} /> {durum === "gonderiliyor" ? "Gönderiliyor…" : "Onaya Gönder"}
       </button>

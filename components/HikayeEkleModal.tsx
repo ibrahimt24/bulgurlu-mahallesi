@@ -67,6 +67,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
         .from("hikaye-gorselleri")
         .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
       if (yukleHata) {
+        console.error("[HikayeEkle] Storage yükleme hatası:", yukleHata.message, yukleHata);
         setDurum("hata");
         setMesaj("Görsel yüklenemedi; hikaye-gorselleri depolama alanını kontrol edin.");
         return;
@@ -87,6 +88,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
       });
 
       if (error) {
+        console.error("[HikayeEkle] Supabase INSERT hatası:", error.message, error);
         setDurum("hata");
         setMesaj("Hikaye gönderilemedi, lütfen tekrar deneyin.");
         return;
@@ -100,14 +102,15 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
       setWhatsappNo("");
       setLinkUrl("");
       dosyaSec(null);
-    } catch {
+    } catch (err) {
+      console.error("[HikayeEkle] Beklenmeyen hata:", err instanceof Error ? err.message : err, err);
       setDurum("hata");
       setMesaj("Beklenmeyen bir hata oluştu.");
     }
   };
 
   const girdi =
-    "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-orange-700";
+    "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2 text-sm text-[#1B4332] outline-none focus:border-[#EA580C]";
 
   return (
     <div
@@ -115,26 +118,26 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
       onClick={onKapat}
     >
       <div
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-slate-100 p-4 pb-8 shadow-2xl sm:rounded-3xl"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-[#FAF8F5] p-4 pb-8 shadow-2xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300 sm:hidden" />
         <div className="mb-3 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Mahalle Hikayesi Ekle</h2>
+            <h2 className="text-lg font-bold text-[#1B4332]">Mahalle Hikayesi Ekle</h2>
             <p className="text-xs text-slate-500">Onaylandıktan sonra 24 saat boyunca yayında kalır.</p>
           </div>
           <button
             type="button"
             onClick={onKapat}
             aria-label="Kapat"
-            className="rounded-full bg-white p-2 text-slate-900 shadow-sm"
+            className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition-transform duration-200 active:scale-95"
           >
             <X size={18} />
           </button>
         </div>
 
-        <form onSubmit={gonder} className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+        <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
           <input
             className={girdi}
             placeholder="Başlık / İşletme Adı * (örn. Mâhi Atölye)"
@@ -174,28 +177,28 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
               <button
                 type="button"
                 onClick={() => kameraRef.current?.click()}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-xs font-semibold text-slate-900 active:scale-95"
+                className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
               >
-                <Camera size={15} className="text-orange-700" /> Kamera ile Çek
+                <Camera size={15} className="text-[#EA580C]" /> Kamera ile Çek
               </button>
               <button
                 type="button"
                 onClick={() => galeriRef.current?.click()}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-xs font-semibold text-slate-900 active:scale-95"
+                className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
               >
-                <ImageIcon size={15} className="text-slate-700" /> Galeriden Seç
+                <ImageIcon size={15} className="text-[#1B4332]" /> Galeriden Seç
               </button>
             </div>
 
             {onizleme && (
-              <div className="relative mt-2.5 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              <div className="relative mt-2.5 overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={onizleme} alt="Hikaye önizlemesi" className="mx-auto max-h-56 w-auto object-contain" />
                 <button
                   type="button"
                   onClick={() => dosyaSec(null)}
                   aria-label="Fotoğrafı kaldır"
-                  className="absolute right-2 top-2 rounded-full bg-slate-900/80 p-1.5 text-white shadow"
+                  className="absolute right-2 top-2 rounded-full bg-[#1B4332]/85 p-1.5 text-white shadow transition-transform duration-200 active:scale-95"
                 >
                   <X size={14} />
                 </button>
@@ -226,7 +229,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
 
           <button
             disabled={durum === "gonderiliyor"}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 active:scale-95 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:bg-[#143326] active:scale-95 disabled:opacity-60"
           >
             <Send size={15} /> {durum === "gonderiliyor" ? "Sıkıştırılıyor ve Gönderiliyor…" : "Hikayeyi Gönder"}
           </button>

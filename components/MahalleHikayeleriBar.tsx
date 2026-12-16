@@ -23,12 +23,12 @@ export default function MahalleHikayeleriBar({
         <button
           type="button"
           onClick={onEkleAc}
-          className="flex w-16 shrink-0 flex-col items-center gap-1 active:scale-95"
+          className="flex w-16 shrink-0 flex-col items-center gap-1 transition-transform duration-200 active:scale-95"
         >
-          <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-slate-400 bg-white text-slate-800 shadow-sm transition hover:border-orange-700 hover:text-orange-700">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-[#1B4332]/30 bg-white text-[#1B4332] shadow-[0_4px_16px_rgba(27,67,50,0.06)] transition-colors duration-200 hover:border-[#EA580C] hover:text-[#EA580C]">
             <Plus size={22} />
           </span>
-          <span className="line-clamp-1 w-full text-center text-[11px] font-semibold text-slate-700">
+          <span className="line-clamp-1 w-full text-center text-[11px] font-semibold text-[#1B4332]">
             Hikaye Ekle
           </span>
         </button>
@@ -39,10 +39,10 @@ export default function MahalleHikayeleriBar({
             key={h.id}
             type="button"
             onClick={() => onHikayeAc(idx)}
-            className="flex w-16 shrink-0 flex-col items-center gap-1 active:scale-95"
+            className="flex w-16 shrink-0 flex-col items-center gap-1 transition-transform duration-200 active:scale-95"
           >
-            <span className="rounded-full bg-gradient-to-tr from-slate-900 via-orange-700 to-orange-500 p-[2.5px] shadow-sm">
-              <span className="block h-[52px] w-[52px] overflow-hidden rounded-full border-2 border-white bg-slate-200">
+            <span className="rounded-full bg-gradient-to-tr from-[#1B4332] via-[#EA580C] to-amber-500 p-[2.5px] shadow-[0_4px_12px_rgba(234,88,12,0.2)]">
+              <span className="block h-[52px] w-[52px] overflow-hidden rounded-full border-2 border-white bg-[#FAF8F5]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={h.gorsel_url}
@@ -52,7 +52,7 @@ export default function MahalleHikayeleriBar({
                 />
               </span>
             </span>
-            <span className="line-clamp-1 w-full text-center text-[11px] font-medium text-slate-800">
+            <span className="line-clamp-1 w-full text-center text-[11px] font-medium text-[#1B4332]">
               {h.baslik}
             </span>
           </button>
