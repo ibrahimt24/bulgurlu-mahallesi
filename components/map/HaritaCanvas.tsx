@@ -5,41 +5,36 @@ import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { Crosshair, LocateFixed } from "lucide-react";
 import { BULGURLU_MERKEZ, HARITA_KATEGORI, type HaritaNoktasi, type IhbarTuru, type OnayliIhbar } from "@/lib/types";
+import { OPENFREEMAP_POSITRON, uberStilUygula } from "./uberStilUygula";
 
 const MERKEZ_LNGLAT: [number, number] = [BULGURLU_MERKEZ.lng, BULGURLU_MERKEZ.lat];
-const HARITA_STIL = "https://tiles.openfreemap.org/styles/liberty";
 
-const OSM_FALLBACK_STIL: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    osm: {
-      type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      tileSize: 256,
-      maxzoom: 19,
-      attribution: "&copy; OpenStreetMap",
-    },
-  },
-  layers: [{ id: "osm-raster", type: "raster", source: "osm" }],
-};
+function rozetElemaniOlustur(renk: string, golge: string, ikon: string, onTikla: () => void): HTMLDivElement {
+  // Dış kapsayıcıya ASLA transition / transform / scale / animate verme (MapLibre koordinat motoru yönetir)
+  const dis = document.createElement("div");
+  dis.style.cssText = "width:34px;height:34px;cursor:pointer;";
 
-function rozetElemaniOlustur(renk: string, golge: string, ikon: string, onTikla: () => void): HTMLButtonElement {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.style.cssText = `width:34px;height:34px;border-radius:9999px;background:${renk};border:2.5px solid #FAF8F5;box-shadow:0 4px 12px ${golge};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform 0.15s ease;`;
-  btn.innerHTML = `<span style="font-size:15px;line-height:1;color:#fff">${ikon}</span>`;
-  btn.addEventListener("click", (e) => {
+  const ic = document.createElement("button");
+  ic.type = "button";
+  ic.style.cssText = `width:100%;height:100%;border-radius:9999px;background:${renk};border:2.5px solid #FAF8F5;box-shadow:0 4px 12px ${golge};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform 0.15s ease;`;
+  ic.innerHTML = `<span style="font-size:15px;line-height:1;color:#fff">${ikon}</span>`;
+  ic.addEventListener("click", (e) => {
     e.stopPropagation();
     onTikla();
   });
-  return btn;
+
+  dis.appendChild(ic);
+  return dis;
 }
 
 function kullaniciNoktasiOlustur(): HTMLDivElement {
-  const el = document.createElement("div");
-  el.style.cssText =
-    "width:18px;height:18px;border-radius:9999px;background:#3B82F6;border:3px solid #FAF8F5;box-shadow:0 0 0 6px rgba(59,130,246,0.22);pointer-events:none;";
-  return el;
+  const dis = document.createElement("div");
+  dis.style.cssText = "width:18px;height:18px;pointer-events:none;";
+  const ic = document.createElement("div");
+  ic.style.cssText =
+    "width:100%;height:100%;border-radius:9999px;background:#3B82F6;border:3px solid #FAF8F5;box-shadow:0 0 0 6px rgba(59,130,246,0.22);";
+  dis.appendChild(ic);
+  return dis;
 }
 
 export default function HaritaCanvas({
@@ -63,7 +58,6 @@ export default function HaritaCanvas({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerlarRef = useRef<maplibregl.Marker[]>([]);
   const kullaniciMarkerRef = useRef<maplibregl.Marker | null>(null);
-  const fallbackRef = useRef(false);
 
   const onSecRef = useRef(onSec);
   onSecRef.current = onSec;
@@ -73,21 +67,23 @@ export default function HaritaCanvas({
   const [kullaniciKonum, setKullaniciKonum] = useState<[number, number] | null>(null);
   const [konumAliniyor, setKonumAliniyor] = useState(false);
   const [konumUyari, setKonumUyari] = useState<string | null>(null);
-  const [fallbackAktif, setFallbackAktif] = useState(false);
 
-  // MapLibre GL JS vektör haritasını başlat (+ güvenli fallback & ResizeObserver)
   useEffect(() => {
     const el = kapsayiciRef.current;
     if (!el || mapRef.current) return;
 
-    fallbackRef.current = false;
-
     const map = new maplibregl.Map({
       container: el,
-      style: HARITA_STIL,
+      style: OPENFREEMAP_POSITRON,
       center: MERKEZ_LNGLAT,
       zoom: BULGURLU_MERKEZ.zoom,
-      maxZoom: 19,
+      minZoom: 10,
+      maxZoom: 18,
+      dragPan: true,
+      touchZoomRotate: true,
+      touchPitch: false,
+      dragRotate: false,
+      pitchWithRotate: false,
       attributionControl: false,
     });
 
@@ -107,31 +103,7 @@ export default function HaritaCanvas({
       } catch {
         // yoksay
       }
-      if (fallbackRef.current) return;
-      const katmanlar = map.getStyle()?.layers ?? [];
-      for (const layer of katmanlar) {
-        const id = layer.id.toLowerCase();
-        // Dükkan, ATM, durak, benzinlik vb. tüm POI ikonlarını gizle; yol/sokak/mahalle isimleri kalsın
-        if (id.includes("poi")) {
-          try {
-            map.setLayoutProperty(layer.id, "visibility", "none");
-          } catch {
-            // yoksay
-          }
-        }
-      }
-    });
-
-    // Stil veya ağ/CORS hatası olursa beyaz kalmayı önlemek için sade OSM raster fallback'e geç
-    map.on("error", () => {
-      if (fallbackRef.current) return;
-      fallbackRef.current = true;
-      setFallbackAktif(true);
-      try {
-        map.setStyle(OSM_FALLBACK_STIL);
-      } catch {
-        // yoksay
-      }
+      uberStilUygula(map);
     });
 
     const gozlemci = new ResizeObserver(() => {
@@ -163,14 +135,14 @@ export default function HaritaCanvas({
         try {
           mapRef.current.remove();
         } catch {
-          // StrictMode unmount sırasında yarım kalan fetch/worker hatalarını bastır
+          // StrictMode unmount güvenliği
         }
         mapRef.current = null;
       }
     };
   }, []);
 
-  // Sabit mahalle noktaları ve Kayıp & Bulunan pinlerini güncelle
+  // Sabit mahalle noktaları ve Kayıp & Bulunan pinlerini ekle/güncelle
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -185,7 +157,7 @@ export default function HaritaCanvas({
     for (const n of noktalar) {
       const k = HARITA_KATEGORI[n.kategori];
       const el = rozetElemaniOlustur(k.renk, "rgba(27,67,50,0.32)", k.ikon, () => onSecRef.current(n));
-      const m = new maplibregl.Marker({ element: el }).setLngLat([n.boylam, n.enlem]).addTo(map);
+      const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([n.boylam, n.enlem]).addTo(map);
       markerlarRef.current.push(m);
     }
 
@@ -198,7 +170,7 @@ export default function HaritaCanvas({
       const golge = kayipMi ? "rgba(234,88,12,0.38)" : "rgba(27,67,50,0.34)";
       const ikon = esyaMi ? "📦" : "🐾";
       const el = rozetElemaniOlustur(renk, golge, ikon, () => onIhbarSecRef.current?.(i));
-      const m = new maplibregl.Marker({ element: el }).setLngLat([i.boylam, i.enlem]).addTo(map);
+      const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([i.boylam, i.enlem]).addTo(map);
       markerlarRef.current.push(m);
     }
   }, [noktalar, ihbarPinleri]);
@@ -211,6 +183,7 @@ export default function HaritaCanvas({
     if (!kullaniciMarkerRef.current) {
       kullaniciMarkerRef.current = new maplibregl.Marker({
         element: kullaniciNoktasiOlustur(),
+        anchor: "center",
       })
         .setLngLat([kullaniciKonum[1], kullaniciKonum[0]])
         .addTo(map);
@@ -269,9 +242,9 @@ export default function HaritaCanvas({
 
   return (
     <div
-      className={`relative isolate z-0 overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] shadow-[0_4px_20px_rgba(27,67,50,0.06)] ${
-        tamEkran ? "h-[calc(100dvh-235px)] min-h-[420px]" : "min-h-[420px] h-[420px]"
-      } ${fallbackAktif ? "map-fallback" : ""}`}
+      className={`relative isolate z-0 overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#EAF0EC] shadow-[0_4px_20px_rgba(27,67,50,0.06)] ${
+        tamEkran ? "h-[calc(100dvh-235px)] min-h-[420px]" : "h-[420px] min-h-[420px]"
+      }`}
     >
       <div ref={kapsayiciRef} className="h-full min-h-[420px] w-full" />
 

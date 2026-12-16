@@ -2,25 +2,11 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { BULGURLU_MERKEZ } from "@/lib/types";
+import { OPENFREEMAP_POSITRON, uberStilUygula } from "./uberStilUygula";
 
 const MERKEZ_LNGLAT: [number, number] = [BULGURLU_MERKEZ.lng, BULGURLU_MERKEZ.lat];
-const HARITA_STIL = "https://tiles.openfreemap.org/styles/liberty";
-
-const OSM_FALLBACK_STIL: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    osm: {
-      type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      tileSize: 256,
-      maxzoom: 19,
-      attribution: "&copy; OpenStreetMap",
-    },
-  },
-  layers: [{ id: "osm-raster", type: "raster", source: "osm" }],
-};
 
 export default function MapPicker({
   enlem,
@@ -36,24 +22,25 @@ export default function MapPicker({
   const kapsayiciRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
-  const fallbackRef = useRef(false);
   const onSecRef = useRef(onSec);
   onSecRef.current = onSec;
-
-  const [fallbackAktif, setFallbackAktif] = useState(false);
 
   useEffect(() => {
     const el = kapsayiciRef.current;
     if (!el || mapRef.current) return;
 
-    fallbackRef.current = false;
-
     const map = new maplibregl.Map({
       container: el,
-      style: HARITA_STIL,
+      style: OPENFREEMAP_POSITRON,
       center: MERKEZ_LNGLAT,
       zoom: BULGURLU_MERKEZ.zoom,
-      maxZoom: 19,
+      minZoom: 10,
+      maxZoom: 18,
+      dragPan: true,
+      touchZoomRotate: true,
+      touchPitch: false,
+      dragRotate: false,
+      pitchWithRotate: false,
       attributionControl: false,
     });
 
@@ -71,29 +58,10 @@ export default function MapPicker({
       } catch {
         // yoksay
       }
-      if (fallbackRef.current) return;
-      for (const layer of map.getStyle()?.layers ?? []) {
-        if (layer.id.toLowerCase().includes("poi")) {
-          try {
-            map.setLayoutProperty(layer.id, "visibility", "none");
-          } catch {
-            // yoksay
-          }
-        }
-      }
+      uberStilUygula(map);
     });
 
-    map.on("error", () => {
-      if (fallbackRef.current) return;
-      fallbackRef.current = true;
-      setFallbackAktif(true);
-      try {
-        map.setStyle(OSM_FALLBACK_STIL);
-      } catch {
-        // yoksay
-      }
-    });
-
+    // MapLibre click olayı yalnızca sürükleme olmadan parmak/fare dokunup bırakıldığında tetiklenir
     map.on("click", (e: maplibregl.MapMouseEvent) => {
       onSecRef.current(e.lngLat.lat, e.lngLat.lng);
     });
@@ -121,7 +89,7 @@ export default function MapPicker({
         try {
           mapRef.current.remove();
         } catch {
-          // StrictMode unmount hatasını bastır
+          // StrictMode unmount güvenliği
         }
         mapRef.current = null;
       }
@@ -143,10 +111,13 @@ export default function MapPicker({
     }
 
     if (!markerRef.current) {
-      const el = document.createElement("div");
-      el.style.cssText =
-        "width:22px;height:22px;border-radius:9999px;background:#EA580C;border:3px solid #FAF8F5;box-shadow:0 3px 10px rgba(234,88,12,0.45);";
-      markerRef.current = new maplibregl.Marker({ element: el }).setLngLat([boylam, enlem]).addTo(map);
+      const dis = document.createElement("div");
+      dis.style.cssText = "width:22px;height:22px;";
+      const ic = document.createElement("div");
+      ic.style.cssText =
+        "width:100%;height:100%;border-radius:9999px;background:#EA580C;border:3px solid #FAF8F5;box-shadow:0 3px 10px rgba(234,88,12,0.45);";
+      dis.appendChild(ic);
+      markerRef.current = new maplibregl.Marker({ element: dis, anchor: "center" }).setLngLat([boylam, enlem]).addTo(map);
     } else {
       markerRef.current.setLngLat([boylam, enlem]);
     }
@@ -154,7 +125,7 @@ export default function MapPicker({
   }, [enlem, boylam]);
 
   return (
-    <div className={`${yukseklik} min-h-[192px] overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] ${fallbackAktif ? "map-fallback" : ""}`}>
+    <div className={`${yukseklik} min-h-[192px] overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#EAF0EC]`}>
       <div ref={kapsayiciRef} className="h-full min-h-[192px] w-full" />
     </div>
   );

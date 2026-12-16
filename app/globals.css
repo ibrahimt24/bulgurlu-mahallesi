@@ -32,12 +32,4 @@ nextjs-portal {
   transform: translateZ(0);
 }
 
-/* Vektör harita zeminini Uber Eats tarzı yumuşak pastel gri-yeşil tonda tut (özel pinler etkilenmez) */
-.maplibregl-canvas {
-  filter: saturate(76%) contrast(95%) brightness(102%);
-}
 
-/* OpenFreeMap erişilemezse OSM raster fallback'i sade gri tonda göster */
-.map-fallback .maplibregl-canvas {
-  filter: grayscale(85%) brightness(106%) contrast(92%);
-}
