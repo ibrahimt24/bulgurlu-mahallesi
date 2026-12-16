@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 import SplashScreen from "@/components/SplashScreen";
 import PwaInstallBar from "@/components/PwaInstallBar";
 import WhatsNewModal from "@/components/WhatsNewModal";
+import SwUpdateBanner from "@/components/SwUpdateBanner";
 
 export const metadata: Metadata = {
   title: "Bulgurlu Mahallesi",
@@ -26,13 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PwaInstallBar />
         </div>
         {children}
-        <Script id="sw-register" strategy="afterInteractive">{`
-          if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-            window.addEventListener('load', function () {
-              navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(){});
-            });
-          }
-        `}</Script>
+        <SwUpdateBanner />
       </body>
     </html>
   );
