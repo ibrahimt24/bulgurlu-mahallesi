@@ -176,6 +176,13 @@ export default function PortalClient({
   const [buyukGorsel, setBuyukGorsel] = useState<BuyukGorsel | null>(null);
   const [gordumHedef, setGordumHedef] = useState<GordumHedef | null>(null);
   const [seciliEsnaf, setSeciliEsnaf] = useState<Esnaf | null>(null);
+  const [odakIlanId, setOdakIlanId] = useState<string | null>(null);
+
+  const konumuGor = (ihbarId: string) => {
+    setOdakIlanId(ihbarId);
+    setSekme("harita");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   useEffect(() => {
     if (!buyukGorsel) return;
@@ -219,6 +226,10 @@ export default function PortalClient({
       link: null as string | null,
       yer: null as string | null,
       cozuldu: Boolean(i.cozuldu),
+      ihbarId: i.id,
+      enlem: i.enlem ?? null,
+      boylam: i.boylam ?? null,
+      telefon: i.paylasilan_iletisim ?? null,
     })),
   ].sort((a, b) => +new Date(b.zaman) - +new Date(a.zaman));
 
@@ -228,6 +239,7 @@ export default function PortalClient({
       .filter((i) => kayipBulunanMi(i.tur))
       .map((i) => ({
         key: `kb-${i.id}`,
+        ihbarId: i.id as string | null,
         tur: i.tur as KayipBulunanTuru,
         konum: i.sokak_adi,
         aciklama: i.aciklama,
@@ -236,11 +248,14 @@ export default function PortalClient({
         link: null as string | null,
         telefon: i.paylasilan_iletisim ?? null,
         cozuldu: Boolean(i.cozuldu),
+        enlem: i.enlem ?? null,
+        boylam: i.boylam ?? null,
       })),
     ...duyurular
       .filter((d) => d.kategori === "kayip_ilan")
       .map((d) => ({
         key: `kd-${d.id}`,
+        ihbarId: null as string | null,
         tur: "kayip_hayvan" as KayipBulunanTuru,
         konum: d.etkilenen_sokaklar || d.baslik,
         aciklama: d.etkilenen_sokaklar ? `${d.baslik} — ${d.aciklama}` : d.aciklama,
@@ -249,6 +264,8 @@ export default function PortalClient({
         link: d.instagram_url,
         telefon: null as string | null,
         cozuldu: false,
+        enlem: null as number | null,
+        boylam: null as number | null,
       })),
   ]
     .sort((a, b) => +new Date(b.zaman) - +new Date(a.zaman))
@@ -476,6 +493,12 @@ export default function PortalClient({
                 const bilgi = IHBAR_TURU_BILGI[tur];
                 const kb = kayipBulunanMi(tur);
                 const cozuldu = "cozuldu" in o && Boolean(o.cozuldu);
+                const konumVar =
+                  "ihbarId" in o &&
+                  Boolean(o.ihbarId) &&
+                  o.enlem != null &&
+                  o.boylam != null;
+                const telVar = "telefon" in o ? o.telefon : null;
                 return (
                   <article
                     key={o.key}
@@ -527,6 +550,42 @@ export default function PortalClient({
                       {o.aciklama.trim() && o.aciklama.trim() !== o.baslik.trim() && (
                         <p className="line-clamp-2 text-xs text-slate-600">{o.aciklama}</p>
                       )}
+                      {!cozuldu && konumVar && "ihbarId" in o && o.ihbarId && (
+                        <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => konumuGor(o.ihbarId)}
+                            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 active:scale-95"
+                          >
+                            <MapPin size={12} /> Konumu Gör
+                          </button>
+                          {telVar ? (
+                            <a
+                              href={`tel:${telVar}`}
+                              className="inline-flex items-center gap-1 rounded-full bg-green-600 px-3 py-1.5 text-xs font-bold text-white active:scale-95"
+                            >
+                              <Phone size={12} /> Ara
+                            </a>
+                          ) : (
+                            kb && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setGordumHedef({
+                                    key: `kb-${o.ihbarId}`,
+                                    konum: o.baslik,
+                                    tur,
+                                    ozet: o.aciklama,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 rounded-full bg-lacivert px-3 py-1.5 text-xs font-bold text-white active:scale-95"
+                              >
+                                <Eye size={12} /> Gördüm / Haber Ver
+                              </button>
+                            )
+                          )}
+                        </div>
+                      )}
                     </div>
                   </article>
                 );
@@ -546,7 +605,10 @@ export default function PortalClient({
               <HaritaBolumu
                 noktalar={noktalar}
                 ihbarlar={ihbarlar}
+                odakIlanId={odakIlanId}
+                onOdakTemizle={() => setOdakIlanId(null)}
                 onIlanaGit={(i) => {
+                  setOdakIlanId(null);
                   setSekme("kayip");
                   if (!i.paylasilan_iletisim && kayipBulunanMi(i.tur)) {
                     setGordumHedef({
@@ -679,11 +741,20 @@ export default function PortalClient({
                         )}
 
                         {(!item.cozuldu || item.link) && (
-                          <div className="mt-2.5 flex items-center justify-end gap-2">
+                          <div className="mt-2.5 flex flex-wrap items-center justify-end gap-1.5">
                             {item.link && (
                               <a href={item.link} target="_blank" rel="noopener noreferrer" className={`${PILL} bg-gumus text-lacivert`}>
                                 <Camera size={12} /> Detay
                               </a>
+                            )}
+                            {!item.cozuldu && item.ihbarId && item.enlem != null && item.boylam != null && (
+                              <button
+                                type="button"
+                                onClick={() => konumuGor(item.ihbarId!)}
+                                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 active:scale-95"
+                              >
+                                <MapPin size={12} /> Konumu Gör
+                              </button>
                             )}
                             {!item.cozuldu && (
                               item.telefon ? (
@@ -1054,7 +1125,13 @@ export default function PortalClient({
       )}
 
       {/* 5 Sekmeli Sabit Alt Menü */}
-      <BottomNav aktif={sekme} onDegistir={setSekme} />
+      <BottomNav
+        aktif={sekme}
+        onDegistir={(s) => {
+          if (s !== "harita") setOdakIlanId(null);
+          setSekme(s);
+        }}
+      />
     </>
   );
 }

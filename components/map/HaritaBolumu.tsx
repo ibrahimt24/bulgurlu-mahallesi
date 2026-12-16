@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Clock, Eye, MapPin, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
 import {
@@ -19,16 +19,31 @@ export default function HaritaBolumu({
   noktalar,
   ihbarlar = [],
   onIlanaGit,
+  odakIlanId = null,
+  onOdakTemizle,
   tamEkran = false,
 }: {
   noktalar: HaritaNoktasi[];
   ihbarlar?: OnayliIhbar[];
   onIlanaGit?: (i: OnayliIhbar) => void;
+  odakIlanId?: string | null;
+  onOdakTemizle?: () => void;
   tamEkran?: boolean;
 }) {
   const [filtre, setFiltre] = useState<HaritaFiltre>("tumu");
   const [secili, setSecili] = useState<HaritaNoktasi | null>(null);
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
+
+  const odakIhbar = odakIlanId
+    ? ihbarlar.find((i) => i.id === odakIlanId && i.enlem != null && i.boylam != null) ?? null
+    : null;
+
+  useEffect(() => {
+    if (!odakIhbar) return;
+    setFiltre((prev) => (prev !== "tumu" && prev !== "kayip_bulunan" ? "kayip_bulunan" : prev));
+    setSecili(null);
+    setSeciliIhbar(odakIhbar);
+  }, [odakIhbar]);
 
   const kayipPinleri = ihbarlar.filter(
     (i) =>
@@ -45,8 +60,13 @@ export default function HaritaBolumu({
         ? noktalar
         : noktalar.filter((n) => n.kategori === filtre);
 
-  const gorunenIhbarlar =
+  const tabanIhbarlar =
     filtre === "tumu" || filtre === "kayip_bulunan" ? kayipPinleri : [];
+
+  const gorunenIhbarlar =
+    odakIhbar && !tabanIhbarlar.some((i) => i.id === odakIhbar.id)
+      ? [odakIhbar, ...tabanIhbarlar]
+      : tabanIhbarlar;
 
   const sekmeler: [HaritaFiltre, string][] = [
     ["tumu", "Tümü"],
@@ -83,6 +103,8 @@ export default function HaritaBolumu({
           setSecili(null);
           setSeciliIhbar(i);
         }}
+        hedefKoordinat={odakIhbar ? [odakIhbar.enlem!, odakIhbar.boylam!] : null}
+        onMerkezeDon={onOdakTemizle}
         tamEkran={tamEkran}
       />
       {noktalar.length === 0 && kayipPinleri.length === 0 && (
@@ -143,8 +165,13 @@ export default function HaritaBolumu({
         const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
         const KutuIkon = esyaMi ? Package : PawPrint;
 
+        const ihbarKapat = () => {
+          setSeciliIhbar(null);
+          onOdakTemizle?.();
+        };
+
         return (
-          <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setSeciliIhbar(null)}>
+          <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={ihbarKapat}>
             <div
               className="w-full max-w-lg rounded-t-3xl bg-white p-4 pb-6 shadow-2xl sm:rounded-3xl"
               onClick={(e) => e.stopPropagation()}
@@ -175,7 +202,7 @@ export default function HaritaBolumu({
                     </span>
                     <button
                       type="button"
-                      onClick={() => setSeciliIhbar(null)}
+                      onClick={ihbarKapat}
                       aria-label="Kapat"
                       className="rounded-full bg-gumus p-1.5 text-lacivert"
                     >
@@ -207,7 +234,7 @@ export default function HaritaBolumu({
                     type="button"
                     onClick={() => {
                       const hedef = seciliIhbar;
-                      setSeciliIhbar(null);
+                      ihbarKapat();
                       onIlanaGit(hedef);
                     }}
                     className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-vurgu py-2.5 text-xs font-bold text-white active:scale-95"

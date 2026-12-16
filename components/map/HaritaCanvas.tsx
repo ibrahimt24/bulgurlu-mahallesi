@@ -2,7 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer } from "react-leaflet";
 import { Crosshair } from "lucide-react";
 import { BULGURLU_MERKEZ, HARITA_KATEGORI, type HaritaNoktasi, type IhbarTuru, type OnayliIhbar } from "@/lib/types";
@@ -39,15 +39,25 @@ export default function HaritaCanvas({
   onSec,
   ihbarPinleri = [],
   onIhbarSec,
+  hedefKoordinat = null,
+  onMerkezeDon,
   tamEkran = false,
 }: {
   noktalar: HaritaNoktasi[];
   onSec: (n: HaritaNoktasi) => void;
   ihbarPinleri?: OnayliIhbar[];
   onIhbarSec?: (i: OnayliIhbar) => void;
+  hedefKoordinat?: [number, number] | null;
+  onMerkezeDon?: () => void;
   tamEkran?: boolean;
 }) {
   const [harita, setHarita] = useState<L.Map | null>(null);
+
+  useEffect(() => {
+    if (harita && hedefKoordinat) {
+      harita.flyTo(hedefKoordinat, 17, { duration: 0.9 });
+    }
+  }, [harita, hedefKoordinat]);
 
   return (
     <div className={`relative isolate z-0 overflow-hidden rounded-2xl border border-slate-200/80 shadow-sm ${tamEkran ? "h-[calc(100dvh-235px)] min-h-[400px]" : "h-72"}`}>
@@ -80,7 +90,10 @@ export default function HaritaCanvas({
         ))}
       </MapContainer>
       <button
-        onClick={() => harita?.setView(merkez, BULGURLU_MERKEZ.zoom)}
+        onClick={() => {
+          onMerkezeDon?.();
+          harita?.setView(merkez, BULGURLU_MERKEZ.zoom);
+        }}
         className="absolute right-3 top-3 z-[1000] flex items-center gap-1.5 rounded-full bg-lacivert px-3 py-2 text-xs font-semibold text-white shadow-lg active:scale-95"
       >
         <Crosshair size={14} /> Mahalleye Odaklan
