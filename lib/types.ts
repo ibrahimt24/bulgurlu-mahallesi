@@ -62,11 +62,11 @@ export interface OnayliIhbar {
 }
 
 export const IHBAR_TURU_BILGI: Record<IhbarTuru, { etiket: string; kisa: string; rozet: string; serit: string; kayipMi?: boolean }> = {
-  genel: { etiket: "Mahalleli Bildirimi", kisa: "Genel", rozet: "bg-slate-100 text-slate-700 border-slate-200", serit: "border-l-slate-500" },
-  kayip_hayvan: { etiket: "Kayıp Hayvan", kisa: "KAYIP HAYVAN", rozet: "bg-red-100 text-red-700 border-red-200", serit: "border-l-acil", kayipMi: true },
-  kayip_esya: { etiket: "Kayıp Eşya", kisa: "KAYIP EŞYA", rozet: "bg-red-100 text-red-700 border-red-200", serit: "border-l-acil", kayipMi: true },
-  bulunan_hayvan: { etiket: "Bulunan Hayvan", kisa: "BULUNAN HAYVAN", rozet: "bg-green-100 text-green-700 border-green-200", serit: "border-l-green-600", kayipMi: false },
-  bulunan_esya: { etiket: "Bulunan Eşya", kisa: "BULUNAN EŞYA", rozet: "bg-green-100 text-green-700 border-green-200", serit: "border-l-green-600", kayipMi: false },
+  genel: { etiket: "MAHALLE SORUNU", kisa: "MAHALLE SORUNU", rozet: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-white/10 dark:text-stone-200 dark:border-white/10", serit: "border-l-slate-500" },
+  kayip_hayvan: { etiket: "KAYIP HAYVAN", kisa: "KAYIP HAYVAN", rozet: "bg-red-100 text-red-700 border-red-200", serit: "border-l-acil", kayipMi: true },
+  kayip_esya: { etiket: "KAYIP EŞYA", kisa: "KAYIP EŞYA", rozet: "bg-red-100 text-red-700 border-red-200", serit: "border-l-acil", kayipMi: true },
+  bulunan_hayvan: { etiket: "BULUNAN HAYVAN", kisa: "BULUNAN HAYVAN", rozet: "bg-green-100 text-green-700 border-green-200", serit: "border-l-green-600", kayipMi: false },
+  bulunan_esya: { etiket: "BULUNAN EŞYA", kisa: "BULUNAN EŞYA", rozet: "bg-green-100 text-green-700 border-green-200", serit: "border-l-green-600", kayipMi: false },
 };
 
 export const KAYIP_BULUNAN_TURLERI: KayipBulunanTuru[] = [
@@ -217,4 +217,30 @@ export function kalanSureMetni(yayinBitis: string | null): string {
   if (dk < 60) return `${dk} dk kaldı`;
   const sa = Math.floor(dk / 60);
   return `${sa} sa kaldı`;
+}
+
+/* ---------- Dinamik Uygulama Güncellemeleri (What's New) ---------- */
+export interface AppUpdate {
+  id: string;
+  version: string;
+  title: string;
+  features: string[];
+  is_active: boolean;
+  created_at: string;
+}
+
+/* ---------- Mahalle Haberleri / Öne Çıkanlar ---------- */
+export type HaberKategorisi = "GÜNDEM" | "ÖNEMLİ" | "ETKİNLİK" | "BELEDİYE" | "ÜSKÜDAR BLD.";
+
+export interface NeighborhoodNews {
+  id: string;
+  title: string;
+  summary: string | null;
+  content: string | null;
+  category: HaberKategorisi;
+  image_url: string | null;
+  external_link: string | null;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
 }
