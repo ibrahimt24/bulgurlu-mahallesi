@@ -32,7 +32,7 @@ nextjs-portal {
   transform: translateZ(0);
 }
 
-/* Harita altlığını görseldeki pastel gri-yeşil tona yaklaştır (yalnızca tile katmanı; özel pinler etkilenmez) */
-.leaflet-tile-pane {
-  filter: grayscale(62%) saturate(85%) contrast(94%) brightness(105%) hue-rotate(8deg);
+/* Vektör harita zeminini Uber Eats tarzı yumuşak pastel gri-yeşil tonda tut (özel pinler etkilenmez) */
+.maplibregl-canvas {
+  filter: saturate(76%) contrast(95%) brightness(102%);
 }
