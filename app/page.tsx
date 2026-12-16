@@ -69,14 +69,14 @@ function istanbulGeceMi(tarihMs: number): boolean {
 function HavaIkon({ kod, gece }: { kod: number; gece: boolean }) {
   if (kod === 0 || kod === 1 || (gece && kod === 2)) {
     return gece ? (
-      <Moon size={13} className="text-amber-200" />
+      <Moon className="h-3 w-3 shrink-0 text-amber-200" />
     ) : (
-      <Sun size={13} className="text-amber-300" />
+      <Sun className="h-3 w-3 shrink-0 text-amber-300" />
     );
   }
-  if ((kod >= 51 && kod <= 67) || (kod >= 80 && kod <= 82) || kod >= 95) return <CloudRain size={13} className="text-sky-300" />;
-  if (kod >= 71 && kod <= 77) return <Snowflake size={13} className="text-sky-200" />;
-  return <Cloud size={13} className="text-slate-300" />;
+  if ((kod >= 51 && kod <= 67) || (kod >= 80 && kod <= 82) || kod >= 95) return <CloudRain className="h-3 w-3 shrink-0 text-sky-300" />;
+  if (kod >= 71 && kod <= 77) return <Snowflake className="h-3 w-3 shrink-0 text-sky-200" />;
+  return <Cloud className="h-3 w-3 shrink-0 text-slate-300" />;
 }
 
 export default async function Home() {
@@ -207,14 +207,14 @@ export default async function Home() {
               className="h-full w-full scale-125 object-cover"
             />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <h1 className="truncate text-[15px] font-bold leading-tight">Bulgurlu Mahallesi</h1>
             <div
               suppressHydrationWarning
-              className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#FAF8F5]/85"
+              className="mt-0.5 inline-flex h-6 w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium leading-none tracking-tight text-[#FAF8F5]/85"
             >
               {hava ? (
-                <span className="flex items-center gap-1 font-semibold">
+                <span className="flex items-center gap-1 font-semibold tabular-nums">
                   <HavaIkon kod={hava.kod} gece={geceMi} />
                   {hava.sicaklik}°C
                 </span>
@@ -222,9 +222,11 @@ export default async function Home() {
                 <span>—</span>
               )}
               <span className="text-white/40">·</span>
-              <span>{tarih}</span>
+              <span className="tabular-nums">{tarih}</span>
               <span className="text-white/40">·</span>
-              <CanliSaat baslangicSaat={saat} />
+              <span className="tabular-nums">
+                <CanliSaat baslangicSaat={saat} />
+              </span>
             </div>
           </div>
         </div>

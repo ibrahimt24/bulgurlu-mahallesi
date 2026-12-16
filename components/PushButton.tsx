@@ -16,7 +16,16 @@ export default function PushButton() {
 
   useEffect(() => {
     const appId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
-    if (!appId) { setDurum("kapali"); return; }
+    if (
+      !appId ||
+      typeof window === "undefined" ||
+      !window.isSecureContext ||
+      typeof Notification === "undefined" ||
+      !("serviceWorker" in navigator)
+    ) {
+      setDurum("kapali");
+      return;
+    }
     // React StrictMode (dev) efekti iki kez çalıştırır; OneSignal'ı bir kez başlat.
     if (window.__osInit) return;
     window.__osInit = true;
@@ -49,11 +58,27 @@ export default function PushButton() {
   }, []);
 
   const ac = () => {
-    if (durum === "acik" || durum === "engelli") return;
-    window.OneSignalDeferred?.push(async (OneSignal) => {
-      await OneSignal.Notifications.requestPermission();
-      await OneSignal.User.PushSubscription.optIn();
-    });
+    if (
+      durum === "acik" ||
+      durum === "engelli" ||
+      typeof window === "undefined" ||
+      !window.isSecureContext ||
+      typeof Notification === "undefined"
+    ) {
+      return;
+    }
+    try {
+      window.OneSignalDeferred?.push(async (OneSignal) => {
+        try {
+          await OneSignal.Notifications.requestPermission();
+          await OneSignal.User.PushSubscription.optIn();
+        } catch {
+          // Yerel ağ veya izin hatasında sessizce geç
+        }
+      });
+    } catch {
+      // Yoksay
+    }
   };
 
   const baslik =

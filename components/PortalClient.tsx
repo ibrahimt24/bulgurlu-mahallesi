@@ -23,6 +23,7 @@ import MahalleHaberleriHero from "@/components/MahalleHaberleriHero";
 import HikayeViewerModal from "@/components/HikayeViewerModal";
 import HikayeEkleModal from "@/components/HikayeEkleModal";
 import HaritaBolumu from "@/components/map/HaritaBolumu";
+import GeriBildirimKart from "@/components/GeriBildirimKart";
 import BottomNav, { type PortalSekme } from "@/components/BottomNav";
 import IhbarForm from "@/components/IhbarForm";
 import EsnafDetayModal from "@/components/EsnafDetayModal";
@@ -83,9 +84,13 @@ function kayipBulunanMi(tur?: IhbarTuru): tur is KayipBulunanTuru {
 }
 
 function getCihazId(): string {
+  if (typeof window === "undefined") return "";
   let id = localStorage.getItem("cihaz_id");
   if (!id) {
-    id = crypto.randomUUID();
+    id =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `cihaz-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     localStorage.setItem("cihaz_id", id);
   }
   return id;
@@ -1288,6 +1293,8 @@ export default function PortalClient({
                 );
               })}
             </div>
+
+            <GeriBildirimKart />
           </div>
         )}
         </div>

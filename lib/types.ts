@@ -290,3 +290,15 @@ export const IMPORTANT_PLACE_BILGI: Record<
     rozet: "bg-emerald-50 text-emerald-800 border-emerald-200",
   },
 };
+
+export type GeriBildirimTuru = "sikayet" | "oneri";
+
+export interface GeriBildirim {
+  id: string;
+  tur: GeriBildirimTuru;
+  mesaj: string;
+  gorsel_url: string | null;
+  cihaz_id: string | null;
+  okundu: boolean;
+  created_at: string;
+}

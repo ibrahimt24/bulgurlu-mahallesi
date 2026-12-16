@@ -12,7 +12,7 @@ import AdminOzet, { IhbarKarti } from "./AdminOzet";
 import {
   bugunIstanbul, ESNAF_ETIKET, IHBAR_TURU_BILGI, KATEGORI_ETIKET, MAHALLELER,
   HARITA_KATEGORI, BULGURLU_MERKEZ, IMPORTANT_PLACE_BILGI, kalanSureMetni,
-  type AppUpdate, type Duyuru, type Esnaf, type HaberKategorisi, type HaritaNoktasi, type Ihbar, type IhbarTuru, type ImportantPlace, type ImportantPlaceCategory, type MahalleHikayesi, type NeighborhoodNews, type NobetciEczane, type Sponsor,
+  type AppUpdate, type Duyuru, type Esnaf, type GeriBildirim, type HaberKategorisi, type HaritaNoktasi, type Ihbar, type IhbarTuru, type ImportantPlace, type ImportantPlaceCategory, type MahalleHikayesi, type NeighborhoodNews, type NobetciEczane, type Sponsor,
 } from "@/lib/types";
 
 const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
@@ -20,10 +20,10 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   loading: () => <div className="flex h-64 items-center justify-center rounded-xl bg-gumus-koyu text-sm text-slate-500">Harita yükleniyor…</div>,
 });
 
-type Sekme = "ozet" | "duyurular" | "haberler" | "ihbarlar" | "hikayeler" | "eczaneler" | "esnaf" | "sponsorlar" | "harita" | "onemli_noktalar" | "guncellemeler";
+type Sekme = "ozet" | "duyurular" | "haberler" | "ihbarlar" | "hikayeler" | "eczaneler" | "esnaf" | "sponsorlar" | "harita" | "onemli_noktalar" | "guncellemeler" | "geri_bildirimler";
 const SEKMELER: [Sekme, string][] = [
   ["ozet", "Özet"], ["duyurular", "Duyurular"], ["haberler", "Haberler"], ["ihbarlar", "İhbarlar"], ["hikayeler", "Hikayeler"], ["eczaneler", "Eczaneler"],
-  ["esnaf", "Esnaf"], ["sponsorlar", "Sponsorlar"], ["harita", "Harita Noktaları"], ["onemli_noktalar", "Önemli Noktalar"], ["guncellemeler", "Uygulama Güncellemeleri"],
+  ["esnaf", "Esnaf"], ["sponsorlar", "Sponsorlar"], ["harita", "Harita Noktaları"], ["onemli_noktalar", "Önemli Noktalar"], ["guncellemeler", "Uygulama Güncellemeleri"], ["geri_bildirimler", "Geri Bildirimler"],
 ];
 
 const girdi = "w-full rounded-lg border border-gumus-koyu bg-white px-3 py-2 text-sm text-lacivert outline-none focus:border-vurgu";
@@ -71,6 +71,7 @@ export default function AdminPanel({ email }: { email: string }) {
         {sekme === "harita" && <HaritaNoktalari />}
         {sekme === "onemli_noktalar" && <OnemliNoktalarBolum />}
         {sekme === "guncellemeler" && <UygulamaGuncellemeleri />}
+        {sekme === "geri_bildirimler" && <GeriBildirimlerBolum />}
       </div>
     </main>
   );
@@ -1879,5 +1880,115 @@ function OnemliNoktalarBolum() {
         })}
       </div>
     </>
+  );
+}
+
+/* ---------------- GERİ BİLDİRİMLER ---------------- */
+function GeriBildirimlerBolum() {
+  const [liste, yenile] = useListe<GeriBildirim>("geri_bildirimler", "created_at");
+
+  const okunduDegistir = async (id: string, okundu: boolean) => {
+    await createClient().from("geri_bildirimler").update({ okundu }).eq("id", id);
+    yenile();
+  };
+
+  const sil = async (id: string) => {
+    if (!confirm("Bu geri bildirim silinsin mi?")) return;
+    await createClient().from("geri_bildirimler").delete().eq("id", id);
+    yenile();
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-extrabold uppercase tracking-wider text-lacivert">
+          Kullanıcı Geri Bildirimleri ({liste.length})
+        </h2>
+      </div>
+
+      {liste.length === 0 && (
+        <p className="text-sm text-slate-500">Henüz şikayet veya öneri gönderilmedi.</p>
+      )}
+
+      {liste.map((g) => {
+        const sikayetMi = g.tur === "sikayet";
+        return (
+          <div
+            key={g.id}
+            className={`${kart} space-y-2.5 ${g.okundu ? "opacity-75" : ""}`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${
+                    sikayetMi
+                      ? "border-rose-200 bg-rose-100 text-rose-700"
+                      : "border-sky-200 bg-sky-100 text-sky-700"
+                  }`}
+                >
+                  {sikayetMi ? "Şikayet" : "Öneri"}
+                </span>
+                {g.okundu && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                    <CheckCircle2 size={11} /> Okundu
+                  </span>
+                )}
+              </div>
+              <span className="text-[11px] text-slate-400">
+                {new Date(g.created_at).toLocaleString("tr-TR", {
+                  day: "2-digit",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            </div>
+
+            <p className="min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-sm text-slate-800">
+              {g.mesaj}
+            </p>
+
+            {g.gorsel_url && (
+              <a
+                href={g.gorsel_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block overflow-hidden rounded-xl border border-slate-200"
+                title="Görseli yeni sekmede aç"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={g.gorsel_url}
+                  alt="Geri bildirim görseli"
+                  className="h-24 w-24 object-cover transition hover:opacity-90"
+                />
+              </a>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => okunduDegistir(g.id, !g.okundu)}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                  g.okundu
+                    ? "border border-slate-200 bg-white text-slate-600"
+                    : "bg-emerald-600 text-white"
+                }`}
+              >
+                <Check size={13} />
+                {g.okundu ? "Okunmadı Yap" : "Okundu İşaretle"}
+              </button>
+              <button
+                type="button"
+                onClick={() => sil(g.id)}
+                className="ml-auto inline-flex items-center gap-1 rounded-lg bg-acil/10 px-2.5 py-1.5 text-xs font-semibold text-acil"
+              >
+                <Trash2 size={13} /> Sil
+              </button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }

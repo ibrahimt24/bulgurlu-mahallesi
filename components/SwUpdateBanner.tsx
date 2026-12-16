@@ -8,38 +8,55 @@ export default function SwUpdateBanner() {
   const refreshingRef = useRef(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    if (
+      typeof window === 'undefined' ||
+      !window.isSecureContext ||
+      typeof navigator === 'undefined' ||
+      !('serviceWorker' in navigator)
+    ) {
       return;
     }
 
     let registration: ServiceWorkerRegistration | null = null;
+    let aktif = true;
 
     const onControllerChange = () => {
-      if (refreshingRef.current) return;
-      refreshingRef.current = true;
-      window.location.reload();
+      try {
+        if (refreshingRef.current) return;
+        refreshingRef.current = true;
+        window.location.reload();
+      } catch {
+        // Güvenli yenileme hatası sessizce geçilir
+      }
     };
-
-    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
 
     const trackInstalling = (worker: ServiceWorker | null) => {
       if (!worker) return;
-      worker.addEventListener('statechange', () => {
-        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-          setWaitingWorker(worker);
-        }
-      });
+      try {
+        worker.addEventListener('statechange', () => {
+          try {
+            if (aktif && worker.state === 'installed' && navigator.serviceWorker?.controller) {
+              setWaitingWorker(worker);
+            }
+          } catch {
+            // Yoksay
+          }
+        });
+      } catch {
+        // Yoksay
+      }
     };
 
     const registerSw = async () => {
       try {
+        if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
         const reg = await navigator.serviceWorker.register('/sw.js', {
           scope: '/',
           updateViaCache: 'none',
         });
         registration = reg;
 
-        if (reg.waiting && navigator.serviceWorker.controller) {
+        if (aktif && reg.waiting && navigator.serviceWorker.controller) {
           setWaitingWorker(reg.waiting);
         }
 
@@ -51,35 +68,58 @@ export default function SwUpdateBanner() {
           trackInstalling(reg.installing);
         });
       } catch {
-        // Service worker kaydı başarısız olursa sessizce geç
+        // Service worker kaydı başarısız olursa (ör. HTTP yerel IP) sessizce geç
       }
     };
-
-    if (document.readyState === 'complete') {
-      registerSw();
-    } else {
-      window.addEventListener('load', registerSw, { once: true });
-    }
 
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && registration) {
-        registration.update().catch(() => {});
+      try {
+        if (document.visibilityState === 'visible' && registration) {
+          registration.update().catch(() => {});
+        }
+      } catch {
+        // Yoksay
       }
     };
 
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    try {
+      navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+
+      if (document.readyState === 'complete') {
+        registerSw();
+      } else {
+        window.addEventListener('load', registerSw, { once: true });
+      }
+
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    } catch {
+      // Güvenli olmayan bağlamda sessizce atla
+    }
 
     return () => {
-      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
-      window.removeEventListener('load', registerSw);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      aktif = false;
+      try {
+        navigator.serviceWorker?.removeEventListener('controllerchange', onControllerChange);
+        window.removeEventListener('load', registerSw);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      } catch {
+        // Yoksay
+      }
     };
   }, []);
 
   if (!waitingWorker) return null;
 
   const handleRefresh = () => {
-    waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    try {
+      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    } catch {
+      try {
+        window.location.reload();
+      } catch {
+        // Yoksay
+      }
+    }
   };
 
   return (
