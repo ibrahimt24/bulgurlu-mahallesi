@@ -6,6 +6,8 @@ import dynamic from "next/dynamic";
 import { LogOut, Trash2, Check, X, Bell, Clock, Plus, Sparkles, Edit3, CheckCircle2, Newspaper, MapPin, Download } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
+import { telefonMaskele } from "@/lib/formYardimci";
+import KarakterSayaci from "@/components/KarakterSayaci";
 import AdminOzet, { IhbarKarti } from "./AdminOzet";
 import {
   bugunIstanbul, ESNAF_ETIKET, KATEGORI_ETIKET, MAHALLELER,
@@ -128,8 +130,14 @@ function Duyurular() {
     <>
       <form onSubmit={ekle} className={`${kart} space-y-2`}>
         <h2 className="font-bold text-lacivert">Yeni Duyuru</h2>
-        <input className={girdi} placeholder="Başlık *" required value={f.baslik} onChange={(e) => setF({ ...f, baslik: e.target.value })} />
-        <textarea className={girdi} placeholder="Açıklama *" required rows={3} value={f.aciklama} onChange={(e) => setF({ ...f, aciklama: e.target.value })} />
+        <div>
+          <input className={girdi} placeholder="Başlık *" maxLength={70} required value={f.baslik} onChange={(e) => setF({ ...f, baslik: e.target.value })} />
+          <KarakterSayaci uzunluk={f.baslik.length} sinir={70} />
+        </div>
+        <div>
+          <textarea className={girdi} placeholder="Açıklama *" maxLength={400} required rows={3} value={f.aciklama} onChange={(e) => setF({ ...f, aciklama: e.target.value })} />
+          <KarakterSayaci uzunluk={f.aciklama.length} sinir={400} />
+        </div>
         <select className={girdi} value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value })}>
           {Object.entries(KATEGORI_ETIKET).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
@@ -147,7 +155,7 @@ function Duyurular() {
       {liste.map((d) => (
         <div key={d.id} className={`${kart} border-l-4 ${d.kategori === "acil_kesinti" ? "border-acil" : "border-gumus-koyu"}`}>
           <p className="text-xs text-slate-500">{KATEGORI_ETIKET[d.kategori]} · {new Date(d.created_at).toLocaleString("tr-TR")}</p>
-          <p className="font-semibold text-lacivert">{d.baslik}</p>
+          <p className="min-w-0 w-full break-words [overflow-wrap:anywhere] font-semibold text-lacivert">{d.baslik}</p>
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
             <button onClick={() => degistir(d.id, !d.aktif_mi)} className="rounded bg-gumus px-2 py-1">{d.aktif_mi ? "Gizle" : "Yayınla"}</button>
             <button onClick={() => pushGonder(d.id)} className="flex items-center gap-1 rounded bg-vurgu px-2 py-1 text-white"><Bell size={12} /> {d.push_gonderildi ? "Tekrar bildir" : "Bildir"}</button>
@@ -214,7 +222,16 @@ function Eczaneler() {
         <input className={girdi} placeholder="Eczane adı *" required value={f.eczane_adi} onChange={(e) => setF({ ...f, eczane_adi: e.target.value })} />
         <select className={girdi} value={f.mahalle} onChange={(e) => setF({ ...f, mahalle: e.target.value })}>{MAHALLELER.map((m) => <option key={m}>{m}</option>)}</select>
         <input className={girdi} placeholder="Adres *" required value={f.adres} onChange={(e) => setF({ ...f, adres: e.target.value })} />
-        <input className={girdi} placeholder="Telefon *" required value={f.telefon} onChange={(e) => setF({ ...f, telefon: e.target.value })} />
+        <input
+          type="tel"
+          inputMode="numeric"
+          maxLength={14}
+          className={girdi}
+          placeholder="Telefon (05XX XXX XX XX) *"
+          required
+          value={f.telefon}
+          onChange={(e) => setF({ ...f, telefon: telefonMaskele(e.target.value) })}
+        />
         <input className={girdi} placeholder="Harita URL" value={f.harita_url} onChange={(e) => setF({ ...f, harita_url: e.target.value })} />
         <input type="date" className={girdi} value={f.nobet_tarihi} onChange={(e) => setF({ ...f, nobet_tarihi: e.target.value })} />
         <div className="flex gap-2"><button className={btn}>Ekle</button><button type="button" onClick={otomatik} className="rounded-lg bg-lacivert px-4 py-2 text-sm font-semibold text-white">Otomatik Çek</button></div>
@@ -222,7 +239,13 @@ function Eczaneler() {
       </form>
       {liste.map((z) => (
         <div key={z.id} className={`${kart} flex items-center justify-between`}>
-          <div><p className="font-semibold text-lacivert">{z.eczane_adi}</p><p className="text-xs text-slate-500">{z.mahalle} · {z.nobet_tarihi} · {z.telefon}</p></div>
+          <div className="min-w-0 flex-1">
+            <p className="min-w-0 w-full break-words [overflow-wrap:anywhere] font-semibold text-lacivert">{z.eczane_adi}</p>
+            <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-slate-500">
+              <span>{z.mahalle} · {z.nobet_tarihi}</span>
+              {z.telefon && <span className="shrink-0 whitespace-nowrap font-medium text-slate-700">{z.telefon}</span>}
+            </p>
+          </div>
           <button onClick={() => sil(z.id)} className="text-acil"><Trash2 size={16} /></button>
         </div>
       ))}
@@ -315,7 +338,16 @@ function EsnafBolum() {
         </div>
         <input className={girdi} placeholder="İşletme adı *" required value={f.isletme_adi} onChange={(e) => setF({ ...f, isletme_adi: e.target.value })} />
         <select className={girdi} value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value })}>{Object.entries(ESNAF_ETIKET).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        <input className={girdi} placeholder="Telefon *" required value={f.telefon} onChange={(e) => setF({ ...f, telefon: e.target.value })} />
+        <input
+          type="tel"
+          inputMode="numeric"
+          maxLength={14}
+          className={girdi}
+          placeholder="Telefon (05XX XXX XX XX) *"
+          required
+          value={f.telefon}
+          onChange={(e) => setF({ ...f, telefon: telefonMaskele(e.target.value) })}
+        />
         <input className={girdi} placeholder="WhatsApp (905XXXXXXXXX)" value={f.whatsapp_no} onChange={(e) => setF({ ...f, whatsapp_no: e.target.value })} />
         <input className={girdi} placeholder="Adres" value={f.adres} onChange={(e) => setF({ ...f, adres: e.target.value })} />
         <input className={girdi} placeholder="Açıklama" value={f.aciklama} onChange={(e) => setF({ ...f, aciklama: e.target.value })} />
@@ -353,7 +385,11 @@ function EsnafBolum() {
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-500">{ESNAF_ETIKET[x.kategori]} · {x.telefon} · #{x.sira_no}</p>
+              <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-slate-500">
+                <span>{ESNAF_ETIKET[x.kategori]}</span>
+                {x.telefon && <span className="shrink-0 whitespace-nowrap font-medium text-slate-700">· {x.telefon}</span>}
+                <span>· #{x.sira_no}</span>
+              </p>
             </div>
             <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-lacivert">
               Yönlendirme: {x.tiklanma_sayaci ?? 0} tıklanma
@@ -467,11 +503,11 @@ function HaritaNoktalari() {
           <input className={girdi} placeholder="Enlem *" inputMode="decimal" value={f.enlem} onChange={(e) => setF({ ...f, enlem: e.target.value })} />
           <input className={girdi} placeholder="Boylam *" inputMode="decimal" value={f.boylam} onChange={(e) => setF({ ...f, boylam: e.target.value })} />
         </div>
-        <input className={girdi} placeholder="Mekan adı *" required value={f.ad} onChange={(e) => setF({ ...f, ad: e.target.value })} />
+        <input className={girdi} placeholder="Mekan adı *" required maxLength={70} value={f.ad} onChange={(e) => setF({ ...f, ad: e.target.value })} />
         <select className={girdi} value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value })}>
           {Object.entries(HARITA_KATEGORI).map(([k, v]) => <option key={k} value={k}>{v.etiket}</option>)}
         </select>
-        <input className={girdi} placeholder="Telefon" value={f.telefon} onChange={(e) => setF({ ...f, telefon: e.target.value })} />
+        <input className={girdi} type="tel" inputMode="numeric" maxLength={14} placeholder="Telefon (05XX XXX XX XX)" value={f.telefon} onChange={(e) => setF({ ...f, telefon: telefonMaskele(e.target.value) })} />
         <input className={girdi} placeholder="Çalışma saatleri (Hafta içi 08:00-17:00)" value={f.calisma_saatleri} onChange={(e) => setF({ ...f, calisma_saatleri: e.target.value })} />
         <input className={girdi} placeholder="Açık adres" value={f.adres} onChange={(e) => setF({ ...f, adres: e.target.value })} />
         <textarea className={girdi} placeholder="Açıklama" rows={2} value={f.aciklama} onChange={(e) => setF({ ...f, aciklama: e.target.value })} />
@@ -568,32 +604,46 @@ function HikayelerBolum() {
     <>
       <form onSubmit={ekle} className={`${kart} space-y-2.5`}>
         <h2 className="font-bold text-lacivert">Yeni Mahalle Hikayesi Ekle</h2>
-        <input
-          className={girdi}
-          placeholder="Başlık / İşletme adı *"
-          required
-          value={f.baslik}
-          onChange={(e) => setF({ ...f, baslik: e.target.value })}
-        />
-        <textarea
-          className={girdi}
-          placeholder="Kısa açıklama (opsiyonel)"
-          rows={2}
-          value={f.aciklama}
-          onChange={(e) => setF({ ...f, aciklama: e.target.value })}
-        />
+        <div>
+          <input
+            className={girdi}
+            placeholder="Başlık / İşletme adı *"
+            required
+            maxLength={70}
+            value={f.baslik}
+            onChange={(e) => setF({ ...f, baslik: e.target.value })}
+          />
+          <KarakterSayaci uzunluk={f.baslik.length} sinir={70} />
+        </div>
+        <div>
+          <textarea
+            className={girdi}
+            placeholder="Kısa açıklama (opsiyonel)"
+            rows={2}
+            maxLength={400}
+            value={f.aciklama}
+            onChange={(e) => setF({ ...f, aciklama: e.target.value })}
+          />
+          <KarakterSayaci uzunluk={f.aciklama.length} sinir={400} />
+        </div>
         <div className="grid grid-cols-2 gap-2">
           <input
             className={girdi}
-            placeholder="Telefon"
+            type="tel"
+            inputMode="numeric"
+            maxLength={14}
+            placeholder="Telefon (05XX XXX XX XX)"
             value={f.telefon}
-            onChange={(e) => setF({ ...f, telefon: e.target.value })}
+            onChange={(e) => setF({ ...f, telefon: telefonMaskele(e.target.value) })}
           />
           <input
             className={girdi}
-            placeholder="WhatsApp (905...)"
+            type="tel"
+            inputMode="numeric"
+            maxLength={14}
+            placeholder="WhatsApp (05XX XXX XX XX)"
             value={f.whatsapp_no}
-            onChange={(e) => setF({ ...f, whatsapp_no: e.target.value })}
+            onChange={(e) => setF({ ...f, whatsapp_no: telefonMaskele(e.target.value) })}
           />
         </div>
         <input
@@ -634,10 +684,13 @@ function HikayelerBolum() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={h.gorsel_url} alt={h.baslik} className="h-20 w-14 shrink-0 rounded-lg border border-slate-200 object-cover" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-lacivert">{h.baslik}</p>
-                {h.aciklama && <p className="line-clamp-2 text-xs text-slate-600">{h.aciklama}</p>}
-                <p className="mt-0.5 truncate text-[11px] text-slate-400">
-                  {[h.telefon, h.whatsapp_no, h.link_url].filter(Boolean).join(" · ") || "Ek iletişim yok"}
+                <p className="min-w-0 w-full break-words [overflow-wrap:anywhere] text-sm font-bold text-lacivert">{h.baslik}</p>
+                {h.aciklama && <p className="min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs text-slate-600">{h.aciklama}</p>}
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-400">
+                  {h.telefon && <span className="shrink-0 whitespace-nowrap">{h.telefon}</span>}
+                  {h.whatsapp_no && <span className="shrink-0 whitespace-nowrap">{h.whatsapp_no}</span>}
+                  {h.link_url && <span className="min-w-0 break-words [overflow-wrap:anywhere]">{h.link_url}</span>}
+                  {!h.telefon && !h.whatsapp_no && !h.link_url && <span>Ek iletişim yok</span>}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
@@ -817,13 +870,17 @@ function HaberlerBolum() {
           )}
         </div>
 
-        <input
-          className={girdi}
-          placeholder="Haber başlığı *"
-          required
-          value={f.title}
-          onChange={(e) => setF({ ...f, title: e.target.value })}
-        />
+        <div>
+          <input
+            className={girdi}
+            placeholder="Haber başlığı *"
+            required
+            maxLength={70}
+            value={f.title}
+            onChange={(e) => setF({ ...f, title: e.target.value })}
+          />
+          <KarakterSayaci uzunluk={f.title.length} sinir={70} />
+        </div>
 
         <div className="grid grid-cols-2 gap-2">
           <select
@@ -862,21 +919,29 @@ function HaberlerBolum() {
           />
         </div>
 
-        <textarea
-          className={girdi}
-          rows={2}
-          placeholder="Kısa özet (Hero kartında görünecek 1-2 cümle)"
-          value={f.summary}
-          onChange={(e) => setF({ ...f, summary: e.target.value })}
-        />
+        <div>
+          <textarea
+            className={girdi}
+            rows={2}
+            maxLength={400}
+            placeholder="Kısa özet (Hero kartında görünecek 1-2 cümle)"
+            value={f.summary}
+            onChange={(e) => setF({ ...f, summary: e.target.value })}
+          />
+          <KarakterSayaci uzunluk={f.summary.length} sinir={400} />
+        </div>
 
-        <textarea
-          className={girdi}
-          rows={4}
-          placeholder="Haber detayı / tam metin (tıklandığında modalda açılır)"
-          value={f.content}
-          onChange={(e) => setF({ ...f, content: e.target.value })}
-        />
+        <div>
+          <textarea
+            className={girdi}
+            rows={4}
+            maxLength={400}
+            placeholder="Haber detayı / tam metin (tıklandığında modalda açılır)"
+            value={f.content}
+            onChange={(e) => setF({ ...f, content: e.target.value })}
+          />
+          <KarakterSayaci uzunluk={f.content.length} sinir={400} />
+        </div>
 
         <input
           className={girdi}
@@ -916,7 +981,7 @@ function HaberlerBolum() {
                   {h.is_active ? "Aktif" : "Pasif"}
                 </span>
               </div>
-              <p className="mt-1 line-clamp-1 text-sm font-bold text-lacivert">{h.title}</p>
+              <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-sm font-bold text-lacivert">{h.title}</p>
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                 <button
                   type="button"
@@ -1360,13 +1425,17 @@ function OnemliNoktalarBolum() {
           )}
         </div>
 
-        <input
-          className={girdi}
-          placeholder="Yer adı * (örn. Bulgurlu Aile Sağlığı Merkezi)"
-          required
-          value={f.name}
-          onChange={(e) => setF({ ...f, name: e.target.value })}
-        />
+        <div>
+          <input
+            className={girdi}
+            placeholder="Yer adı * (örn. Bulgurlu Aile Sağlığı Merkezi)"
+            required
+            maxLength={70}
+            value={f.name}
+            onChange={(e) => setF({ ...f, name: e.target.value })}
+          />
+          <KarakterSayaci uzunluk={f.name.length} sinir={70} />
+        </div>
         <select
           className={girdi}
           value={f.category}
@@ -1385,9 +1454,12 @@ function OnemliNoktalarBolum() {
         />
         <input
           className={girdi}
-          placeholder="Telefon (opsiyonel)"
+          type="tel"
+          inputMode="numeric"
+          maxLength={14}
+          placeholder="Telefon (05XX XXX XX XX)"
           value={f.phone}
-          onChange={(e) => setF({ ...f, phone: e.target.value })}
+          onChange={(e) => setF({ ...f, phone: telefonMaskele(e.target.value) })}
         />
 
         <MapPicker
@@ -1439,8 +1511,9 @@ function OnemliNoktalarBolum() {
                     </span>
                   )}
                 </div>
-                <p className="mt-1 truncate text-sm font-bold text-lacivert">{p.name}</p>
-                {p.address && <p className="truncate text-xs text-slate-500">{p.address}</p>}
+                <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-sm font-bold text-lacivert">{p.name}</p>
+                {p.address && <p className="min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-500">{p.address}</p>}
+                {p.phone && <p className="mt-0.5 shrink-0 whitespace-nowrap text-xs font-medium text-slate-600">{p.phone}</p>}
               </div>
               <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 text-xs">
                 {p.category === "ECZANE" && (

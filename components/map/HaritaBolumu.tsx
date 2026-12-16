@@ -280,7 +280,7 @@ export default function HaritaBolumu({
                       {bilgi.etiket}
                     </span>
                   )}
-                  <h3 className="mt-1.5 text-base font-extrabold text-[#1B4332] dark:text-[#FAF8F5]">
+                  <h3 className="mt-1.5 min-w-0 w-full break-words [overflow-wrap:anywhere] text-base font-extrabold text-[#1B4332] dark:text-[#FAF8F5]">
                     {seciliOnemli.name}
                   </h3>
                 </div>
@@ -376,11 +376,11 @@ export default function HaritaBolumu({
                       <X size={16} />
                     </button>
                   </div>
-                  <h3 className="mt-1 flex items-center gap-1 truncate text-sm font-bold text-lacivert">
-                    <MapPin size={13} className="shrink-0 text-vurgu" /> {seciliIhbar.sokak_adi}
+                  <h3 className="mt-1 flex min-w-0 w-full items-center gap-1 break-words [overflow-wrap:anywhere] text-sm font-bold text-lacivert">
+                    <MapPin size={13} className="shrink-0 text-vurgu" /> <span className="min-w-0 break-words">{seciliIhbar.sokak_adi}</span>
                   </h3>
                   {seciliIhbar.aciklama && (
-                    <p className="mt-1 line-clamp-3 whitespace-pre-line text-xs leading-relaxed text-slate-600">
+                    <p className="mt-1 min-w-0 w-full line-clamp-4 whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600">
                       {seciliIhbar.aciklama}
                     </p>
                   )}

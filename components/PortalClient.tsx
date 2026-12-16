@@ -8,6 +8,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { telefonMaskele } from "@/lib/formYardimci";
+import KarakterSayaci from "@/components/KarakterSayaci";
 import {
   bugunIstanbul, ESNAF_ETIKET, IHBAR_TURU_BILGI, KATEGORI_ETIKET, KAYIP_BULUNAN_TURLERI,
   esnafSponsorAktifMi, haritaAra, waLink, yolTarifi,
@@ -38,6 +40,34 @@ const KAT_STIL: Record<DuyuruKategori, { Ikon: LucideIcon; renk: string; serit: 
 
 function Baslik({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-2.5 mt-5 text-[12px] font-extrabold uppercase tracking-wider text-lacivert">{children}</h2>;
+}
+
+function UzunMetin({ metin, sinif = "" }: { metin: string; sinif?: string }) {
+  const [acik, setAcik] = useState(false);
+  const uzunMu = metin.length > 160 || metin.split("\n").length > 4;
+  return (
+    <div className="min-w-0 w-full">
+      <p
+        className={`min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600 dark:text-stone-300 ${
+          !acik ? "line-clamp-4" : ""
+        } ${sinif}`}
+      >
+        {metin}
+      </p>
+      {uzunMu && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setAcik((v) => !v);
+          }}
+          className="mt-1 text-[11px] font-bold text-[#EA580C]"
+        >
+          {acik ? "Daralt" : "Devamını Oku"}
+        </button>
+      )}
+    </div>
+  );
 }
 
 function zamanOnce(iso: string, simdiMs: number): string {
@@ -120,19 +150,26 @@ function GordumForm({ hedef }: { hedef: GordumHedef }) {
           <p className="mt-0.5 line-clamp-2">{hedef.ozet}</p>
         )}
       </div>
-      <textarea
-        className={girdi}
-        rows={3}
-        required
-        placeholder="Nerede, ne zaman gördünüz? Kısa bilgi yazın… *"
-        value={mesaj}
-        onChange={(e) => setMesaj(e.target.value)}
-      />
+      <div>
+        <textarea
+          className={girdi}
+          rows={3}
+          maxLength={400}
+          required
+          placeholder="Nerede, ne zaman gördünüz? Kısa bilgi yazın… *"
+          value={mesaj}
+          onChange={(e) => setMesaj(e.target.value)}
+        />
+        <KarakterSayaci uzunluk={mesaj.length} sinir={400} />
+      </div>
       <input
+        type="tel"
+        inputMode="numeric"
+        maxLength={14}
         className={girdi}
-        placeholder="Size ulaşabileceğimiz iletişim (opsiyonel, yalnızca yönetici görür)"
+        placeholder="Telefon (05XX XXX XX XX)"
         value={iletisim}
-        onChange={(e) => setIletisim(e.target.value)}
+        onChange={(e) => setIletisim(telefonMaskele(e.target.value))}
       />
       <button
         disabled={durum === "gonderiliyor"}
@@ -657,8 +694,8 @@ export default function PortalClient({
                             {zamanOnce(o.zaman, guncelMs)}
                           </span>
                         </div>
-                        <h3 className="mt-1 truncate text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">{o.baslik}</h3>
-                        <p className="whitespace-pre-line break-words text-xs leading-relaxed text-slate-600 dark:text-stone-300">{o.aciklama}</p>
+                        <h3 className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">{o.baslik}</h3>
+                        <UzunMetin metin={o.aciklama} />
                         {o.yer && <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500 dark:text-stone-300"><MapPin size={11} />{o.yer}</p>}
                         {o.link && (
                           <a href={o.link} target="_blank" rel="noopener noreferrer" className={`${PILL} mt-2 bg-[#1B4332] text-white`}>
@@ -748,11 +785,11 @@ export default function PortalClient({
                             {zamanOnce(o.zaman, guncelMs)}
                           </span>
                         </div>
-                        <h3 className="mt-1 flex items-center gap-1 truncate text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
-                          <MapPin size={12} className="shrink-0 text-[#EA580C]" /> {o.baslik}
+                        <h3 className="mt-1 flex min-w-0 w-full items-center gap-1 break-words [overflow-wrap:anywhere] text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+                          <MapPin size={12} className="shrink-0 text-[#EA580C]" /> <span className="min-w-0 break-words">{o.baslik}</span>
                         </h3>
                         {o.aciklama.trim() && o.aciklama.trim() !== o.baslik.trim() && (
-                          <p className="whitespace-pre-line text-xs leading-relaxed text-slate-600 dark:text-stone-300">{o.aciklama}</p>
+                          <UzunMetin metin={o.aciklama} />
                         )}
                         {sonGorulme && (
                           <p className="mt-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:text-amber-300">
@@ -970,14 +1007,12 @@ export default function PortalClient({
                           <span className="shrink-0 text-[11px] font-medium text-slate-400">{zamanOnce(item.zaman, guncelMs)}</span>
                         </div>
 
-                        <p className="mt-1 flex items-center gap-1 truncate text-sm font-bold text-[#1B4332]">
-                          <MapPin size={13} className="shrink-0 text-[#EA580C]" /> {item.konum}
+                        <p className="mt-1 flex min-w-0 w-full items-center gap-1 break-words [overflow-wrap:anywhere] text-sm font-bold text-[#1B4332]">
+                          <MapPin size={13} className="shrink-0 text-[#EA580C]" /> <span className="min-w-0 break-words">{item.konum}</span>
                         </p>
 
                         {gosterAciklama && (
-                          <p className="mt-0.5 line-clamp-3 whitespace-pre-line text-xs leading-relaxed text-slate-600">
-                            {aciklamaTemiz}
-                          </p>
+                          <UzunMetin metin={aciklamaTemiz} sinif="mt-0.5" />
                         )}
 
                         {(!item.cozuldu || item.link) &&
@@ -1153,13 +1188,13 @@ export default function PortalClient({
                     className={`${KART} cursor-pointer transition-transform duration-200 active:scale-[0.99]`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-bold text-[#1B4332]">{x.isletme_adi}</p>
+                      <p className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] font-bold text-[#1B4332]">{x.isletme_adi}</p>
                       <span className="shrink-0 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-600">
                         {ESNAF_ETIKET[x.kategori]}
                       </span>
                     </div>
-                    {x.aciklama && <p className="mt-1 text-xs text-slate-600">{x.aciklama}</p>}
-                    {x.adres && <p className="mt-1 text-xs text-slate-500">{x.adres}</p>}
+                    {x.aciklama && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-600">{x.aciklama}</p>}
+                    {x.adres && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-500">{x.adres}</p>}
                     <div className="mt-3 flex gap-2" onClick={(e) => e.stopPropagation()}>
                       <a href={`tel:${x.telefon}`} className={`${PILL} flex-1 bg-[#EA580C] text-white`}><Phone size={13} /> Ara</a>
                       {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={`${PILL} flex-1 bg-[#1B4332] text-white`}><MessageCircle size={13} /> WhatsApp</a>}

@@ -5,6 +5,8 @@ import dynamic from "next/dynamic";
 import { Camera, ChevronDown, ChevronUp, Image as ImageIcon, LocateFixed, MapPin, Send, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, KAYIP_BULUNAN_TURLERI, type IhbarTuru } from "@/lib/types";
+import { telefonMaskele } from "@/lib/formYardimci";
+import KarakterSayaci from "@/components/KarakterSayaci";
 
 const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   ssr: false,
@@ -160,50 +162,75 @@ export default function IhbarForm({
     <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
       <div>
         <p className="mb-1.5 text-xs font-bold text-slate-600">Bildirim / İlan Türü</p>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="grid w-full grid-cols-2 gap-2">
           {secenekler.map((t) => {
             const bilgi = IHBAR_TURU_BILGI[t];
             const secili = tur === t;
             const aktifStil =
               t === "kayip_hayvan" || t === "kayip_esya"
-                ? "border-acil bg-acil text-white"
+                ? "border-acil bg-acil text-white shadow-sm"
                 : t === "bulunan_hayvan" || t === "bulunan_esya"
-                  ? "border-green-600 bg-green-600 text-white"
-                  : "border-lacivert bg-lacivert text-white";
+                  ? "border-green-600 bg-green-600 text-white shadow-sm"
+                  : "border-lacivert bg-lacivert text-white shadow-sm";
             return (
               <button
                 key={t}
                 type="button"
                 onClick={() => setTur(t)}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold transition-transform duration-200 active:scale-95 ${
+                className={`${t === "genel" ? "col-span-2 " : ""}flex h-9 w-full items-center justify-center whitespace-nowrap rounded-full border px-3 text-[11px] font-semibold tracking-wide transition-all active:scale-95 ${
                   secili ? aktifStil : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]"
                 }`}
               >
-                {t === "genel" ? "Genel Sorun" : bilgi.etiket}
+                {t === "genel" ? "MAHALLE SORUNU" : bilgi.etiket}
               </button>
             );
           })}
         </div>
       </div>
 
-      <input
-        className={girdi}
-        placeholder="Sokak / Konum adı *"
-        required
-        value={sokak}
-        onChange={(e) => setSokak(e.target.value)}
-      />
-      <textarea
-        className={girdi}
-        placeholder={sadeceKayipBulunan || tur !== "genel" ? "Özellikler, görüldüğü yer, iletişim notu… *" : "Neler oluyor? *"}
-        required
-        rows={3}
-        value={aciklama}
-        onChange={(e) => setAciklama(e.target.value)}
-      />
-      <div className="grid grid-cols-2 gap-2">
-        <input className={girdi} placeholder="Adınız (opsiyonel)" value={ad} onChange={(e) => setAd(e.target.value)} />
-        <input className={girdi} placeholder="Telefon / İletişim (opsiyonel)" value={iletisim} onChange={(e) => setIletisim(e.target.value)} />
+      <div>
+        <input
+          className={girdi}
+          placeholder="Sokak / Konum adı *"
+          maxLength={70}
+          required
+          value={sokak}
+          onChange={(e) => setSokak(e.target.value)}
+        />
+        <KarakterSayaci uzunluk={sokak.length} sinir={70} />
+      </div>
+      <div>
+        <textarea
+          className={girdi}
+          placeholder={sadeceKayipBulunan || tur !== "genel" ? "Özellikler, görüldüğü yer, iletişim notu… *" : "Neler oluyor? *"}
+          maxLength={400}
+          required
+          rows={3}
+          value={aciklama}
+          onChange={(e) => setAciklama(e.target.value)}
+        />
+        <KarakterSayaci uzunluk={aciklama.length} sinir={400} />
+      </div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div>
+          <input
+            className={girdi}
+            placeholder="Adınız (opsiyonel)"
+            maxLength={40}
+            value={ad}
+            onChange={(e) => setAd(e.target.value)}
+          />
+          <KarakterSayaci uzunluk={ad.length} sinir={40} />
+        </div>
+        <input
+          type="tel"
+          inputMode="numeric"
+          maxLength={14}
+          className={girdi}
+          placeholder="Telefon (05XX XXX XX XX)"
+          value={iletisim}
+          onChange={(e) => setIletisim(telefonMaskele(e.target.value))}
+        />
       </div>
 
       {/* KVKK Açık Rıza — İletişim Paylaşımı */}

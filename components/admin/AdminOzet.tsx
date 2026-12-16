@@ -41,14 +41,17 @@ export function IhbarKarti({
                 </span>
               )}
             </div>
-            <p className="mt-0.5 truncate text-sm font-bold text-lacivert">{i.sokak_adi}</p>
+            <p className="mt-0.5 min-w-0 w-full break-words [overflow-wrap:anywhere] text-sm font-bold text-lacivert">{i.sokak_adi}</p>
           </div>
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${rozet}`}>{i.durum}</span>
         </div>
-        <p className="line-clamp-2 text-xs text-slate-600">{i.aciklama}</p>
-        <p className="mt-0.5 truncate text-[11px] text-slate-500">
-          Gönderen: {[i.gonderen_ad, i.gonderen_iletisim].filter(Boolean).join(" · ") || "Anonim"}
-          {i.telefon_paylas && " (İlanda açık)"}
+        <p className="mt-0.5 min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs text-slate-600">{i.aciklama}</p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">
+          <span>Gönderen:</span>
+          {i.gonderen_ad && <span className="min-w-0 break-words [overflow-wrap:anywhere]">{i.gonderen_ad}</span>}
+          {i.gonderen_iletisim && <span className="shrink-0 whitespace-nowrap font-medium text-slate-700">{i.gonderen_iletisim}</span>}
+          {!i.gonderen_ad && !i.gonderen_iletisim && <span>Anonim</span>}
+          {i.telefon_paylas && <span className="shrink-0 whitespace-nowrap">(İlanda açık)</span>}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {i.durum !== "onaylandi" && (
@@ -171,7 +174,7 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
               className={`flex w-full items-center gap-2 rounded-2xl border border-slate-200/80 border-l-4 bg-white px-4 py-3 text-left shadow-sm ${d.kategori === "acil_kesinti" ? "border-l-acil" : "border-l-lacivert"}`}
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-lacivert">{d.baslik}</p>
+                <p className="min-w-0 w-full break-words [overflow-wrap:anywhere] text-sm font-bold text-lacivert">{d.baslik}</p>
                 <p className="text-[11px] text-slate-500">{KATEGORI_ETIKET[d.kategori]} · {d.push_gonderildi ? "Bildirim gönderildi" : "Bildirim gönderilmedi"}</p>
               </div>
               <ChevronRight size={18} className="shrink-0 text-slate-400" />

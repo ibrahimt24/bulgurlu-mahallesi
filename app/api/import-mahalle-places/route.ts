@@ -251,8 +251,9 @@ async function noktalariIceriAktar() {
 
 /** Aylık Vercel Cron Jobs çağrısı: Authorization: Bearer CRON_SECRET */
 export async function GET(req: Request) {
-  if (process.env.CRON_SECRET && req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "Yetkisiz" }, { status: 401 });
+  const authHeader = req.headers.get("authorization");
+  if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   return noktalariIceriAktar();
 }

@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import { Camera, Image as ImageIcon, Send, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
+import { telefonMaskele } from "@/lib/formYardimci";
+import KarakterSayaci from "@/components/KarakterSayaci";
 
 /**
  * "+ Hikaye Ekle" modalı.
@@ -144,20 +146,28 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
         </div>
 
         <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#111C17]/70">
-          <input
-            className={girdi}
-            placeholder="Başlık / İşletme Adı * (örn. Mâhi Atölye)"
-            required
-            value={baslik}
-            onChange={(e) => setBaslik(e.target.value)}
-          />
-          <textarea
-            className={girdi}
-            placeholder="Kısa açıklama veya etkinlik notu (opsiyonel)"
-            rows={2}
-            value={aciklama}
-            onChange={(e) => setAciklama(e.target.value)}
-          />
+          <div>
+            <input
+              className={girdi}
+              placeholder="Başlık / İşletme Adı * (örn. Mâhi Atölye)"
+              maxLength={70}
+              required
+              value={baslik}
+              onChange={(e) => setBaslik(e.target.value)}
+            />
+            <KarakterSayaci uzunluk={baslik.length} sinir={70} />
+          </div>
+          <div>
+            <textarea
+              className={girdi}
+              placeholder="Kısa açıklama veya etkinlik notu (opsiyonel)"
+              maxLength={400}
+              rows={2}
+              value={aciklama}
+              onChange={(e) => setAciklama(e.target.value)}
+            />
+            <KarakterSayaci uzunluk={aciklama.length} sinir={400} />
+          </div>
 
           {/* Dikey Afiş / Fotoğraf (Kamera + Galeri) */}
           <div>
@@ -212,18 +222,24 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <input
+              type="tel"
+              inputMode="numeric"
+              maxLength={14}
               className={girdi}
-              placeholder="Telefon (opsiyonel)"
+              placeholder="Telefon (05XX XXX XX XX)"
               value={telefon}
-              onChange={(e) => setTelefon(e.target.value)}
+              onChange={(e) => setTelefon(telefonMaskele(e.target.value))}
             />
             <input
+              type="tel"
+              inputMode="numeric"
+              maxLength={14}
               className={girdi}
-              placeholder="WhatsApp (905...)"
+              placeholder="WhatsApp (05XX XXX XX XX)"
               value={whatsappNo}
-              onChange={(e) => setWhatsappNo(e.target.value)}
+              onChange={(e) => setWhatsappNo(telefonMaskele(e.target.value))}
             />
           </div>
           <input
