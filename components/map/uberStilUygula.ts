@@ -90,59 +90,97 @@ export function uberStilUygula(map: maplibregl.Map) {
   }
 
   // 4. Sokak ve cadde isimleri: yön boyunca hizalı, yüksek kontrastlı, çakışmasız
-  zoomAraligi(map, "highway-name-major", 11.5);
+  if (map.getLayer("highway-name-major")) {
+    try {
+      map.setFilter("highway-name-major", [
+        "match",
+        ["get", "class"],
+        ["motorway", "trunk", "primary", "secondary", "tertiary"],
+        true,
+        false,
+      ]);
+    } catch {
+      // yoksay
+    }
+  }
+  zoomAraligi(map, "highway-name-major", 11);
   layout(map, "highway-name-major", "symbol-placement", "line");
-  layout(map, "highway-name-major", "symbol-spacing", 240);
-  layout(map, "highway-name-major", "text-max-angle", 35);
+  layout(map, "highway-name-major", "symbol-spacing", 180);
+  layout(map, "highway-name-major", "text-max-angle", 50);
+  layout(map, "highway-name-major", "text-padding", 2);
   layout(map, "highway-name-major", "text-allow-overlap", false);
   layout(map, "highway-name-major", "text-ignore-placement", false);
   layout(map, "highway-name-major", "text-size", [
     "interpolate",
     ["linear"],
     ["zoom"],
-    12,
-    11.5,
-    15,
-    13.5,
+    11,
+    11,
+    14,
+    13,
+    16,
+    14.5,
     18,
-    15,
+    16,
   ]);
   paint(map, "highway-name-major", "text-color", "#1B4332");
-  paint(map, "highway-name-major", "text-halo-color", "rgba(255, 255, 255, 0.96)");
+  paint(map, "highway-name-major", "text-halo-color", "rgba(255, 255, 255, 0.98)");
   paint(map, "highway-name-major", "text-halo-width", 1.7);
+  paint(map, "highway-name-major", "text-halo-blur", 0);
 
-  zoomAraligi(map, "highway-name-minor", 13.8);
+  zoomAraligi(map, "highway-name-minor", 13);
   layout(map, "highway-name-minor", "symbol-placement", "line");
-  layout(map, "highway-name-minor", "symbol-spacing", 200);
-  layout(map, "highway-name-minor", "text-max-angle", 35);
+  layout(map, "highway-name-minor", "symbol-spacing", 130);
+  layout(map, "highway-name-minor", "text-max-angle", 60);
+  layout(map, "highway-name-minor", "text-padding", 1);
   layout(map, "highway-name-minor", "text-allow-overlap", false);
   layout(map, "highway-name-minor", "text-ignore-placement", false);
   layout(map, "highway-name-minor", "text-size", [
     "interpolate",
     ["linear"],
     ["zoom"],
-    14,
-    10.5,
-    16,
-    12,
+    13,
+    10,
+    15,
+    11.5,
+    17,
+    13,
     18,
-    13.5,
+    14,
   ]);
   paint(map, "highway-name-minor", "text-color", "#2C4A3E");
-  paint(map, "highway-name-minor", "text-halo-color", "rgba(255, 255, 255, 0.95)");
+  paint(map, "highway-name-minor", "text-halo-color", "rgba(255, 255, 255, 0.96)");
   paint(map, "highway-name-minor", "text-halo-width", 1.5);
+  paint(map, "highway-name-minor", "text-halo-blur", 0);
 
-  zoomAraligi(map, "highway-name-path", 15.2);
+  zoomAraligi(map, "highway-name-path", 15);
   layout(map, "highway-name-path", "symbol-placement", "line");
+  layout(map, "highway-name-path", "symbol-spacing", 120);
+  layout(map, "highway-name-path", "text-max-angle", 60);
+  layout(map, "highway-name-path", "text-padding", 1);
   layout(map, "highway-name-path", "text-allow-overlap", false);
+  layout(map, "highway-name-path", "text-ignore-placement", false);
+  layout(map, "highway-name-path", "text-size", [
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    15,
+    10,
+    17,
+    12,
+    18,
+    13,
+  ]);
   paint(map, "highway-name-path", "text-color", "#456356");
-  paint(map, "highway-name-path", "text-halo-color", "rgba(255, 255, 255, 0.92)");
+  paint(map, "highway-name-path", "text-halo-color", "rgba(255, 255, 255, 0.94)");
   paint(map, "highway-name-path", "text-halo-width", 1.3);
+  paint(map, "highway-name-path", "text-halo-blur", 0);
 
   // Semt / mahalle / ilçe etiketleri
   for (const id of ["label_other", "label_village", "label_town", "label_city"]) {
     paint(map, id, "text-color", "#1B4332");
-    paint(map, id, "text-halo-color", "rgba(255, 255, 255, 0.94)");
+    paint(map, id, "text-halo-color", "rgba(255, 255, 255, 0.96)");
     paint(map, id, "text-halo-width", 1.6);
+    paint(map, id, "text-halo-blur", 0);
   }
 }

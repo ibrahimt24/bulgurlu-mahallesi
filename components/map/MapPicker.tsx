@@ -36,6 +36,7 @@ export default function MapPicker({
       zoom: BULGURLU_MERKEZ.zoom,
       minZoom: 10,
       maxZoom: 18,
+      pixelRatio: typeof window !== "undefined" ? Math.max(window.devicePixelRatio || 1, 2) : 2,
       dragPan: true,
       touchZoomRotate: true,
       touchPitch: false,

@@ -335,7 +335,7 @@ export default function PortalClient({
   return (
     <>
       <main className="px-4 pb-28">
-        <div key={sekme} className="animate-fade-slide-up">
+        <div key={sekme} className={sekme === "harita" ? undefined : "animate-fade-slide-up"}>
         {/* ==================== 1. ANA SAYFA ==================== */}
         {sekme === "ana" && (
           <>
