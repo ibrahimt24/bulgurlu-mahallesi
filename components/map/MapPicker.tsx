@@ -43,17 +43,12 @@ export default function MapPicker({
     <div className={`${yukseklik} overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]`}>
       <MapContainer center={[BULGURLU_MERKEZ.lat, BULGURLU_MERKEZ.lng]} zoom={BULGURLU_MERKEZ.zoom} className="h-full w-full">
         <TileLayer
-          key="esri-light-gray-base"
-          attribution="&copy; Esri"
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
-          maxNativeZoom={16}
+          key="osm-standard"
+          attribution="&copy; OpenStreetMap"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          maxNativeZoom={19}
           maxZoom={18}
-        />
-        <TileLayer
-          key="esri-light-gray-ref"
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
-          maxNativeZoom={16}
-          maxZoom={18}
+          detectRetina
         />
         <Tikla onSec={onSec} />
         <Odakla enlem={enlem} boylam={boylam} />

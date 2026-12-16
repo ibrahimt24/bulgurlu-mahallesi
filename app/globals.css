@@ -32,7 +32,7 @@ nextjs-portal {
   transform: translateZ(0);
 }
 
-/* Harita altlığını yumuşat (yalnızca tile katmanı; özel pinler etkilenmez) */
+/* Harita altlığını görseldeki pastel gri-yeşil tona yaklaştır (yalnızca tile katmanı; özel pinler etkilenmez) */
 .leaflet-tile-pane {
-  filter: sepia(12%) hue-rotate(45deg) saturate(115%) contrast(96%);
+  filter: grayscale(62%) saturate(85%) contrast(94%) brightness(105%) hue-rotate(8deg);
 }

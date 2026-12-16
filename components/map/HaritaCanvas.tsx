@@ -94,17 +94,12 @@ export default function HaritaCanvas({
         ref={setHarita}
       >
         <TileLayer
-          key="esri-light-gray-base"
-          attribution="&copy; Esri"
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
-          maxNativeZoom={16}
+          key="osm-standard"
+          attribution="&copy; OpenStreetMap"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          maxNativeZoom={19}
           maxZoom={18}
-        />
-        <TileLayer
-          key="esri-light-gray-ref"
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
-          maxNativeZoom={16}
-          maxZoom={18}
+          detectRetina
         />
         {noktalar.map((n) => (
           <Marker
