@@ -84,7 +84,9 @@ export default function HaritaBolumu({
             key={k}
             onClick={() => setFiltre(k)}
             className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
-              filtre === k ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm" : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white"
+              filtre === k
+                ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm"
+                : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:hover:bg-[#1E2E26]"
             }`}
           >
             {ad}

@@ -21,7 +21,7 @@ export default function BottomNav({
   onDegistir: (s: PortalSekme) => void;
 }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg rounded-t-3xl border-t border-[#EAE5DC]/90 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-6px_24px_rgba(27,67,50,0.08)] backdrop-blur-md">
+    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg rounded-t-3xl border-t border-[#EAE5DC]/90 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-6px_24px_rgba(27,67,50,0.08)] backdrop-blur-md dark:border-white/10 dark:bg-[#111C17]/95">
       <ul className="grid grid-cols-5">
         {SEKMELER.map(({ id, ad, Ikon }) => {
           const secili = aktif === id;
@@ -42,14 +42,14 @@ export default function BottomNav({
                 />
                 <span
                   className={`transition-all duration-300 ease-out ${
-                    secili ? "-translate-y-0.5 scale-110 text-[#EA580C]" : "text-[#1B4332]/55"
+                    secili ? "-translate-y-0.5 scale-110 text-[#EA580C]" : "text-[#1B4332]/55 dark:text-stone-300"
                   }`}
                 >
                   <Ikon size={19} strokeWidth={secili ? 2.4 : 1.9} />
                 </span>
                 <span
                   className={`truncate transition-colors duration-300 ease-out ${
-                    secili ? "font-bold text-[#EA580C]" : "text-[#1B4332]/60"
+                    secili ? "font-bold text-[#EA580C]" : "text-[#1B4332]/60 dark:text-stone-300"
                   }`}
                 >
                   {ad}

@@ -1,11 +1,13 @@
 import { Cloud, Moon, Sun, CloudRain, Snowflake } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { aktifNobetTarihiIstanbul, birlesikNobetciEczaneler } from "@/lib/nobetciEczane";
 import {
   bugunIstanbul,
   type Duyuru, type Esnaf, type HaritaNoktasi, type MahalleHikayesi, type NobetciEczane, type OnayliIhbar, type Sponsor,
 } from "@/lib/types";
 import PushButton from "@/components/PushButton";
 import ThemeToggle from "@/components/ThemeToggle";
+import CanliSaat from "@/components/CanliSaat";
 import PortalClient from "@/components/PortalClient";
 
 export const dynamic = "force-dynamic";
@@ -85,6 +87,7 @@ export default async function Home() {
   }
   const simdiMs = Date.now();
   const bugun = bugunIstanbul();
+  const nobetTarihi = aktifNobetTarihiIstanbul(simdiMs);
   const simdi = new Date(simdiMs).toISOString();
 
   const [hava, [duyurular, eczaneler, esnaf, sponsorlar, noktalar, ihbarlar, hikayeler]] = await Promise.all([
@@ -102,7 +105,11 @@ export default async function Home() {
           ),
           guvenli<NobetciEczane>(
             "nobetci_eczaneler",
-            supabase.from("nobetci_eczaneler").select("*").eq("nobet_tarihi", bugun).order("mahalle")
+            supabase
+              .from("nobetci_eczaneler")
+              .select("*")
+              .in("nobet_tarihi", Array.from(new Set([bugun, nobetTarihi])))
+              .order("mahalle")
           ),
           guvenli<Esnaf>(
             "esnaf_rehberi",
@@ -147,9 +154,18 @@ export default async function Home() {
         ]),
   ]);
 
+  const tazeEczaneler = await birlesikNobetciEczaneler(eczaneler);
+
   const tarih = new Intl.DateTimeFormat("tr-TR", {
     day: "numeric",
     month: "short",
+    timeZone: "Europe/Istanbul",
+  }).format(new Date(simdiMs));
+
+  const saat = new Intl.DateTimeFormat("tr-TR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
     timeZone: "Europe/Istanbul",
   }).format(new Date(simdiMs));
 
@@ -158,41 +174,46 @@ export default async function Home() {
   return (
     <div className="mx-auto min-h-screen w-full max-w-lg bg-[#FAF8F5] dark:bg-[#0f1a15]">
       {/* Kompakt Mobil Üst Bar */}
-      <header className="sticky top-0 z-30 flex items-center gap-2.5 rounded-b-3xl bg-[#1B4332] px-4 py-3 text-white shadow-[0_6px_24px_rgba(27,67,50,0.22)]">
-        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl ring-2 ring-[#FAF8F5]/20 shadow-md">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/app-icon.png"
-            alt="Bulgurlu Mahallesi"
-            className="h-full w-full scale-125 object-cover"
-          />
-        </div>
-        <div className="min-w-0 flex-1 leading-tight">
-          <h1 className="truncate text-[15px] font-bold">Bulgurlu Mahallesi</h1>
-          <p className="text-[11px] text-white/60">Üsküdar, İstanbul</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <PushButton />
-          <ThemeToggle />
-          <div suppressHydrationWarning className="flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-1 text-xs leading-none">
-            <span className="flex items-center gap-1 font-semibold">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2.5 rounded-b-3xl bg-[#1B4332] px-4 py-3 text-white shadow-[0_6px_24px_rgba(27,67,50,0.22)]">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl ring-2 ring-[#FAF8F5]/20 shadow-md">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/app-icon.png"
+              alt="Bulgurlu Mahallesi"
+              className="h-full w-full scale-125 object-cover"
+            />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <h1 className="truncate text-[15px] font-bold leading-tight">Bulgurlu Mahallesi</h1>
+            <div
+              suppressHydrationWarning
+              className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#FAF8F5]/85"
+            >
               {hava ? (
-                <>
+                <span className="flex items-center gap-1 font-semibold">
                   <HavaIkon kod={hava.kod} gece={geceMi} />
                   {hava.sicaklik}°C
-                </>
+                </span>
               ) : (
-                "—"
+                <span>—</span>
               )}
-            </span>
-            <span className="text-[10px] text-white/65">{tarih}</span>
+              <span className="text-white/40">·</span>
+              <span>{tarih}</span>
+              <span className="text-white/40">·</span>
+              <CanliSaat baslangicSaat={saat} />
+            </div>
           </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <PushButton />
+          <ThemeToggle />
         </div>
       </header>
 
       <PortalClient
         duyurular={duyurular}
-        eczaneler={eczaneler}
+        eczaneler={tazeEczaneler}
         esnaf={esnaf}
         sponsorlar={sponsorlar}
         noktalar={noktalar}

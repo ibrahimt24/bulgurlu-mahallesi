@@ -39,9 +39,9 @@ export default function ThemeToggle() {
       onClick={degistir}
       aria-label={koyu ? "Açık temaya geç" : "Koyu temaya geç"}
       title={koyu ? "Açık temaya geç" : "Koyu temaya geç"}
-      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-[#FAF8F5] transition-transform active:scale-95 hover:bg-white/20"
+      className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[#FAF8F5] transition-transform active:scale-95 hover:bg-white/20"
     >
-      {koyu ? <Sun size={16} className="text-amber-300" /> : <Moon size={16} />}
+      {koyu ? <Sun size={17} className="text-amber-300" /> : <Moon size={17} />}
     </button>
   );
 }

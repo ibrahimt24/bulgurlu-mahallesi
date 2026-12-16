@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Camera, Image as ImageIcon, Send, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
@@ -110,34 +111,39 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
   };
 
   const girdi =
-    "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2 text-sm text-[#1B4332] outline-none focus:border-[#EA580C]";
+    "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2 text-sm text-stone-900 outline-none focus:border-[#EA580C] dark:border-white/10 dark:bg-[#111C17] dark:text-[#FAF8F5] dark:placeholder:text-stone-400";
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-[3400] flex items-end justify-center bg-black/55 sm:items-center"
+      className="fixed inset-0 z-[99999] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center"
       onClick={onKapat}
     >
       <div
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-[#FAF8F5] p-4 pb-8 shadow-2xl sm:rounded-3xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mahalle Hikayesi Ekle"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-8 text-stone-900 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300 sm:hidden" />
+        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300 dark:bg-white/20 sm:hidden" />
         <div className="mb-3 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-[#1B4332]">Mahalle Hikayesi Ekle</h2>
-            <p className="text-xs text-slate-500">Onaylandıktan sonra 24 saat boyunca yayında kalır.</p>
+            <h2 className="text-lg font-bold text-[#1B4332] dark:text-[#FAF8F5]">Mahalle Hikayesi Ekle</h2>
+            <p className="text-xs text-slate-500 dark:text-stone-300">Onaylandıktan sonra 24 saat boyunca yayında kalır.</p>
           </div>
           <button
             type="button"
             onClick={onKapat}
             aria-label="Kapat"
-            className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition-transform duration-200 active:scale-95"
+            className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition-transform duration-200 active:scale-95 dark:bg-white/10 dark:text-[#FAF8F5]"
           >
             <X size={18} />
           </button>
         </div>
 
-        <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
+        <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#111C17]/70">
           <input
             className={girdi}
             placeholder="Başlık / İşletme Adı * (örn. Mâhi Atölye)"
@@ -177,16 +183,16 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
               <button
                 type="button"
                 onClick={() => kameraRef.current?.click()}
-                className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
+                className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               >
                 <Camera size={15} className="text-[#EA580C]" /> Kamera ile Çek
               </button>
               <button
                 type="button"
                 onClick={() => galeriRef.current?.click()}
-                className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
+                className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               >
-                <ImageIcon size={15} className="text-[#1B4332]" /> Galeriden Seç
+                <ImageIcon size={15} className="text-[#1B4332] dark:text-[#FAF8F5]" /> Galeriden Seç
               </button>
             </div>
 
@@ -228,6 +234,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
           />
 
           <button
+            type="submit"
             disabled={durum === "gonderiliyor"}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:bg-[#143326] active:scale-95 disabled:opacity-60"
           >
@@ -242,6 +249,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
           {durum === "hata" && <p className="text-xs font-medium text-acil">{mesaj}</p>}
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

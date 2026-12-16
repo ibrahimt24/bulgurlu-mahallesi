@@ -528,7 +528,9 @@ export default function PortalClient({
                   <article
                     key={o.key}
                     className={`flex gap-3 rounded-3xl border border-[#EAE5DC] border-l-4 p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] ${
-                      cozuldu ? "border-l-emerald-700 bg-white/75 opacity-80" : `bg-white ${bilgi.serit}`
+                      cozuldu
+                        ? "border-l-emerald-700 bg-white/75 opacity-80 dark:border-white/10 dark:bg-[#16221C]/70"
+                        : `bg-white ${bilgi.serit}`
                     }`}
                   >
                     {o.gorsel && (
@@ -708,7 +710,9 @@ export default function PortalClient({
                     <article
                       key={item.key}
                       className={`flex gap-3 rounded-3xl border border-[#EAE5DC] border-l-4 p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition ${
-                        item.cozuldu ? "border-l-emerald-700 bg-white/75 opacity-80" : `bg-white ${bilgi.serit}`
+                        item.cozuldu
+                          ? "border-l-emerald-700 bg-white/75 opacity-80 dark:border-white/10 dark:bg-[#16221C]/70"
+                          : `bg-white ${bilgi.serit}`
                       }`}
                     >
                       {/* Sol 64x64px Kare Thumbnail veya Renkli Kategori İkon Kutusu */}

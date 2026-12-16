@@ -64,9 +64,9 @@ export default function PushButton() {
       onClick={ac}
       aria-label={baslik}
       title={baslik}
-      className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition-transform active:scale-95 hover:bg-white/20"
+      className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-transform active:scale-95 hover:bg-white/20"
     >
-      {durum === "acik" ? <BellRing size={16} /> : durum === "engelli" ? <BellOff size={16} /> : <Bell size={16} />}
+      {durum === "acik" ? <BellRing size={17} /> : durum === "engelli" ? <BellOff size={17} /> : <Bell size={17} />}
       {durum === "acik" && <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full border border-lacivert bg-green-400" />}
       {durum === "kapali" && <span className="absolute right-0.5 top-0.5 h-2 w-2 animate-pulse rounded-full border border-lacivert bg-vurgu" />}
     </button>

@@ -83,7 +83,7 @@ export default function WhatsNewModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="whats-new-title"
-        className="w-full max-w-md rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl animate-fade-slide-up"
+        className="w-full max-w-md rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl animate-fade-slide-up dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -96,13 +96,13 @@ export default function WhatsNewModal() {
             type="button"
             onClick={kapat}
             aria-label="Kapat"
-            className="rounded-full bg-white p-1.5 text-slate-500 shadow-sm transition-transform active:scale-95 hover:text-[#1B4332]"
+            className="rounded-full bg-white p-1.5 text-slate-500 shadow-sm transition-transform active:scale-95 hover:text-[#1B4332] dark:bg-white/10 dark:text-stone-300 dark:hover:text-white"
           >
             <X size={18} />
           </button>
         </div>
 
-        <h2 id="whats-new-title" className="mt-3 text-lg font-extrabold tracking-tight text-[#1B4332]">
+        <h2 id="whats-new-title" className="mt-3 text-lg font-extrabold tracking-tight text-[#1B4332] dark:text-[#FAF8F5]">
           Mahalle Uygulamamız Yenilendi!
         </h2>
 
@@ -112,14 +112,14 @@ export default function WhatsNewModal() {
             return (
               <div
                 key={madde.baslik}
-                className="flex items-start gap-3 rounded-2xl border border-[#EAE5DC] bg-white p-3 shadow-sm"
+                className="flex items-start gap-3 rounded-2xl border border-[#EAE5DC] bg-white p-3 shadow-sm dark:border-white/10 dark:bg-white/5"
               >
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#EA580C]">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#EA580C] dark:bg-[#EA580C]/15">
                   <Ikon size={17} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#1B4332]">{madde.baslik}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{madde.aciklama}</p>
+                  <p className="text-xs font-bold text-[#1B4332] dark:text-[#FAF8F5]">{madde.baslik}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-stone-300">{madde.aciklama}</p>
                 </div>
               </div>
             );

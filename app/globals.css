@@ -13,6 +13,35 @@ html.dark body {
   color: #f1f5f2;
 }
 
+@layer components {
+  html.dark .bg-white {
+    background-color: #16221c;
+  }
+  html.dark .bg-\[\#FAF8F5\] {
+    background-color: #111c17;
+  }
+  html.dark .bg-slate-50,
+  html.dark .bg-slate-100 {
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+  html.dark .border-\[\#EAE5DC\],
+  html.dark .border-slate-200,
+  html.dark .border-slate-200\/80,
+  html.dark .border-slate-200\/90 {
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  html.dark .text-\[\#1B4332\],
+  html.dark .text-slate-900,
+  html.dark .text-slate-800 {
+    color: #faf8f5;
+  }
+  html.dark .text-slate-700,
+  html.dark .text-slate-600,
+  html.dark .text-slate-500 {
+    color: #d6d3d1;
+  }
+}
+
 @keyframes fadeSlideUp {
   from {
     opacity: 0;

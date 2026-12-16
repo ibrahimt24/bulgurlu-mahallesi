@@ -99,7 +99,7 @@ export default function PwaInstallBar() {
           onClick={() => setRehberAcik(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl"
+            className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
