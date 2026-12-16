@@ -17,8 +17,9 @@ export default function MahalleHaberleriHero({
   const [aktifHaberIdx, setAktifHaberIdx] = useState<number | null>(null);
   const [surukleX, setSurukleX] = useState(0);
   const [surukleniyor, setSurukleniyor] = useState(false);
+  const [isManual, setIsManual] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
 
-  const otoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const devamTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const baslangicXRef = useRef<number | null>(null);
   const sonDeltaXRef = useRef(0);
@@ -30,47 +31,41 @@ export default function MahalleHaberleriHero({
   const seciliHaber = aktifHaberIdx !== null ? haberler[aktifHaberIdx] ?? null : null;
   const modalDismiss = useSwipeToDismiss(() => setAktifHaberIdx(null), Boolean(seciliHaber));
 
-  const zamanlayicilariTemizle = useCallback(() => {
-    if (otoTimerRef.current) {
-      clearInterval(otoTimerRef.current);
-      otoTimerRef.current = null;
-    }
+  const duraklat = useCallback(() => {
     if (devamTimerRef.current) {
       clearTimeout(devamTimerRef.current);
       devamTimerRef.current = null;
     }
+    setIsPaused(true);
   }, []);
-
-  const otoBaslat = useCallback(() => {
-    if (haberler.length < 2 || aktifHaberIdx !== null) return;
-    if (otoTimerRef.current) clearInterval(otoTimerRef.current);
-    otoTimerRef.current = setInterval(() => {
-      setAktifIdx((prev) => (prev + 1) % haberler.length);
-    }, 10000);
-  }, [haberler.length, aktifHaberIdx]);
-
-  const duraklat = useCallback(() => {
-    zamanlayicilariTemizle();
-  }, [zamanlayicilariTemizle]);
 
   const devamEt = useCallback(() => {
     if (devamTimerRef.current) clearTimeout(devamTimerRef.current);
     devamTimerRef.current = setTimeout(() => {
       devamTimerRef.current = null;
-      otoBaslat();
-    }, 5000);
-  }, [otoBaslat]);
+      setIsPaused(false);
+    }, 3000);
+  }, []);
 
   const slaytaGit = useCallback((idx: number) => {
+    setIsManual(true);
     setAktifIdx(idx);
   }, []);
 
   useEffect(() => {
-    otoBaslat();
+    if (haberler.length < 2 || aktifHaberIdx !== null || isPaused) return;
+    const timer = setInterval(() => {
+      setIsManual(false);
+      setAktifIdx((prev) => (prev + 1) % haberler.length);
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [haberler.length, aktifHaberIdx, isPaused]);
+
+  useEffect(() => {
     return () => {
-      zamanlayicilariTemizle();
+      if (devamTimerRef.current) clearTimeout(devamTimerRef.current);
     };
-  }, [otoBaslat, zamanlayicilariTemizle]);
+  }, []);
 
   useEffect(() => {
     if (aktifHaberIdx === null) return;
@@ -119,6 +114,7 @@ export default function MahalleHaberleriHero({
     setSurukleX(0);
 
     if (!tek) {
+      setIsManual(true);
       if (dx < -45 && aktifIdx < haberler.length - 1) {
         setAktifIdx(aktifIdx + 1);
       } else if (dx > 45 && aktifIdx > 0) {
@@ -172,8 +168,12 @@ export default function MahalleHaberleriHero({
         onPointerUp={(e) => {
           if (e.pointerType !== "touch") isaretBitir();
         }}
+        onPointerCancel={isaretBitir}
         onMouseEnter={duraklat}
-        onMouseLeave={devamEt}
+        onMouseLeave={() => {
+          if (baslangicXRef.current !== null) isaretBitir();
+          else devamEt();
+        }}
         className="w-full overflow-hidden rounded-2xl touch-pan-y"
       >
         <div
@@ -182,7 +182,13 @@ export default function MahalleHaberleriHero({
               ? undefined
               : {
                   transform: `translateX(calc(-${aktifIdx * 100}% + ${surukleX}px))`,
-                  transition: surukleniyor ? "none" : "transform 1300ms cubic-bezier(0.35, 0.65, 0.65, 1)",
+                  transition: surukleniyor
+                    ? "none"
+                    : isManual
+                      ? "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)"
+                      : "transform 1100ms cubic-bezier(0.25, 0.85, 0.35, 1)",
+                  willChange: "transform",
+                  backfaceVisibility: "hidden",
                 }
           }
           className="flex w-full"

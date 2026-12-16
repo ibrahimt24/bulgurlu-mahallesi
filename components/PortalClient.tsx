@@ -267,6 +267,7 @@ export default function PortalClient({
   const [acilSayacReset, setAcilSayacReset] = useState(0);
   const [acilSurukleX, setAcilSurukleX] = useState(0);
   const [acilSurukleniyor, setAcilSurukleniyor] = useState(false);
+  const [acilIsManual, setAcilIsManual] = useState(false);
   const [seciliAcilDuyuru, setSeciliAcilDuyuru] = useState<Duyuru | null>(null);
   const acilSwipeRef = useRef<{ x: number; dx: number; kaydirildi: boolean }>({ x: 0, dx: 0, kaydirildi: false });
   const duyurularBolumRef = useRef<HTMLDivElement>(null);
@@ -433,6 +434,7 @@ export default function PortalClient({
       (!d.bitis_zamani || new Date(d.bitis_zamani).getTime() > guncelMs)
   );
   const acilSlaytaGit = (yeniIdx: number, kullaniciTikladi = false) => {
+    setAcilIsManual(kullaniciTikladi);
     setAcilIdx(yeniIdx);
     if (kullaniciTikladi) {
       setAcilSayacReset((c) => c + 1);
@@ -442,6 +444,7 @@ export default function PortalClient({
   useEffect(() => {
     if (sekme !== "ana" || acilDuyurular.length <= 1 || acilDuraklat || seciliAcilDuyuru) return;
     const timer = setInterval(() => {
+      setAcilIsManual(false);
       setAcilIdx((prev) => (prev + 1) % acilDuyurular.length);
     }, 7000);
     return () => clearInterval(timer);
@@ -664,7 +667,11 @@ export default function PortalClient({
             {acilDuyurular.length > 1 && (
               <div
                 onMouseEnter={() => setAcilDuraklat(true)}
-                onMouseLeave={() => setAcilDuraklat(false)}
+                onMouseLeave={() => {
+                  setAcilDuraklat(false);
+                  setAcilSurukleniyor(false);
+                  setAcilSurukleX(0);
+                }}
                 onTouchStart={() => setAcilDuraklat(true)}
                 onTouchEnd={() => setAcilDuraklat(false)}
                 onTouchCancel={() => setAcilDuraklat(false)}
@@ -712,7 +719,13 @@ export default function PortalClient({
                   <div
                     style={{
                       transform: `translateX(calc(-${acilIdx * 100}% + ${acilSurukleX}px))`,
-                      transition: acilSurukleniyor ? "none" : "transform 1300ms cubic-bezier(0.35, 0.65, 0.65, 1)",
+                      transition: acilSurukleniyor
+                        ? "none"
+                        : acilIsManual
+                          ? "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)"
+                          : "transform 1100ms cubic-bezier(0.25, 0.85, 0.35, 1)",
+                      willChange: "transform",
+                      backfaceVisibility: "hidden",
                     }}
                     className="flex w-full"
                   >
@@ -735,6 +748,7 @@ export default function PortalClient({
                       }}
                       onTouchEnd={() => {
                         const dx = acilSwipeRef.current.dx;
+                        setAcilIsManual(true);
                         setAcilSurukleniyor(false);
                         setAcilSurukleX(0);
                         if (dx < -45 && acilIdx < acilDuyurular.length - 1) {
@@ -764,6 +778,7 @@ export default function PortalClient({
                       onPointerUp={(e) => {
                         if (e.pointerType === "touch") return;
                         const dx = acilSwipeRef.current.dx;
+                        setAcilIsManual(true);
                         setAcilSurukleniyor(false);
                         setAcilSurukleX(0);
                         if (dx < -45 && acilIdx < acilDuyurular.length - 1) {
@@ -771,6 +786,10 @@ export default function PortalClient({
                         } else if (dx > 45 && acilIdx > 0) {
                           acilSlaytaGit(acilIdx - 1, true);
                         }
+                      }}
+                      onPointerCancel={() => {
+                        setAcilSurukleniyor(false);
+                        setAcilSurukleX(0);
                       }}
                       onClick={() => {
                         if (acilSwipeRef.current.kaydirildi) {
