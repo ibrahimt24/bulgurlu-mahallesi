@@ -487,7 +487,7 @@ export default function PortalClient({
             <Baslik>Bugün Bulgurlu</Baslik>
             <div className="grid grid-cols-2 gap-2.5">
               {/* Sol Kart: NÖBETÇİ ECZANE */}
-              <div className="flex flex-col justify-between rounded-3xl border border-[#EAE5DC] bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
+              <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-[#EAE5DC] bg-white p-3 shadow-[0_4px_20px_rgba(27,67,50,0.06)] sm:p-3.5">
                 <div>
                   <div className="flex items-center justify-between gap-1">
                     <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-acil">
@@ -515,15 +515,15 @@ export default function PortalClient({
                   )}
                 </div>
                 {aktifEczane && (
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    <a href={`tel:${aktifEczane.telefon}`} className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-1.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95">
+                  <div className="mt-2.5 flex gap-1.5">
+                    <a href={`tel:${aktifEczane.telefon}`} className="inline-flex shrink-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#EA580C] px-2 py-1.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95">
                       <Phone size={11} /> Ara
                     </a>
                     <a
                       href={aktifEczane.harita_url || haritaAra(`${aktifEczane.eczane_adi} ${aktifEczane.adres}`)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
+                      className="inline-flex shrink-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2 py-1.5 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
                     >
                       <Navigation size={11} /> Yol Tarifi
                     </a>
@@ -532,7 +532,7 @@ export default function PortalClient({
               </div>
 
               {/* Sağ Kart: SEMT PAZARI / MUHTARLIK */}
-              <div className="flex flex-col justify-between rounded-3xl border border-[#EAE5DC] bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
+              <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-[#EAE5DC] bg-white p-3 shadow-[0_4px_20px_rgba(27,67,50,0.06)] sm:p-3.5">
                 <div>
                   <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-[#EA580C]">
                     <ShoppingBasket size={12} /> Pazar / Muhtarlık
@@ -562,14 +562,14 @@ export default function PortalClient({
                 {(muhtarlik || pazar) && (
                   <div className="mt-2.5 flex gap-1.5">
                     {muhtarlik?.telefon && (
-                      <a href={`tel:${muhtarlik.telefon}`} className="inline-flex flex-1 items-center justify-center gap-1 rounded-full bg-[#1B4332] px-2.5 py-1.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95">
+                      <a href={`tel:${muhtarlik.telefon}`} className="inline-flex shrink-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#1B4332] px-2 py-1.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95">
                         <Phone size={11} /> Ara
                       </a>
                     )}
                     <button
                       type="button"
                       onClick={() => setSekme("harita")}
-                      className="inline-flex flex-1 items-center justify-center gap-1 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
+                      className="inline-flex shrink-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2 py-1.5 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
                     >
                       <MapPin size={11} /> Harita
                     </button>
@@ -658,7 +658,7 @@ export default function PortalClient({
                           </span>
                         </div>
                         <h3 className="mt-1 truncate text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">{o.baslik}</h3>
-                        <p className="whitespace-pre-line text-xs leading-relaxed text-slate-600 dark:text-stone-300">{o.aciklama}</p>
+                        <p className="whitespace-pre-line break-words text-xs leading-relaxed text-slate-600 dark:text-stone-300">{o.aciklama}</p>
                         {o.yer && <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500 dark:text-stone-300"><MapPin size={11} />{o.yer}</p>}
                         {o.link && (
                           <a href={o.link} target="_blank" rel="noopener noreferrer" className={`${PILL} mt-2 bg-[#1B4332] text-white`}>
@@ -994,7 +994,7 @@ export default function PortalClient({
                               <button
                                 type="button"
                                 onClick={() => konumuGor(item.ihbarId!)}
-                                className="inline-flex items-center gap-1 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 hover:bg-[#EFECE6] active:scale-95"
+                                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 hover:bg-[#EFECE6] active:scale-95"
                               >
                                 <MapPin size={12} /> Konumu Gör
                               </button>
@@ -1003,7 +1003,7 @@ export default function PortalClient({
                               item.telefon ? (
                                 <a
                                   href={`tel:${item.telefon}`}
-                                  className="inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-3 py-1.5 text-[11px] font-bold text-white transition-transform duration-200 active:scale-95"
+                                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#EA580C] px-3 py-1.5 text-[11px] font-bold text-white transition-transform duration-200 active:scale-95"
                                 >
                                   <Phone size={12} /> Ara
                                 </a>
@@ -1019,7 +1019,7 @@ export default function PortalClient({
                                         ozet: item.aciklama,
                                       })
                                     }
-                                    className="inline-flex items-center gap-1 rounded-full bg-[#1B4332] px-3 py-1.5 text-[11px] font-bold text-white transition-transform duration-200 active:scale-95"
+                                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#1B4332] px-3 py-1.5 text-[11px] font-bold text-white transition-transform duration-200 active:scale-95"
                                   >
                                     <Eye size={12} /> Gördüm / Haber Ver
                                   </button>
@@ -1045,7 +1045,7 @@ export default function PortalClient({
               <button
                 type="button"
                 onClick={() => setEsnafFiltre("tumu")}
-                className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
                   esnafFiltre === "tumu" ? "border-[#EA580C] bg-[#EA580C] text-white" : "border-[#EAE5DC] bg-white text-[#1B4332]"
                 }`}
               >
@@ -1056,7 +1056,7 @@ export default function PortalClient({
                   key={k}
                   type="button"
                   onClick={() => setEsnafFiltre(k)}
-                  className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
                     esnafFiltre === k ? "border-[#EA580C] bg-[#EA580C] text-white" : "border-[#EAE5DC] bg-white text-[#1B4332]"
                   }`}
                 >

@@ -13,7 +13,7 @@ export default function IhbarFab() {
       <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 mx-auto flex max-w-lg justify-end px-4">
         <button
           onClick={() => setAcik(true)}
-          className="pointer-events-auto flex items-center gap-2.5 rounded-full bg-lacivert py-2.5 pl-3 pr-5 text-left text-white shadow-xl shadow-slate-900/30 ring-1 ring-white/10 active:scale-95"
+          className="pointer-events-auto flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full bg-lacivert py-2.5 pl-3 pr-5 text-left text-white shadow-xl shadow-slate-900/30 ring-1 ring-white/10 active:scale-95"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-vurgu"><Plus size={18} /></span>
           <span className="leading-tight">

@@ -48,7 +48,7 @@ export default function BottomNav({
                   <Ikon size={19} strokeWidth={secili ? 2.4 : 1.9} />
                 </span>
                 <span
-                  className={`truncate transition-colors duration-300 ease-out ${
+                  className={`max-w-full truncate whitespace-nowrap transition-colors duration-300 ease-out ${
                     secili ? "font-bold text-[#EA580C]" : "text-[#1B4332]/60 dark:text-stone-300"
                   }`}
                 >

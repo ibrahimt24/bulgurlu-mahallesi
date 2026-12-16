@@ -371,12 +371,12 @@ export default function HaritaCanvas({
     >
       <div ref={kapsayiciRef} className="h-full min-h-[420px] w-full" />
 
-      <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
+      <div className="pointer-events-none absolute inset-x-2 top-2.5 z-[500] flex flex-nowrap items-center justify-center gap-1.5">
         {nobetciEczane && (
           <button
             type="button"
             onClick={nobetciyeOdaklan}
-            className="flex h-8 items-center gap-1.5 rounded-full bg-red-600 px-2.5 text-[11px] font-semibold text-white shadow-md transition-transform active:scale-95 hover:bg-red-700"
+            className="pointer-events-auto flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-red-600/65 px-2.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md transition-transform active:scale-95 hover:bg-red-600/80"
           >
             <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
             Nöbetçi Eczane
@@ -388,7 +388,7 @@ export default function HaritaCanvas({
           disabled={konumAliniyor}
           aria-label="Konumuma odaklan"
           title="Konumum"
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-[#EAE5DC] bg-[#FAF8F5]/95 text-[#1B4332] shadow-md backdrop-blur transition-transform duration-200 active:scale-95 disabled:opacity-70"
+          className="pointer-events-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/15 bg-white/65 text-[#1B4332] shadow-sm backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-white/85 disabled:opacity-70"
         >
           <LocateFixed size={15} className={konumAliniyor ? "animate-pulse text-[#EA580C]" : ""} />
         </button>
@@ -398,9 +398,9 @@ export default function HaritaCanvas({
             onMerkezeDon?.();
             mapRef.current?.flyTo({ center: MERKEZ_LNGLAT, zoom: BULGURLU_MERKEZ.zoom, duration: 700 });
           }}
-          className="flex items-center gap-1.5 rounded-full bg-[#1B4332] px-3 py-2 text-xs font-semibold text-white shadow-md transition-transform duration-200 active:scale-95"
+          className="pointer-events-auto flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-[#1B4332]/65 px-2.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-[#1B4332]/80"
         >
-          <Crosshair size={14} /> Mahalleye Odaklan
+          <Crosshair size={13} /> Mahalleye Odaklan
         </button>
       </div>
 
