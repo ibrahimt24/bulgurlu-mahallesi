@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Clock, Eye, MapPin, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
 import {
-  HARITA_KATEGORI, IHBAR_TURU_BILGI, KAYIP_BULUNAN_TURLERI, yolTarifi,
-  type HaritaKategori, type HaritaNoktasi, type OnayliIhbar,
+  HARITA_KATEGORI, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, KAYIP_BULUNAN_TURLERI, yolTarifi,
+  type HaritaKategori, type HaritaNoktasi, type ImportantPlace, type ImportantPlaceCategory, type NobetciEczane, type OnayliIhbar,
 } from "@/lib/types";
 
 const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
@@ -13,25 +13,56 @@ const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
   loading: () => <div className="flex h-80 items-center justify-center rounded-2xl bg-gumus-koyu text-sm text-slate-500">Harita yükleniyor…</div>,
 });
 
-type HaritaFiltre = "tumu" | "kayip_bulunan" | HaritaKategori;
+type HaritaFiltre = "tumu" | ImportantPlaceCategory | "kayip_bulunan" | HaritaKategori;
+
+const normAd = (s: string) =>
+  s
+    .toLocaleLowerCase("tr-TR")
+    .replace(/ı/g, "i")
+    .replace(/ç/g, "c")
+    .replace(/ş/g, "s")
+    .replace(/ğ/g, "g")
+    .replace(/ü/g, "u")
+    .replace(/ö/g, "o")
+    .replace(/eczanesi/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+function haritaKoordinatCoz(url: string | null): [number, number] | null {
+  if (!url) return null;
+  const m = url.match(/(?:[?&]q=|@|destination=)(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  return Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null;
+}
 
 export default function HaritaBolumu({
   noktalar,
+  onemliNoktalar = [],
+  nobetciEczaneler = [],
   ihbarlar = [],
   onIlanaGit,
   odakIlanId = null,
   onOdakTemizle,
+  onPinSayisi,
+  yenileAnahtari = 0,
   tamEkran = false,
 }: {
   noktalar: HaritaNoktasi[];
+  onemliNoktalar?: ImportantPlace[];
+  nobetciEczaneler?: NobetciEczane[];
   ihbarlar?: OnayliIhbar[];
   onIlanaGit?: (i: OnayliIhbar) => void;
   odakIlanId?: string | null;
   onOdakTemizle?: () => void;
+  onPinSayisi?: (sayi: number) => void;
+  yenileAnahtari?: number;
   tamEkran?: boolean;
 }) {
   const [filtre, setFiltre] = useState<HaritaFiltre>("tumu");
   const [secili, setSecili] = useState<HaritaNoktasi | null>(null);
+  const [seciliOnemli, setSeciliOnemli] = useState<ImportantPlace | null>(null);
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
 
   const odakIhbar = odakIlanId
@@ -54,11 +85,58 @@ export default function HaritaBolumu({
   );
 
   const gorunenNoktalar =
-    filtre === "kayip_bulunan"
-      ? []
-      : filtre === "tumu"
-        ? noktalar
-        : noktalar.filter((n) => n.kategori === filtre);
+    filtre === "tumu"
+      ? noktalar
+      : filtre in HARITA_KATEGORI
+        ? noktalar.filter((n) => n.kategori === filtre)
+        : [];
+
+  const senkronOnemli = useMemo(() => {
+    if (!nobetciEczaneler.length) return onemliNoktalar;
+
+    const eslesenIdler = new Set<string>();
+    const eklenenler: ImportantPlace[] = [];
+
+    for (const e of nobetciEczaneler) {
+      const ad = normAd(e.eczane_adi);
+      const mevcut = onemliNoktalar.find(
+        (p) => p.category === "ECZANE" && (normAd(p.name) === ad || normAd(p.name).includes(ad) || ad.includes(normAd(p.name)))
+      );
+      if (mevcut) {
+        eslesenIdler.add(mevcut.id);
+        continue;
+      }
+      const koords = haritaKoordinatCoz(e.harita_url);
+      if (koords) {
+        eklenenler.push({
+          id: `nobetci-${e.id}`,
+          name: e.eczane_adi,
+          category: "ECZANE",
+          address: e.adres,
+          phone: e.telefon,
+          lat: koords[0],
+          lng: koords[1],
+          is_active: true,
+          is_on_duty: true,
+          created_at: e.created_at,
+        });
+      }
+    }
+
+    const guncellenmis = onemliNoktalar.map((p) => {
+      if (p.category !== "ECZANE") return p;
+      return eslesenIdler.has(p.id) ? { ...p, is_on_duty: true } : p;
+    });
+
+    return [...eklenenler, ...guncellenmis];
+  }, [onemliNoktalar, nobetciEczaneler]);
+
+  const gorunenOnemli =
+    filtre === "tumu"
+      ? senkronOnemli
+      : filtre in IMPORTANT_PLACE_BILGI
+        ? senkronOnemli.filter((p) => p.category === filtre)
+        : [];
 
   const tabanIhbarlar =
     filtre === "tumu" || filtre === "kayip_bulunan" ? kayipPinleri : [];
@@ -68,12 +146,23 @@ export default function HaritaBolumu({
       ? [odakIhbar, ...tabanIhbarlar]
       : tabanIhbarlar;
 
+  const toplamGorunenPin =
+    gorunenNoktalar.length + gorunenOnemli.length + gorunenIhbarlar.length;
+
+  useEffect(() => {
+    onPinSayisi?.(toplamGorunenPin);
+  }, [toplamGorunenPin, onPinSayisi]);
+
   const sekmeler: [HaritaFiltre, string][] = [
-    ["tumu", "Tümü"],
-    ["kayip_bulunan", "Kayıp & Bulunan"],
-    ...(Object.entries(HARITA_KATEGORI) as [HaritaKategori, { etiket: string }][]).map(
-      ([k, v]) => [k, v.etiket] as [HaritaFiltre, string]
-    ),
+    ["tumu", "TÜMÜ"],
+    ["kayip_bulunan", "KAYIP & BİLDİRİMLER"],
+    ["ECZANE", "ECZANELER"],
+    ["SAGLIK_OCAGI", "SAĞLIK OCAKLARI"],
+    ["BENZINLIK", "BENZİNLİKLER"],
+    ["MUHTARLIK", "MUHTARLIK"],
+    ...(Object.entries(HARITA_KATEGORI) as [HaritaKategori, { etiket: string }][])
+      .filter(([k]) => k !== "muhtarlik")
+      .map(([k, v]) => [k, v.etiket.toLocaleUpperCase("tr-TR")] as [HaritaFiltre, string]),
   ];
 
   return (
@@ -83,7 +172,7 @@ export default function HaritaBolumu({
           <button
             key={k}
             onClick={() => setFiltre(k)}
-            className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+            className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide transition-all duration-200 active:scale-95 ${
               filtre === k
                 ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm"
                 : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:hover:bg-[#1E2E26]"
@@ -98,15 +187,24 @@ export default function HaritaBolumu({
         noktalar={gorunenNoktalar}
         onSec={(n) => {
           setSeciliIhbar(null);
+          setSeciliOnemli(null);
           setSecili(n);
+        }}
+        onemliNoktalar={gorunenOnemli}
+        onOnemliSec={(p) => {
+          setSecili(null);
+          setSeciliIhbar(null);
+          setSeciliOnemli(p);
         }}
         ihbarPinleri={gorunenIhbarlar}
         onIhbarSec={(i) => {
           setSecili(null);
+          setSeciliOnemli(null);
           setSeciliIhbar(i);
         }}
         hedefKoordinat={odakIhbar ? [odakIhbar.enlem!, odakIhbar.boylam!] : null}
         onMerkezeDon={onOdakTemizle}
+        yenileAnahtari={yenileAnahtari}
         tamEkran={tamEkran}
       />
       {noktalar.length === 0 && kayipPinleri.length === 0 && (
@@ -153,6 +251,73 @@ export default function HaritaBolumu({
                     <Navigation size={16} /> Yol Tarifi Al
                   </a>
                 </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Sabit Önemli Nokta (Eczane / Sağlık Ocağı / Benzinlik) Önizleme Kartı */}
+      {seciliOnemli && (() => {
+        const bilgi = IMPORTANT_PLACE_BILGI[seciliOnemli.category] ?? IMPORTANT_PLACE_BILGI.MUHTARLIK;
+        const nobetciMi = seciliOnemli.category === "ECZANE" && Boolean(seciliOnemli.is_on_duty);
+        return (
+          <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setSeciliOnemli(null)}>
+            <div
+              className="w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-6 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-200 dark:bg-white/20 sm:hidden" />
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  {nobetciMi ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+                      BUGÜN NÖBETÇİ ECZANE
+                    </span>
+                  ) : (
+                    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${bilgi.rozet}`}>
+                      {bilgi.etiket}
+                    </span>
+                  )}
+                  <h3 className="mt-1.5 text-base font-extrabold text-[#1B4332] dark:text-[#FAF8F5]">
+                    {seciliOnemli.name}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSeciliOnemli(null)}
+                  aria-label="Kapat"
+                  className="rounded-full bg-gumus p-1.5 text-lacivert dark:bg-white/10 dark:text-[#FAF8F5]"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              {seciliOnemli.address && (
+                <p className="mt-2 flex items-start gap-1.5 text-xs text-slate-600 dark:text-stone-300">
+                  <MapPin size={14} className="mt-0.5 shrink-0 text-[#EA580C]" />
+                  <span>{seciliOnemli.address}</span>
+                </p>
+              )}
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {seciliOnemli.phone && (
+                  <a
+                    href={`tel:${seciliOnemli.phone}`}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1B4332] py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
+                  >
+                    <Phone size={14} /> Ara
+                  </a>
+                )}
+                <a
+                  href={yolTarifi(seciliOnemli.lat, seciliOnemli.lng)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#EA580C] py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
+                >
+                  <Navigation size={14} /> Yol Tarifi Al
+                </a>
               </div>
             </div>
           </div>

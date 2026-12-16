@@ -1,10 +1,10 @@
 import { Cloud, Moon, Sun, CloudRain, Snowflake } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { aktifNobetTarihiIstanbul, birlesikNobetciEczaneler } from "@/lib/nobetciEczane";
+import { aktifNobetTarihiIstanbul, canliNobetciEczaneleriGetir } from "@/lib/nobetciEczane";
 import { uskudarBelediyesiHaberleriniGetir } from "@/lib/uskudarHaberler";
 import {
   bugunIstanbul,
-  type Duyuru, type Esnaf, type HaritaNoktasi, type MahalleHikayesi, type NeighborhoodNews, type NobetciEczane, type OnayliIhbar, type Sponsor,
+  type Duyuru, type Esnaf, type HaritaNoktasi, type ImportantPlace, type MahalleHikayesi, type NeighborhoodNews, type NobetciEczane, type OnayliIhbar, type Sponsor,
 } from "@/lib/types";
 import PushButton from "@/components/PushButton";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -91,7 +91,7 @@ export default async function Home() {
   const nobetTarihi = aktifNobetTarihiIstanbul(simdiMs);
   const simdi = new Date(simdiMs).toISOString();
 
-  const [hava, [duyurular, eczaneler, esnaf, sponsorlar, noktalar, ihbarlar, hikayeler, haberler]] = await Promise.all([
+  const [hava, [duyurular, eczaneler, esnaf, sponsorlar, noktalar, onemliNoktalar, ihbarlar, hikayeler, haberler]] = await Promise.all([
     havaDurumu(),
     supabase
       ? Promise.all([
@@ -130,6 +130,10 @@ export default async function Home() {
             "harita_noktalari",
             supabase.from("harita_noktalari").select("*").eq("aktif_mi", true).order("ad")
           ),
+          guvenli<ImportantPlace>(
+            "important_places",
+            supabase.from("important_places").select("*").eq("is_active", true).order("name")
+          ),
           guvenli<OnayliIhbar>(
             "onayli_ihbarlar",
             supabase.from("onayli_ihbarlar").select("*").order("created_at", { ascending: false }).limit(30)
@@ -154,19 +158,22 @@ export default async function Home() {
               .limit(5)
           ),
         ])
-      : Promise.resolve([[], [], [], [], [], [], [], []] as [
+      : Promise.resolve([[], [], [], [], [], [], [], [], []] as [
           Duyuru[],
           NobetciEczane[],
           Esnaf[],
           Sponsor[],
           HaritaNoktasi[],
+          ImportantPlace[],
           OnayliIhbar[],
           MahalleHikayesi[],
           NeighborhoodNews[],
         ]),
   ]);
 
-  const tazeEczaneler = await birlesikNobetciEczaneler(eczaneler);
+  const tazeEczaneler = eczaneler.length > 0
+    ? eczaneler
+    : (await canliNobetciEczaneleriGetir()).liste;
   const kalanHaberSlot = Math.max(0, 5 - haberler.length);
   const belediyeHaberleri =
     kalanHaberSlot > 0 ? await uskudarBelediyesiHaberleriniGetir(kalanHaberSlot) : [];
@@ -233,6 +240,7 @@ export default async function Home() {
         esnaf={esnaf}
         sponsorlar={sponsorlar}
         noktalar={noktalar}
+        onemliNoktalar={onemliNoktalar}
         ihbarlar={ihbarlar}
         hikayeler={hikayeler}
         haberler={birlesikHaberler}

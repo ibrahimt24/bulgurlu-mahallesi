@@ -244,3 +244,49 @@ export interface NeighborhoodNews {
   sort_order: number;
   created_at: string;
 }
+
+/* ---------- Sabit Önemli Noktalar (Overpass + Manuel) ---------- */
+export type ImportantPlaceCategory = "ECZANE" | "SAGLIK_OCAGI" | "BENZINLIK" | "MUHTARLIK";
+
+export interface ImportantPlace {
+  id: string;
+  name: string;
+  category: ImportantPlaceCategory;
+  address: string | null;
+  phone: string | null;
+  lat: number;
+  lng: number;
+  is_active: boolean;
+  is_on_duty?: boolean;
+  created_at: string;
+}
+
+export const IMPORTANT_PLACE_BILGI: Record<
+  ImportantPlaceCategory,
+  { etiket: string; harf: string; renk: string; rozet: string }
+> = {
+  ECZANE: {
+    etiket: "Eczane",
+    harf: "E",
+    renk: "#DC2626",
+    rozet: "bg-red-50 text-red-700 border-red-200",
+  },
+  SAGLIK_OCAGI: {
+    etiket: "Sağlık Ocağı",
+    harf: "+",
+    renk: "#2563EB",
+    rozet: "bg-blue-50 text-blue-700 border-blue-200",
+  },
+  BENZINLIK: {
+    etiket: "Benzinlik",
+    harf: "⛽",
+    renk: "#EA580C",
+    rozet: "bg-orange-50 text-orange-700 border-orange-200",
+  },
+  MUHTARLIK: {
+    etiket: "Muhtarlık / Kamu",
+    harf: "M",
+    renk: "#1B4332",
+    rozet: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  },
+};

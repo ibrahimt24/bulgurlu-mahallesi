@@ -4,7 +4,10 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { Crosshair, LocateFixed } from "lucide-react";
-import { BULGURLU_MERKEZ, HARITA_KATEGORI, type HaritaNoktasi, type IhbarTuru, type OnayliIhbar } from "@/lib/types";
+import {
+  BULGURLU_MERKEZ, HARITA_KATEGORI, IMPORTANT_PLACE_BILGI,
+  type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type OnayliIhbar,
+} from "@/lib/types";
 import { OPENFREEMAP_POSITRON, OSM_YEDEK_STIL, uberStilUygula } from "./uberStilUygula";
 
 const MERKEZ_LNGLAT: [number, number] = [BULGURLU_MERKEZ.lng, BULGURLU_MERKEZ.lat];
@@ -13,20 +16,59 @@ if (typeof window !== "undefined") {
   maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
 }
 
-function rozetElemaniOlustur(renk: string, golge: string, ikon: string, onTikla: () => void): HTMLDivElement {
+function rozetElemaniOlustur(
+  renk: string,
+  golge: string,
+  ikon: string,
+  onTikla: () => void,
+  boyutPx = 34
+): HTMLDivElement {
   // Dış kapsayıcıya ASLA transition / transform / scale / animate verme (MapLibre koordinat motoru yönetir)
   const dis = document.createElement("div");
-  dis.style.cssText = "width:34px;height:34px;cursor:pointer;";
+  dis.style.cssText = `width:${boyutPx}px;height:${boyutPx}px;cursor:pointer;`;
 
   const ic = document.createElement("button");
   ic.type = "button";
-  ic.style.cssText = `width:100%;height:100%;border-radius:9999px;background:${renk};border:2.5px solid #FAF8F5;box-shadow:0 4px 12px ${golge};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform 0.15s ease;`;
-  ic.innerHTML = `<span style="font-size:15px;line-height:1;color:#fff">${ikon}</span>`;
+  const fontPx = boyutPx <= 28 ? 12 : 15;
+  const kenarPx = boyutPx <= 28 ? 2 : 2.5;
+  ic.style.cssText = `width:100%;height:100%;border-radius:9999px;background:${renk};border:${kenarPx}px solid #FAF8F5;box-shadow:0 3px 10px ${golge};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform 0.15s ease;`;
+  ic.innerHTML = `<span style="font-size:${fontPx}px;font-weight:700;line-height:1;color:#fff">${ikon}</span>`;
   ic.addEventListener("click", (e) => {
     e.stopPropagation();
     onTikla();
   });
 
+  dis.appendChild(ic);
+  return dis;
+}
+
+function nobetciPinElemaniOlustur(onTikla: () => void): HTMLDivElement {
+  // Dış kapsayıcıya ASLA transition / transform / scale / animate verme
+  const dis = document.createElement("div");
+  dis.style.cssText = "width:34px;height:34px;cursor:pointer;position:relative;";
+
+  const halka = document.createElement("span");
+  halka.className = "animate-ping";
+  halka.style.cssText =
+    "position:absolute;inset:-4px;border-radius:9999px;background:rgba(220,38,38,0.4);pointer-events:none;";
+
+  const etiket = document.createElement("span");
+  etiket.textContent = "NÖBETÇİ";
+  etiket.style.cssText =
+    "position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#DC2626;color:#fff;font-size:8px;font-weight:800;letter-spacing:0.03em;padding:1px 5px;border-radius:9999px;white-space:nowrap;border:1px solid #FAF8F5;box-shadow:0 1px 4px rgba(0,0,0,0.25);pointer-events:none;";
+
+  const ic = document.createElement("button");
+  ic.type = "button";
+  ic.style.cssText =
+    "position:relative;width:100%;height:100%;border-radius:9999px;background:#DC2626;border:2px solid #FAF8F5;box-shadow:0 4px 14px rgba(220,38,38,0.5);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;";
+  ic.innerHTML = `<span style="font-size:14px;font-weight:800;line-height:1;color:#fff">E</span>`;
+  ic.addEventListener("click", (e) => {
+    e.stopPropagation();
+    onTikla();
+  });
+
+  dis.appendChild(halka);
+  dis.appendChild(etiket);
   dis.appendChild(ic);
   return dis;
 }
@@ -44,18 +86,24 @@ function kullaniciNoktasiOlustur(): HTMLDivElement {
 export default function HaritaCanvas({
   noktalar,
   onSec,
+  onemliNoktalar = [],
+  onOnemliSec,
   ihbarPinleri = [],
   onIhbarSec,
   hedefKoordinat = null,
   onMerkezeDon,
+  yenileAnahtari = 0,
   tamEkran = false,
 }: {
   noktalar: HaritaNoktasi[];
   onSec: (n: HaritaNoktasi) => void;
+  onemliNoktalar?: ImportantPlace[];
+  onOnemliSec?: (p: ImportantPlace) => void;
   ihbarPinleri?: OnayliIhbar[];
   onIhbarSec?: (i: OnayliIhbar) => void;
   hedefKoordinat?: [number, number] | null;
   onMerkezeDon?: () => void;
+  yenileAnahtari?: number;
   tamEkran?: boolean;
 }) {
   const kapsayiciRef = useRef<HTMLDivElement>(null);
@@ -65,6 +113,8 @@ export default function HaritaCanvas({
 
   const onSecRef = useRef(onSec);
   onSecRef.current = onSec;
+  const onOnemliSecRef = useRef(onOnemliSec);
+  onOnemliSecRef.current = onOnemliSec;
   const onIhbarSecRef = useRef(onIhbarSec);
   onIhbarSecRef.current = onIhbarSec;
 
@@ -190,6 +240,28 @@ export default function HaritaCanvas({
       markerlarRef.current.push(m);
     }
 
+    for (const p of onemliNoktalar) {
+      const nobetci = p.category === "ECZANE" && Boolean(p.is_on_duty);
+      if (nobetci) {
+        const el = nobetciPinElemaniOlustur(() => onOnemliSecRef.current?.(p));
+        const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(map);
+        const w = m.getElement();
+        if (w) w.style.zIndex = "500";
+        markerlarRef.current.push(m);
+        continue;
+      }
+      const b = IMPORTANT_PLACE_BILGI[p.category] ?? IMPORTANT_PLACE_BILGI.MUHTARLIK;
+      const el = rozetElemaniOlustur(
+        b.renk,
+        "rgba(15,23,42,0.24)",
+        b.harf,
+        () => onOnemliSecRef.current?.(p),
+        28
+      );
+      const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(map);
+      markerlarRef.current.push(m);
+    }
+
     for (const i of ihbarPinleri) {
       if (i.enlem == null || i.boylam == null) continue;
       const tur: IhbarTuru | undefined = i.tur;
@@ -202,7 +274,7 @@ export default function HaritaCanvas({
       const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([i.boylam, i.enlem]).addTo(map);
       markerlarRef.current.push(m);
     }
-  }, [noktalar, ihbarPinleri]);
+  }, [noktalar, onemliNoktalar, ihbarPinleri]);
 
   // Kullanıcı mavi konum noktasını en üstte güncelle
   useEffect(() => {
@@ -230,6 +302,16 @@ export default function HaritaCanvas({
       map.flyTo({ center: [hedefKoordinat[1], hedefKoordinat[0]], zoom: 17, duration: 900 });
     }
   }, [hedefKoordinat]);
+
+  // Yenileme butonuna basıldığında harita boyutunu/katmanını tazele
+  useEffect(() => {
+    if (!yenileAnahtari) return;
+    try {
+      mapRef.current?.resize();
+    } catch {
+      // yoksay
+    }
+  }, [yenileAnahtari]);
 
   useEffect(() => {
     if (!konumUyari) return;
@@ -269,6 +351,18 @@ export default function HaritaCanvas({
     );
   };
 
+  const nobetciEczane = onemliNoktalar.find((p) => p.category === "ECZANE" && p.is_on_duty);
+
+  const nobetciyeOdaklan = () => {
+    if (!nobetciEczane) return;
+    mapRef.current?.flyTo({
+      center: [nobetciEczane.lng, nobetciEczane.lat],
+      zoom: 17,
+      duration: 850,
+    });
+    onOnemliSecRef.current?.(nobetciEczane);
+  };
+
   return (
     <div
       className={`relative isolate z-0 overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#EAF0EC] shadow-[0_4px_20px_rgba(27,67,50,0.06)] ${
@@ -278,6 +372,16 @@ export default function HaritaCanvas({
       <div ref={kapsayiciRef} className="h-full min-h-[420px] w-full" />
 
       <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
+        {nobetciEczane && (
+          <button
+            type="button"
+            onClick={nobetciyeOdaklan}
+            className="flex h-8 items-center gap-1.5 rounded-full bg-red-600 px-2.5 text-[11px] font-semibold text-white shadow-md transition-transform active:scale-95 hover:bg-red-700"
+          >
+            <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
+            Nöbetçi Eczane
+          </button>
+        )}
         <button
           type="button"
           onClick={konumaGit}

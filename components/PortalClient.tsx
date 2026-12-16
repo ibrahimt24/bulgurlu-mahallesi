@@ -4,15 +4,15 @@ import { useEffect, useState } from "react";
 import {
   Phone, MapPin, Camera, MessageCircle, Landmark, Navigation, Pill, ShoppingBasket,
   Zap, PawPrint, Construction, Megaphone, TriangleAlert, Plus, X, ChevronRight,
-  Package, CheckCircle2, Eye, Send, Sparkles, Tag, ExternalLink, ZoomIn,
+  Package, CheckCircle2, Eye, Send, Sparkles, Tag, ExternalLink, ZoomIn, RefreshCw,
   type LucideIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
-  ESNAF_ETIKET, IHBAR_TURU_BILGI, KATEGORI_ETIKET, KAYIP_BULUNAN_TURLERI,
+  bugunIstanbul, ESNAF_ETIKET, IHBAR_TURU_BILGI, KATEGORI_ETIKET, KAYIP_BULUNAN_TURLERI,
   esnafSponsorAktifMi, haritaAra, waLink, yolTarifi,
   type Duyuru, type DuyuruKategori, type Esnaf, type EsnafKategori,
-  type HaritaNoktasi, type IhbarTuru, type KayipBulunanTuru, type MahalleHikayesi, type NeighborhoodNews, type NobetciEczane,
+  type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type KayipBulunanTuru, type MahalleHikayesi, type NeighborhoodNews, type NobetciEczane,
   type OnayliIhbar, type Sponsor,
 } from "@/lib/types";
 import SponsorHeroVitrin from "@/components/SponsorHeroVitrin";
@@ -162,6 +162,7 @@ export default function PortalClient({
   esnaf,
   sponsorlar,
   noktalar,
+  onemliNoktalar = [],
   ihbarlar,
   hikayeler,
   haberler,
@@ -173,6 +174,7 @@ export default function PortalClient({
   esnaf: Esnaf[];
   sponsorlar: Sponsor[];
   noktalar: HaritaNoktasi[];
+  onemliNoktalar?: ImportantPlace[];
   ihbarlar: OnayliIhbar[];
   hikayeler: MahalleHikayesi[];
   haberler: NeighborhoodNews[];
@@ -191,13 +193,86 @@ export default function PortalClient({
   const [esnafFiltre, setEsnafFiltre] = useState<EsnafKategori | "tumu">("tumu");
   const [duyuruFiltre, setDuyuruFiltre] = useState<DuyuruKategori | "tumu">("tumu");
   const [eczaneIdx, setEczaneIdx] = useState(0);
+  const [canliEczaneler, setCanliEczaneler] = useState<NobetciEczane[]>(eczaneler);
+
+  useEffect(() => {
+    setCanliEczaneler(eczaneler);
+    setEczaneIdx(0);
+  }, [eczaneler]);
+
+  useEffect(() => {
+    let iptal = false;
+    const guncelBugun = bugunIstanbul();
+    const dun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(
+      new Date(Date.now() - 24 * 60 * 60 * 1000)
+    );
+    createClient()
+      .from("nobetci_eczaneler")
+      .select("*")
+      .in("nobet_tarihi", Array.from(new Set([bugun, guncelBugun, dun])))
+      .order("mahalle")
+      .then(({ data, error }) => {
+        if (iptal || error || !data) return;
+        if (data.length > 0) {
+          setCanliEczaneler(data as NobetciEczane[]);
+          setEczaneIdx((idx) => (idx >= data.length ? 0 : idx));
+        }
+      });
+    return () => {
+      iptal = true;
+    };
+  }, [bugun]);
   const [modalMod, setModalMod] = useState<null | "genel" | "kayip">(null);
   const [buyukGorsel, setBuyukGorsel] = useState<BuyukGorsel | null>(null);
   const [gordumHedef, setGordumHedef] = useState<GordumHedef | null>(null);
   const [seciliEsnaf, setSeciliEsnaf] = useState<Esnaf | null>(null);
   const [odakIlanId, setOdakIlanId] = useState<string | null>(null);
+  const [haritaPinSayisi, setHaritaPinSayisi] = useState<number | null>(null);
+  const [canliOnemliNoktalar, setCanliOnemliNoktalar] = useState<ImportantPlace[]>(onemliNoktalar);
+  const [canliIhbarlar, setCanliIhbarlar] = useState<OnayliIhbar[]>(ihbarlar);
+  const [haritaYenileniyor, setHaritaYenileniyor] = useState(false);
+  const [haritaYenileSayac, setHaritaYenileSayac] = useState(0);
   const [aktifHikayeIdx, setAktifHikayeIdx] = useState<number | null>(null);
   const [hikayeEkleAcik, setHikayeEkleAcik] = useState(false);
+
+  useEffect(() => {
+    setCanliOnemliNoktalar(onemliNoktalar);
+  }, [onemliNoktalar]);
+
+  useEffect(() => {
+    setCanliIhbarlar(ihbarlar);
+  }, [ihbarlar]);
+
+  const haritayiYenile = async () => {
+    if (haritaYenileniyor) return;
+    setHaritaYenileniyor(true);
+    try {
+      const supabase = createClient();
+      const guncelBugun = bugunIstanbul();
+      const dun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(
+        new Date(Date.now() - 24 * 60 * 60 * 1000)
+      );
+      const [noktaRes, ihbarRes, eczaneRes] = await Promise.all([
+        supabase.from("important_places").select("*").eq("is_active", true).order("name"),
+        supabase.from("onayli_ihbarlar").select("*").order("created_at", { ascending: false }).limit(30),
+        supabase
+          .from("nobetci_eczaneler")
+          .select("*")
+          .in("nobet_tarihi", Array.from(new Set([bugun, guncelBugun, dun])))
+          .order("mahalle"),
+      ]);
+      if (noktaRes.data) setCanliOnemliNoktalar(noktaRes.data as ImportantPlace[]);
+      if (ihbarRes.data) setCanliIhbarlar(ihbarRes.data as OnayliIhbar[]);
+      if (eczaneRes.data && eczaneRes.data.length > 0) {
+        setCanliEczaneler(eczaneRes.data as NobetciEczane[]);
+      }
+      setHaritaYenileSayac((s) => s + 1);
+    } catch {
+      // ağ hatasında mevcut pinleri koru
+    } finally {
+      setHaritaYenileniyor(false);
+    }
+  };
 
   const konumuGor = (ihbarId: string) => {
     setOdakIlanId(ihbarId);
@@ -215,13 +290,29 @@ export default function PortalClient({
   }, [buyukGorsel]);
 
   const acil = duyurular.find((d) => d.kategori === "acil_kesinti");
-  const aktifEczane = eczaneler[eczaneIdx] ?? eczaneler[0];
+  const aktifEczane = canliEczaneler[eczaneIdx] ?? canliEczaneler[0];
   const muhtarlik = noktalar.find((n) => n.kategori === "muhtarlik");
   const pazar =
     noktalar.find((n) => n.kategori === "market_pazar" && /pazar/i.test(n.ad)) ??
     noktalar.find((n) => n.kategori === "market_pazar");
 
-  // Mahalle Akışı: duyurular + tüm onaylı ihbarlar (Kayıp & Bulunan dahil)
+  // "[GÖRÜLDÜ / BİLGİ]" bildirimlerini ana akışta ayrı kart olarak gösterme; ilgili ana ilanın altında son görülme notu olarak eşle
+  const gordumNotuHaritasi = new Map<string, string>();
+  for (const i of ihbarlar) {
+    const metin = i.aciklama?.trim() ?? "";
+    if (!metin.startsWith("[GÖRÜLDÜ / BİLGİ]")) continue;
+    const temizNot = metin
+      .replace(/^\[GÖRÜLDÜ \/ BİLGİ\]\s*/i, "")
+      .replace(/\s*\(İlan:[\s\S]*\)$/, "")
+      .trim();
+    if (!temizNot) continue;
+    const anahtar = `${i.tur ?? "genel"}|${i.sokak_adi.trim().toLocaleLowerCase("tr-TR")}`;
+    if (!gordumNotuHaritasi.has(anahtar)) {
+      gordumNotuHaritasi.set(anahtar, temizNot);
+    }
+  }
+
+  // Mahalle Akışı: duyurular + onaylı ihbarlar (Görüldü bildirimleri hariç)
   const akis = [
     ...duyurular.map((d) => ({
       key: `d-${d.id}`,
@@ -235,23 +326,29 @@ export default function PortalClient({
       link: d.instagram_url,
       yer: d.etkilenen_sokaklar,
     })),
-    ...ihbarlar.map((i) => ({
-      key: `i-${i.id}`,
-      kaynak: "ihbar" as const,
-      duyuruKat: undefined as DuyuruKategori | undefined,
-      ihbarTur: (i.tur ?? "genel") as IhbarTuru,
-      baslik: i.sokak_adi,
-      aciklama: i.aciklama,
-      gorsel: i.gorsel_url,
-      zaman: i.created_at,
-      link: null as string | null,
-      yer: null as string | null,
-      cozuldu: Boolean(i.cozuldu),
-      ihbarId: i.id,
-      enlem: i.enlem ?? null,
-      boylam: i.boylam ?? null,
-      telefon: i.paylasilan_iletisim ?? null,
-    })),
+    ...ihbarlar
+      .filter((i) => !(i.aciklama?.trim() ?? "").startsWith("[GÖRÜLDÜ / BİLGİ]"))
+      .map((i) => ({
+        key: `i-${i.id}`,
+        kaynak: "ihbar" as const,
+        duyuruKat: undefined as DuyuruKategori | undefined,
+        ihbarTur: (i.tur ?? "genel") as IhbarTuru,
+        baslik: i.sokak_adi,
+        aciklama: i.aciklama,
+        gorsel: i.gorsel_url,
+        zaman: i.created_at,
+        link: null as string | null,
+        yer: null as string | null,
+        cozuldu: Boolean(i.cozuldu),
+        ihbarId: i.id,
+        enlem: i.enlem ?? null,
+        boylam: i.boylam ?? null,
+        telefon: i.paylasilan_iletisim ?? null,
+        sonGorulme:
+          gordumNotuHaritasi.get(
+            `${i.tur ?? "genel"}|${i.sokak_adi.trim().toLocaleLowerCase("tr-TR")}`
+          ) ?? null,
+      })),
   ].sort((a, b) => {
     const aCoz = "cozuldu" in a && Boolean(a.cozuldu) ? 1 : 0;
     const bCoz = "cozuldu" in b && Boolean(b.cozuldu) ? 1 : 0;
@@ -396,14 +493,14 @@ export default function PortalClient({
                     <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-acil">
                       <Pill size={12} /> Nöbetçi Eczane
                     </p>
-                    {eczaneler.length > 1 && (
+                    {canliEczaneler.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => setEczaneIdx((i) => (i + 1) % eczaneler.length)}
+                        onClick={() => setEczaneIdx((i) => (i + 1) % canliEczaneler.length)}
                         className="inline-flex items-center rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-bold text-[#1B4332] transition-transform duration-200 active:scale-95"
                         title="Sonraki nöbetçi eczane"
                       >
-                        {eczaneIdx + 1}/{eczaneler.length}
+                        {eczaneIdx + 1}/{canliEczaneler.length}
                         <ChevronRight size={10} />
                       </button>
                     )}
@@ -497,7 +594,7 @@ export default function PortalClient({
                   key={k}
                   type="button"
                   onClick={() => setAkisFiltre(k)}
-                  className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide transition-all duration-200 active:scale-95 ${
                     akisFiltre === k
                       ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm"
                       : "border-stone-200/80 bg-white text-[#1B4332] hover:bg-[#FAF8F5] dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
@@ -561,7 +658,7 @@ export default function PortalClient({
                           </span>
                         </div>
                         <h3 className="mt-1 truncate text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">{o.baslik}</h3>
-                        <p className="line-clamp-2 text-xs text-slate-600 dark:text-stone-300">{o.aciklama}</p>
+                        <p className="whitespace-pre-line text-xs leading-relaxed text-slate-600 dark:text-stone-300">{o.aciklama}</p>
                         {o.yer && <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500 dark:text-stone-300"><MapPin size={11} />{o.yer}</p>}
                         {o.link && (
                           <a href={o.link} target="_blank" rel="noopener noreferrer" className={`${PILL} mt-2 bg-[#1B4332] text-white`}>
@@ -583,94 +680,110 @@ export default function PortalClient({
                   o.enlem != null &&
                   o.boylam != null;
                 const telVar = "telefon" in o ? o.telefon : null;
+                const sonGorulme = "sonGorulme" in o ? o.sonGorulme : null;
                 const bulunanMi = tur === "bulunan_hayvan" || tur === "bulunan_esya";
+                const bulunanEsyaMi = tur === "bulunan_esya";
+                const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
+                const TurIkon = esyaMi ? Package : kb ? PawPrint : Megaphone;
                 const ikonArka = cozuldu || bulunanMi
                   ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                   : "bg-amber-500/10 text-amber-700 dark:text-amber-400";
+                const konumButonVar = !bulunanEsyaMi && Boolean(konumVar && "ihbarId" in o && o.ihbarId);
+                const sagButonVar = Boolean(telVar || (!bulunanEsyaMi && kb && "ihbarId" in o && o.ihbarId));
 
                 return (
                   <article
                     key={o.key}
-                    className={`flex gap-3 rounded-2xl border border-stone-200/80 p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 ${
+                    className={`flex flex-col rounded-2xl border border-stone-200/80 p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 ${
                       cozuldu
                         ? "bg-white/80 opacity-80 dark:bg-[#16221C]/70"
                         : "bg-white dark:bg-[#16221C]"
                     }`}
                   >
-                    {o.gorsel ? (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setBuyukGorsel({
-                            url: o.gorsel!,
-                            baslik: o.baslik,
-                            rozet: cozuldu ? `${kb ? bilgi.kisa : bilgi.etiket} · Çözüldü` : kb ? bilgi.kisa : bilgi.etiket,
-                            rozetStil: cozuldu ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : bilgi.rozet,
-                            aciklama: o.aciklama,
-                          });
-                        }}
-                        aria-label="Fotoğrafı büyüt"
-                        className="group relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-[#FAF8F5] transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={o.gorsel} alt={o.baslik} loading="lazy" className="h-full w-full object-cover" />
-                        <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
-                          <ZoomIn size={11} />
-                        </span>
-                      </button>
-                    ) : (
-                      <div className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-xl sm:h-24 sm:w-24 ${ikonArka}`}>
-                        {kb ? <PawPrint size={26} /> : <Megaphone size={26} />}
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        {cozuldu ? (
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-200/80 bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
-                              {kb ? bilgi.kisa : bilgi.etiket}
-                            </span>
-                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-                              <CheckCircle2 size={11} /> ÇÖZÜLDÜ
-                            </span>
-                          </div>
-                        ) : (
-                          <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${bilgi.rozet}`}>
-                            {kb ? <PawPrint size={11} /> : <Megaphone size={11} />} {kb ? bilgi.kisa : bilgi.etiket}
+                    <div className="flex gap-3">
+                      {o.gorsel ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setBuyukGorsel({
+                              url: o.gorsel!,
+                              baslik: o.baslik,
+                              rozet: cozuldu ? `${kb ? bilgi.kisa : bilgi.etiket} · ÇÖZÜLDÜ` : kb ? bilgi.kisa : bilgi.etiket,
+                              rozetStil: cozuldu ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : bilgi.rozet,
+                              aciklama: o.aciklama,
+                            });
+                          }}
+                          aria-label="Fotoğrafı büyüt"
+                          className="group relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-[#FAF8F5] transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={o.gorsel} alt={o.baslik} loading="lazy" className="h-full w-full object-cover" />
+                          <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+                            <ZoomIn size={11} />
                           </span>
-                        )}
-                        <span className="shrink-0 rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
-                          {zamanOnce(o.zaman, guncelMs)}
-                        </span>
-                      </div>
-                      <h3 className="mt-1 flex items-center gap-1 truncate text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
-                        <MapPin size={12} className="shrink-0 text-[#EA580C]" /> {o.baslik}
-                      </h3>
-                      {o.aciklama.trim() && o.aciklama.trim() !== o.baslik.trim() && (
-                        <p className="line-clamp-2 text-xs text-slate-600 dark:text-stone-300">{o.aciklama}</p>
+                        </button>
+                      ) : (
+                        <div className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-xl sm:h-24 sm:w-24 ${ikonArka}`}>
+                          <TurIkon size={26} />
+                        </div>
                       )}
-                      {!cozuldu && (konumVar || telVar || kb) && (
-                        <div className="mt-2.5 grid grid-cols-2 gap-2">
-                          {konumVar && "ihbarId" in o && o.ihbarId ? (
-                            <button
-                              type="button"
-                              onClick={() => konumuGor(o.ihbarId)}
-                              className="inline-flex items-center justify-center gap-1 rounded-full border border-stone-200/80 bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 hover:bg-[#EFECE6] active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-[#FAF8F5]"
-                            >
-                              <MapPin size={12} /> Konumu Gör
-                            </button>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          {cozuldu ? (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-200/80 bg-stone-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
+                                {kb ? bilgi.kisa : bilgi.etiket}
+                              </span>
+                              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                                <CheckCircle2 size={11} /> ÇÖZÜLDÜ
+                              </span>
+                            </div>
                           ) : (
-                            <span />
+                            <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${bilgi.rozet}`}>
+                              <TurIkon size={11} /> {kb ? bilgi.kisa : bilgi.etiket}
+                            </span>
                           )}
-                          {telVar ? (
-                            <a
-                              href={`tel:${telVar}`}
-                              className="inline-flex items-center justify-center gap-1 rounded-full bg-[#EA580C] px-3 py-1.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
-                            >
-                              <Phone size={12} /> Ara
-                            </a>
-                          ) : kb && "ihbarId" in o && o.ihbarId ? (
+                          <span className="shrink-0 rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
+                            {zamanOnce(o.zaman, guncelMs)}
+                          </span>
+                        </div>
+                        <h3 className="mt-1 flex items-center gap-1 truncate text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+                          <MapPin size={12} className="shrink-0 text-[#EA580C]" /> {o.baslik}
+                        </h3>
+                        {o.aciklama.trim() && o.aciklama.trim() !== o.baslik.trim() && (
+                          <p className="whitespace-pre-line text-xs leading-relaxed text-slate-600 dark:text-stone-300">{o.aciklama}</p>
+                        )}
+                        {sonGorulme && (
+                          <p className="mt-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                            <span className="font-bold">Son Görülme Notu:</span> {sonGorulme}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    {!cozuldu && (konumButonVar || sagButonVar) && (
+                      <div className="mt-3 grid w-full grid-cols-2 gap-2.5">
+                        {konumButonVar && "ihbarId" in o && o.ihbarId && (
+                          <button
+                            type="button"
+                            onClick={() => konumuGor(o.ihbarId)}
+                            className={`${sagButonVar ? "" : "col-span-2 "}inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200/80 bg-[#FAF8F5] px-2.5 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 hover:bg-[#EFECE6] active:scale-95 sm:text-xs dark:border-white/10 dark:bg-white/5 dark:text-[#FAF8F5]`}
+                          >
+                            <MapPin size={13} /> Konumu Gör
+                          </button>
+                        )}
+                        {telVar ? (
+                          <a
+                            href={`tel:${telVar}`}
+                            className={`${konumButonVar ? "" : "col-span-2 "}inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#EA580C] px-2.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95 sm:text-xs`}
+                          >
+                            <Phone size={13} /> Ara
+                          </a>
+                        ) : (
+                          !bulunanEsyaMi &&
+                          kb &&
+                          "ihbarId" in o &&
+                          o.ihbarId && (
                             <button
                               type="button"
                               onClick={() =>
@@ -681,16 +794,14 @@ export default function PortalClient({
                                   ozet: o.aciklama,
                                 })
                               }
-                              className="inline-flex items-center justify-center gap-1 rounded-full bg-[#1B4332] px-3 py-1.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
+                              className={`${konumButonVar ? "" : "col-span-2 "}inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#1B4332] px-2.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95 sm:text-xs`}
                             >
-                              <Eye size={12} /> Gördüm / Haber Ver
+                              <Eye size={13} /> Gördüm / Haber Ver
                             </button>
-                          ) : (
-                            <span />
-                          )}
-                        </div>
-                      )}
-                    </div>
+                          )
+                        )}
+                      </div>
+                    )}
                   </article>
                 );
               })}
@@ -703,13 +814,31 @@ export default function PortalClient({
           <div className="mt-4">
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-[13px] font-extrabold uppercase tracking-wider text-[#1B4332]">Mahalle Haritası</h2>
-              <span className="text-[11px] font-medium text-slate-500">{noktalar.length} nokta</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-medium text-slate-500">
+                  {haritaPinSayisi ?? noktalar.length + canliOnemliNoktalar.length} nokta
+                </span>
+                <button
+                  type="button"
+                  onClick={haritayiYenile}
+                  disabled={haritaYenileniyor}
+                  title="Haritayı ve noktaları yenile"
+                  aria-label="Haritayı ve noktaları yenile"
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-stone-200/80 bg-white/80 text-[#1B4332] shadow-sm transition hover:bg-white active:scale-95 disabled:opacity-60 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${haritaYenileniyor ? "animate-spin" : ""}`} />
+                </button>
+              </div>
             </div>
             <div className="rounded-3xl border border-[#EAE5DC] bg-white p-3 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
               <HaritaBolumu
                 noktalar={noktalar}
-                ihbarlar={ihbarlar}
+                onemliNoktalar={canliOnemliNoktalar}
+                nobetciEczaneler={canliEczaneler}
+                ihbarlar={canliIhbarlar}
                 odakIlanId={odakIlanId}
+                onPinSayisi={setHaritaPinSayisi}
+                yenileAnahtari={haritaYenileSayac}
                 onOdakTemizle={() => setOdakIlanId(null)}
                 onIlanaGit={(i) => {
                   setOdakIlanId(null);
@@ -851,14 +980,17 @@ export default function PortalClient({
                           </p>
                         )}
 
-                        {(!item.cozuldu || item.link) && (
+                        {(!item.cozuldu || item.link) &&
+                          (item.link ||
+                            item.telefon ||
+                            (!item.cozuldu && item.tur !== "bulunan_esya")) && (
                           <div className="mt-2.5 flex flex-wrap items-center justify-end gap-1.5">
                             {item.link && (
                               <a href={item.link} target="_blank" rel="noopener noreferrer" className={`${PILL} border border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]`}>
                                 <Camera size={12} /> Detay
                               </a>
                             )}
-                            {!item.cozuldu && item.ihbarId && item.enlem != null && item.boylam != null && (
+                            {!item.cozuldu && item.tur !== "bulunan_esya" && item.ihbarId && item.enlem != null && item.boylam != null && (
                               <button
                                 type="button"
                                 onClick={() => konumuGor(item.ihbarId!)}
@@ -876,20 +1008,22 @@ export default function PortalClient({
                                   <Phone size={12} /> Ara
                                 </a>
                               ) : (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setGordumHedef({
-                                      key: item.key,
-                                      konum: item.konum,
-                                      tur: item.tur,
-                                      ozet: item.aciklama,
-                                    })
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-full bg-[#1B4332] px-3 py-1.5 text-[11px] font-bold text-white transition-transform duration-200 active:scale-95"
-                                >
-                                  <Eye size={12} /> Gördüm / Haber Ver
-                                </button>
+                                item.tur !== "bulunan_esya" && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setGordumHedef({
+                                        key: item.key,
+                                        konum: item.konum,
+                                        tur: item.tur,
+                                        ozet: item.aciklama,
+                                      })
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-full bg-[#1B4332] px-3 py-1.5 text-[11px] font-bold text-white transition-transform duration-200 active:scale-95"
+                                  >
+                                    <Eye size={12} /> Gördüm / Haber Ver
+                                  </button>
+                                )
                               )
                             )}
                           </div>

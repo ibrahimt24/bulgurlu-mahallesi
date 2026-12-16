@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, Calendar, ExternalLink, X } from "lucide-react";
+import { ArrowRight, Calendar, ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import type { HaberKategorisi, NeighborhoodNews } from "@/lib/types";
 
 const KATEGORI_RENK: Record<HaberKategorisi, string> = {
@@ -20,13 +20,18 @@ export default function MahalleHaberleriHero({
 }) {
   const kaydirRef = useRef<HTMLDivElement>(null);
   const [aktifIdx, setAktifIdx] = useState(0);
-  const [seciliHaber, setSeciliHaber] = useState<NeighborhoodNews | null>(null);
+  const [aktifHaberIdx, setAktifHaberIdx] = useState<number | null>(null);
 
   const otoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const devamTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollBitimRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const baslangicXRef = useRef<number | null>(null);
   const suruklendiRef = useRef(false);
+
+  const modalDokunBasRef = useRef<{ x: number; y: number } | null>(null);
+  const modalDokunSonRef = useRef<{ x: number; y: number } | null>(null);
+
+  const seciliHaber = aktifHaberIdx !== null ? haberler[aktifHaberIdx] ?? null : null;
 
   const zamanlayicilariTemizle = useCallback(() => {
     if (otoTimerRef.current) {
@@ -40,7 +45,7 @@ export default function MahalleHaberleriHero({
   }, []);
 
   const otoBaslat = useCallback(() => {
-    if (haberler.length < 2 || seciliHaber) return;
+    if (haberler.length < 2 || aktifHaberIdx !== null) return;
     if (otoTimerRef.current) clearInterval(otoTimerRef.current);
     otoTimerRef.current = setInterval(() => {
       const el = kaydirRef.current;
@@ -50,7 +55,7 @@ export default function MahalleHaberleriHero({
       el.scrollTo({ left: sonraki * el.clientWidth, behavior: "smooth" });
       setAktifIdx(sonraki);
     }, 4500);
-  }, [haberler.length, seciliHaber]);
+  }, [haberler.length, aktifHaberIdx]);
 
   const duraklat = useCallback(() => {
     zamanlayicilariTemizle();
@@ -80,13 +85,18 @@ export default function MahalleHaberleriHero({
   }, [otoBaslat, zamanlayicilariTemizle]);
 
   useEffect(() => {
-    if (!seciliHaber) return;
+    if (aktifHaberIdx === null) return;
     const tus = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSeciliHaber(null);
+      if (e.key === "Escape") setAktifHaberIdx(null);
+      else if (e.key === "ArrowRight" && aktifHaberIdx < haberler.length - 1) {
+        setAktifHaberIdx(aktifHaberIdx + 1);
+      } else if (e.key === "ArrowLeft" && aktifHaberIdx > 0) {
+        setAktifHaberIdx(aktifHaberIdx - 1);
+      }
     };
     window.addEventListener("keydown", tus);
     return () => window.removeEventListener("keydown", tus);
-  }, [seciliHaber]);
+  }, [aktifHaberIdx, haberler.length]);
 
   if (!haberler.length) return null;
 
@@ -108,6 +118,33 @@ export default function MahalleHaberleriHero({
   const isaretBitir = () => {
     baslangicXRef.current = null;
     devamEt();
+  };
+
+  const modalSwipeBaslat = (x: number, y: number) => {
+    modalDokunBasRef.current = { x, y };
+    modalDokunSonRef.current = { x, y };
+  };
+
+  const modalSwipeHareket = (x: number, y: number) => {
+    modalDokunSonRef.current = { x, y };
+  };
+
+  const modalSwipeBitir = () => {
+    const bas = modalDokunBasRef.current;
+    const son = modalDokunSonRef.current;
+    modalDokunBasRef.current = null;
+    modalDokunSonRef.current = null;
+    if (!bas || !son || aktifHaberIdx === null) return;
+
+    const deltaX = son.x - bas.x;
+    const deltaY = son.y - bas.y;
+    if (Math.abs(deltaX) <= 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+
+    if (deltaX < -50 && aktifHaberIdx < haberler.length - 1) {
+      setAktifHaberIdx(aktifHaberIdx + 1);
+    } else if (deltaX > 50 && aktifHaberIdx > 0) {
+      setAktifHaberIdx(aktifHaberIdx - 1);
+    }
   };
 
   return (
@@ -141,7 +178,7 @@ export default function MahalleHaberleriHero({
         className={
           tek
             ? "w-full"
-            : "flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            : "flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain touch-pan-x touch-manipulation [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         }
       >
         {haberler.map((h, i) => {
@@ -159,7 +196,7 @@ export default function MahalleHaberleriHero({
                   suruklendiRef.current = false;
                   return;
                 }
-                setSeciliHaber(h);
+                setAktifHaberIdx(i);
               }}
               className={`relative flex h-48 w-full shrink-0 snap-center snap-always flex-col justify-end overflow-hidden rounded-2xl text-left shadow-[0_6px_24px_rgba(27,67,50,0.12)] ${
                 h.image_url
@@ -221,17 +258,25 @@ export default function MahalleHaberleriHero({
       )}
 
       {seciliHaber &&
+        aktifHaberIdx !== null &&
         typeof document !== "undefined" &&
         createPortal(
           <div
             className="fixed inset-0 z-[99999] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
-            onClick={() => setSeciliHaber(null)}
+            onClick={() => setAktifHaberIdx(null)}
           >
             <article
               role="dialog"
               aria-modal="true"
               aria-labelledby="haber-modal-baslik"
-              className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl animate-fade-slide-up dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              onTouchStart={(e) => modalSwipeBaslat(e.touches[0]?.clientX ?? 0, e.touches[0]?.clientY ?? 0)}
+              onTouchMove={(e) => modalSwipeHareket(e.touches[0]?.clientX ?? 0, e.touches[0]?.clientY ?? 0)}
+              onTouchEnd={modalSwipeBitir}
+              onTouchCancel={() => {
+                modalDokunBasRef.current = null;
+                modalDokunSonRef.current = null;
+              }}
+              className="max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-x-contain rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl animate-fade-slide-up dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="relative">
@@ -246,11 +291,57 @@ export default function MahalleHaberleriHero({
                   <div className="h-20 w-full bg-gradient-to-r from-[#1B4332] to-[#143326]" />
                 )}
 
+                {haberler.length > 1 && (
+                  <>
+                    {/* Üst İlerleme Çubuğu ve Sayaç */}
+                    <div className="absolute inset-x-3 top-3 flex items-center gap-2 pr-10">
+                      <div className="flex flex-1 gap-1">
+                        {haberler.map((h, i) => (
+                          <button
+                            key={h.id}
+                            type="button"
+                            aria-label={`${i + 1}. habere geç`}
+                            onClick={() => setAktifHaberIdx(i)}
+                            className={`h-1 flex-1 rounded-full transition-colors ${
+                              i === aktifHaberIdx ? "bg-[#EA580C]" : "bg-white/45"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="shrink-0 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
+                        {aktifHaberIdx + 1} / {haberler.length}
+                      </span>
+                    </div>
+
+                    {/* Sol / Sağ Geçiş Okları */}
+                    {aktifHaberIdx > 0 && (
+                      <button
+                        type="button"
+                        aria-label="Önceki haber"
+                        onClick={() => setAktifHaberIdx(aktifHaberIdx - 1)}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white backdrop-blur-sm transition active:scale-95 hover:bg-black/75"
+                      >
+                        <ChevronLeft size={18} />
+                      </button>
+                    )}
+                    {aktifHaberIdx < haberler.length - 1 && (
+                      <button
+                        type="button"
+                        aria-label="Sonraki haber"
+                        onClick={() => setAktifHaberIdx(aktifHaberIdx + 1)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white backdrop-blur-sm transition active:scale-95 hover:bg-black/75"
+                      >
+                        <ChevronRight size={18} />
+                      </button>
+                    )}
+                  </>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => setSeciliHaber(null)}
+                  onClick={() => setAktifHaberIdx(null)}
                   aria-label="Kapat"
-                  className="absolute right-3 top-3 rounded-full bg-black/55 p-2 text-white backdrop-blur-sm transition-transform active:scale-95 hover:bg-black/75"
+                  className="absolute right-3 top-2.5 rounded-full bg-black/55 p-2 text-white backdrop-blur-sm transition-transform active:scale-95 hover:bg-black/75"
                 >
                   <X size={18} />
                 </button>

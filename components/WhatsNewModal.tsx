@@ -2,16 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { usePathname } from "next/navigation";
 import { CheckCircle2, Sparkles, X } from "lucide-react";
 import type { AppUpdate } from "@/lib/types";
 
 const STORAGE_KEY = "bulgurlu_seen_version";
 
 export default function WhatsNewModal() {
+  const pathname = usePathname();
+  const adminSayfasi = pathname?.startsWith("/admin") ?? false;
   const [guncelleme, setGuncelleme] = useState<AppUpdate | null>(null);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || adminSayfasi) return;
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -62,7 +65,7 @@ export default function WhatsNewModal() {
       iptal = true;
       clearTimeout(timer);
     };
-  }, []);
+  }, [adminSayfasi]);
 
   const kapat = () => {
     if (guncelleme?.version) {
@@ -75,7 +78,7 @@ export default function WhatsNewModal() {
     setGuncelleme(null);
   };
 
-  if (!guncelleme || typeof document === "undefined") return null;
+  if (adminSayfasi || !guncelleme || typeof document === "undefined") return null;
 
   return createPortal(
     <div
