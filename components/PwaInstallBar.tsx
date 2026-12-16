@@ -1,0 +1,188 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Download, MoreVertical, PlusSquare, Share, Smartphone, X } from "lucide-react";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+}
+
+export default function PwaInstallBar() {
+  const [tarayiciModu, setTarayiciModu] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [rehberAcik, setRehberAcik] = useState(false);
+  const [iosMu, setIosMu] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    try {
+      const standalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+      if (standalone) return;
+    } catch {
+      // matchMedia desteklenmiyorsa tarayıcı modu varsay
+    }
+
+    setTarayiciModu(true);
+
+    const ua = window.navigator.userAgent;
+    const isIos = /iPad|iPhone|iPod/.test(ua) && !(window as Window & { MSStream?: unknown }).MSStream;
+    setIosMu(isIos);
+
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+
+    const handleInstalled = () => {
+      setDeferredPrompt(null);
+      setTarayiciModu(false);
+      setRehberAcik(false);
+    };
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+    window.addEventListener("appinstalled", handleInstalled);
+
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+      window.removeEventListener("appinstalled", handleInstalled);
+    };
+  }, []);
+
+  if (!tarayiciModu) return null;
+
+  const yukleTikla = async () => {
+    if (deferredPrompt) {
+      try {
+        await deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          setTarayiciModu(false);
+        }
+        setDeferredPrompt(null);
+        return;
+      } catch {
+        // Yerel kurulum penceresi açılamazsa rehbere geç
+      }
+    }
+    setRehberAcik(true);
+  };
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2.5 border-b border-white/10 bg-[#1B4332] px-4 py-2.5 text-white">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#EA580C]">
+            <Smartphone size={17} />
+          </span>
+          <p className="text-xs font-semibold leading-snug text-white/95">
+            Tarayıcı yerine uygulamayı cihazınıza yükleyin
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={yukleTikla}
+          className="shrink-0 rounded-full bg-[#EA580C] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-transform active:scale-95 hover:bg-[#DC4E07]"
+        >
+          Şimdi Yükle
+        </button>
+      </div>
+
+      {rehberAcik && (
+        <div
+          className="fixed inset-0 z-[9990] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
+          onClick={() => setRehberAcik(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-bold text-[#EA580C]">
+                  <Download size={12} /> Cihaza Kurulum
+                </span>
+                <h2 className="mt-2 text-base font-extrabold text-[#1B4332]">
+                  Bulgurlu Mahallesi Uygulamasını Yükleyin
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  {iosMu
+                    ? "iOS Safari üzerinden 2 adımda ana ekranınıza ekleyin:"
+                    : "Tarayıcınız üzerinden 2 adımda cihazınıza kurun:"}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setRehberAcik(false)}
+                aria-label="Kapat"
+                className="rounded-full bg-white p-1.5 text-slate-500 shadow-sm transition-transform active:scale-95 hover:text-[#1B4332]"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {iosMu ? (
+              <div className="mt-4 space-y-2.5">
+                <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1B4332] text-xs font-extrabold text-white">
+                    1
+                  </span>
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+                    <Share size={16} className="shrink-0 text-[#EA580C]" />
+                    <span>Alt menüdeki Paylaş (kare-ok) simgesine dokunun.</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EA580C] text-xs font-extrabold text-white">
+                    2
+                  </span>
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+                    <PlusSquare size={16} className="shrink-0 text-[#1B4332]" />
+                    <span>&apos;Ana Ekrana Ekle&apos; seçeneğini seçin.</span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-2.5">
+                <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1B4332] text-xs font-extrabold text-white">
+                    1
+                  </span>
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+                    <MoreVertical size={16} className="shrink-0 text-[#EA580C]" />
+                    <span>Tarayıcı sağ üst menüsünden (⋮) menüyü açın.</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EA580C] text-xs font-extrabold text-white">
+                    2
+                  </span>
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+                    <Download size={16} className="shrink-0 text-[#1B4332]" />
+                    <span>&apos;Uygulamayı Yükle&apos; veya &apos;Ana Ekrana Ekle&apos; seçeneğine tıklayın.</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setRehberAcik(false)}
+              className="mt-4 w-full rounded-full bg-[#1B4332] py-2.5 text-xs font-bold text-white transition-transform active:scale-95 hover:bg-[#153527]"
+            >
+              Anladım
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

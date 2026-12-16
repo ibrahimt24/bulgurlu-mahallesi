@@ -8,6 +8,11 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+html.dark body {
+  background: #0f1a15;
+  color: #f1f5f2;
+}
+
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
@@ -21,6 +26,22 @@ body {
 
 .animate-fade-slide-up {
   animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes splashBar {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-splash-bar {
+  animation: splashBar 1.2s ease-in-out infinite;
 }
 
 /* Geliştirme ortamındaki Next.js dev rozetinin sol altta BottomNav üstüne binmesini engelle */

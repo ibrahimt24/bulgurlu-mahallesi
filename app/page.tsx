@@ -1,10 +1,11 @@
-import { Cloud, Sun, CloudRain, Snowflake } from "lucide-react";
+import { Cloud, Moon, Sun, CloudRain, Snowflake } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import {
   bugunIstanbul,
   type Duyuru, type Esnaf, type HaritaNoktasi, type MahalleHikayesi, type NobetciEczane, type OnayliIhbar, type Sponsor,
 } from "@/lib/types";
 import PushButton from "@/components/PushButton";
+import ThemeToggle from "@/components/ThemeToggle";
 import PortalClient from "@/components/PortalClient";
 
 export const dynamic = "force-dynamic";
@@ -31,25 +32,48 @@ async function guvenli<T>(
 }
 
 /** Open-Meteo (anahtarsız). Başarısız olursa null; sayfa çökmez. */
-async function havaDurumu(): Promise<{ sicaklik: number; kod: number } | null> {
+async function havaDurumu(): Promise<{ sicaklik: number; kod: number; gunduzMu: boolean } | null> {
   try {
     const r = await fetch(
-      "https://api.open-meteo.com/v1/forecast?latitude=41.0155&longitude=29.0765&current=temperature_2m,weather_code&timezone=Europe%2FIstanbul",
+      "https://api.open-meteo.com/v1/forecast?latitude=41.0155&longitude=29.0765&current=temperature_2m,weather_code,is_day&timezone=Europe%2FIstanbul",
       { next: { revalidate: 1800 }, signal: AbortSignal.timeout(2500) }
     );
     if (!r.ok) return null;
     const j = await r.json();
-    return { sicaklik: Math.round(j.current.temperature_2m), kod: j.current.weather_code };
+    return {
+      sicaklik: Math.round(j.current.temperature_2m),
+      kod: j.current.weather_code,
+      gunduzMu: j.current.is_day === 1,
+    };
   } catch {
     return null;
   }
 }
 
-function HavaIkon({ kod }: { kod: number }) {
-  if (kod === 0 || kod === 1) return <Sun size={14} className="text-amber-300" />;
-  if ((kod >= 51 && kod <= 67) || (kod >= 80 && kod <= 82) || kod >= 95) return <CloudRain size={14} className="text-sky-300" />;
-  if (kod >= 71 && kod <= 77) return <Snowflake size={14} className="text-sky-200" />;
-  return <Cloud size={14} className="text-slate-300" />;
+function istanbulGeceMi(tarihMs: number): boolean {
+  const parcalar = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Europe/Istanbul",
+  }).formatToParts(new Date(tarihMs));
+  const saat = Number(parcalar.find((p) => p.type === "hour")?.value ?? 12);
+  const dakika = Number(parcalar.find((p) => p.type === "minute")?.value ?? 0);
+  const toplamDk = saat * 60 + dakika;
+  return toplamDk >= 18 * 60 || toplamDk < 6 * 60 + 30;
+}
+
+function HavaIkon({ kod, gece }: { kod: number; gece: boolean }) {
+  if (kod === 0 || kod === 1 || (gece && kod === 2)) {
+    return gece ? (
+      <Moon size={13} className="text-amber-200" />
+    ) : (
+      <Sun size={13} className="text-amber-300" />
+    );
+  }
+  if ((kod >= 51 && kod <= 67) || (kod >= 80 && kod <= 82) || kod >= 95) return <CloudRain size={13} className="text-sky-300" />;
+  if (kod >= 71 && kod <= 77) return <Snowflake size={13} className="text-sky-200" />;
+  return <Cloud size={13} className="text-slate-300" />;
 }
 
 export default async function Home() {
@@ -129,11 +153,13 @@ export default async function Home() {
     timeZone: "Europe/Istanbul",
   }).format(new Date(simdiMs));
 
+  const geceMi = hava ? !hava.gunduzMu || istanbulGeceMi(simdiMs) : istanbulGeceMi(simdiMs);
+
   return (
-    <div className="mx-auto min-h-screen w-full max-w-lg bg-[#FAF8F5]">
+    <div className="mx-auto min-h-screen w-full max-w-lg bg-[#FAF8F5] dark:bg-[#0f1a15]">
       {/* Kompakt Mobil Üst Bar */}
-      <header className="sticky top-0 z-30 flex items-center gap-3 rounded-b-3xl bg-[#1B4332] px-4 py-3 text-white shadow-[0_6px_24px_rgba(27,67,50,0.22)]">
-        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl">
+      <header className="sticky top-0 z-30 flex items-center gap-2.5 rounded-b-3xl bg-[#1B4332] px-4 py-3 text-white shadow-[0_6px_24px_rgba(27,67,50,0.22)]">
+        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl ring-2 ring-[#FAF8F5]/20 shadow-md">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/app-icon.png"
@@ -145,19 +171,22 @@ export default async function Home() {
           <h1 className="truncate text-[15px] font-bold">Bulgurlu Mahallesi</h1>
           <p className="text-[11px] text-white/60">Üsküdar, İstanbul</p>
         </div>
-        <PushButton />
-        <div suppressHydrationWarning className="flex flex-col items-end rounded-xl bg-white/10 px-2.5 py-1 text-[11px] leading-tight">
-          <span className="flex items-center gap-1 font-semibold">
-            {hava ? (
-              <>
-                <HavaIkon kod={hava.kod} />
-                {hava.sicaklik}°C
-              </>
-            ) : (
-              "—"
-            )}
-          </span>
-          <span className="text-white/60">{tarih}</span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <PushButton />
+          <ThemeToggle />
+          <div suppressHydrationWarning className="flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-1 text-xs leading-none">
+            <span className="flex items-center gap-1 font-semibold">
+              {hava ? (
+                <>
+                  <HavaIkon kod={hava.kod} gece={geceMi} />
+                  {hava.sicaklik}°C
+                </>
+              ) : (
+                "—"
+              )}
+            </span>
+            <span className="text-[10px] text-white/65">{tarih}</span>
+          </div>
         </div>
       </header>
 

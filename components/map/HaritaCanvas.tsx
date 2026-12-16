@@ -5,9 +5,13 @@ import * as maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { Crosshair, LocateFixed } from "lucide-react";
 import { BULGURLU_MERKEZ, HARITA_KATEGORI, type HaritaNoktasi, type IhbarTuru, type OnayliIhbar } from "@/lib/types";
-import { OPENFREEMAP_POSITRON, uberStilUygula } from "./uberStilUygula";
+import { OPENFREEMAP_POSITRON, OSM_YEDEK_STIL, uberStilUygula } from "./uberStilUygula";
 
 const MERKEZ_LNGLAT: [number, number] = [BULGURLU_MERKEZ.lng, BULGURLU_MERKEZ.lat];
+
+if (typeof window !== "undefined") {
+  maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
+}
 
 function rozetElemaniOlustur(renk: string, golge: string, ikon: string, onTikla: () => void): HTMLDivElement {
   // Dış kapsayıcıya ASLA transition / transform / scale / animate verme (MapLibre koordinat motoru yönetir)
@@ -90,21 +94,44 @@ export default function HaritaCanvas({
 
     map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
-    map.on("load", () => {
+    let yedekKullanildi = false;
+    let boyutTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const boyutYenile = () => {
       try {
         map.resize();
       } catch {
         // yoksay
+      }
+      if (boyutTimer) clearTimeout(boyutTimer);
+      boyutTimer = setTimeout(() => {
+        try {
+          map.resize();
+        } catch {
+          // yoksay
+        }
+      }, 300);
+    };
+
+    map.on("load", boyutYenile);
+
+    map.on("style.load", () => {
+      boyutYenile();
+      if (!yedekKullanildi) {
+        uberStilUygula(map);
       }
     });
 
-    map.on("style.load", () => {
+    map.on("error", () => {
+      if (yedekKullanildi) return;
       try {
-        map.resize();
+        if (!map.isStyleLoaded()) {
+          yedekKullanildi = true;
+          map.setStyle(OSM_YEDEK_STIL);
+        }
       } catch {
         // yoksay
       }
-      uberStilUygula(map);
     });
 
     const gozlemci = new ResizeObserver(() => {
@@ -119,6 +146,7 @@ export default function HaritaCanvas({
     mapRef.current = map;
 
     return () => {
+      if (boyutTimer) clearTimeout(boyutTimer);
       gozlemci.disconnect();
       try {
         markerlarRef.current.forEach((m) => m.remove());

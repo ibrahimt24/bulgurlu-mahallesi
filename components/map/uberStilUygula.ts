@@ -2,6 +2,32 @@ import type * as maplibregl from "maplibre-gl";
 
 export const OPENFREEMAP_POSITRON = "https://tiles.openfreemap.org/styles/positron";
 
+export const OSM_YEDEK_STIL: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    osm: {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: "&copy; OpenStreetMap",
+    },
+  },
+  layers: [
+    {
+      id: "osm-zemin",
+      type: "raster",
+      source: "osm",
+      paint: {
+        "raster-opacity": 1,
+        "raster-saturation": -0.75,
+        "raster-contrast": -0.05,
+        "raster-brightness-min": 0.04,
+      },
+    },
+  ],
+};
+
 const TURKCE_ETIKET: maplibregl.ExpressionSpecification = [
   "coalesce",
   ["get", "name:tr"],

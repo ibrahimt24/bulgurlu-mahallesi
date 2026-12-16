@@ -78,12 +78,12 @@ export default function HaritaBolumu({
 
   return (
     <div>
-      <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mb-3 flex w-full items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {sekmeler.map(([k, ad]) => (
           <button
             key={k}
             onClick={() => setFiltre(k)}
-            className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+            className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
               filtre === k ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm" : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white"
             }`}
           >

@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
+import SplashScreen from "@/components/SplashScreen";
+import PwaInstallBar from "@/components/PwaInstallBar";
+import WhatsNewModal from "@/components/WhatsNewModal";
 
 export const metadata: Metadata = {
   title: "Bulgurlu Mahallesi",
@@ -17,9 +20,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="tr" suppressHydrationWarning>
       <body suppressHydrationWarning className="min-h-screen overflow-x-hidden antialiased">
+        <SplashScreen />
+        <WhatsNewModal />
+        <div className="mx-auto w-full max-w-lg">
+          <PwaInstallBar />
+        </div>
         {children}
         <Script id="sw-register" strategy="afterInteractive">{`
-          if ('serviceWorker' in navigator) {
+          if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
             window.addEventListener('load', function () {
               navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(){});
             });
