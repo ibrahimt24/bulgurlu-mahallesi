@@ -207,11 +207,11 @@ export default async function Home() {
               className="h-full w-full scale-125 object-cover"
             />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex min-w-0 flex-1 flex-col">
             <h1 className="truncate text-[15px] font-bold leading-tight">Bulgurlu Mahallesi</h1>
             <div
               suppressHydrationWarning
-              className="mt-0.5 inline-flex h-6 w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium leading-none tracking-tight text-[#FAF8F5]/85"
+              className="mt-1 inline-flex h-6 w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium leading-none tracking-tight text-[#FAF8F5]/85"
             >
               {hava ? (
                 <span className="flex items-center gap-1 font-semibold tabular-nums">
@@ -231,7 +231,7 @@ export default async function Home() {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <PushButton />
+          <PushButton sonDuyuruTarihi={duyurular[0]?.created_at ?? null} />
           <ThemeToggle />
         </div>
       </header>

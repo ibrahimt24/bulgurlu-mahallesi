@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Clock, Eye, MapPin, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
+import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
+import DragHandle from "@/components/DragHandle";
 import {
   HARITA_KATEGORI, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, KAYIP_BULUNAN_TURLERI, yolTarifi,
   type HaritaKategori, type HaritaNoktasi, type ImportantPlace, type ImportantPlaceCategory, type NobetciEczane, type OnayliIhbar,
@@ -65,6 +67,13 @@ export default function HaritaBolumu({
   const [seciliOnemli, setSeciliOnemli] = useState<ImportantPlace | null>(null);
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
 
+  const seciliSwipe = useSwipeToDismiss(() => setSecili(null), Boolean(secili));
+  const onemliSwipe = useSwipeToDismiss(() => setSeciliOnemli(null), Boolean(seciliOnemli));
+  const ihbarSwipe = useSwipeToDismiss(() => {
+    setSeciliIhbar(null);
+    onOdakTemizle?.();
+  }, Boolean(seciliIhbar));
+
   const odakIhbar = odakIlanId
     ? ihbarlar.find((i) => i.id === odakIlanId && i.enlem != null && i.boylam != null) ?? null
     : null;
@@ -87,19 +96,71 @@ export default function HaritaBolumu({
   const gorunenNoktalar =
     filtre === "tumu"
       ? noktalar
-      : filtre in HARITA_KATEGORI
-        ? noktalar.filter((n) => n.kategori === filtre)
-        : [];
+      : filtre === "MUHTARLIK"
+        ? noktalar.filter((n) => n.kategori === "muhtarlik")
+        : filtre in HARITA_KATEGORI
+          ? noktalar.filter((n) => n.kategori === filtre)
+          : [];
 
   const senkronOnemli = useMemo(() => {
-    if (!nobetciEczaneler.length) return onemliNoktalar;
+    const muhtarlikMevcut =
+      onemliNoktalar.some(
+        (p) => p.category === "MUHTARLIK" && normAd(p.name).includes("bulgurlu") && normAd(p.name).includes("muhtar")
+      ) ||
+      noktalar.some(
+        (n) => n.kategori === "muhtarlik" && normAd(n.ad).includes("bulgurlu") && normAd(n.ad).includes("muhtar")
+      );
+
+    const kucukCamlicaMuhtarlikMevcut =
+      onemliNoktalar.some(
+        (p) => p.category === "MUHTARLIK" && normAd(p.name).includes("camlica") && normAd(p.name).includes("muhtar")
+      ) ||
+      noktalar.some(
+        (n) => n.kategori === "muhtarlik" && normAd(n.ad).includes("camlica") && normAd(n.ad).includes("muhtar")
+      );
+
+    const sabitMuhtarlik: ImportantPlace[] = [
+      ...(muhtarlikMevcut
+        ? []
+        : [
+            {
+              id: "sabit-bulgurlu-muhtarlik",
+              name: "Bulgurlu Mahalle Muhtarlığı",
+              category: "MUHTARLIK" as const,
+              address: "Bulgurlu Mah., Bulgurlu Cd. No:118/1, Üsküdar / İstanbul",
+              phone: "0216 344 99 60",
+              lat: 41.0167,
+              lng: 29.0768,
+              is_active: true,
+              created_at: "2025-01-01T00:00:00.000Z",
+            },
+          ]),
+      ...(kucukCamlicaMuhtarlikMevcut
+        ? []
+        : [
+            {
+              id: "sabit-kucuk-camlica-muhtarlik",
+              name: "Küçük Çamlıca Mahalle Muhtarlığı",
+              category: "MUHTARLIK" as const,
+              address: "Küçük Çamlıca Mah., Bodrumi Cami Sk. No:1, Üsküdar / İstanbul",
+              phone: "0216 340 28 68",
+              lat: 41.010126,
+              lng: 29.064428,
+              is_active: true,
+              created_at: "2025-01-01T00:00:00.000Z",
+            },
+          ]),
+    ];
+
+    const temelOnemli = [...sabitMuhtarlik, ...onemliNoktalar];
+    if (!nobetciEczaneler.length) return temelOnemli;
 
     const eslesenIdler = new Set<string>();
     const eklenenler: ImportantPlace[] = [];
 
     for (const e of nobetciEczaneler) {
       const ad = normAd(e.eczane_adi);
-      const mevcut = onemliNoktalar.find(
+      const mevcut = temelOnemli.find(
         (p) => p.category === "ECZANE" && (normAd(p.name) === ad || normAd(p.name).includes(ad) || ad.includes(normAd(p.name)))
       );
       if (mevcut) {
@@ -123,13 +184,13 @@ export default function HaritaBolumu({
       }
     }
 
-    const guncellenmis = onemliNoktalar.map((p) => {
+    const guncellenmis = temelOnemli.map((p) => {
       if (p.category !== "ECZANE") return p;
       return eslesenIdler.has(p.id) ? { ...p, is_on_duty: true } : p;
     });
 
     return [...eklenenler, ...guncellenmis];
-  }, [onemliNoktalar, nobetciEczaneler]);
+  }, [onemliNoktalar, nobetciEczaneler, noktalar]);
 
   const gorunenOnemli =
     filtre === "tumu"
@@ -215,11 +276,13 @@ export default function HaritaBolumu({
       {secili && (() => {
         const k = HARITA_KATEGORI[secili.kategori];
         return (
-          <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setSecili(null)}>
+          <div style={seciliSwipe.backdropStyle} className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={seciliSwipe.dismiss}>
             <div
+              {...seciliSwipe.sheetProps}
               className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl sm:rounded-3xl"
               onClick={(e) => e.stopPropagation()}
             >
+              <DragHandle onClick={seciliSwipe.handleClick} className="sm:hidden" />
               {secili.gorsel_url && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={secili.gorsel_url} alt={secili.ad} className="h-44 w-full object-cover" />
@@ -232,7 +295,7 @@ export default function HaritaBolumu({
                     </span>
                     <h3 className="mt-2 text-xl font-bold text-lacivert">{secili.ad}</h3>
                   </div>
-                  <button onClick={() => setSecili(null)} aria-label="Kapat" className="rounded-full bg-gumus p-2 text-lacivert"><X size={18} /></button>
+                  <button onClick={seciliSwipe.dismiss} aria-label="Kapat" className="rounded-full bg-gumus p-2 text-lacivert"><X size={18} /></button>
                 </div>
 
                 <div className="mt-3 space-y-2 text-sm text-slate-700">
@@ -262,12 +325,13 @@ export default function HaritaBolumu({
         const bilgi = IMPORTANT_PLACE_BILGI[seciliOnemli.category] ?? IMPORTANT_PLACE_BILGI.MUHTARLIK;
         const nobetciMi = seciliOnemli.category === "ECZANE" && Boolean(seciliOnemli.is_on_duty);
         return (
-          <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setSeciliOnemli(null)}>
+          <div style={onemliSwipe.backdropStyle} className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={onemliSwipe.dismiss}>
             <div
+              {...onemliSwipe.sheetProps}
               className="w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-6 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-200 dark:bg-white/20 sm:hidden" />
+              <DragHandle onClick={onemliSwipe.handleClick} className="sm:hidden" />
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   {nobetciMi ? (
@@ -286,7 +350,7 @@ export default function HaritaBolumu({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSeciliOnemli(null)}
+                  onClick={onemliSwipe.dismiss}
                   aria-label="Kapat"
                   className="rounded-full bg-gumus p-1.5 text-lacivert dark:bg-white/10 dark:text-[#FAF8F5]"
                 >
@@ -338,12 +402,13 @@ export default function HaritaBolumu({
         };
 
         return (
-          <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={ihbarKapat}>
+          <div style={ihbarSwipe.backdropStyle} className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={ihbarSwipe.dismiss}>
             <div
+              {...ihbarSwipe.sheetProps}
               className="w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-6 shadow-2xl sm:rounded-3xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-200 sm:hidden" />
+              <DragHandle onClick={ihbarSwipe.handleClick} className="sm:hidden" />
               <div className="flex items-start gap-3">
                 {seciliIhbar.gorsel_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -369,7 +434,7 @@ export default function HaritaBolumu({
                     </span>
                     <button
                       type="button"
-                      onClick={ihbarKapat}
+                      onClick={ihbarSwipe.dismiss}
                       aria-label="Kapat"
                       className="rounded-full bg-gumus p-1.5 text-lacivert"
                     >

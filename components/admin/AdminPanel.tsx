@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { LogOut, Trash2, Check, X, Bell, Clock, Plus, Sparkles, Edit3, CheckCircle2, Newspaper, MapPin, Download } from "lucide-react";
@@ -23,7 +23,7 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
 type Sekme = "ozet" | "duyurular" | "haberler" | "ihbarlar" | "hikayeler" | "eczaneler" | "esnaf" | "sponsorlar" | "harita" | "onemli_noktalar" | "guncellemeler" | "geri_bildirimler";
 const SEKMELER: [Sekme, string][] = [
   ["ozet", "Özet"], ["duyurular", "Duyurular"], ["haberler", "Haberler"], ["ihbarlar", "İhbarlar"], ["hikayeler", "Hikayeler"], ["eczaneler", "Eczaneler"],
-  ["esnaf", "Esnaf"], ["sponsorlar", "Sponsorlar"], ["harita", "Harita Noktaları"], ["onemli_noktalar", "Önemli Noktalar"], ["guncellemeler", "Uygulama Güncellemeleri"], ["geri_bildirimler", "Geri Bildirimler"],
+  ["esnaf", "Esnaf"], ["sponsorlar", "Sponsorlar"], ["harita", "Harita Noktaları"], ["onemli_noktalar", "Önemli Noktalar"], ["guncellemeler", "Uygulama Güncellemeleri"], ["geri_bildirimler", "Şikayet & Öneriler"],
 ];
 
 const girdi = "w-full rounded-lg border border-gumus-koyu bg-white px-3 py-2 text-sm text-lacivert outline-none focus:border-vurgu";
@@ -40,6 +40,19 @@ async function gorselYukle(bucket: string, dosya: File): Promise<string> {
 
 export default function AdminPanel({ email }: { email: string }) {
   const [sekme, setSekme] = useState<Sekme>("ozet");
+  const [bekleyenBildirim, setBekleyenBildirim] = useState(0);
+
+  const bildirimSayisiYenile = useCallback(async () => {
+    const { data } = await createClient().from("geri_bildirimler").select("id, okundu, durum");
+    if (!data) return;
+    const bekleyen = data.filter((g: { okundu?: boolean; durum?: string | null }) => g.durum !== "cozuldu" && !g.okundu).length;
+    setBekleyenBildirim(bekleyen);
+  }, []);
+
+  useEffect(() => {
+    bildirimSayisiYenile();
+  }, [bildirimSayisiYenile]);
+
   const cikis = async () => {
     await createClient().auth.signOut();
     window.location.href = "/admin/login";
@@ -56,7 +69,14 @@ export default function AdminPanel({ email }: { email: string }) {
       </header>
       <nav className="sticky top-0 z-[1100] flex gap-1.5 overflow-x-auto bg-gumus px-3 py-2 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {SEKMELER.map(([k, ad]) => (
-          <button key={k} onClick={() => setSekme(k)} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ${sekme === k ? "bg-vurgu text-white" : "bg-white text-lacivert"}`}>{ad}</button>
+          <button key={k} onClick={() => setSekme(k)} className={`inline-flex items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ${sekme === k ? "bg-vurgu text-white" : "bg-white text-lacivert"}`}>
+            <span>{ad}</span>
+            {k === "geri_bildirimler" && bekleyenBildirim > 0 && (
+              <span className={`ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold ${sekme === k ? "bg-white text-vurgu" : "bg-red-600 text-white"}`}>
+                {bekleyenBildirim}
+              </span>
+            )}
+          </button>
         ))}
       </nav>
       <div className="space-y-4 p-4">
@@ -71,7 +91,7 @@ export default function AdminPanel({ email }: { email: string }) {
         {sekme === "harita" && <HaritaNoktalari />}
         {sekme === "onemli_noktalar" && <OnemliNoktalarBolum />}
         {sekme === "guncellemeler" && <UygulamaGuncellemeleri />}
-        {sekme === "geri_bildirimler" && <GeriBildirimlerBolum />}
+        {sekme === "geri_bildirimler" && <GeriBildirimlerBolum onDegisim={bildirimSayisiYenile} />}
       </div>
     </main>
   );
@@ -92,29 +112,89 @@ function Duyurular() {
   const [liste, yenile] = useListe<Duyuru>("duyurular", "created_at");
   const [f, setF] = useState({ baslik: "", aciklama: "", kategori: "acil_kesinti", kurum_adi: "", etkilenen_sokaklar: "", instagram_url: "", bitis_zamani: "" });
   const [dosya, setDosya] = useState<File | null>(null);
-  const [push, setPush] = useState(true);
+  const [push, setPush] = useState(false);
+  const [duzenlenenId, setDuzenlenenId] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [mesaj, setMesaj] = useState("");
   const [mesgul, setMesgul] = useState(false);
+
+  const formuSifirla = () => {
+    setDuzenlenenId(null);
+    setF({ baslik: "", aciklama: "", kategori: "acil_kesinti", kurum_adi: "", etkilenen_sokaklar: "", instagram_url: "", bitis_zamani: "" });
+    setDosya(null);
+    setPush(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const duzenleAc = (d: Duyuru) => {
+    setMesaj("");
+    setDuzenlenenId(d.id);
+    let bitisYerel = "";
+    if (d.bitis_zamani) {
+      const dt = new Date(d.bitis_zamani);
+      if (!Number.isNaN(dt.getTime())) {
+        const pad = (n: number) => String(n).padStart(2, "0");
+        bitisYerel = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+      }
+    }
+    setF({
+      baslik: d.baslik,
+      aciklama: d.aciklama,
+      kategori: d.kategori === "yol_ulasim" ? "yol_ulasim" : "acil_kesinti",
+      kurum_adi: d.kurum_adi ?? "",
+      etkilenen_sokaklar: d.etkilenen_sokaklar ?? "",
+      instagram_url: d.instagram_url ?? "",
+      bitis_zamani: bitisYerel,
+    });
+    setDosya(null);
+    setPush(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const ekle = async (e: React.FormEvent) => {
     e.preventDefault();
     setMesgul(true); setMesaj("");
     try {
-      const gorsel_url = dosya ? await gorselYukle("duyuru-gorselleri", dosya) : null;
-      const { data, error } = await createClient().from("duyurular").insert({
-        baslik: f.baslik, aciklama: f.aciklama, kategori: f.kategori,
-        kurum_adi: f.kurum_adi || null, etkilenen_sokaklar: f.etkilenen_sokaklar || null,
-        instagram_url: f.instagram_url || null, gorsel_url,
-        bitis_zamani: f.bitis_zamani ? new Date(f.bitis_zamani).toISOString() : null,
-      }).select("id").single();
-      if (error) throw error;
-      if (push && data) {
-        const r = await fetch("/api/onesignal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ duyuru_id: data.id }) });
-        setMesaj(r.ok ? "Duyuru yayınlandı ve bildirim gönderildi." : "Duyuru yayınlandı, bildirim gönderilemedi.");
-      } else setMesaj("Duyuru yayınlandı.");
-      setF({ baslik: "", aciklama: "", kategori: "acil_kesinti", kurum_adi: "", etkilenen_sokaklar: "", instagram_url: "", bitis_zamani: "" });
-      setDosya(null);
-      yenile();
+      const pushGonderilecek = push;
+      if (duzenlenenId) {
+        const yeniGorsel = dosya ? await gorselYukle("duyuru-gorselleri", dosya) : undefined;
+        const guncel: Record<string, unknown> = {
+          baslik: f.baslik,
+          aciklama: f.aciklama,
+          kategori: f.kategori,
+          kurum_adi: f.kurum_adi || null,
+          etkilenen_sokaklar: f.etkilenen_sokaklar || null,
+          instagram_url: f.instagram_url || null,
+          bitis_zamani: f.bitis_zamani ? new Date(f.bitis_zamani).toISOString() : null,
+        };
+        if (yeniGorsel) guncel.gorsel_url = yeniGorsel;
+        const { error } = await createClient().from("duyurular").update(guncel).eq("id", duzenlenenId);
+        if (error) throw error;
+        const hedefId = duzenlenenId;
+        formuSifirla();
+        if (pushGonderilecek) {
+          const r = await fetch("/api/onesignal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ duyuru_id: hedefId }) });
+          setMesaj(r.ok ? "Duyuru güncellendi ve bildirim gönderildi." : "Duyuru güncellendi, bildirim gönderilemedi.");
+        } else setMesaj("Duyuru güncellendi.");
+        yenile();
+      } else {
+        const gorsel_url = dosya ? await gorselYukle("duyuru-gorselleri", dosya) : null;
+        const { data, error } = await createClient().from("duyurular").insert({
+          baslik: f.baslik, aciklama: f.aciklama, kategori: f.kategori,
+          kurum_adi: f.kurum_adi || null, etkilenen_sokaklar: f.etkilenen_sokaklar || null,
+          instagram_url: f.instagram_url || null, gorsel_url,
+          bitis_zamani: f.bitis_zamani ? new Date(f.bitis_zamani).toISOString() : null,
+        }).select("id").single();
+        if (error) throw error;
+        formuSifirla();
+        if (pushGonderilecek && data) {
+          const r = await fetch("/api/onesignal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ duyuru_id: data.id }) });
+          setMesaj(r.ok ? "Duyuru yayınlandı ve bildirim gönderildi." : "Duyuru yayınlandı, bildirim gönderilemedi.");
+        } else setMesaj("Duyuru yayınlandı.");
+        yenile();
+      }
     } catch (err: any) { setMesaj(err.message ?? "Hata"); }
     setMesgul(false);
   };
@@ -129,8 +209,35 @@ function Duyurular() {
 
   return (
     <>
-      <form onSubmit={ekle} className={`${kart} space-y-2`}>
-        <h2 className="font-bold text-lacivert">Yeni Duyuru</h2>
+      <form ref={formRef} onSubmit={ekle} className={`${kart} scroll-mt-16 space-y-2.5`}>
+        <h2 className="font-bold text-lacivert">{duzenlenenId ? "Duyuruyu Düzenle" : "Yeni Duyuru Ekle"}</h2>
+        <div>
+          <span className="mb-1 block text-xs font-semibold text-slate-600">Kategori Seçimi</span>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setF({ ...f, kategori: "acil_kesinti" })}
+              className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                f.kategori === "acil_kesinti"
+                  ? "border-red-300 bg-red-100 text-red-700 ring-1 ring-red-300"
+                  : "border-slate-200 bg-white text-slate-600"
+              }`}
+            >
+              Önemli Bildirimler
+            </button>
+            <button
+              type="button"
+              onClick={() => setF({ ...f, kategori: "yol_ulasim" })}
+              className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                f.kategori === "yol_ulasim"
+                  ? "border-emerald-300 bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300"
+                  : "border-slate-200 bg-white text-slate-600"
+              }`}
+            >
+              Genel Bildirimler
+            </button>
+          </div>
+        </div>
         <div>
           <input className={girdi} placeholder="Başlık *" maxLength={70} required value={f.baslik} onChange={(e) => setF({ ...f, baslik: e.target.value })} />
           <KarakterSayaci uzunluk={f.baslik.length} sinir={70} />
@@ -139,27 +246,75 @@ function Duyurular() {
           <textarea className={girdi} placeholder="Açıklama *" maxLength={400} required rows={3} value={f.aciklama} onChange={(e) => setF({ ...f, aciklama: e.target.value })} />
           <KarakterSayaci uzunluk={f.aciklama.length} sinir={400} />
         </div>
-        <select className={girdi} value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value })}>
-          {Object.entries(KATEGORI_ETIKET).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
         <input className={girdi} placeholder="Kurum (AYEDAŞ, İSKİ, İGDAŞ, Muhtarlık…)" value={f.kurum_adi} onChange={(e) => setF({ ...f, kurum_adi: e.target.value })} />
         <input className={girdi} placeholder="Etkilenen sokaklar" value={f.etkilenen_sokaklar} onChange={(e) => setF({ ...f, etkilenen_sokaklar: e.target.value })} />
         <input className={girdi} placeholder="Instagram URL" value={f.instagram_url} onChange={(e) => setF({ ...f, instagram_url: e.target.value })} />
         <label className="block text-xs text-slate-500">Bitiş zamanı (boşsa süresiz)
           <input type="datetime-local" className={girdi} value={f.bitis_zamani} onChange={(e) => setF({ ...f, bitis_zamani: e.target.value })} />
         </label>
-        <input type="file" accept="image/*" className="text-sm" onChange={(e) => setDosya(e.target.files?.[0] ?? null)} />
-        <label className="flex items-center gap-2 text-sm text-lacivert"><input type="checkbox" checked={push} onChange={(e) => setPush(e.target.checked)} /> Push bildirim gönder</label>
-        <button disabled={mesgul} className={btn}>{mesgul ? "Kaydediliyor…" : "Yayınla"}</button>
+        <input ref={fileInputRef} type="file" accept="image/*" className="text-sm" onChange={(e) => setDosya(e.target.files?.[0] ?? null)} />
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-lacivert">
+          <input type="checkbox" checked={push} onChange={(e) => setPush(e.target.checked)} />
+          Aynı zamanda anlık Push bildirimi de gönder
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <button disabled={mesgul} className={btn}>
+            {mesgul ? "Kaydediliyor…" : duzenlenenId ? "Güncelle" : "Yayınla"}
+          </button>
+          {duzenlenenId && (
+            <button
+              type="button"
+              onClick={formuSifirla}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-600"
+            >
+              Vazgeç
+            </button>
+          )}
+        </div>
         {mesaj && <p className="text-sm text-lacivert">{mesaj}</p>}
       </form>
       {liste.map((d) => (
-        <div key={d.id} className={`${kart} border-l-4 ${d.kategori === "acil_kesinti" ? "border-acil" : "border-gumus-koyu"}`}>
-          <p className="text-xs text-slate-500">{KATEGORI_ETIKET[d.kategori]} · {new Date(d.created_at).toLocaleString("tr-TR")}</p>
+        <div key={d.id} className={kart}>
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
+                d.kategori === "acil_kesinti"
+                  ? "border-red-200 bg-red-100 text-red-700"
+                  : "border-emerald-200 bg-emerald-100 text-emerald-700"
+              }`}
+            >
+              {KATEGORI_ETIKET[d.kategori]}
+            </span>
+            <span className="text-xs text-slate-500">{new Date(d.created_at).toLocaleString("tr-TR")}</span>
+          </div>
           <p className="min-w-0 w-full break-words [overflow-wrap:anywhere] font-semibold text-lacivert">{d.baslik}</p>
+          <p className="mt-1 min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs text-stone-600 dark:text-stone-300 line-clamp-3">
+            {d.aciklama}
+          </p>
+          {(d.kurum_adi || d.etkilenen_sokaklar) && (
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+              {d.kurum_adi && (
+                <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
+                  {d.kurum_adi}
+                </span>
+              )}
+              {d.etkilenen_sokaklar && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 font-medium text-amber-800">
+                  <MapPin size={10} /> {d.etkilenen_sokaklar}
+                </span>
+              )}
+            </div>
+          )}
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
             <button onClick={() => degistir(d.id, !d.aktif_mi)} className="rounded bg-gumus px-2 py-1">{d.aktif_mi ? "Gizle" : "Yayınla"}</button>
             <button onClick={() => pushGonder(d.id)} className="flex items-center gap-1 rounded bg-vurgu px-2 py-1 text-white"><Bell size={12} /> {d.push_gonderildi ? "Tekrar bildir" : "Bildir"}</button>
+            <button
+              type="button"
+              onClick={() => duzenleAc(d)}
+              className="flex items-center gap-1 rounded bg-slate-100 px-2 py-1 font-semibold text-lacivert"
+            >
+              <Edit3 size={12} /> Düzenle
+            </button>
             <button onClick={() => sil(d.id)} className="ml-auto text-acil"><Trash2 size={16} /></button>
           </div>
         </div>
@@ -1883,27 +2038,47 @@ function OnemliNoktalarBolum() {
   );
 }
 
-/* ---------------- GERİ BİLDİRİMLER ---------------- */
-function GeriBildirimlerBolum() {
+/* ---------------- ŞİKAYET & ÖNERİLER ---------------- */
+function GeriBildirimlerBolum({ onDegisim }: { onDegisim?: () => void }) {
   const [liste, yenile] = useListe<GeriBildirim>("geri_bildirimler", "created_at");
+  const [buyukGorsel, setBuyukGorsel] = useState<string | null>(null);
 
-  const okunduDegistir = async (id: string, okundu: boolean) => {
-    await createClient().from("geri_bildirimler").update({ okundu }).eq("id", id);
-    yenile();
+  const bekleyenSayisi = liste.filter((g) => g.durum !== "cozuldu" && !g.okundu).length;
+
+  const durumDegistir = async (id: string, cozuldu: boolean) => {
+    const db = createClient();
+    const { error } = await db
+      .from("geri_bildirimler")
+      .update({ okundu: cozuldu, durum: cozuldu ? "cozuldu" : "bekliyor" })
+      .eq("id", id);
+    if (error) {
+      await db.from("geri_bildirimler").update({ okundu: cozuldu }).eq("id", id);
+    }
+    await yenile();
+    onDegisim?.();
   };
 
   const sil = async (id: string) => {
     if (!confirm("Bu geri bildirim silinsin mi?")) return;
     await createClient().from("geri_bildirimler").delete().eq("id", id);
-    yenile();
+    await yenile();
+    onDegisim?.();
   };
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-extrabold uppercase tracking-wider text-lacivert">
-          Kullanıcı Geri Bildirimleri ({liste.length})
-        </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-extrabold uppercase tracking-wider text-lacivert">
+            Şikayet &amp; Öneriler
+          </h2>
+          {bekleyenSayisi > 0 && (
+            <span className="inline-flex items-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">
+              {bekleyenSayisi} yeni
+            </span>
+          )}
+        </div>
+        <span className="text-xs text-slate-500">Toplam {liste.length}</span>
       </div>
 
       {liste.length === 0 && (
@@ -1912,25 +2087,26 @@ function GeriBildirimlerBolum() {
 
       {liste.map((g) => {
         const sikayetMi = g.tur === "sikayet";
+        const cozulduMu = g.durum === "cozuldu" || Boolean(g.okundu);
         return (
           <div
             key={g.id}
-            className={`${kart} space-y-2.5 ${g.okundu ? "opacity-75" : ""}`}
+            className={`${kart} space-y-2.5 ${cozulduMu ? "opacity-75" : ""}`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
                   className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                     sikayetMi
-                      ? "border-rose-200 bg-rose-100 text-rose-700"
+                      ? "border-red-200 bg-red-100 text-red-700"
                       : "border-sky-200 bg-sky-100 text-sky-700"
                   }`}
                 >
                   {sikayetMi ? "Şikayet" : "Öneri"}
                 </span>
-                {g.okundu && (
+                {cozulduMu && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                    <CheckCircle2 size={11} /> Okundu
+                    <CheckCircle2 size={11} /> İncelendi / Çözüldü
                   </span>
                 )}
               </div>
@@ -1938,6 +2114,7 @@ function GeriBildirimlerBolum() {
                 {new Date(g.created_at).toLocaleString("tr-TR", {
                   day: "2-digit",
                   month: "short",
+                  year: "numeric",
                   hour: "2-digit",
                   minute: "2-digit",
                 })}
@@ -1949,12 +2126,11 @@ function GeriBildirimlerBolum() {
             </p>
 
             {g.gorsel_url && (
-              <a
-                href={g.gorsel_url}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => setBuyukGorsel(g.gorsel_url)}
                 className="inline-block overflow-hidden rounded-xl border border-slate-200"
-                title="Görseli yeni sekmede aç"
+                title="Fotoğrafı büyüt"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -1962,21 +2138,21 @@ function GeriBildirimlerBolum() {
                   alt="Geri bildirim görseli"
                   className="h-24 w-24 object-cover transition hover:opacity-90"
                 />
-              </a>
+              </button>
             )}
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => okunduDegistir(g.id, !g.okundu)}
+                onClick={() => durumDegistir(g.id, !cozulduMu)}
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
-                  g.okundu
+                  cozulduMu
                     ? "border border-slate-200 bg-white text-slate-600"
                     : "bg-emerald-600 text-white"
                 }`}
               >
                 <Check size={13} />
-                {g.okundu ? "Okunmadı Yap" : "Okundu İşaretle"}
+                {cozulduMu ? "Bekliyor Yap" : "İncelendi / Çözüldü"}
               </button>
               <button
                 type="button"
@@ -1989,6 +2165,30 @@ function GeriBildirimlerBolum() {
           </div>
         );
       })}
+
+      {buyukGorsel && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setBuyukGorsel(null)}
+        >
+          <div className="relative max-h-[90vh] max-w-lg" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setBuyukGorsel(null)}
+              aria-label="Kapat"
+              className="absolute -right-2 -top-2 rounded-full bg-white p-1.5 text-lacivert shadow-lg"
+            >
+              <X size={16} />
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={buyukGorsel}
+              alt="Büyük görsel"
+              className="max-h-[85vh] w-auto rounded-2xl object-contain shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

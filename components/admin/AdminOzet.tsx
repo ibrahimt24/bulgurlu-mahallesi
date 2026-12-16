@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Bell, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, ImageOff, CheckCircle2, Sparkles, Edit3, type LucideIcon } from "lucide-react";
+import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, ImageOff, CheckCircle2, Sparkles, Edit3, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
 
@@ -159,8 +159,7 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
   };
 
   const aksiyonlar: { ad: string; Ikon: LucideIcon; renk: string; hedef: Hedef }[] = [
-    { ad: "Acil Bildirim Gönder (Push)", Ikon: Bell, renk: "text-acil", hedef: "duyurular" },
-    { ad: "Yeni Duyuru / Kesinti Ekle", Ikon: PlusCircle, renk: "text-vurgu", hedef: "duyurular" },
+    { ad: "Yeni Duyuru Ekle", Ikon: PlusCircle, renk: "text-vurgu", hedef: "duyurular" },
     { ad: "Esnaf / İlan Yönetimi", Ikon: Store, renk: "text-lacivert", hedef: "esnaf" },
     { ad: "Nöbetçi Eczaneler", Ikon: Pill, renk: "text-acil", hedef: "eczaneler" },
     { ad: "Harita Noktaları", Ikon: Map, renk: "text-green-700", hedef: "harita" },

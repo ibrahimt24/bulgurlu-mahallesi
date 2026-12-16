@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Download, MoreVertical, PlusSquare, Share, Smartphone, X } from "lucide-react";
+import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
+import DragHandle from "@/components/DragHandle";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -13,6 +15,7 @@ export default function PwaInstallBar() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [rehberAcik, setRehberAcik] = useState(false);
   const [iosMu, setIosMu] = useState(false);
+  const swipe = useSwipeToDismiss(() => setRehberAcik(false), rehberAcik);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -95,13 +98,16 @@ export default function PwaInstallBar() {
 
       {rehberAcik && (
         <div
+          style={swipe.backdropStyle}
           className="fixed inset-0 z-[9990] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
-          onClick={() => setRehberAcik(false)}
+          onClick={swipe.dismiss}
         >
           <div
+            {...swipe.sheetProps}
             className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
             onClick={(e) => e.stopPropagation()}
           >
+            <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-bold text-[#EA580C]">
@@ -119,7 +125,7 @@ export default function PwaInstallBar() {
 
               <button
                 type="button"
-                onClick={() => setRehberAcik(false)}
+                onClick={swipe.dismiss}
                 aria-label="Kapat"
                 className="rounded-full bg-white p-1.5 text-slate-500 shadow-sm transition-transform active:scale-95 hover:text-[#1B4332]"
               >

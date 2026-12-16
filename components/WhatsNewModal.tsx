@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { CheckCircle2, Sparkles, X } from "lucide-react";
+import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
+import DragHandle from "@/components/DragHandle";
 import type { AppUpdate } from "@/lib/types";
 
 const STORAGE_KEY = "bulgurlu_seen_version";
@@ -12,6 +14,16 @@ export default function WhatsNewModal() {
   const pathname = usePathname();
   const adminSayfasi = pathname?.startsWith("/admin") ?? false;
   const [guncelleme, setGuncelleme] = useState<AppUpdate | null>(null);
+  const swipe = useSwipeToDismiss(() => {
+    if (guncelleme && typeof window !== "undefined") {
+      try {
+        localStorage.setItem(STORAGE_KEY, guncelleme.version);
+      } catch {
+        // yoksay
+      }
+    }
+    setGuncelleme(null);
+  }, Boolean(guncelleme));
 
   useEffect(() => {
     if (typeof window === "undefined" || adminSayfasi) return;
@@ -82,16 +94,19 @@ export default function WhatsNewModal() {
 
   return createPortal(
     <div
+      style={swipe.backdropStyle}
       className="fixed inset-0 z-[99999] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
-      onClick={kapat}
+      onClick={swipe.dismiss}
     >
       <div
+        {...swipe.sheetProps}
         role="dialog"
         aria-modal="true"
         aria-labelledby="whats-new-title"
-        className="w-full max-w-md rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl animate-fade-slide-up dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+        className="w-full max-w-md rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
         onClick={(e) => e.stopPropagation()}
       >
+        <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
         <div className="flex items-start justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B4332] px-3 py-1 text-[11px] font-bold tracking-wide text-white">
             <Sparkles size={12} className="text-[#EA580C]" />
@@ -100,7 +115,7 @@ export default function WhatsNewModal() {
 
           <button
             type="button"
-            onClick={kapat}
+            onClick={swipe.dismiss}
             aria-label="Kapat"
             className="rounded-full bg-white p-1.5 text-slate-500 shadow-sm transition-transform active:scale-95 hover:text-[#1B4332] dark:bg-white/10 dark:text-stone-300 dark:hover:text-white"
           >

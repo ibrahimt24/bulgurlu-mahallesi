@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Bell, BellOff, BellRing } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 declare global {
   interface Window {
@@ -10,9 +11,122 @@ declare global {
   }
 }
 
-/** Üst barda kompakt bildirim zili (OneSignal). Abone ise yeşil nokta gösterir. */
-export default function PushButton() {
+const SON_GORULEN_ZAMAN_KEY = "bulgurlu_last_seen_notification_at";
+
+/** Üst barda kompakt bildirim zili (OneSignal + zaman damgalı okunmamış duyuru göstergesi). */
+export default function PushButton({ sonDuyuruTarihi = null }: { sonDuyuruTarihi?: string | null }) {
   const [durum, setDurum] = useState<"yukleniyor" | "kapali" | "acik" | "engelli">("yukleniyor");
+  const [enYeniTarih, setEnYeniTarih] = useState<string | null>(sonDuyuruTarihi);
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
+
+  const okunmamisHesapla = useCallback((tarih: string | null) => {
+    if (typeof window === "undefined" || !tarih) {
+      setHasUnreadNotifications(false);
+      return;
+    }
+    try {
+      const sonGorulen = localStorage.getItem(SON_GORULEN_ZAMAN_KEY);
+      if (!sonGorulen) {
+        setHasUnreadNotifications(true);
+        return;
+      }
+      const yeniMs = new Date(tarih).getTime();
+      const gorulenMs = new Date(sonGorulen).getTime();
+      setHasUnreadNotifications(Number.isFinite(yeniMs) && (!Number.isFinite(gorulenMs) || yeniMs > gorulenMs));
+    } catch {
+      setHasUnreadNotifications(false);
+    }
+  }, []);
+
+  const sonDuyuruyuKontrolEt = useCallback(async () => {
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("duyurular")
+        .select("created_at")
+        .eq("aktif_mi", true)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      if (error) return;
+      const yeni = (data?.[0] as { created_at?: string } | undefined)?.created_at ?? null;
+      setEnYeniTarih(yeni);
+      okunmamisHesapla(yeni);
+    } catch {
+      // Ağ hatasında mevcut değer korunur
+    }
+  }, [okunmamisHesapla]);
+
+  useEffect(() => {
+    setEnYeniTarih(sonDuyuruTarihi);
+    okunmamisHesapla(sonDuyuruTarihi);
+  }, [sonDuyuruTarihi, okunmamisHesapla]);
+
+  useEffect(() => {
+    okunmamisHesapla(enYeniTarih);
+  }, [enYeniTarih, okunmamisHesapla]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    sonDuyuruyuKontrolEt();
+
+    const onFocus = () => {
+      sonDuyuruyuKontrolEt();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        sonDuyuruyuKontrolEt();
+      }
+    };
+    const onGoruldu = () => {
+      try {
+        localStorage.setItem(SON_GORULEN_ZAMAN_KEY, new Date().toISOString());
+      } catch {
+        // Yoksay
+      }
+      setHasUnreadNotifications(false);
+    };
+
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("bulgurlu:duyurular-goruldu", onGoruldu);
+
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("bulgurlu:duyurular-goruldu", onGoruldu);
+    };
+  }, [sonDuyuruyuKontrolEt]);
+
+  useEffect(() => {
+    try {
+      const supabase = createClient();
+      const channel = supabase
+        .channel("duyuru-bildirim-nokta")
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "duyurular" },
+          () => {
+            sonDuyuruyuKontrolEt();
+          }
+        )
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "duyurular" },
+          () => {
+            sonDuyuruyuKontrolEt();
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    } catch {
+      return undefined;
+    }
+  }, [sonDuyuruyuKontrolEt]);
 
   useEffect(() => {
     const appId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
@@ -58,6 +172,16 @@ export default function PushButton() {
   }, []);
 
   const ac = () => {
+    try {
+      localStorage.setItem(SON_GORULEN_ZAMAN_KEY, new Date().toISOString());
+    } catch {
+      // Yoksay
+    }
+    setHasUnreadNotifications(false);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("bulgurlu:duyurulara-git"));
+    }
+
     if (
       durum === "acik" ||
       durum === "engelli" ||
@@ -81,19 +205,28 @@ export default function PushButton() {
     }
   };
 
-  const baslik =
-    durum === "acik" ? "Bildirimler açık" : durum === "engelli" ? "Bildirimler tarayıcıdan engellenmiş" : "Bildirimleri aç";
+  const baslik = hasUnreadNotifications
+    ? "Yeni mahalle duyurusu var — Duyurulara git"
+    : durum === "acik"
+      ? "Bildirimler açık · Duyurulara git"
+      : durum === "engelli"
+        ? "Duyurulara git (Tarayıcı bildirimleri engelli)"
+        : "Duyurulara git ve bildirimleri aç";
 
   return (
     <button
+      type="button"
       onClick={ac}
       aria-label={baslik}
       title={baslik}
       className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-transform active:scale-95 hover:bg-white/20"
     >
       {durum === "acik" ? <BellRing size={17} /> : durum === "engelli" ? <BellOff size={17} /> : <Bell size={17} />}
-      {durum === "acik" && <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full border border-lacivert bg-green-400" />}
-      {durum === "kapali" && <span className="absolute right-0.5 top-0.5 h-2 w-2 animate-pulse rounded-full border border-lacivert bg-vurgu" />}
+      {hasUnreadNotifications ? (
+        <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 animate-pulse rounded-full bg-red-500 ring-2 ring-[#1e3d32]" />
+      ) : durum === "acik" ? (
+        <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full border border-lacivert bg-green-400" />
+      ) : null}
     </button>
   );
 }

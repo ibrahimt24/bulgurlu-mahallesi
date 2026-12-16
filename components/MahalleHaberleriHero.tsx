@@ -2,16 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, Calendar, ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
-import type { HaberKategorisi, NeighborhoodNews } from "@/lib/types";
-
-const KATEGORI_RENK: Record<HaberKategorisi, string> = {
-  GÜNDEM: "bg-[#EA580C] text-white",
-  ÖNEMLİ: "bg-[#EA580C] text-white",
-  ETKİNLİK: "bg-emerald-600 text-white",
-  BELEDİYE: "bg-emerald-700 text-white",
-  "ÜSKÜDAR BLD.": "bg-emerald-700 text-white",
-};
+import { ArrowRight, Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
+import DragHandle from "@/components/DragHandle";
+import type { NeighborhoodNews } from "@/lib/types";
 
 export default function MahalleHaberleriHero({
   haberler,
@@ -21,17 +15,20 @@ export default function MahalleHaberleriHero({
   const kaydirRef = useRef<HTMLDivElement>(null);
   const [aktifIdx, setAktifIdx] = useState(0);
   const [aktifHaberIdx, setAktifHaberIdx] = useState<number | null>(null);
+  const [surukleX, setSurukleX] = useState(0);
+  const [surukleniyor, setSurukleniyor] = useState(false);
 
   const otoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const devamTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const scrollBitimRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const baslangicXRef = useRef<number | null>(null);
+  const sonDeltaXRef = useRef(0);
   const suruklendiRef = useRef(false);
 
   const modalDokunBasRef = useRef<{ x: number; y: number } | null>(null);
   const modalDokunSonRef = useRef<{ x: number; y: number } | null>(null);
 
   const seciliHaber = aktifHaberIdx !== null ? haberler[aktifHaberIdx] ?? null : null;
+  const modalDismiss = useSwipeToDismiss(() => setAktifHaberIdx(null), Boolean(seciliHaber));
 
   const zamanlayicilariTemizle = useCallback(() => {
     if (otoTimerRef.current) {
@@ -48,13 +45,8 @@ export default function MahalleHaberleriHero({
     if (haberler.length < 2 || aktifHaberIdx !== null) return;
     if (otoTimerRef.current) clearInterval(otoTimerRef.current);
     otoTimerRef.current = setInterval(() => {
-      const el = kaydirRef.current;
-      if (!el || !el.clientWidth) return;
-      const mevcut = Math.round(el.scrollLeft / el.clientWidth);
-      const sonraki = (mevcut + 1) % haberler.length;
-      el.scrollTo({ left: sonraki * el.clientWidth, behavior: "smooth" });
-      setAktifIdx(sonraki);
-    }, 4500);
+      setAktifIdx((prev) => (prev + 1) % haberler.length);
+    }, 10000);
   }, [haberler.length, aktifHaberIdx]);
 
   const duraklat = useCallback(() => {
@@ -70,9 +62,6 @@ export default function MahalleHaberleriHero({
   }, [otoBaslat]);
 
   const slaytaGit = useCallback((idx: number) => {
-    const el = kaydirRef.current;
-    if (!el || !el.clientWidth) return;
-    el.scrollTo({ left: idx * el.clientWidth, behavior: "smooth" });
     setAktifIdx(idx);
   }, []);
 
@@ -80,7 +69,6 @@ export default function MahalleHaberleriHero({
     otoBaslat();
     return () => {
       zamanlayicilariTemizle();
-      if (scrollBitimRef.current) clearTimeout(scrollBitimRef.current);
     };
   }, [otoBaslat, zamanlayicilariTemizle]);
 
@@ -104,19 +92,39 @@ export default function MahalleHaberleriHero({
 
   const isaretBaslat = (x: number) => {
     baslangicXRef.current = x;
+    sonDeltaXRef.current = 0;
     suruklendiRef.current = false;
+    setSurukleniyor(true);
     duraklat();
   };
 
   const isaretHareket = (x: number) => {
     if (baslangicXRef.current === null) return;
-    if (Math.abs(x - baslangicXRef.current) > 10) {
+    const dx = x - baslangicXRef.current;
+    sonDeltaXRef.current = dx;
+    if (Math.abs(dx) > 10) {
       suruklendiRef.current = true;
+    }
+    if (!tek) {
+      setSurukleX(dx);
     }
   };
 
   const isaretBitir = () => {
+    if (baslangicXRef.current === null) return;
+    const dx = sonDeltaXRef.current;
     baslangicXRef.current = null;
+    sonDeltaXRef.current = 0;
+    setSurukleniyor(false);
+    setSurukleX(0);
+
+    if (!tek) {
+      if (dx < -45 && aktifIdx < haberler.length - 1) {
+        setAktifIdx(aktifIdx + 1);
+      } else if (dx > 45 && aktifIdx > 0) {
+        setAktifIdx(aktifIdx - 1);
+      }
+    }
     devamEt();
   };
 
@@ -166,21 +174,19 @@ export default function MahalleHaberleriHero({
         }}
         onMouseEnter={duraklat}
         onMouseLeave={devamEt}
-        onScroll={() => {
-          if (scrollBitimRef.current) clearTimeout(scrollBitimRef.current);
-          scrollBitimRef.current = setTimeout(() => {
-            const el = kaydirRef.current;
-            if (!el || !el.clientWidth) return;
-            const yeni = Math.round(el.scrollLeft / el.clientWidth);
-            setAktifIdx((prev) => (prev === yeni ? prev : yeni));
-          }, 90);
-        }}
-        className={
-          tek
-            ? "w-full"
-            : "flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain touch-pan-x touch-manipulation [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        }
+        className="w-full overflow-hidden rounded-2xl touch-pan-y"
       >
+        <div
+          style={
+            tek
+              ? undefined
+              : {
+                  transform: `translateX(calc(-${aktifIdx * 100}% + ${surukleX}px))`,
+                  transition: surukleniyor ? "none" : "transform 1300ms cubic-bezier(0.35, 0.65, 0.65, 1)",
+                }
+          }
+          className="flex w-full"
+        >
         {haberler.map((h, i) => {
           const onYukle =
             i === aktifIdx ||
@@ -198,7 +204,7 @@ export default function MahalleHaberleriHero({
                 }
                 setAktifHaberIdx(i);
               }}
-              className={`relative flex h-48 w-full shrink-0 snap-center snap-always flex-col justify-end overflow-hidden rounded-2xl text-left shadow-[0_6px_24px_rgba(27,67,50,0.12)] ${
+              className={`relative flex h-48 w-full shrink-0 flex-col justify-end overflow-hidden rounded-2xl text-left shadow-[0_6px_24px_rgba(27,67,50,0.12)] ${
                 h.image_url
                   ? "bg-[#1B4332]"
                   : "bg-gradient-to-br from-[#1B4332] via-[#17392B] to-[#112A20]"
@@ -235,6 +241,7 @@ export default function MahalleHaberleriHero({
             </button>
           );
         })}
+        </div>
       </div>
 
       {!tek && (
@@ -262,39 +269,41 @@ export default function MahalleHaberleriHero({
         typeof document !== "undefined" &&
         createPortal(
           <div
+            style={modalDismiss.backdropStyle}
             className="fixed inset-0 z-[99999] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
-            onClick={() => setAktifHaberIdx(null)}
+            onClick={modalDismiss.dismiss}
           >
-            <article
+            <div
+              ref={modalDismiss.sheetRef}
+              style={modalDismiss.sheetProps.style}
               role="dialog"
               aria-modal="true"
               aria-labelledby="haber-modal-baslik"
-              onTouchStart={(e) => modalSwipeBaslat(e.touches[0]?.clientX ?? 0, e.touches[0]?.clientY ?? 0)}
-              onTouchMove={(e) => modalSwipeHareket(e.touches[0]?.clientX ?? 0, e.touches[0]?.clientY ?? 0)}
-              onTouchEnd={modalSwipeBitir}
+              onTouchStart={(e) => {
+                modalSwipeBaslat(e.touches[0]?.clientX ?? 0, e.touches[0]?.clientY ?? 0);
+                modalDismiss.sheetProps.onTouchStart(e);
+              }}
+              onTouchMove={(e) => {
+                modalSwipeHareket(e.touches[0]?.clientX ?? 0, e.touches[0]?.clientY ?? 0);
+                modalDismiss.sheetProps.onTouchMove(e);
+              }}
+              onTouchEnd={() => {
+                modalSwipeBitir();
+                modalDismiss.sheetProps.onTouchEnd();
+              }}
               onTouchCancel={() => {
                 modalDokunBasRef.current = null;
                 modalDokunSonRef.current = null;
+                modalDismiss.sheetProps.onTouchCancel();
               }}
-              className="max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-x-contain rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl animate-fade-slide-up dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden overscroll-x-contain rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="relative">
-                {seciliHaber.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={seciliHaber.image_url}
-                    alt={seciliHaber.title}
-                    className="h-52 w-full object-cover"
-                  />
-                ) : (
-                  <div className="h-20 w-full bg-gradient-to-r from-[#1B4332] to-[#143326]" />
-                )}
-
-                {haberler.length > 1 && (
-                  <>
-                    {/* Üst İlerleme Çubuğu ve Sayaç */}
-                    <div className="absolute inset-x-3 top-3 flex items-center gap-2 pr-10">
+              <div data-drag-handle="true" className="shrink-0 border-b border-[#EAE5DC]/60 px-4 pb-2.5 pt-1 dark:border-white/10">
+                <DragHandle onClick={modalDismiss.handleClick} className="sm:hidden" />
+                <div className="flex items-center justify-between gap-2 pt-1 sm:pt-2">
+                  {haberler.length > 1 ? (
+                    <div className="flex flex-1 items-center gap-2">
                       <div className="flex flex-1 gap-1">
                         {haberler.map((h, i) => (
                           <button
@@ -303,59 +312,65 @@ export default function MahalleHaberleriHero({
                             aria-label={`${i + 1}. habere geç`}
                             onClick={() => setAktifHaberIdx(i)}
                             className={`h-1 flex-1 rounded-full transition-colors ${
-                              i === aktifHaberIdx ? "bg-[#EA580C]" : "bg-white/45"
+                              i === aktifHaberIdx ? "bg-[#EA580C]" : "bg-[#1B4332]/20 dark:bg-white/25"
                             }`}
                           />
                         ))}
                       </div>
-                      <span className="shrink-0 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
+                      <span className="shrink-0 rounded-full bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4332] dark:bg-white/10 dark:text-stone-200">
                         {aktifHaberIdx + 1} / {haberler.length}
                       </span>
                     </div>
+                  ) : (
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B4332]/70 dark:text-stone-300">
+                      Mahalle Haberi
+                    </span>
+                  )}
 
-                    {/* Sol / Sağ Geçiş Okları */}
-                    {aktifHaberIdx > 0 && (
+                  <button
+                    type="button"
+                    onClick={modalDismiss.dismiss}
+                    aria-label="Kapat"
+                    className="shrink-0 rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition-transform active:scale-95 dark:bg-white/10 dark:text-[#FAF8F5]"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </div>
+
+              <div data-sheet-body="true" className="flex-1 overflow-y-auto px-5 pb-6 pt-4">
+                {seciliHaber.image_url && (
+                  <div className="relative mb-4 flex max-h-[260px] w-full items-center justify-center overflow-hidden rounded-xl bg-stone-100 sm:max-h-[300px] dark:bg-stone-800">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={seciliHaber.image_url}
+                      alt={seciliHaber.title}
+                      className="mx-auto max-h-[260px] w-auto max-w-full object-contain sm:max-h-[300px]"
+                    />
+                    {haberler.length > 1 && aktifHaberIdx > 0 && (
                       <button
                         type="button"
                         aria-label="Önceki haber"
                         onClick={() => setAktifHaberIdx(aktifHaberIdx - 1)}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white backdrop-blur-sm transition active:scale-95 hover:bg-black/75"
+                        className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white backdrop-blur-sm transition active:scale-95 hover:bg-black/75"
                       >
                         <ChevronLeft size={18} />
                       </button>
                     )}
-                    {aktifHaberIdx < haberler.length - 1 && (
+                    {haberler.length > 1 && aktifHaberIdx < haberler.length - 1 && (
                       <button
                         type="button"
                         aria-label="Sonraki haber"
                         onClick={() => setAktifHaberIdx(aktifHaberIdx + 1)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white backdrop-blur-sm transition active:scale-95 hover:bg-black/75"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white backdrop-blur-sm transition active:scale-95 hover:bg-black/75"
                       >
                         <ChevronRight size={18} />
                       </button>
                     )}
-                  </>
+                  </div>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => setAktifHaberIdx(null)}
-                  aria-label="Kapat"
-                  className="absolute right-3 top-2.5 rounded-full bg-black/55 p-2 text-white backdrop-blur-sm transition-transform active:scale-95 hover:bg-black/75"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <div className="p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
-                      KATEGORI_RENK[seciliHaber.category] ?? KATEGORI_RENK.GÜNDEM
-                    }`}
-                  >
-                    {seciliHaber.category}
-                  </span>
+                <div className="flex items-center">
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-stone-300">
                     <Calendar size={12} />
                     {new Intl.DateTimeFormat("tr-TR", {
@@ -369,7 +384,7 @@ export default function MahalleHaberleriHero({
 
                 <h2
                   id="haber-modal-baslik"
-                  className="mt-3 text-lg font-extrabold leading-snug text-[#1B4332] dark:text-[#FAF8F5]"
+                  className="mt-2 text-lg font-extrabold leading-snug text-[#1B4332] dark:text-[#FAF8F5]"
                 >
                   {seciliHaber.title}
                 </h2>
@@ -385,22 +400,8 @@ export default function MahalleHaberleriHero({
                     {seciliHaber.content}
                   </p>
                 )}
-
-                {seciliHaber.external_link && (
-                  <a
-                    href={seciliHaber.external_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#EA580C] py-3 text-sm font-bold text-white shadow-md transition-transform active:scale-95 hover:bg-[#DC4E07]"
-                  >
-                    {seciliHaber.category === "ÜSKÜDAR BLD."
-                      ? "Üsküdar Belediyesi'nde Haberi Aç ↗"
-                      : "Detaylı Bilgi / Bağlantıya Git"}{" "}
-                    <ExternalLink size={15} />
-                  </a>
-                )}
               </div>
-            </article>
+            </div>
           </div>,
           document.body
         )}

@@ -110,9 +110,9 @@ export interface Sponsor {
 }
 
 export const KATEGORI_ETIKET: Record<DuyuruKategori, string> = {
-  acil_kesinti: "Acil Kesinti",
+  acil_kesinti: "Önemli Bildirimler",
   kayip_ilan: "Kayıp İlanı",
-  yol_ulasim: "Yol / Ulaşım",
+  yol_ulasim: "Genel Bildirimler",
   belediye_muhtarlik: "Belediye / Muhtarlık",
 };
 
@@ -300,5 +300,6 @@ export interface GeriBildirim {
   gorsel_url: string | null;
   cihaz_id: string | null;
   okundu: boolean;
+  durum?: string | null;
   created_at: string;
 }

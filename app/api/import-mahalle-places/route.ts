@@ -195,6 +195,37 @@ async function noktalariIceriAktar() {
       );
     }
 
+    const muhtarlikMevcut = adaylar.some(
+      (a) => a.category === "MUHTARLIK" && normAd(a.name).includes("bulgurlu") && normAd(a.name).includes("muhtar")
+    );
+    if (!muhtarlikMevcut) {
+      adaylar.push({
+        name: "Bulgurlu Mahalle Muhtarlığı",
+        category: "MUHTARLIK",
+        address: "Bulgurlu Mah., Bulgurlu Cd. No:118/1, Üsküdar / İstanbul",
+        phone: "0216 344 99 60",
+        lat: 41.0167,
+        lng: 29.0768,
+      });
+    }
+
+    const kucukCamlicaMuhtarlikMevcut = adaylar.some(
+      (a) =>
+        a.category === "MUHTARLIK" &&
+        normAd(a.name).includes("çamlıca") &&
+        normAd(a.name).includes("muhtar")
+    );
+    if (!kucukCamlicaMuhtarlikMevcut) {
+      adaylar.push({
+        name: "Küçük Çamlıca Mahalle Muhtarlığı",
+        category: "MUHTARLIK",
+        address: "Küçük Çamlıca Mah., Bodrumi Cami Sk. No:1, Üsküdar / İstanbul",
+        phone: "0216 340 28 68",
+        lat: 41.010126,
+        lng: 29.064428,
+      });
+    }
+
     const db = createServiceClient();
     const { data: mevcutlar, error: okuHata } = await db
       .from("important_places")

@@ -3,6 +3,8 @@
 import { ExternalLink, MapPin, MessageCircle, Phone, Sparkles, Tag, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ESNAF_ETIKET, esnafSponsorAktifMi, haritaAra, utmEkle, waLink, type Esnaf } from "@/lib/types";
+import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
+import DragHandle from "@/components/DragHandle";
 
 function tiklaSay(id: string) {
   createClient()
@@ -23,6 +25,7 @@ export default function EsnafDetayModal({
   onHaritaGit?: () => void;
 }) {
   const sponsorAktif = esnafSponsorAktifMi(esnaf);
+  const swipe = useSwipeToDismiss(onKapat, Boolean(esnaf));
   const wa = waLink(esnaf.whatsapp_no);
   const waMesaj = encodeURIComponent(
     "Merhaba, Bulgurlu Mahallesi uygulamasından ulaşıyorum. Bilgi/sipariş için yazıyorum."
@@ -30,20 +33,23 @@ export default function EsnafDetayModal({
 
   return (
     <div
+      style={swipe.backdropStyle}
       className="fixed inset-0 z-[3300] flex items-end justify-center bg-black/55 sm:items-center"
-      onClick={onKapat}
+      onClick={swipe.dismiss}
     >
       <div
+        {...swipe.sheetProps}
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
+        <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
         {esnaf.gorsel_url ? (
           <div className="relative h-44 w-full bg-gumus-koyu">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={esnaf.gorsel_url} alt={esnaf.isletme_adi} className="h-full w-full object-cover" />
             <button
               type="button"
-              onClick={onKapat}
+              onClick={swipe.dismiss}
               aria-label="Kapat"
               className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-lacivert shadow"
             >
@@ -54,7 +60,7 @@ export default function EsnafDetayModal({
           <div className="flex justify-end px-4 pt-4">
             <button
               type="button"
-              onClick={onKapat}
+              onClick={swipe.dismiss}
               aria-label="Kapat"
               className="rounded-full bg-gumus p-2 text-lacivert"
             >

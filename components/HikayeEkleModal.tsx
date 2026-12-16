@@ -6,6 +6,8 @@ import { Camera, Image as ImageIcon, Send, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import { telefonMaskele } from "@/lib/formYardimci";
+import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
+import DragHandle from "@/components/DragHandle";
 import KarakterSayaci from "@/components/KarakterSayaci";
 
 /**
@@ -14,6 +16,7 @@ import KarakterSayaci from "@/components/KarakterSayaci";
  * ve hikaye-gorselleri bucket'ına yükleyip onayli=false olarak kaydeder.
  */
 export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
+  const swipe = useSwipeToDismiss(onKapat, true);
   const [baslik, setBaslik] = useState("");
   const [aciklama, setAciklama] = useState("");
   const [telefon, setTelefon] = useState("");
@@ -119,17 +122,19 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
 
   return createPortal(
     <div
+      style={swipe.backdropStyle}
       className="fixed inset-0 z-[99999] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center"
-      onClick={onKapat}
+      onClick={swipe.dismiss}
     >
       <div
+        {...swipe.sheetProps}
         role="dialog"
         aria-modal="true"
         aria-label="Mahalle Hikayesi Ekle"
         className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-8 text-stone-900 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300 dark:bg-white/20 sm:hidden" />
+        <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
         <div className="mb-3 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-[#1B4332] dark:text-[#FAF8F5]">Mahalle Hikayesi Ekle</h2>
@@ -137,7 +142,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
           </div>
           <button
             type="button"
-            onClick={onKapat}
+            onClick={swipe.dismiss}
             aria-label="Kapat"
             className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition-transform duration-200 active:scale-95 dark:bg-white/10 dark:text-[#FAF8F5]"
           >

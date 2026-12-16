@@ -309,7 +309,7 @@ export default function IhbarForm({
             className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs font-bold text-lacivert"
           >
             <MapPin size={14} className="shrink-0 text-vurgu" />
-            <span className="truncate">Haritada Nokta İşaretle (İsteğe Bağlı)</span>
+            <span className="whitespace-normal text-left text-xs leading-tight sm:text-sm">Haritada Nokta İşaretle (İsteğe Bağlı)</span>
             {enlem != null && boylam != null && (
               <span className="h-2 w-2 shrink-0 rounded-full bg-green-600" title="Konum seçildi" />
             )}
@@ -319,7 +319,7 @@ export default function IhbarForm({
             type="button"
             onClick={konumumuAl}
             disabled={konumAliniyor}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1B4332] px-3 py-1.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95 disabled:opacity-60"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100 active:scale-95 disabled:opacity-60 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/60"
           >
             <LocateFixed size={12} /> {konumAliniyor ? "Alınıyor…" : "Konumumu Al"}
           </button>
