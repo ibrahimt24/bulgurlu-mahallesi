@@ -6,6 +6,7 @@ import { RefreshCw, X } from 'lucide-react';
 import type { AppUpdate } from '@/lib/types';
 
 const STORAGE_KEY = 'bulgurlu_seen_version';
+const PENDING_UPDATE_KEY = 'bulgurlu_pending_update';
 
 export default function UpdatePrompt() {
   const pathname = usePathname();
@@ -25,10 +26,37 @@ export default function UpdatePrompt() {
         const json = (await res.json()) as { version?: string };
         const gelen = json?.version;
         if (gelen) {
+          let pending: string | null = null;
+          try {
+            pending = window.localStorage.getItem(PENDING_UPDATE_KEY);
+          } catch {
+            // Yoksay
+          }
+          const w = window as Window & { __bulgurluBuildDegisti?: boolean };
+
           if (initialBuildRef.current === null) {
             initialBuildRef.current = gelen;
+            if (pending && pending === gelen) {
+              try {
+                window.localStorage.removeItem(PENDING_UPDATE_KEY);
+              } catch {
+                // Yoksay
+              }
+              w.__bulgurluBuildDegisti = false;
+              setBuildDegisti(false);
+              window.dispatchEvent(new CustomEvent('bulgurlu:build-temizlendi'));
+            } else if (pending) {
+              w.__bulgurluBuildDegisti = true;
+              window.dispatchEvent(new CustomEvent('bulgurlu:build-degisti'));
+              setBuildDegisti(true);
+            }
           } else if (initialBuildRef.current !== gelen) {
-            (window as Window & { __bulgurluBuildDegisti?: boolean }).__bulgurluBuildDegisti = true;
+            try {
+              window.localStorage.setItem(PENDING_UPDATE_KEY, gelen);
+            } catch {
+              // Yoksay
+            }
+            w.__bulgurluBuildDegisti = true;
             window.dispatchEvent(new CustomEvent('bulgurlu:build-degisti'));
             setBuildDegisti(true);
             setKapatildi(false);
@@ -82,6 +110,16 @@ export default function UpdatePrompt() {
   useEffect(() => {
     if (typeof window === 'undefined' || adminSayfasi) return;
 
+    try {
+      if (window.localStorage.getItem(PENDING_UPDATE_KEY)) {
+        (window as Window & { __bulgurluBuildDegisti?: boolean }).__bulgurluBuildDegisti = true;
+        window.dispatchEvent(new CustomEvent('bulgurlu:build-degisti'));
+        setBuildDegisti(true);
+      }
+    } catch {
+      // Yoksay
+    }
+
     kontrolEt();
 
     const interval = setInterval(kontrolEt, 90 * 1000);
@@ -106,6 +144,12 @@ export default function UpdatePrompt() {
   if (!hasUpdate) return null;
 
   const guncelle = () => {
+    try {
+      window.localStorage.removeItem(PENDING_UPDATE_KEY);
+    } catch {
+      // Yoksay
+    }
+    (window as Window & { __bulgurluBuildDegisti?: boolean }).__bulgurluBuildDegisti = false;
     window.location.reload();
   };
 

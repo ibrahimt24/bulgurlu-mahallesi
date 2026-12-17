@@ -9,6 +9,7 @@ import DragHandle from "@/components/DragHandle";
 import type { AppUpdate } from "@/lib/types";
 
 const STORAGE_KEY = "bulgurlu_seen_version";
+const PENDING_UPDATE_KEY = "bulgurlu_pending_update";
 
 export default function WhatsNewModal() {
   const pathname = usePathname();
@@ -28,25 +29,65 @@ export default function WhatsNewModal() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const w = window as Window & { __bulgurluBuildDegisti?: boolean };
-    if (w.__bulgurluBuildDegisti) setBuildBekliyor(true);
-    const onBuildDegisti = () => setBuildBekliyor(true);
+    const w = window as Window & { __bulgurluBuildDegisti?: boolean; __bulgurluSwWaiting?: boolean };
+    let pendingVar = false;
+    try {
+      pendingVar = Boolean(window.localStorage.getItem(PENDING_UPDATE_KEY));
+    } catch {
+      // yoksay
+    }
+    if (w.__bulgurluBuildDegisti || w.__bulgurluSwWaiting || pendingVar) {
+      setBuildBekliyor(true);
+      setGuncelleme(null);
+    }
+    const onBuildDegisti = () => {
+      setBuildBekliyor(true);
+      setGuncelleme(null);
+    };
+    const onBuildTemizlendi = () => {
+      setBuildBekliyor(false);
+    };
     window.addEventListener("bulgurlu:build-degisti", onBuildDegisti);
-    return () => window.removeEventListener("bulgurlu:build-degisti", onBuildDegisti);
+    window.addEventListener("bulgurlu:build-temizlendi", onBuildTemizlendi);
+    return () => {
+      window.removeEventListener("bulgurlu:build-degisti", onBuildDegisti);
+      window.removeEventListener("bulgurlu:build-temizlendi", onBuildTemizlendi);
+    };
   }, []);
 
   useEffect(() => {
     if (typeof window === "undefined" || adminSayfasi || buildBekliyor) return;
 
-    const w = window as Window & { __bulgurluBuildDegisti?: boolean };
-    if (w.__bulgurluBuildDegisti) return;
+    const w = window as Window & { __bulgurluBuildDegisti?: boolean; __bulgurluSwWaiting?: boolean };
+    if (w.__bulgurluBuildDegisti || w.__bulgurluSwWaiting) return;
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!supabaseUrl || !supabaseKey) return;
 
     let iptal = false;
-    const timer = setTimeout(async () => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const bekleyenSwVarMi = async (): Promise<boolean> => {
+      if (w.__bulgurluBuildDegisti || w.__bulgurluSwWaiting) return true;
+      try {
+        if (window.localStorage.getItem(PENDING_UPDATE_KEY)) return true;
+      } catch {
+        // yoksay
+      }
+      try {
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration("/");
+          if (reg?.waiting && navigator.serviceWorker.controller) return true;
+        }
+      } catch {
+        // yoksay
+      }
+      return false;
+    };
+
+    const guncellemeKontrolEt = async () => {
+      if (iptal || (await bekleyenSwVarMi())) return;
       try {
         const res = await fetch(
           `${supabaseUrl}/rest/v1/app_updates?select=id,version,title,features,is_active,created_at&is_active=eq.true&order=created_at.desc&limit=1`,
@@ -58,7 +99,7 @@ export default function WhatsNewModal() {
             cache: "no-store",
           }
         );
-        if (!res.ok || iptal) return;
+        if (!res.ok || iptal || (await bekleyenSwVarMi())) return;
 
         const rows = (await res.json()) as AppUpdate[];
         const aktif = Array.isArray(rows) ? rows[0] : undefined;
@@ -72,7 +113,7 @@ export default function WhatsNewModal() {
         }
 
         if (gorulen === aktif.version) return;
-        if (w.__bulgurluBuildDegisti) return;
+        if (await bekleyenSwVarMi()) return;
 
         const maddeler = Array.isArray(aktif.features)
           ? aktif.features.map((m) => String(m).trim()).filter(Boolean)
@@ -85,11 +126,31 @@ export default function WhatsNewModal() {
       } catch {
         // Tablo henüz oluşturulmamışsa veya ağ hatası varsa sessizce geç
       }
-    }, 2200);
+    };
+
+    const zamanla = (gecikmeMs: number) => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(guncellemeKontrolEt, gecikmeMs);
+    };
+
+    zamanla(2200);
+
+    const onResume = () => {
+      if (document.visibilityState === "visible") {
+        zamanla(900);
+      }
+    };
+
+    document.addEventListener("visibilitychange", onResume);
+    window.addEventListener("focus", onResume);
+    window.addEventListener("pageshow", onResume);
 
     return () => {
       iptal = true;
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onResume);
+      window.removeEventListener("focus", onResume);
+      window.removeEventListener("pageshow", onResume);
     };
   }, [adminSayfasi, buildBekliyor]);
 

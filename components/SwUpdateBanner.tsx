@@ -36,6 +36,8 @@ export default function SwUpdateBanner() {
         worker.addEventListener('statechange', () => {
           try {
             if (aktif && worker.state === 'installed' && navigator.serviceWorker?.controller) {
+              (window as Window & { __bulgurluSwWaiting?: boolean }).__bulgurluSwWaiting = true;
+              window.dispatchEvent(new CustomEvent('bulgurlu:build-degisti'));
               setWaitingWorker(worker);
             }
           } catch {
@@ -57,6 +59,8 @@ export default function SwUpdateBanner() {
         registration = reg;
 
         if (aktif && reg.waiting && navigator.serviceWorker.controller) {
+          (window as Window & { __bulgurluSwWaiting?: boolean }).__bulgurluSwWaiting = true;
+          window.dispatchEvent(new CustomEvent('bulgurlu:build-degisti'));
           setWaitingWorker(reg.waiting);
         }
 
