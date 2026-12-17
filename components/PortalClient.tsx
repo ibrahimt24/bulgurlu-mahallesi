@@ -674,7 +674,7 @@ export default function PortalClient({
         style={sekme === "harita" ? { height: `calc(100dvh - ${haritaHeaderH}px)` } : undefined}
         className={
           sekme === "harita"
-            ? "flex flex-col overflow-hidden px-3 pb-[calc(92px+env(safe-area-inset-bottom))]"
+            ? "flex flex-col overflow-hidden px-3 pb-[calc(104px+env(safe-area-inset-bottom))]"
             : "px-4 pb-28"
         }
       >
