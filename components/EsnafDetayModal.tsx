@@ -133,9 +133,9 @@ export default function EsnafDetayModal({
               <a
                 href={`tel:${esnaf.telefon}`}
                 onClick={() => tiklaSay(esnaf.id)}
-                className="flex items-center justify-center gap-2 rounded-full bg-[#1B4332]/90 py-3 text-sm font-bold text-white transition-transform duration-200 active:scale-95"
+                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95"
               >
-                <Phone size={16} /> Hemen Ara
+                <Phone size={16} className="shrink-0" /> Hemen Ara
               </a>
             )}
 
@@ -144,9 +144,9 @@ export default function EsnafDetayModal({
                 href={haritaAra(`${esnaf.isletme_adi} ${esnaf.adres}`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-3 text-sm font-bold text-[#1B4332] transition-transform duration-200 active:scale-95 sm:col-span-2"
+                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 py-3 text-sm font-bold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:col-span-2"
               >
-                <MapPin size={16} /> Haritada Gör
+                <MapPin size={16} className="shrink-0" /> Haritada Gör
               </a>
             ) : (
               onHaritaGit && (
@@ -156,9 +156,9 @@ export default function EsnafDetayModal({
                     onKapat();
                     onHaritaGit();
                   }}
-                  className="flex items-center justify-center gap-2 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-3 text-sm font-bold text-[#1B4332] transition-transform duration-200 active:scale-95 sm:col-span-2"
+                  className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 py-3 text-sm font-bold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:col-span-2"
                 >
-                  <MapPin size={16} /> Haritada Gör
+                  <MapPin size={16} className="shrink-0" /> Haritada Gör
                 </button>
               )
             )}

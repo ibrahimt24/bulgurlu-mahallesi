@@ -144,33 +144,42 @@ export default function HaritaCanvas({
 
     map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
+    let kullaniciAtifActi = false;
     const atifKapat = () => {
+      if (kullaniciAtifActi) return;
       const attrib = el.querySelector(".maplibregl-ctrl-attrib");
       if (attrib) {
+        attrib.classList.add("maplibregl-compact");
         attrib.classList.remove("maplibregl-compact-show");
         attrib.removeAttribute("open");
       }
     };
+    const atifDugme = el.querySelector(".maplibregl-ctrl-attrib-button");
+    const onAtifTikla = () => {
+      kullaniciAtifActi = true;
+    };
+    atifDugme?.addEventListener("click", onAtifTikla);
     atifKapat();
+    map.on("resize", atifKapat);
 
     let yedekKullanildi = false;
     let boyutTimer: ReturnType<typeof setTimeout> | null = null;
 
     const boyutYenile = () => {
-      atifKapat();
       try {
         map.resize();
       } catch {
         // yoksay
       }
+      atifKapat();
       if (boyutTimer) clearTimeout(boyutTimer);
       boyutTimer = setTimeout(() => {
-        atifKapat();
         try {
           map.resize();
         } catch {
           // yoksay
         }
+        atifKapat();
       }, 300);
     };
 
@@ -201,12 +210,14 @@ export default function HaritaCanvas({
       } catch {
         // yoksay
       }
+      atifKapat();
     });
     gozlemci.observe(el);
 
     mapRef.current = map;
 
     return () => {
+      atifDugme?.removeEventListener("click", onAtifTikla);
       if (boyutTimer) clearTimeout(boyutTimer);
       gozlemci.disconnect();
       try {

@@ -51,20 +51,25 @@ function UzunMetin({
   sinif = "",
   acik: disAcik,
   onDegistir,
+  satirSiniri = 4,
 }: {
   metin: string;
   sinif?: string;
   acik?: boolean;
   onDegistir?: (yeni: boolean) => void;
+  satirSiniri?: 2 | 4;
 }) {
   const [icAcik, setIcAcik] = useState(false);
   const acik = disAcik !== undefined ? disAcik : icAcik;
-  const uzunMu = metin.length > 160 || metin.split("\n").length > 4;
+  const uzunMu =
+    satirSiniri === 2
+      ? metin.length > 85 || metin.split("\n").length > 2
+      : metin.length > 160 || metin.split("\n").length > 4;
   return (
     <div className="min-w-0 w-full">
       <p
         className={`min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600 dark:text-stone-300 ${
-          !acik ? "line-clamp-4" : ""
+          !acik ? (satirSiniri === 2 ? "line-clamp-2" : "line-clamp-4") : ""
         } ${sinif}`}
       >
         {metin}
@@ -981,10 +986,12 @@ export default function PortalClient({
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${st.rozet}`}>
-                            <st.Ikon size={12} /> {KATEGORI_ETIKET[o.duyuruKat]}
-                          </span>
-                          <div className="flex shrink-0 items-center gap-1.5">
+                          {!o.isPinned && (
+                            <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${st.rozet}`}>
+                              <st.Ikon size={12} /> {KATEGORI_ETIKET[o.duyuruKat]}
+                            </span>
+                          )}
+                          <div className={`flex items-center gap-1.5 ${o.isPinned ? "w-full" : "shrink-0"}`}>
                             {o.isPinned && (
                               <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#1B4332]/25 bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4332] dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-300">
                                 <Pin size={10} /> Sabitlendi
@@ -993,12 +1000,21 @@ export default function PortalClient({
                             <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
                               {zamanOnce(o.zaman, guncelMs)}
                             </span>
+                            {o.isPinned && (
+                              <span
+                                aria-label="Sabitlenmiş bildirim"
+                                className="ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-orange-200/80 bg-orange-100 text-orange-700 dark:border-orange-800/60 dark:bg-orange-950/50 dark:text-orange-300"
+                              >
+                                <Pin className="h-3.5 w-3.5 rotate-45" />
+                              </span>
+                            )}
                           </div>
                         </div>
                         <h3 className={`mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-[#1B4332] dark:text-[#FAF8F5] ${!kartAcik ? "line-clamp-2" : ""}`}>{o.baslik}</h3>
                         <UzunMetin
                           metin={o.aciklama}
                           acik={kartAcik}
+                          satirSiniri={o.isPinned ? 2 : 4}
                           onDegistir={(v) => setAcikAkisKartlar((prev) => ({ ...prev, [o.key]: v }))}
                         />
                         {o.yer && <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500 dark:text-stone-300"><MapPin size={11} />{o.yer}</p>}
@@ -1064,7 +1080,7 @@ export default function PortalClient({
                         </button>
                       )}
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <div className={`flex flex-wrap items-center justify-between gap-1.5 ${o.isPinned ? "pr-9" : ""}`}>
                           {cozuldu ? (
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-200/80 bg-stone-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
@@ -1106,17 +1122,17 @@ export default function PortalClient({
                           <button
                             type="button"
                             onClick={() => konumuGor(o.ihbarId)}
-                            className={`${sagButonVar ? "" : "col-span-2 "}inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200/80 bg-[#FAF8F5] px-2.5 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 hover:bg-[#EFECE6] active:scale-95 sm:text-xs dark:border-white/10 dark:bg-white/5 dark:text-[#FAF8F5]`}
+                            className={`${sagButonVar ? "" : "col-span-2 "}inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2.5 text-[11px] font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
                           >
-                            <MapPin size={13} /> Konumu Gör
+                            <MapPin size={13} className="shrink-0" /> Konumu Gör
                           </button>
                         )}
                         {telVar ? (
                           <a
                             href={`tel:${telVar}`}
-                            className={`${konumButonVar ? "" : "col-span-2 "}inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#EA580C] px-2.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95 sm:text-xs`}
+                            className={`${konumButonVar ? "" : "col-span-2 "}inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2.5 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300`}
                           >
-                            <Phone size={13} /> Ara
+                            <Phone size={13} className="shrink-0" /> Ara
                           </a>
                         ) : (
                           !bulunanEsyaMi &&
@@ -1187,7 +1203,7 @@ export default function PortalClient({
                     <div className="mt-3 flex items-center gap-1.5">
                       <a
                         href={`tel:${aktifEczane.telefon}`}
-                        className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#EA580C] px-2 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95 sm:px-2.5 sm:text-xs"
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:px-2.5 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300"
                       >
                         <Phone size={12} className="shrink-0" /> Ara
                       </a>
@@ -1195,7 +1211,7 @@ export default function PortalClient({
                         href={aktifEczane.harita_url || haritaAra(`${aktifEczane.eczane_adi} ${aktifEczane.adres}`)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-[#FAF8F5]"
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2 text-[11px] font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
                       >
                         <Navigation size={12} className="shrink-0" /> Yol Tarifi
                       </a>
@@ -1206,7 +1222,7 @@ export default function PortalClient({
                           setOdakEczaneId(aktifEczane.id);
                           setSekme("harita");
                         }}
-                        className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#1B4332]/25 bg-[#1B4332]/5 px-2 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 sm:px-2.5 sm:text-xs dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-200"
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2 text-[11px] font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
                       >
                         <MapPin size={12} className="shrink-0" /> Haritada Gör
                       </button>
@@ -1341,10 +1357,10 @@ export default function PortalClient({
                   return (
                     <article
                       key={item.key}
-                      className={`flex gap-3 rounded-3xl border border-[#EAE5DC] border-l-4 p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition ${
+                      className={`flex gap-3 rounded-3xl border border-[#EAE5DC] p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition dark:border-white/10 ${
                         item.cozuldu
-                          ? "border-l-emerald-700 bg-white/75 opacity-80 dark:border-white/10 dark:bg-[#16221C]/70"
-                          : `bg-white ${bilgi.serit}`
+                          ? "bg-white/75 opacity-80 dark:bg-[#16221C]/70"
+                          : "bg-white dark:bg-[#16221C]"
                       }`}
                     >
                       {/* Sol 64x64px Kare Thumbnail veya Renkli Kategori İkon Kutusu */}
@@ -1418,18 +1434,18 @@ export default function PortalClient({
                               <button
                                 type="button"
                                 onClick={() => konumuGor(item.ihbarId!)}
-                                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 hover:bg-[#EFECE6] active:scale-95"
+                                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-3 py-1.5 text-xs font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
                               >
-                                <MapPin size={12} /> Konumu Gör
+                                <MapPin size={12} className="shrink-0" /> Konumu Gör
                               </button>
                             )}
                             {!item.cozuldu && (
                               item.telefon ? (
                                 <a
                                   href={`tel:${item.telefon}`}
-                                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#EA580C] px-3 py-1.5 text-[11px] font-bold text-white transition-transform duration-200 active:scale-95"
+                                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 py-1.5 text-[11px] font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300"
                                 >
-                                  <Phone size={12} /> Ara
+                                  <Phone size={12} className="shrink-0" /> Ara
                                 </a>
                               ) : (
                                 item.tur !== "bulunan_esya" && (
@@ -1585,9 +1601,9 @@ export default function PortalClient({
                     {x.aciklama && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-600">{x.aciklama}</p>}
                     {x.adres && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-500">{x.adres}</p>}
                     <div className="mt-3 flex gap-2" onClick={(e) => e.stopPropagation()}>
-                      <a href={`tel:${x.telefon}`} className={`${PILL} flex-1 bg-[#EA580C] text-white`}><Phone size={13} /> Ara</a>
-                      {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={`${PILL} flex-1 bg-[#1B4332] text-white`}><MessageCircle size={13} /> WhatsApp</a>}
-                      {x.adres && <a href={haritaAra(`${x.isletme_adi} ${x.adres}`)} target="_blank" rel="noopener noreferrer" className={`${PILL} flex-1 border border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]`}><MapPin size={13} /> Harita</a>}
+                      <a href={`tel:${x.telefon}`} className={`${PILL} flex-1 whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80`}><Phone size={13} className="shrink-0" /> Ara</a>
+                      {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={`${PILL} flex-1 whitespace-nowrap bg-[#1B4332] text-white`}><MessageCircle size={13} className="shrink-0" /> WhatsApp</a>}
+                      {x.adres && <a href={haritaAra(`${x.isletme_adi} ${x.adres}`)} target="_blank" rel="noopener noreferrer" className={`${PILL} flex-1 whitespace-nowrap border border-stone-200 bg-stone-100/80 text-stone-700 hover:bg-stone-200/70`}><MapPin size={13} className="shrink-0" /> Harita</a>}
                     </div>
                   </div>
                 );
@@ -1657,23 +1673,41 @@ export default function PortalClient({
                     } ${acilMi && !isRead ? "cursor-pointer animate-nefes" : ""}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${st.rozet}`}>
-                          <st.Ikon size={12} /> {KATEGORI_ETIKET[d.kategori]}
-                        </span>
-                        {d.kurum_adi && <span className="text-[11px] font-semibold text-slate-400">· {d.kurum_adi}</span>}
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
+                      {!sabitMi && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${st.rozet}`}>
+                            <st.Ikon size={12} /> {KATEGORI_ETIKET[d.kategori]}
+                          </span>
+                          {d.kurum_adi && <span className="text-[11px] font-semibold text-slate-400">· {d.kurum_adi}</span>}
+                        </div>
+                      )}
+                      <div className={`flex items-center gap-1.5 ${sabitMi ? "w-full" : "shrink-0"}`}>
                         {sabitMi && (
                           <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#1B4332]/25 bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4332] dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-300">
                             <Pin size={10} /> Sabitlendi
                           </span>
                         )}
                         <span className="shrink-0 text-[10px] font-semibold text-slate-400">{zamanOnce(d.created_at, guncelMs)}</span>
+                        {sabitMi && (
+                          <span
+                            aria-label="Sabitlenmiş bildirim"
+                            className="ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-orange-200/80 bg-orange-100 text-orange-700 dark:border-orange-800/60 dark:bg-orange-950/50 dark:text-orange-300"
+                          >
+                            <Pin className="h-3.5 w-3.5 rotate-45" />
+                          </span>
+                        )}
                       </div>
                     </div>
                     <h3 className="mt-1 font-bold text-[#1B4332]">{d.baslik}</h3>
-                    <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">{d.aciklama}</p>
+                    {sabitMi ? (
+                      <UzunMetin
+                        metin={d.aciklama}
+                        satirSiniri={2}
+                        sinif="mt-1 text-slate-700 dark:text-stone-300"
+                      />
+                    ) : (
+                      <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">{d.aciklama}</p>
+                    )}
                     {d.etkilenen_sokaklar && (
                       <p className="mt-2 flex gap-1 text-xs text-slate-600"><MapPin size={13} className="mt-0.5 shrink-0 text-[#EA580C]" />{d.etkilenen_sokaklar}</p>
                     )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { Clock, Eye, MapPin, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
@@ -308,13 +309,13 @@ export default function HaritaBolumu({
       )}
 
       {/* Sabit Mahalle Noktası Detay Modalı */}
-      {secili && (() => {
+      {secili && typeof document !== "undefined" && (() => {
         const k = HARITA_KATEGORI[secili.kategori];
-        return (
-          <div style={seciliSwipe.backdropStyle} className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={seciliSwipe.dismiss}>
+        return createPortal(
+          <div style={seciliSwipe.backdropStyle} className="fixed inset-x-0 top-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-end justify-center bg-black/50 sm:bottom-0 sm:z-[99990] sm:items-center" onClick={seciliSwipe.dismiss}>
             <div
               {...seciliSwipe.sheetProps}
-              className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl sm:rounded-3xl"
+              className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl sm:rounded-3xl"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={seciliSwipe.handleClick} className="sm:hidden" />
@@ -341,29 +342,30 @@ export default function HaritaBolumu({
 
                 <div className="mt-5 flex gap-2">
                   {secili.telefon && (
-                    <a href={`tel:${secili.telefon}`} className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#EA580C] py-3 text-sm font-semibold text-white transition-transform duration-200 active:scale-95">
-                      <Phone size={16} /> Ara
+                    <a href={`tel:${secili.telefon}`} className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95">
+                      <Phone size={16} className="shrink-0" /> Ara
                     </a>
                   )}
-                  <a href={yolTarifi(secili.enlem, secili.boylam)} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#1B4332] py-3 text-sm font-semibold text-white transition-transform duration-200 active:scale-95">
-                    <Navigation size={16} /> Yol Tarifi Al
+                  <a href={yolTarifi(secili.enlem, secili.boylam)} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 py-3 text-sm font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95">
+                    <Navigation size={16} className="shrink-0" /> Yol Tarifi Al
                   </a>
                 </div>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         );
       })()}
 
       {/* Sabit Önemli Nokta (Eczane / Sağlık Ocağı / Benzinlik) Önizleme Kartı */}
-      {seciliOnemli && (() => {
+      {seciliOnemli && typeof document !== "undefined" && (() => {
         const bilgi = IMPORTANT_PLACE_BILGI[seciliOnemli.category] ?? IMPORTANT_PLACE_BILGI.MUHTARLIK;
         const nobetciMi = seciliOnemli.category === "ECZANE" && Boolean(seciliOnemli.is_on_duty);
-        return (
-          <div style={onemliSwipe.backdropStyle} className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={onemliSwipe.dismiss}>
+        return createPortal(
+          <div style={onemliSwipe.backdropStyle} className="fixed inset-x-0 top-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-end justify-center bg-black/50 sm:bottom-0 sm:z-[99990] sm:items-center" onClick={onemliSwipe.dismiss}>
             <div
               {...onemliSwipe.sheetProps}
-              className="w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-6 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              className="w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-5 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={onemliSwipe.handleClick} className="sm:hidden" />
@@ -404,27 +406,28 @@ export default function HaritaBolumu({
                 {seciliOnemli.phone && (
                   <a
                     href={`tel:${seciliOnemli.phone}`}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1B4332] py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
+                    className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-2.5 text-xs font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95"
                   >
-                    <Phone size={14} /> Ara
+                    <Phone size={14} className="shrink-0" /> Ara
                   </a>
                 )}
                 <a
                   href={yolTarifi(seciliOnemli.lat, seciliOnemli.lng)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#EA580C] py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
+                  className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 py-2.5 text-xs font-bold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95"
                 >
-                  <Navigation size={14} /> Yol Tarifi Al
+                  <Navigation size={14} className="shrink-0" /> Yol Tarifi Al
                 </a>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         );
       })()}
 
       {/* Kayıp & Bulunan İlan Pini Önizleme Kartı */}
-      {seciliIhbar && (() => {
+      {seciliIhbar && typeof document !== "undefined" && (() => {
         const tur = seciliIhbar.tur ?? "genel";
         const bilgi = IHBAR_TURU_BILGI[tur] ?? IHBAR_TURU_BILGI.genel;
         const kayipMi = tur === "kayip_hayvan" || tur === "kayip_esya";
@@ -436,11 +439,11 @@ export default function HaritaBolumu({
           onOdakTemizle?.();
         };
 
-        return (
-          <div style={ihbarSwipe.backdropStyle} className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/50 sm:items-center" onClick={ihbarSwipe.dismiss}>
+        return createPortal(
+          <div style={ihbarSwipe.backdropStyle} className="fixed inset-x-0 top-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-end justify-center bg-black/50 sm:bottom-0 sm:z-[99990] sm:items-center" onClick={ihbarSwipe.dismiss}>
             <div
               {...ihbarSwipe.sheetProps}
-              className="w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-6 shadow-2xl sm:rounded-3xl"
+              className="w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-5 shadow-2xl sm:rounded-3xl"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={ihbarSwipe.handleClick} className="sm:hidden" />
@@ -476,7 +479,7 @@ export default function HaritaBolumu({
                       <X size={16} />
                     </button>
                   </div>
-                  <h3 className="mt-1 flex min-w-0 w-full items-center gap-1 break-words [overflow-wrap:anywhere] text-sm font-bold text-lacivert">
+                  <h3 className="mt-1 flex min-w-0 w-full items-center gap-1 break-words [overflow-wrap:anywhere] text-sm font-semibold text-lacivert">
                     <MapPin size={13} className="shrink-0 text-vurgu" /> <span className="min-w-0 break-words">{seciliIhbar.sokak_adi}</span>
                   </h3>
                   {seciliIhbar.aciklama && (
@@ -487,13 +490,13 @@ export default function HaritaBolumu({
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 flex items-center gap-2">
                 {seciliIhbar.paylasilan_iletisim && (
                   <a
                     href={`tel:${seciliIhbar.paylasilan_iletisim}`}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#EA580C] py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
+                    className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2.5 py-2.5 text-[11px] font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs"
                   >
-                    <Phone size={14} /> Ara
+                    <Phone size={13} className="shrink-0" /> Ara
                   </a>
                 )}
                 {onIlanaGit && (
@@ -504,22 +507,23 @@ export default function HaritaBolumu({
                       ihbarKapat();
                       onIlanaGit(hedef);
                     }}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1B4332] py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
+                    className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2.5 py-2.5 text-[11px] font-bold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:text-xs"
                   >
-                    <Eye size={14} /> İlana Git / Haber Ver
+                    <Eye size={13} className="shrink-0" /> İlana Git
                   </button>
                 )}
                 <a
                   href={yolTarifi(seciliIhbar.enlem!, seciliIhbar.boylam!)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-bold text-[#1B4332] transition-transform duration-200 active:scale-95"
+                  className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2.5 py-2.5 text-[11px] font-bold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:text-xs"
                 >
-                  <Navigation size={14} /> Yol Tarifi
+                  <Navigation size={13} className="shrink-0" /> Yol Tarifi
                 </a>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         );
       })()}
     </div>
