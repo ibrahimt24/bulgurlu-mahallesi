@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Phone, MapPin, Camera, MessageCircle, Landmark, Navigation, Pill, ShoppingBasket,
   Zap, PawPrint, Megaphone, TriangleAlert, Plus, X, ChevronLeft, ChevronRight,
-  Package, CheckCircle2, Eye, Send, Sparkles, Tag, ExternalLink, ZoomIn, RefreshCw,
+  Package, CheckCircle2, Eye, Send, Sparkles, Tag, ExternalLink, ZoomIn, RefreshCw, Pin,
   type LucideIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -239,6 +239,29 @@ export default function PortalClient({
   bugun: string;
 }) {
   const [guncelMs, setGuncelMs] = useState(simdiMs);
+  const [canliDuyurular, setCanliDuyurular] = useState<Duyuru[]>(duyurular);
+
+  useEffect(() => {
+    setCanliDuyurular(duyurular);
+  }, [duyurular]);
+
+  useEffect(() => {
+    let iptal = false;
+    const simdiIso = new Date().toISOString();
+    createClient()
+      .from("duyurular")
+      .select("*")
+      .eq("aktif_mi", true)
+      .or(`bitis_zamani.is.null,bitis_zamani.gt.${simdiIso}`)
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (iptal || error || !data) return;
+        setCanliDuyurular(data as Duyuru[]);
+      });
+    return () => {
+      iptal = true;
+    };
+  }, []);
 
   useEffect(() => {
     const aralik = setInterval(() => setGuncelMs(Date.now()), 60_000);
@@ -428,7 +451,7 @@ export default function PortalClient({
     return () => window.removeEventListener("keydown", onKey);
   }, [buyukGorsel]);
 
-  const acilDuyurular = duyurular.filter(
+  const acilDuyurular = canliDuyurular.filter(
     (d) =>
       d.aktif_mi !== false &&
       d.kategori === "acil_kesinti" &&
@@ -474,10 +497,11 @@ export default function PortalClient({
 
   // Mahalle Akışı: duyurular + onaylı ihbarlar (Görüldü bildirimleri hariç)
   const akis = [
-    ...duyurular.map((d) => ({
+    ...canliDuyurular.map((d) => ({
       key: `d-${d.id}`,
       kaynak: "duyuru" as const,
       duyuruKat: d.kategori,
+      isPinned: Boolean(d.is_pinned),
       ihbarTur: undefined as IhbarTuru | undefined,
       baslik: d.baslik,
       aciklama: d.aciklama,
@@ -492,6 +516,7 @@ export default function PortalClient({
         key: `i-${i.id}`,
         kaynak: "ihbar" as const,
         duyuruKat: undefined as DuyuruKategori | undefined,
+        isPinned: false,
         ihbarTur: (i.tur ?? "genel") as IhbarTuru,
         baslik: i.sokak_adi,
         aciklama: i.aciklama,
@@ -513,6 +538,9 @@ export default function PortalClient({
     const aCoz = "cozuldu" in a && Boolean(a.cozuldu) ? 1 : 0;
     const bCoz = "cozuldu" in b && Boolean(b.cozuldu) ? 1 : 0;
     if (aCoz !== bCoz) return aCoz - bCoz;
+    const aPin = a.isPinned ? 1 : 0;
+    const bPin = b.isPinned ? 1 : 0;
+    if (aPin !== bPin) return bPin - aPin;
     return +new Date(b.zaman) - +new Date(a.zaman);
   });
 
@@ -570,7 +598,14 @@ export default function PortalClient({
   const gorunenEsnaf = esnafFiltre === "tumu" ? esnaf : esnaf.filter((x) => x.kategori === esnafFiltre);
   const sponsorluEsnaf = gorunenEsnaf.filter((x) => esnafSponsorAktifMi(x, bugun));
   const standartEsnaf = gorunenEsnaf.filter((x) => !esnafSponsorAktifMi(x, bugun));
-  const gorunenDuyuru = duyuruFiltre === "tumu" ? duyurular : duyurular.filter((x) => x.kategori === duyuruFiltre);
+  const gorunenDuyuru = (duyuruFiltre === "tumu" ? canliDuyurular : canliDuyurular.filter((x) => x.kategori === duyuruFiltre))
+    .slice()
+    .sort((a, b) => {
+      const pA = a.is_pinned ? 1 : 0;
+      const pB = b.is_pinned ? 1 : 0;
+      if (pA !== pB) return pB - pA;
+      return +new Date(b.created_at) - +new Date(a.created_at);
+    });
 
   const sponsorIncele = (s: Sponsor) => {
     createClient()
@@ -909,9 +944,16 @@ export default function PortalClient({
                           <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${st.rozet}`}>
                             <st.Ikon size={12} /> {KATEGORI_ETIKET[o.duyuruKat]}
                           </span>
-                          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
-                            {zamanOnce(o.zaman, guncelMs)}
-                          </span>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            {o.isPinned && (
+                              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#1B4332]/25 bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4332] dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                <Pin size={10} /> Sabitlendi
+                              </span>
+                            )}
+                            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
+                              {zamanOnce(o.zaman, guncelMs)}
+                            </span>
+                          </div>
                         </div>
                         <h3 className={`mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-[#1B4332] dark:text-[#FAF8F5] ${!kartAcik ? "line-clamp-2" : ""}`}>{o.baslik}</h3>
                         <UzunMetin
@@ -1587,22 +1629,32 @@ export default function PortalClient({
                 const st = KAT_STIL[d.kategori];
                 const acilMi = d.kategori === "acil_kesinti";
                 const isRead = okunanDuyurular.includes(d.id);
+                const sabitMi = Boolean(d.is_pinned);
                 return (
                   <article
                     key={d.id}
                     onClick={() => duyuruOkunduIsaretle(d.id)}
-                    className={`rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C] ${
-                      acilMi && !isRead ? "cursor-pointer animate-nefes" : ""
-                    }`}
+                    className={`rounded-3xl border p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] ${
+                      sabitMi
+                        ? "border-[#1B4332]/35 bg-[#FAF8F5]/80 dark:border-emerald-500/40 dark:bg-[#1B4332]/25"
+                        : "border-[#EAE5DC] bg-white dark:border-white/10 dark:bg-[#16221C]"
+                    } ${acilMi && !isRead ? "cursor-pointer animate-nefes" : ""}`}
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${st.rozet}`}>
                           <st.Ikon size={12} /> {KATEGORI_ETIKET[d.kategori]}
                         </span>
                         {d.kurum_adi && <span className="text-[11px] font-semibold text-slate-400">· {d.kurum_adi}</span>}
                       </div>
-                      <span className="shrink-0 text-[10px] font-semibold text-slate-400">{zamanOnce(d.created_at, guncelMs)}</span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {sabitMi && (
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#1B4332]/25 bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4332] dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-300">
+                            <Pin size={10} /> Sabitlendi
+                          </span>
+                        )}
+                        <span className="shrink-0 text-[10px] font-semibold text-slate-400">{zamanOnce(d.created_at, guncelMs)}</span>
+                      </div>
                     </div>
                     <h3 className="mt-1 font-bold text-[#1B4332]">{d.baslik}</h3>
                     <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">{d.aciklama}</p>

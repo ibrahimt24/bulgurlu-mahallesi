@@ -210,7 +210,7 @@ export default function PushButton({ sonDuyuruTarihi = null }: { sonDuyuruTarihi
     : durum === "acik"
       ? "Bildirimler açık · Duyurulara git"
       : durum === "engelli"
-        ? "Duyurulara git (Tarayıcı bildirimleri engelli)"
+        ? "Duyurulara git (Bildirimler şu an kapalı)"
         : "Duyurulara git ve bildirimleri aç";
 
   return (

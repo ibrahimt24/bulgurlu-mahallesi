@@ -6,6 +6,7 @@ import PwaInstallBar from "@/components/PwaInstallBar";
 import WhatsNewModal from "@/components/WhatsNewModal";
 import PushPromptSheet from "@/components/PushPromptSheet";
 import SwUpdateBanner from "@/components/SwUpdateBanner";
+import UpdatePrompt from "@/components/UpdatePrompt";
 
 export const metadata: Metadata = {
   title: "Bulgurlu Mahallesi",
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         {children}
         <SwUpdateBanner />
+        <UpdatePrompt />
       </body>
     </html>
   );

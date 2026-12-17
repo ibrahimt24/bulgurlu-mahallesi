@@ -1,12 +1,21 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { BellOff, BellRing, CheckCircle2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Bell, BellOff, HelpCircle, X } from 'lucide-react';
+import { useSwipeToDismiss } from '@/lib/useSwipeToDismiss';
+import DragHandle from '@/components/DragHandle';
+
+const ENABLED_KEY = 'bulgurlu_push_enabled';
 
 export default function PushStatusBar() {
   const [destekli, setDestekli] = useState(false);
   const [izin, setIzin] = useState<NotificationPermission>('default');
-  const [istekSuruyor, setIstekSuruyor] = useState(false);
+  const [tercihAcik, setTercihAcik] = useState(true);
+  const [islemSuruyor, setIslemSuruyor] = useState(false);
+  const [rehberAcik, setRehberAcik] = useState(false);
+
+  const swipe = useSwipeToDismiss(() => setRehberAcik(false), rehberAcik);
 
   const guncelle = useCallback(() => {
     if (
@@ -21,6 +30,11 @@ export default function PushStatusBar() {
     }
     setDestekli(true);
     setIzin(Notification.permission);
+    try {
+      setTercihAcik(localStorage.getItem(ENABLED_KEY) !== 'false');
+    } catch {
+      setTercihAcik(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -35,67 +49,190 @@ export default function PushStatusBar() {
 
   if (!destekli) return null;
 
-  const bildirimleriAc = async () => {
-    if (istekSuruyor) return;
-    setIstekSuruyor(true);
-    try {
-      if (window.OneSignalDeferred) {
-        await new Promise<void>((resolve) => {
-          window.OneSignalDeferred!.push(async (OneSignal) => {
-            try {
-              await OneSignal.Notifications.requestPermission();
-              await OneSignal.User.PushSubscription.optIn();
-            } catch {
-              // Yoksay
-            }
-            resolve();
-          });
-        });
-      } else if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
-        await Notification.requestPermission();
+  const acikMi = izin === 'granted' && tercihAcik;
+
+  const oneSignalCagir = async (islem: 'optIn' | 'optOut') => {
+    const localhostMu =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    if (localhostMu || !window.OneSignalDeferred) return;
+
+    const p = new Promise<void>((resolve) => {
+      window.OneSignalDeferred!.push(async (OneSignal) => {
+        try {
+          if (islem === 'optIn') await OneSignal.User.PushSubscription.optIn();
+          else await OneSignal.User.PushSubscription.optOut();
+        } catch {
+          // Yoksay
+        }
+        resolve();
+      });
+    });
+    await Promise.race([p, new Promise<void>((resolve) => setTimeout(resolve, 3000))]);
+  };
+
+  const anahtariDegistir = async () => {
+    if (islemSuruyor) return;
+
+    // Açık -> Kapalı
+    if (acikMi) {
+      setIslemSuruyor(true);
+      try {
+        localStorage.setItem(ENABLED_KEY, 'false');
+        setTercihAcik(false);
+        await oneSignalCagir('optOut');
+        window.dispatchEvent(new CustomEvent('bulgurlu:push-durum-degisti'));
+      } catch {
+        // Yoksay
+      } finally {
+        setIslemSuruyor(false);
       }
+      return;
+    }
+
+    // Kapalı -> Açık
+    if (izin === 'default') {
+      window.dispatchEvent(new CustomEvent('bulgurlu:push-prompt-ac'));
+      return;
+    }
+
+    if (izin === 'denied') {
+      setRehberAcik(true);
+      return;
+    }
+
+    // izin === 'granted' ama kullanıcı daha önce kapatmıştı
+    setIslemSuruyor(true);
+    try {
+      localStorage.setItem(ENABLED_KEY, 'true');
+      setTercihAcik(true);
+      await oneSignalCagir('optIn');
+      window.dispatchEvent(new CustomEvent('bulgurlu:push-durum-degisti'));
     } catch {
       // Yoksay
     } finally {
-      setIstekSuruyor(false);
-      guncelle();
-      window.dispatchEvent(new CustomEvent('bulgurlu:push-durum-degisti'));
+      setIslemSuruyor(false);
     }
   };
 
-  if (izin === 'granted') {
-    return (
-      <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2 text-xs font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-        <span className="flex items-center gap-1.5">
-          <CheckCircle2 size={14} className="shrink-0" /> Bildirimler Açık
-        </span>
-      </div>
-    );
-  }
-
-  if (izin === 'denied') {
-    return (
-      <div className="mb-3 flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50/90 px-3.5 py-2 text-xs font-medium text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300">
-        <BellOff size={14} className="shrink-0" />
-        <span>Bildirimler kapalı — Tarayıcı ayarlarından izin verin.</span>
-      </div>
-    );
-  }
-
   return (
-    <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2.5 shadow-xs dark:border-white/10 dark:bg-[#16221C]">
-      <span className="min-w-0 text-xs font-medium text-slate-600 dark:text-stone-300">
-        Acil kesinti ve duyurulardan anında haberdar olun.
-      </span>
-      <button
-        type="button"
-        disabled={istekSuruyor}
-        onClick={bildirimleriAc}
-        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#EA580C] px-3 py-1.5 text-xs font-bold text-white shadow-xs transition active:scale-95 disabled:opacity-60"
-      >
-        <BellRing size={13} />
-        {istekSuruyor ? 'Açılıyor…' : 'Bildirimleri Aç'}
-      </button>
-    </div>
+    <>
+      <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2.5 shadow-xs dark:border-white/10 dark:bg-[#16221C]">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+              acikMi
+                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : 'bg-stone-100 text-slate-500 dark:bg-white/10 dark:text-stone-300'
+            }`}
+          >
+            {izin === 'denied' ? <BellOff size={15} /> : <Bell size={15} />}
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+              {acikMi ? 'Bildirimler Açık' : 'Bildirimler Kapalı'}
+            </p>
+            {izin === 'denied' && (
+              <button
+                type="button"
+                onClick={() => setRehberAcik(true)}
+                className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#EA580C] underline-offset-2 hover:underline"
+              >
+                <HelpCircle size={11} /> Nasıl açılır?
+              </button>
+            )}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={acikMi}
+          aria-label={acikMi ? 'Bildirimleri kapat' : 'Bildirimleri aç'}
+          disabled={islemSuruyor}
+          onClick={anahtariDegistir}
+          className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-none disabled:opacity-60 ${
+            acikMi ? 'bg-[#1B4332] dark:bg-emerald-600' : 'bg-stone-300 dark:bg-white/20'
+          }`}
+        >
+          <span
+            className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+              acikMi ? 'translate-x-6' : 'translate-x-1'
+            }`}
+          />
+        </button>
+      </div>
+
+      {rehberAcik &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            style={swipe.backdropStyle}
+            className="fixed inset-0 z-[9998] flex items-end justify-center bg-black/55 p-4 backdrop-blur-sm sm:items-center"
+            onClick={swipe.dismiss}
+          >
+            <div
+              {...swipe.sheetProps}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="bildirim-rehber-baslik"
+              className="w-full max-w-md rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
+
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 id="bildirim-rehber-baslik" className="text-base font-extrabold">
+                    Bildirimler Nasıl Açılır?
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-600 dark:text-stone-300">
+                    Telefonunuzun türüne göre aşağıdaki adımı uygulayın:
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={swipe.dismiss}
+                  aria-label="Kapat"
+                  className="shrink-0 rounded-full bg-white p-1.5 text-slate-500 shadow-sm transition active:scale-95 dark:bg-white/10 dark:text-stone-300"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-3 text-sm leading-relaxed">
+                <div className="rounded-2xl border border-[#EAE5DC] bg-white p-3.5 dark:border-white/10 dark:bg-white/5">
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-[#1B4332] dark:text-emerald-300">
+                    Android telefonlarda
+                  </p>
+                  <p className="mt-1 text-slate-700 dark:text-stone-200">
+                    Uygulama simgesine parmağınızla basılı tutun → <strong>Uygulama bilgileri</strong> →{' '}
+                    <strong>Bildirimler</strong> → <strong>İzin ver</strong>.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-[#EAE5DC] bg-white p-3.5 dark:border-white/10 dark:bg-white/5">
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-[#1B4332] dark:text-emerald-300">
+                    iPhone&apos;larda
+                  </p>
+                  <p className="mt-1 text-slate-700 dark:text-stone-200">
+                    Telefonun <strong>Ayarlar</strong> menüsüne girin → <strong>Bulgurlu Mahallesi</strong> →{' '}
+                    <strong>Bildirimler</strong> → <strong>İzin ver</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={swipe.dismiss}
+                className="mt-4 flex h-12 w-full items-center justify-center rounded-full bg-[#1B4332] text-sm font-bold text-white shadow-sm transition active:scale-[0.98]"
+              >
+                Anladım
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }

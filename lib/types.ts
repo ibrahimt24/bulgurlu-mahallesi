@@ -14,6 +14,7 @@ export interface Duyuru {
   bitis_zamani: string | null;
   push_gonderildi: boolean;
   aktif_mi: boolean;
+  is_pinned?: boolean | null;
   created_at: string;
 }
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { LogOut, Trash2, Check, X, Bell, Clock, Plus, Sparkles, Edit3, CheckCircle2, Newspaper, MapPin, Download } from "lucide-react";
+import { LogOut, Trash2, Check, X, Bell, Clock, Plus, Sparkles, Edit3, CheckCircle2, Newspaper, MapPin, Download, Pin } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import { telefonMaskele } from "@/lib/formYardimci";
@@ -205,6 +205,20 @@ function Duyurular() {
     yenile();
   };
   const degistir = async (id: string, aktif_mi: boolean) => { await createClient().from("duyurular").update({ aktif_mi }).eq("id", id); yenile(); };
+  const sabitleDegistir = async (d: Duyuru) => {
+    const mevcutSabit = Boolean(d.is_pinned);
+    if (!mevcutSabit && liste.filter((x) => Boolean(x.is_pinned)).length >= 2) {
+      setMesaj("En fazla 2 bildirim sabitlenebilir. Önce sabitlenmiş bir bildirimi kaldırın.");
+      return;
+    }
+    const { error } = await createClient().from("duyurular").update({ is_pinned: !mevcutSabit }).eq("id", d.id);
+    if (error) {
+      setMesaj(`Sabitleme güncellenemedi: ${error.message}`);
+      return;
+    }
+    setMesaj(!mevcutSabit ? "Duyuru en üste sabitlendi." : "Sabitleme kaldırıldı.");
+    yenile();
+  };
   const sil = async (id: string) => { if (confirm("Silinsin mi?")) { await createClient().from("duyurular").delete().eq("id", id); yenile(); } };
 
   return (
@@ -285,6 +299,11 @@ function Duyurular() {
             >
               {KATEGORI_ETIKET[d.kategori]}
             </span>
+            {d.is_pinned && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#1B4332]/25 bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4332]">
+                <Pin size={10} /> Sabitlendi
+              </span>
+            )}
             <span className="text-xs text-slate-500">{new Date(d.created_at).toLocaleString("tr-TR")}</span>
           </div>
           <p className="min-w-0 w-full break-words [overflow-wrap:anywhere] font-semibold text-lacivert">{d.baslik}</p>
@@ -308,6 +327,17 @@ function Duyurular() {
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
             <button onClick={() => degistir(d.id, !d.aktif_mi)} className="rounded bg-gumus px-2 py-1">{d.aktif_mi ? "Gizle" : "Yayınla"}</button>
             <button onClick={() => pushGonder(d.id)} className="flex items-center gap-1 rounded bg-vurgu px-2 py-1 text-white"><Bell size={12} /> {d.push_gonderildi ? "Tekrar bildir" : "Bildir"}</button>
+            <button
+              type="button"
+              onClick={() => sabitleDegistir(d)}
+              className={`flex items-center gap-1 rounded px-2 py-1 font-semibold ${
+                d.is_pinned
+                  ? "bg-[#1B4332] text-white"
+                  : "bg-emerald-50 text-[#1B4332]"
+              }`}
+            >
+              <Pin size={12} /> {d.is_pinned ? "Sabitlemeyi Kaldır" : "Sabitle"}
+            </button>
             <button
               type="button"
               onClick={() => duzenleAc(d)}

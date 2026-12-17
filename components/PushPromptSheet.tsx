@@ -8,6 +8,7 @@ import { useSwipeToDismiss } from '@/lib/useSwipeToDismiss';
 import DragHandle from '@/components/DragHandle';
 
 const DISMISS_KEY = 'bulgurlu_push_prompt_dismissed';
+const ENABLED_KEY = 'bulgurlu_push_enabled';
 
 export default function PushPromptSheet() {
   const pathname = usePathname();
@@ -28,10 +29,18 @@ export default function PushPromptSheet() {
 
   useEffect(() => {
     if (typeof window === 'undefined' || adminSayfasi) return;
+
+    const onManuelAc = () => {
+      setAcik(true);
+    };
+    window.addEventListener('bulgurlu:push-prompt-ac', onManuelAc);
+
     if (!window.isSecureContext || typeof Notification === 'undefined' || !('serviceWorker' in navigator)) {
-      return;
+      return () => window.removeEventListener('bulgurlu:push-prompt-ac', onManuelAc);
     }
-    if (!process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID) return;
+    if (!process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID) {
+      return () => window.removeEventListener('bulgurlu:push-prompt-ac', onManuelAc);
+    }
 
     const uygunMu = () => {
       try {
@@ -43,11 +52,12 @@ export default function PushPromptSheet() {
       }
     };
 
-    if (!uygunMu()) return;
-
-    const timer = setTimeout(() => {
-      if (uygunMu()) setAcik(true);
-    }, 1500);
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    if (uygunMu()) {
+      timer = setTimeout(() => {
+        if (uygunMu()) setAcik(true);
+      }, 1500);
+    }
 
     const onAppInstalled = () => {
       if (Notification.permission === 'default') {
@@ -62,8 +72,9 @@ export default function PushPromptSheet() {
 
     window.addEventListener('appinstalled', onAppInstalled);
     return () => {
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
       window.removeEventListener('appinstalled', onAppInstalled);
+      window.removeEventListener('bulgurlu:push-prompt-ac', onManuelAc);
     };
   }, [adminSayfasi]);
 
@@ -73,8 +84,19 @@ export default function PushPromptSheet() {
     if (istekSuruyor) return;
     setIstekSuruyor(true);
     try {
-      if (window.OneSignalDeferred) {
-        await new Promise<void>((resolve) => {
+      const localhostMu =
+        typeof window !== 'undefined' &&
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+      if (localhostMu || !window.OneSignalDeferred) {
+        if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
+          await Promise.race([
+            Notification.requestPermission(),
+            new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+          ]);
+        }
+      } else {
+        const oneSignalPromise = new Promise<void>((resolve) => {
           window.OneSignalDeferred!.push(async (OneSignal) => {
             try {
               await OneSignal.Notifications.requestPermission();
@@ -85,8 +107,18 @@ export default function PushPromptSheet() {
             resolve();
           });
         });
-      } else if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
-        await Notification.requestPermission();
+        await Promise.race([
+          oneSignalPromise,
+          new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+        ]);
+      }
+
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          localStorage.setItem(ENABLED_KEY, 'true');
+        } catch {
+          // Yoksay
+        }
       }
       window.dispatchEvent(new CustomEvent('bulgurlu:push-durum-degisti'));
     } catch {
@@ -114,16 +146,16 @@ export default function PushPromptSheet() {
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
 
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EA580C]/15 text-[#EA580C]">
-              <BellRing size={20} />
+          <div className="flex items-start gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1B4332]/10 text-[#1B4332] dark:bg-emerald-500/20 dark:text-emerald-300">
+              <BellRing size={21} />
             </span>
             <div>
-              <h2 id="push-prompt-title" className="text-base font-extrabold leading-tight">
+              <h2 id="push-prompt-title" className="text-[17px] font-extrabold leading-tight">
                 Mahalle Bildirimlerini Aç
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-stone-300">
-                Su/elektrik kesintisi, yol çalışması ve acil duyurulardan anında haberdar olun.
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-stone-300">
+                Su/elektrik kesintisi, yol çalışması ve acil mahalle duyurularından anında haberdar olun.
               </p>
             </div>
           </div>
@@ -138,21 +170,21 @@ export default function PushPromptSheet() {
           </button>
         </div>
 
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
           <button
             type="button"
             disabled={istekSuruyor}
             onClick={bildirimleriAc}
-            className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#EA580C] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#DC4E07] active:scale-[0.98] disabled:opacity-60"
+            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#1B4332] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#143326] active:scale-[0.98] disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-700"
           >
-            <BellRing size={15} />
+            <BellRing size={16} />
             {istekSuruyor ? 'İzin İsteniyor…' : 'Bildirimleri Aç'}
           </button>
           <button
             type="button"
             disabled={istekSuruyor}
             onClick={swipe.dismiss}
-            className="flex h-11 items-center justify-center rounded-full border border-[#EAE5DC] bg-white px-4 text-xs font-semibold text-slate-600 transition hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-300"
+            className="flex h-12 items-center justify-center rounded-full border border-[#EAE5DC] bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-300"
           >
             Daha Sonra
           </button>
