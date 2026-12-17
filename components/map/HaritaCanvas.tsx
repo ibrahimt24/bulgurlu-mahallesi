@@ -391,17 +391,17 @@ export default function HaritaCanvas({
     >
       <div ref={kapsayiciRef} className="h-full min-h-[420px] w-full" />
 
-      <div className="pointer-events-none absolute inset-x-2 top-2.5 z-[500] flex flex-nowrap items-center justify-center gap-1.5">
+      <div className="pointer-events-none absolute left-2 right-2 top-2.5 z-[500] flex flex-nowrap items-center justify-center gap-1.5">
         {nobetciEczaneler.length > 0 && (
           <button
             type="button"
             onClick={nobetciyeOdaklan}
-            className="pointer-events-auto flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-red-600/65 px-2.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md transition-transform active:scale-95 hover:bg-red-600/80"
+            className="pointer-events-auto relative flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-red-600/65 px-2.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md transition-transform active:scale-95 hover:bg-red-600/80"
           >
             <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
             <span>Nöbetçi Eczane</span>
             {nobetciEczaneler.length > 1 && pharmacyCycleIndex >= 0 && (
-              <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none">
+              <span className="pointer-events-none absolute -right-1.5 -top-1.5 rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums text-red-600 shadow-sm">
                 {pharmacyCycleIndex + 1}/{nobetciEczaneler.length}
               </span>
             )}
