@@ -39,11 +39,16 @@ export default function PushStatusBar() {
 
   useEffect(() => {
     guncelle();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') guncelle();
+    };
     window.addEventListener('bulgurlu:push-durum-degisti', guncelle);
     window.addEventListener('focus', guncelle);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('bulgurlu:push-durum-degisti', guncelle);
       window.removeEventListener('focus', guncelle);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [guncelle]);
 
@@ -74,8 +79,15 @@ export default function PushStatusBar() {
   const anahtariDegistir = async () => {
     if (islemSuruyor) return;
 
+    const guncelIzin: NotificationPermission =
+      typeof Notification !== 'undefined' ? Notification.permission : izin;
+    setIzin(guncelIzin);
+
+    const guncelAcikMi = guncelIzin === 'granted' && tercihAcik;
+
     // Açık -> Kapalı
-    if (acikMi) {
+    if (guncelAcikMi) {
+      setRehberAcik(false);
       setIslemSuruyor(true);
       try {
         localStorage.setItem(ENABLED_KEY, 'false');
@@ -91,17 +103,19 @@ export default function PushStatusBar() {
     }
 
     // Kapalı -> Açık
-    if (izin === 'default') {
+    if (guncelIzin === 'default') {
+      setRehberAcik(false);
       window.dispatchEvent(new CustomEvent('bulgurlu:push-prompt-ac'));
       return;
     }
 
-    if (izin === 'denied') {
+    if (guncelIzin === 'denied') {
       setRehberAcik(true);
       return;
     }
 
-    // izin === 'granted' ama kullanıcı daha önce kapatmıştı
+    // guncelIzin === 'granted': İzin zaten verilmişse rehberi açmadan sessizce optIn yap
+    setRehberAcik(false);
     setIslemSuruyor(true);
     try {
       localStorage.setItem(ENABLED_KEY, 'true');

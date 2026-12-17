@@ -144,10 +144,20 @@ export default function HaritaCanvas({
 
     map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
+    const atifKapat = () => {
+      const attrib = el.querySelector(".maplibregl-ctrl-attrib");
+      if (attrib) {
+        attrib.classList.remove("maplibregl-compact-show");
+        attrib.removeAttribute("open");
+      }
+    };
+    atifKapat();
+
     let yedekKullanildi = false;
     let boyutTimer: ReturnType<typeof setTimeout> | null = null;
 
     const boyutYenile = () => {
+      atifKapat();
       try {
         map.resize();
       } catch {
@@ -155,6 +165,7 @@ export default function HaritaCanvas({
       }
       if (boyutTimer) clearTimeout(boyutTimer);
       boyutTimer = setTimeout(() => {
+        atifKapat();
         try {
           map.resize();
         } catch {
@@ -375,11 +386,14 @@ export default function HaritaCanvas({
     const nextIndex = (pharmacyCycleIndex + 1) % nobetciEczaneler.length;
     setPharmacyCycleIndex(nextIndex);
     const hedef = nobetciEczaneler[nextIndex];
-    if (!hedef) return;
-    mapRef.current?.flyTo({
+    if (!hedef || !mapRef.current) return;
+    mapRef.current.resize();
+    mapRef.current.flyTo({
       center: [hedef.lng, hedef.lat],
       zoom: 15,
       duration: 850,
+      padding: { top: 0, bottom: 0, left: 0, right: 0 },
+      offset: [0, 0],
     });
   };
 
