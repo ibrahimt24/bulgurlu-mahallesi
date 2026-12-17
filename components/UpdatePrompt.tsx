@@ -92,7 +92,14 @@ export default function UpdatePrompt() {
       }
 
       const gorulen = window.localStorage.getItem(STORAGE_KEY);
-      if (gorulen !== aktif.version) {
+      let yeniYenilendi = false;
+      try {
+        const reloaded = window.sessionStorage.getItem('bulgurlu_reloaded_for_update');
+        yeniYenilendi = Boolean(reloaded && (reloaded === '1' || reloaded === aktif.version));
+      } catch {
+        // Yoksay
+      }
+      if (gorulen !== aktif.version && !yeniYenilendi) {
         setPanelGuncelleme((prev) => {
           if (prev?.version !== aktif.version) {
             setKapatildi(false);
@@ -141,11 +148,26 @@ export default function UpdatePrompt() {
   }, [adminSayfasi, kontrolEt]);
 
   const hasUpdate = (buildDegisti || Boolean(panelGuncelleme)) && !kapatildi && !adminSayfasi;
+
+  useEffect(() => {
+    if (!hasUpdate || typeof window === 'undefined') return;
+    (window as Window & { __bulgurluBuildDegisti?: boolean }).__bulgurluBuildDegisti = true;
+    try {
+      if (!window.localStorage.getItem(PENDING_UPDATE_KEY)) {
+        window.localStorage.setItem(PENDING_UPDATE_KEY, panelGuncelleme?.version || '1');
+      }
+    } catch {
+      // Yoksay
+    }
+    window.dispatchEvent(new Event('bulgurlu:build-degisti'));
+  }, [hasUpdate, panelGuncelleme?.version]);
+
   if (!hasUpdate) return null;
 
   const guncelle = () => {
     try {
       window.localStorage.removeItem(PENDING_UPDATE_KEY);
+      window.sessionStorage.setItem('bulgurlu_reloaded_for_update', panelGuncelleme?.version || '1');
     } catch {
       // Yoksay
     }

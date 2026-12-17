@@ -22,6 +22,14 @@ export default function SwUpdateBanner() {
 
     const onControllerChange = () => {
       try {
+        try {
+          window.localStorage.removeItem('bulgurlu_pending_update');
+        } catch {
+          // Yoksay
+        }
+        const w = window as Window & { __bulgurluBuildDegisti?: boolean; __bulgurluSwWaiting?: boolean };
+        w.__bulgurluBuildDegisti = false;
+        w.__bulgurluSwWaiting = false;
         if (refreshingRef.current) return;
         refreshingRef.current = true;
         window.location.reload();
@@ -36,8 +44,15 @@ export default function SwUpdateBanner() {
         worker.addEventListener('statechange', () => {
           try {
             if (aktif && worker.state === 'installed' && navigator.serviceWorker?.controller) {
-              (window as Window & { __bulgurluSwWaiting?: boolean }).__bulgurluSwWaiting = true;
-              window.dispatchEvent(new CustomEvent('bulgurlu:build-degisti'));
+              const w = window as Window & { __bulgurluBuildDegisti?: boolean; __bulgurluSwWaiting?: boolean };
+              w.__bulgurluBuildDegisti = true;
+              w.__bulgurluSwWaiting = true;
+              try {
+                window.localStorage.setItem('bulgurlu_pending_update', 'sw-waiting');
+              } catch {
+                // Yoksay
+              }
+              window.dispatchEvent(new Event('bulgurlu:build-degisti'));
               setWaitingWorker(worker);
             }
           } catch {
@@ -59,8 +74,15 @@ export default function SwUpdateBanner() {
         registration = reg;
 
         if (aktif && reg.waiting && navigator.serviceWorker.controller) {
-          (window as Window & { __bulgurluSwWaiting?: boolean }).__bulgurluSwWaiting = true;
-          window.dispatchEvent(new CustomEvent('bulgurlu:build-degisti'));
+          const w = window as Window & { __bulgurluBuildDegisti?: boolean; __bulgurluSwWaiting?: boolean };
+          w.__bulgurluBuildDegisti = true;
+          w.__bulgurluSwWaiting = true;
+          try {
+            window.localStorage.setItem('bulgurlu_pending_update', 'sw-waiting');
+          } catch {
+            // Yoksay
+          }
+          window.dispatchEvent(new Event('bulgurlu:build-degisti'));
           setWaitingWorker(reg.waiting);
         }
 
@@ -115,6 +137,15 @@ export default function SwUpdateBanner() {
   if (!waitingWorker) return null;
 
   const handleRefresh = () => {
+    try {
+      window.localStorage.removeItem('bulgurlu_pending_update');
+      window.sessionStorage.setItem('bulgurlu_reloaded_for_update', '1');
+    } catch {
+      // Yoksay
+    }
+    const w = window as Window & { __bulgurluBuildDegisti?: boolean; __bulgurluSwWaiting?: boolean };
+    w.__bulgurluBuildDegisti = false;
+    w.__bulgurluSwWaiting = false;
     try {
       waitingWorker.postMessage({ type: 'SKIP_WAITING' });
     } catch {
