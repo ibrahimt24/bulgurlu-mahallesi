@@ -28,6 +28,8 @@ export default function UpdatePrompt() {
           if (initialBuildRef.current === null) {
             initialBuildRef.current = gelen;
           } else if (initialBuildRef.current !== gelen) {
+            (window as Window & { __bulgurluBuildDegisti?: boolean }).__bulgurluBuildDegisti = true;
+            window.dispatchEvent(new CustomEvent('bulgurlu:build-degisti'));
             setBuildDegisti(true);
             setKapatildi(false);
           }
@@ -104,13 +106,6 @@ export default function UpdatePrompt() {
   if (!hasUpdate) return null;
 
   const guncelle = () => {
-    if (panelGuncelleme?.version) {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, panelGuncelleme.version);
-      } catch {
-        // Yoksay
-      }
-    }
     window.location.reload();
   };
 

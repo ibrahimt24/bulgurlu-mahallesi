@@ -14,6 +14,7 @@ export default function WhatsNewModal() {
   const pathname = usePathname();
   const adminSayfasi = pathname?.startsWith("/admin") ?? false;
   const [guncelleme, setGuncelleme] = useState<AppUpdate | null>(null);
+  const [buildBekliyor, setBuildBekliyor] = useState(false);
   const swipe = useSwipeToDismiss(() => {
     if (guncelleme && typeof window !== "undefined") {
       try {
@@ -26,7 +27,19 @@ export default function WhatsNewModal() {
   }, Boolean(guncelleme));
 
   useEffect(() => {
-    if (typeof window === "undefined" || adminSayfasi) return;
+    if (typeof window === "undefined") return;
+    const w = window as Window & { __bulgurluBuildDegisti?: boolean };
+    if (w.__bulgurluBuildDegisti) setBuildBekliyor(true);
+    const onBuildDegisti = () => setBuildBekliyor(true);
+    window.addEventListener("bulgurlu:build-degisti", onBuildDegisti);
+    return () => window.removeEventListener("bulgurlu:build-degisti", onBuildDegisti);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || adminSayfasi || buildBekliyor) return;
+
+    const w = window as Window & { __bulgurluBuildDegisti?: boolean };
+    if (w.__bulgurluBuildDegisti) return;
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -59,6 +72,7 @@ export default function WhatsNewModal() {
         }
 
         if (gorulen === aktif.version) return;
+        if (w.__bulgurluBuildDegisti) return;
 
         const maddeler = Array.isArray(aktif.features)
           ? aktif.features.map((m) => String(m).trim()).filter(Boolean)
@@ -77,7 +91,7 @@ export default function WhatsNewModal() {
       iptal = true;
       clearTimeout(timer);
     };
-  }, [adminSayfasi]);
+  }, [adminSayfasi, buildBekliyor]);
 
   const kapat = () => {
     if (guncelleme?.version) {
@@ -90,7 +104,7 @@ export default function WhatsNewModal() {
     setGuncelleme(null);
   };
 
-  if (adminSayfasi || !guncelleme || typeof document === "undefined") return null;
+  if (adminSayfasi || buildBekliyor || !guncelleme || typeof document === "undefined") return null;
 
   return createPortal(
     <div
