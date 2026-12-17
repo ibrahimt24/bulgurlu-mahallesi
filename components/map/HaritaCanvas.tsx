@@ -2,7 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Crosshair, LocateFixed } from "lucide-react";
 import {
   BULGURLU_MERKEZ, HARITA_KATEGORI, IMPORTANT_PLACE_BILGI,
@@ -351,16 +351,37 @@ export default function HaritaCanvas({
     );
   };
 
-  const nobetciEczane = onemliNoktalar.find((p) => p.category === "ECZANE" && p.is_on_duty);
+  const [pharmacyCycleIndex, setPharmacyCycleIndex] = useState(-1);
+
+  const nobetciEczaneler = useMemo(() => {
+    const merkezLat = 41.0225;
+    const merkezLng = 29.0885;
+    return onemliNoktalar
+      .filter((p) => p.category === "ECZANE" && p.is_on_duty)
+      .slice()
+      .sort((a, b) => {
+        const dA = (a.lat - merkezLat) ** 2 + (a.lng - merkezLng) ** 2;
+        const dB = (b.lat - merkezLat) ** 2 + (b.lng - merkezLng) ** 2;
+        return dA - dB;
+      });
+  }, [onemliNoktalar]);
+
+  useEffect(() => {
+    setPharmacyCycleIndex(-1);
+  }, [nobetciEczaneler.length]);
 
   const nobetciyeOdaklan = () => {
-    if (!nobetciEczane) return;
+    if (nobetciEczaneler.length === 0) return;
+    const nextIndex = (pharmacyCycleIndex + 1) % nobetciEczaneler.length;
+    setPharmacyCycleIndex(nextIndex);
+    const hedef = nobetciEczaneler[nextIndex];
+    if (!hedef) return;
     mapRef.current?.flyTo({
-      center: [nobetciEczane.lng, nobetciEczane.lat],
-      zoom: 17,
+      center: [hedef.lng, hedef.lat],
+      zoom: 15,
       duration: 850,
     });
-    onOnemliSecRef.current?.(nobetciEczane);
+    onOnemliSecRef.current?.(hedef);
   };
 
   return (
@@ -372,14 +393,19 @@ export default function HaritaCanvas({
       <div ref={kapsayiciRef} className="h-full min-h-[420px] w-full" />
 
       <div className="pointer-events-none absolute inset-x-2 top-2.5 z-[500] flex flex-nowrap items-center justify-center gap-1.5">
-        {nobetciEczane && (
+        {nobetciEczaneler.length > 0 && (
           <button
             type="button"
             onClick={nobetciyeOdaklan}
             className="pointer-events-auto flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-red-600/65 px-2.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md transition-transform active:scale-95 hover:bg-red-600/80"
           >
             <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
-            Nöbetçi Eczane
+            <span>Nöbetçi Eczane</span>
+            {nobetciEczaneler.length > 1 && pharmacyCycleIndex >= 0 && (
+              <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-bold tabular-nums leading-none">
+                {pharmacyCycleIndex + 1}/{nobetciEczaneler.length}
+              </span>
+            )}
           </button>
         )}
         <button

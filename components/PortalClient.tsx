@@ -26,6 +26,7 @@ import HikayeViewerModal from "@/components/HikayeViewerModal";
 import HikayeEkleModal from "@/components/HikayeEkleModal";
 import HaritaBolumu from "@/components/map/HaritaBolumu";
 import GeriBildirimKart from "@/components/GeriBildirimKart";
+import PushStatusBar from "@/components/PushStatusBar";
 import BottomNav, { type PortalSekme } from "@/components/BottomNav";
 import IhbarForm from "@/components/IhbarForm";
 import EsnafDetayModal from "@/components/EsnafDetayModal";
@@ -1542,6 +1543,7 @@ export default function PortalClient({
         {sekme === "duyurular" && (
           <div ref={duyurularBolumRef} className="mt-4 scroll-mt-20 pb-24">
             <h2 className="mb-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Mahalle Duyuruları</h2>
+            <PushStatusBar />
             <div className={FILTRE_SATIR}>
               <button
                 type="button"

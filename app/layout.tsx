@@ -4,6 +4,7 @@ import "./globals.css";
 import SplashScreen from "@/components/SplashScreen";
 import PwaInstallBar from "@/components/PwaInstallBar";
 import WhatsNewModal from "@/components/WhatsNewModal";
+import PushPromptSheet from "@/components/PushPromptSheet";
 import SwUpdateBanner from "@/components/SwUpdateBanner";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning className="min-h-screen overflow-x-hidden antialiased">
         <SplashScreen />
         <WhatsNewModal />
+        <PushPromptSheet />
         <div className="mx-auto w-full max-w-lg">
           <PwaInstallBar />
         </div>
