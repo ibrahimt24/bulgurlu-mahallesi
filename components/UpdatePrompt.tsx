@@ -193,7 +193,7 @@ export default function UpdatePrompt() {
       style={{ top: `${headerH + 8}px` }}
       className="fixed left-1/2 z-[45] w-[calc(100%-2rem)] max-w-md -translate-x-1/2"
     >
-      <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#FAF8F5]/20 bg-[#1B4332]/95 px-3.5 py-2 text-[#FAF8F5] shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-[#16221C]/95">
+      <div className="animate-update-breathe flex items-center justify-between gap-2.5 rounded-2xl border border-[#FAF8F5]/20 bg-[#1B4332]/95 px-3.5 py-2 text-[#FAF8F5] shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-[#16221C]/95">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <RefreshCw className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" />
           <div className="min-w-0 flex-1">
@@ -210,7 +210,7 @@ export default function UpdatePrompt() {
         <button
           type="button"
           onClick={guncelle}
-          className="animate-update-breathe shrink-0 whitespace-nowrap rounded-full bg-[#EA580C] px-3.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-[#DC4C06] active:scale-95"
+          className="shrink-0 whitespace-nowrap rounded-full bg-[#EA580C] px-3.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-[#DC4C06] active:scale-95"
         >
           Güncelle
         </button>
