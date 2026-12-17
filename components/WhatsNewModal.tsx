@@ -60,6 +60,11 @@ export default function WhatsNewModal() {
 
     const w = window as Window & { __bulgurluBuildDegisti?: boolean; __bulgurluSwWaiting?: boolean };
     if (w.__bulgurluBuildDegisti || w.__bulgurluSwWaiting) return;
+    try {
+      if (window.localStorage.getItem(PENDING_UPDATE_KEY)) return;
+    } catch {
+      // yoksay
+    }
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -133,7 +138,7 @@ export default function WhatsNewModal() {
       timer = setTimeout(guncellemeKontrolEt, gecikmeMs);
     };
 
-    zamanla(2200);
+    zamanla(1500);
 
     const onResume = () => {
       if (document.visibilityState === "visible") {
@@ -165,7 +170,19 @@ export default function WhatsNewModal() {
     setGuncelleme(null);
   };
 
-  if (adminSayfasi || buildBekliyor || !guncelleme || typeof document === "undefined") return null;
+  let pendingKilitli = false;
+  if (typeof window !== "undefined") {
+    const w = window as Window & { __bulgurluBuildDegisti?: boolean; __bulgurluSwWaiting?: boolean };
+    try {
+      pendingKilitli = Boolean(
+        w.__bulgurluBuildDegisti || w.__bulgurluSwWaiting || window.localStorage.getItem(PENDING_UPDATE_KEY)
+      );
+    } catch {
+      pendingKilitli = Boolean(w.__bulgurluBuildDegisti || w.__bulgurluSwWaiting);
+    }
+  }
+
+  if (adminSayfasi || buildBekliyor || pendingKilitli || !guncelleme || typeof document === "undefined") return null;
 
   return createPortal(
     <div
