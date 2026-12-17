@@ -20,7 +20,7 @@ export default function UpdatePrompt() {
     if (typeof window === 'undefined' || adminSayfasi) return;
 
     try {
-      const res = await fetch('/api/version', { cache: 'no-store' });
+      const res = await fetch(`/api/version?t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
         const json = (await res.json()) as { version?: string };
         const gelen = json?.version;
@@ -82,7 +82,7 @@ export default function UpdatePrompt() {
 
     kontrolEt();
 
-    const interval = setInterval(kontrolEt, 5 * 60 * 1000);
+    const interval = setInterval(kontrolEt, 90 * 1000);
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
         kontrolEt();
@@ -90,9 +90,13 @@ export default function UpdatePrompt() {
     };
 
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', kontrolEt);
+    window.addEventListener('pageshow', kontrolEt);
     return () => {
       clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', kontrolEt);
+      window.removeEventListener('pageshow', kontrolEt);
     };
   }, [adminSayfasi, kontrolEt]);
 
@@ -120,7 +124,7 @@ export default function UpdatePrompt() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2"
+      className="fixed bottom-[calc(8.75rem+env(safe-area-inset-bottom))] left-1/2 z-[55] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2"
     >
       <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#FAF8F5]/20 bg-[#1B4332]/95 px-3.5 py-2.5 text-[#FAF8F5] shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-[#16221C]/95">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
