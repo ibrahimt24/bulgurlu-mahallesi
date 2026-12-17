@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { RefreshCw, X } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import type { AppUpdate } from '@/lib/types';
 
 const STORAGE_KEY = 'bulgurlu_seen_version';
@@ -15,7 +15,7 @@ export default function UpdatePrompt() {
   const initialBuildRef = useRef<string | null>(null);
   const [buildDegisti, setBuildDegisti] = useState(false);
   const [panelGuncelleme, setPanelGuncelleme] = useState<AppUpdate | null>(null);
-  const [kapatildi, setKapatildi] = useState(false);
+  const [headerH, setHeaderH] = useState(82);
 
   const kontrolEt = useCallback(async () => {
     if (typeof window === 'undefined' || adminSayfasi) return;
@@ -59,7 +59,6 @@ export default function UpdatePrompt() {
             w.__bulgurluBuildDegisti = true;
             window.dispatchEvent(new CustomEvent('bulgurlu:build-degisti'));
             setBuildDegisti(true);
-            setKapatildi(false);
           }
         }
       }
@@ -100,12 +99,7 @@ export default function UpdatePrompt() {
         // Yoksay
       }
       if (gorulen !== aktif.version && !yeniYenilendi) {
-        setPanelGuncelleme((prev) => {
-          if (prev?.version !== aktif.version) {
-            setKapatildi(false);
-          }
-          return aktif;
-        });
+        setPanelGuncelleme(aktif);
       } else {
         setPanelGuncelleme(null);
       }
@@ -136,18 +130,29 @@ export default function UpdatePrompt() {
       }
     };
 
+    const headerEl = document.querySelector('header');
+    const olc = () => {
+      const h = headerEl?.getBoundingClientRect().height;
+      if (h && h > 0) setHeaderH(Math.ceil(h));
+    };
+    olc();
+    const ro = headerEl ? new ResizeObserver(olc) : null;
+    if (headerEl && ro) ro.observe(headerEl);
+    window.addEventListener('resize', olc);
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('focus', kontrolEt);
     window.addEventListener('pageshow', kontrolEt);
     return () => {
       clearInterval(interval);
+      ro?.disconnect();
+      window.removeEventListener('resize', olc);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('focus', kontrolEt);
       window.removeEventListener('pageshow', kontrolEt);
     };
   }, [adminSayfasi, kontrolEt]);
 
-  const hasUpdate = (buildDegisti || Boolean(panelGuncelleme)) && !kapatildi && !adminSayfasi;
+  const hasUpdate = (buildDegisti || Boolean(panelGuncelleme)) && !adminSayfasi;
 
   useEffect(() => {
     if (!hasUpdate || typeof window === 'undefined') return;
@@ -185,11 +190,12 @@ export default function UpdatePrompt() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-[calc(8.75rem+env(safe-area-inset-bottom))] left-1/2 z-[55] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2"
+      style={{ top: `${headerH + 8}px` }}
+      className="fixed left-1/2 z-[45] w-[calc(100%-2rem)] max-w-md -translate-x-1/2"
     >
-      <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#FAF8F5]/20 bg-[#1B4332]/95 px-3.5 py-2.5 text-[#FAF8F5] shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-[#16221C]/95">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <RefreshCw className="h-4 w-4 shrink-0 text-[#EA580C]" />
+      <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#FAF8F5]/20 bg-[#1B4332]/95 px-3.5 py-2 text-[#FAF8F5] shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-[#16221C]/95">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <RefreshCw className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-bold leading-tight">
               {panelGuncelleme?.version
@@ -201,23 +207,13 @@ export default function UpdatePrompt() {
             )}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={guncelle}
-            className="whitespace-nowrap rounded-full bg-[#EA580C] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#DC4C06] active:scale-95"
-          >
-            Güncelle
-          </button>
-          <button
-            type="button"
-            onClick={() => setKapatildi(true)}
-            aria-label="Kapat"
-            className="rounded-full p-1 text-[#FAF8F5]/70 transition hover:bg-white/10 hover:text-white"
-          >
-            <X size={15} />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={guncelle}
+          className="shrink-0 whitespace-nowrap rounded-full bg-[#EA580C] px-3.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-[#DC4C06] active:scale-95"
+        >
+          Güncelle
+        </button>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { RefreshCw } from 'lucide-react';
 
 export default function SwUpdateBanner() {
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
+  const [headerH, setHeaderH] = useState(82);
   const refreshingRef = useRef(false);
 
   useEffect(() => {
@@ -108,6 +109,16 @@ export default function SwUpdateBanner() {
       }
     };
 
+    const headerEl = document.querySelector('header');
+    const olc = () => {
+      const h = headerEl?.getBoundingClientRect().height;
+      if (h && h > 0) setHeaderH(Math.ceil(h));
+    };
+    olc();
+    const ro = headerEl ? new ResizeObserver(olc) : null;
+    if (headerEl && ro) ro.observe(headerEl);
+    window.addEventListener('resize', olc);
+
     try {
       navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
 
@@ -124,6 +135,8 @@ export default function SwUpdateBanner() {
 
     return () => {
       aktif = false;
+      ro?.disconnect();
+      window.removeEventListener('resize', olc);
       try {
         navigator.serviceWorker?.removeEventListener('controllerchange', onControllerChange);
         window.removeEventListener('load', registerSw);
@@ -161,17 +174,18 @@ export default function SwUpdateBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2"
+      style={{ top: `${headerH + 8}px` }}
+      className="fixed left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2"
     >
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#FAF8F5]/20 bg-[#1B4332]/95 px-4 py-2.5 text-[#FAF8F5] shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-[#16221C]/95">
+      <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#FAF8F5]/20 bg-[#1B4332]/95 px-3.5 py-2 text-[#FAF8F5] shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-[#16221C]/95">
         <div className="flex min-w-0 items-center gap-2">
-          <RefreshCw className="h-4 w-4 shrink-0 text-[#EA580C]" />
+          <RefreshCw className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" />
           <span className="truncate text-xs font-medium">Yeni sürüm hazır</span>
         </div>
         <button
           type="button"
           onClick={handleRefresh}
-          className="shrink-0 whitespace-nowrap rounded-full bg-[#EA580C] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#DC4C06] active:scale-95"
+          className="shrink-0 whitespace-nowrap rounded-full bg-[#EA580C] px-3.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-[#DC4C06] active:scale-95"
         >
           Yenile
         </button>
