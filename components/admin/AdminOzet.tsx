@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, ImageOff, CheckCircle2, Sparkles, Edit3, type LucideIcon } from "lucide-react";
+import { createPortal } from "react-dom";
+import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, ImageOff, CheckCircle2, Sparkles, Edit3, X, ExternalLink, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
 
@@ -19,12 +20,35 @@ export function IhbarKarti({
     i.durum === "onaylandi" ? "bg-green-100 text-green-700" : i.durum === "reddedildi" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700";
   const turBilgi = IHBAR_TURU_BILGI[i.tur ?? "genel"] ?? IHBAR_TURU_BILGI.genel;
   const cozuldu = Boolean(i.cozuldu);
+  const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedImageUrl) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedImageUrl(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedImageUrl]);
+
   return (
+    <>
     <div className={`flex gap-3 rounded-2xl border border-slate-200/80 p-3 shadow-sm ${cozuldu ? "bg-slate-50 opacity-80" : "bg-white"}`}>
       <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gumus">
         {i.gorsel_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={i.gorsel_url} alt="" className="h-full w-full object-cover" />
+          <button
+            type="button"
+            onClick={() => setSelectedImageUrl(i.gorsel_url)}
+            aria-label="Fotoğrafı büyüt"
+            className="group block h-full w-full cursor-pointer overflow-hidden rounded-xl focus:outline-none"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={i.gorsel_url}
+              alt=""
+              className="h-full w-full object-cover transition duration-150 group-hover:scale-[1.03] group-hover:opacity-90"
+            />
+          </button>
         ) : (
           <div className="flex h-full w-full items-center justify-center text-slate-400"><ImageOff size={20} /></div>
         )}
@@ -91,6 +115,45 @@ export function IhbarKarti({
         </div>
       </div>
     </div>
+
+    {selectedImageUrl &&
+      typeof document !== "undefined" &&
+      createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Fotoğraf önizleme"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+          onClick={() => setSelectedImageUrl(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setSelectedImageUrl(null)}
+            aria-label="Kapat"
+            className="absolute right-4 top-4 rounded-full bg-white/15 p-2 text-white transition hover:bg-white/25"
+          >
+            <X size={22} />
+          </button>
+          <div className="flex max-w-full flex-col items-center" onClick={(e) => e.stopPropagation()}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={selectedImageUrl}
+              alt="İhbar fotoğrafı"
+              className="max-h-[90vh] max-w-full rounded-lg object-contain shadow-2xl"
+            />
+            <a
+              href={selectedImageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+            >
+              <ExternalLink size={13} /> Yeni sekmede aç
+            </a>
+          </div>
+        </div>,
+        document.body
+      )}
+    </>
   );
 }
 

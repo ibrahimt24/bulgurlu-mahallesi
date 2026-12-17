@@ -112,7 +112,7 @@ export default function GeriBildirimKart() {
       }`}
     >
       <div className="mb-3">
-        <h3 className="text-sm font-extrabold text-[#1B4332] dark:text-[#FAF8F5]">
+        <h3 className="text-sm font-semibold text-[#1B4332] dark:text-[#FAF8F5]">
           Şikayet &amp; Öneri Bildir
         </h3>
         <p className="text-[11px] text-slate-600 dark:text-stone-300">
