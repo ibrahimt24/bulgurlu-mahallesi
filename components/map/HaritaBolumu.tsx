@@ -46,6 +46,7 @@ export default function HaritaBolumu({
   ihbarlar = [],
   onIlanaGit,
   odakIlanId = null,
+  odakEczaneId = null,
   onOdakTemizle,
   onPinSayisi,
   yenileAnahtari = 0,
@@ -57,6 +58,7 @@ export default function HaritaBolumu({
   ihbarlar?: OnayliIhbar[];
   onIlanaGit?: (i: OnayliIhbar) => void;
   odakIlanId?: string | null;
+  odakEczaneId?: string | null;
   onOdakTemizle?: () => void;
   onPinSayisi?: (sayi: number) => void;
   yenileAnahtari?: number;
@@ -68,7 +70,10 @@ export default function HaritaBolumu({
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
 
   const seciliSwipe = useSwipeToDismiss(() => setSecili(null), Boolean(secili));
-  const onemliSwipe = useSwipeToDismiss(() => setSeciliOnemli(null), Boolean(seciliOnemli));
+  const onemliSwipe = useSwipeToDismiss(() => {
+    setSeciliOnemli(null);
+    onOdakTemizle?.();
+  }, Boolean(seciliOnemli));
   const ihbarSwipe = useSwipeToDismiss(() => {
     setSeciliIhbar(null);
     onOdakTemizle?.();
@@ -192,6 +197,30 @@ export default function HaritaBolumu({
     return [...eklenenler, ...guncellenmis];
   }, [onemliNoktalar, nobetciEczaneler, noktalar]);
 
+  const odakEczane = useMemo(() => {
+    if (!odakEczaneId) return null;
+    const hedef = nobetciEczaneler.find((e) => e.id === odakEczaneId);
+    if (!hedef) return null;
+    const byPrefix = senkronOnemli.find((p) => p.id === `nobetci-${hedef.id}`);
+    if (byPrefix) return byPrefix;
+    const ad = normAd(hedef.eczane_adi);
+    return (
+      senkronOnemli.find(
+        (p) =>
+          p.category === "ECZANE" &&
+          (normAd(p.name) === ad || normAd(p.name).includes(ad) || ad.includes(normAd(p.name)))
+      ) ?? null
+    );
+  }, [odakEczaneId, nobetciEczaneler, senkronOnemli]);
+
+  useEffect(() => {
+    if (!odakEczane) return;
+    setFiltre((prev) => (prev !== "tumu" && prev !== "ECZANE" ? "ECZANE" : prev));
+    setSecili(null);
+    setSeciliIhbar(null);
+    setSeciliOnemli(odakEczane);
+  }, [odakEczane]);
+
   const gorunenOnemli =
     filtre === "tumu"
       ? senkronOnemli
@@ -263,7 +292,13 @@ export default function HaritaBolumu({
           setSeciliOnemli(null);
           setSeciliIhbar(i);
         }}
-        hedefKoordinat={odakIhbar ? [odakIhbar.enlem!, odakIhbar.boylam!] : null}
+        hedefKoordinat={
+          odakIhbar
+            ? [odakIhbar.enlem!, odakIhbar.boylam!]
+            : odakEczane
+              ? [odakEczane.lat, odakEczane.lng]
+              : null
+        }
         onMerkezeDon={onOdakTemizle}
         yenileAnahtari={yenileAnahtari}
         tamEkran={tamEkran}

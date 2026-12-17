@@ -17,6 +17,14 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   ),
 });
 
+const BASLIK_PLACEHOLDER: Record<IhbarTuru, string> = {
+  genel: "Örn: Sokak lambası yanmıyor, kaldırım bozuk",
+  kayip_hayvan: "Örn: Tekir kedi kayıp",
+  bulunan_hayvan: "Örn: Yavru köpek bulundu",
+  kayip_esya: "Örn: Siyah deri cüzdan kayıp",
+  bulunan_esya: "Örn: Siyah anahtarlık bulundu",
+};
+
 function cihazId(): string {
   let id = localStorage.getItem("cihaz_id");
   if (!id) {
@@ -38,6 +46,7 @@ export default function IhbarForm({
   const [iletisim, setIletisim] = useState("");
   const [telefonPaylas, setTelefonPaylas] = useState(false);
   const [sokak, setSokak] = useState("");
+  const [baslik, setBaslik] = useState("");
   const [aciklama, setAciklama] = useState("");
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState<string | null>(null);
@@ -119,13 +128,17 @@ export default function IhbarForm({
       gorsel_url = supabase.storage.from("ihbar-gorselleri").getPublicUrl(yol).data.publicUrl;
     }
 
+    const tamAciklama = baslik.trim()
+      ? `${baslik.trim()}\n${aciklama.trim()}`
+      : aciklama.trim();
+
     const { error } = await supabase.from("ihbarlar").insert({
       tur,
       gonderen_ad: ad || null,
       gonderen_iletisim: iletisim.trim() || null,
       telefon_paylas: telefonPaylas && Boolean(iletisim.trim()),
       sokak_adi: sokak,
-      aciklama,
+      aciklama: tamAciklama,
       gorsel_url,
       enlem,
       boylam,
@@ -144,6 +157,7 @@ export default function IhbarForm({
     setIletisim("");
     setTelefonPaylas(false);
     setSokak("");
+    setBaslik("");
     setAciklama("");
     setEnlem(null);
     setBoylam(null);
@@ -191,13 +205,13 @@ export default function IhbarForm({
       <div>
         <input
           className={girdi}
-          placeholder="Sokak / Konum adı *"
+          placeholder={BASLIK_PLACEHOLDER[tur]}
           maxLength={70}
           required
-          value={sokak}
-          onChange={(e) => setSokak(e.target.value)}
+          value={baslik}
+          onChange={(e) => setBaslik(e.target.value)}
         />
-        <KarakterSayaci uzunluk={sokak.length} sinir={70} />
+        <KarakterSayaci uzunluk={baslik.length} sinir={70} />
       </div>
       <div>
         <textarea
@@ -210,6 +224,17 @@ export default function IhbarForm({
           onChange={(e) => setAciklama(e.target.value)}
         />
         <KarakterSayaci uzunluk={aciklama.length} sinir={400} />
+      </div>
+      <div>
+        <input
+          className={girdi}
+          placeholder="Sokak / Konum adı *"
+          maxLength={70}
+          required
+          value={sokak}
+          onChange={(e) => setSokak(e.target.value)}
+        />
+        <KarakterSayaci uzunluk={sokak.length} sinir={70} />
       </div>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div>

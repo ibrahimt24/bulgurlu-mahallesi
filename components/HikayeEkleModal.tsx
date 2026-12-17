@@ -31,6 +31,20 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
   const galeriRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    const prevOverscroll = document.body.style.overscrollBehavior;
+    const prevTouchAction = document.body.style.touchAction;
+    document.body.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "contain";
+    document.body.style.touchAction = "none";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.overscrollBehavior = prevOverscroll;
+      document.body.style.touchAction = prevTouchAction;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!dosya) {
       setOnizleme(null);
       return;
@@ -123,15 +137,18 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
   return createPortal(
     <div
       style={swipe.backdropStyle}
-      className="fixed inset-0 z-[99999] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center"
-      onClick={swipe.dismiss}
+      className="pointer-events-auto fixed inset-0 z-[99999] flex touch-none items-end justify-center overscroll-none bg-black/60 backdrop-blur-sm sm:items-center"
+      onClick={(e) => {
+        e.stopPropagation();
+        swipe.dismiss();
+      }}
     >
       <div
         {...swipe.sheetProps}
         role="dialog"
         aria-modal="true"
         aria-label="Mahalle Hikayesi Ekle"
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-8 text-stone-900 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-8 text-stone-900 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
         onClick={(e) => e.stopPropagation()}
       >
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />

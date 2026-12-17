@@ -389,6 +389,7 @@ export default function PortalClient({
   const formModalSwipe = useSwipeToDismiss(() => setModalMod(null), Boolean(modalMod));
   const gordumModalSwipe = useSwipeToDismiss(() => setGordumHedef(null), Boolean(gordumHedef));
   const [odakIlanId, setOdakIlanId] = useState<string | null>(null);
+  const [odakEczaneId, setOdakEczaneId] = useState<string | null>(null);
   const [haritaPinSayisi, setHaritaPinSayisi] = useState<number | null>(null);
   const [canliOnemliNoktalar, setCanliOnemliNoktalar] = useState<ImportantPlace[]>(onemliNoktalar);
   const [canliIhbarlar, setCanliIhbarlar] = useState<OnayliIhbar[]>(ihbarlar);
@@ -1108,96 +1109,67 @@ export default function PortalClient({
               )}
             </div>
 
-            {/* BUGÜN BULGURLU — 2 Eşit Sütun (grid-cols-2) */}
+            {/* BUGÜN BULGURLU — Tam Genişlik Nöbetçi Eczane */}
             <div className="mt-6">
               <Baslik>Bugün Bulgurlu</Baslik>
-              <div className="grid grid-cols-2 gap-2.5">
-                {/* Sol Kart: NÖBETÇİ ECZANE */}
-                <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-[#EAE5DC] bg-white p-3 shadow-[0_4px_20px_rgba(27,67,50,0.06)] sm:p-3.5">
+              <div className="grid grid-cols-1">
+                <div className="flex w-full min-w-0 flex-col justify-between rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
                   <div>
-                    <div className="flex items-center justify-between gap-1">
-                      <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-acil">
-                        <Pill size={12} /> Nöbetçi Eczane
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-acil">
+                        <Pill size={13} /> Nöbetçi Eczane
                       </p>
                       {canliEczaneler.length > 1 && (
                         <button
                           type="button"
                           onClick={() => setEczaneIdx((i) => (i + 1) % canliEczaneler.length)}
-                          className="inline-flex items-center rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-bold text-[#1B4332] transition-transform duration-200 active:scale-95"
+                          className="inline-flex items-center gap-0.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-0.5 text-[11px] font-bold text-[#1B4332] transition-transform duration-200 active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-[#FAF8F5]"
                           title="Sonraki nöbetçi eczane"
                         >
                           {eczaneIdx + 1}/{canliEczaneler.length}
-                          <ChevronRight size={10} />
+                          <ChevronRight size={11} />
                         </button>
                       )}
                     </div>
                     {aktifEczane ? (
                       <>
-                        <p className="mt-1.5 line-clamp-1 text-[13px] font-bold text-[#1B4332]">{aktifEczane.eczane_adi}</p>
-                        <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-slate-600">{aktifEczane.adres}</p>
+                        <p className="mt-1.5 min-w-0 break-words [overflow-wrap:anywhere] text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+                          {aktifEczane.eczane_adi}
+                        </p>
+                        <p className="mt-1 min-w-0 break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600 dark:text-stone-300">
+                          {aktifEczane.adres}
+                        </p>
                       </>
                     ) : (
-                      <p className="mt-2 text-[11px] text-slate-500">Bugün için kayıt yok.</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-stone-300">Bugün için kayıt yok.</p>
                     )}
                   </div>
                   {aktifEczane && (
-                    <div className="mt-2.5 flex gap-1.5">
-                      <a href={`tel:${aktifEczane.telefon}`} className="inline-flex shrink-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#EA580C] px-2 py-1.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95">
-                        <Phone size={11} /> Ara
+                    <div className="mt-3 flex items-center gap-1.5">
+                      <a
+                        href={`tel:${aktifEczane.telefon}`}
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#EA580C] px-2 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95 sm:px-2.5 sm:text-xs"
+                      >
+                        <Phone size={12} className="shrink-0" /> Ara
                       </a>
                       <a
                         href={aktifEczane.harita_url || haritaAra(`${aktifEczane.eczane_adi} ${aktifEczane.adres}`)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex shrink-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2 py-1.5 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-[#FAF8F5]"
                       >
-                        <Navigation size={11} /> Yol Tarifi
+                        <Navigation size={12} className="shrink-0" /> Yol Tarifi
                       </a>
-                    </div>
-                  )}
-                </div>
-
-                {/* Sağ Kart: SEMT PAZARI / MUHTARLIK */}
-                <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-[#EAE5DC] bg-white p-3 shadow-[0_4px_20px_rgba(27,67,50,0.06)] sm:p-3.5">
-                  <div>
-                    <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide text-[#EA580C]">
-                      <ShoppingBasket size={12} /> Pazar / Muhtarlık
-                    </p>
-                    <div className="mt-1.5 space-y-1.5">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase text-slate-400">Semt Pazarı</p>
-                        {pazar ? (
-                          <>
-                            <p className="line-clamp-1 text-[12px] font-bold text-[#1B4332]">{pazar.ad}</p>
-                            {pazar.calisma_saatleri && <p className="line-clamp-1 text-[10px] text-slate-500">{pazar.calisma_saatleri}</p>}
-                          </>
-                        ) : (
-                          <p className="text-[11px] text-slate-500">Haritadan eklenebilir</p>
-                        )}
-                      </div>
-                      <div className="border-t border-[#EAE5DC]/70 pt-1">
-                        <p className="text-[10px] font-bold uppercase text-slate-400">Muhtarlık</p>
-                        {muhtarlik ? (
-                          <p className="line-clamp-1 text-[12px] font-bold text-[#1B4332]">{muhtarlik.ad}</p>
-                        ) : (
-                          <p className="text-[11px] text-slate-500">Haritadan eklenebilir</p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  {(muhtarlik || pazar) && (
-                    <div className="mt-2.5 flex gap-1.5">
-                      {muhtarlik?.telefon && (
-                        <a href={`tel:${muhtarlik.telefon}`} className="inline-flex shrink-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#1B4332] px-2 py-1.5 text-[11px] font-semibold text-white transition-transform duration-200 active:scale-95">
-                          <Phone size={11} /> Ara
-                        </a>
-                      )}
                       <button
                         type="button"
-                        onClick={() => setSekme("harita")}
-                        className="inline-flex shrink-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2 py-1.5 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
+                        onClick={() => {
+                          setOdakIlanId(null);
+                          setOdakEczaneId(aktifEczane.id);
+                          setSekme("harita");
+                        }}
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#1B4332]/25 bg-[#1B4332]/5 px-2 text-[11px] font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 sm:px-2.5 sm:text-xs dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-200"
                       >
-                        <MapPin size={11} /> Harita
+                        <MapPin size={12} className="shrink-0" /> Haritada Gör
                       </button>
                     </div>
                   )}
@@ -1235,9 +1207,13 @@ export default function PortalClient({
                 nobetciEczaneler={canliEczaneler}
                 ihbarlar={canliIhbarlar}
                 odakIlanId={odakIlanId}
+                odakEczaneId={odakEczaneId}
                 onPinSayisi={setHaritaPinSayisi}
                 yenileAnahtari={haritaYenileSayac}
-                onOdakTemizle={() => setOdakIlanId(null)}
+                onOdakTemizle={() => {
+                  setOdakIlanId(null);
+                  setOdakEczaneId(null);
+                }}
                 onIlanaGit={(i) => {
                   setOdakIlanId(null);
                   setSekme("kayip");
@@ -1912,7 +1888,10 @@ export default function PortalClient({
       <BottomNav
         aktif={sekme}
         onDegistir={(s) => {
-          if (s !== "harita") setOdakIlanId(null);
+          if (s !== "harita") {
+            setOdakIlanId(null);
+            setOdakEczaneId(null);
+          }
           setSekme(s);
         }}
       />

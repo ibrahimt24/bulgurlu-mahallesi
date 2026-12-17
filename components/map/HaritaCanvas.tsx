@@ -381,7 +381,6 @@ export default function HaritaCanvas({
       zoom: 15,
       duration: 850,
     });
-    onOnemliSecRef.current?.(hedef);
   };
 
   return (
