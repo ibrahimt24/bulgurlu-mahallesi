@@ -105,13 +105,15 @@ export default function PushStatusBar() {
             ]);
           }
         } else {
+          let tamamlandi = false;
           const oneSignalPromise = new Promise<void>((resolve) => {
             window.OneSignalDeferred!.push(async (OneSignal) => {
               try {
                 await OneSignal.Notifications.requestPermission();
                 await OneSignal.User.PushSubscription.optIn();
-              } catch {
-                // Yoksay
+                tamamlandi = true;
+              } catch (err) {
+                console.warn('[PushStatusBar] OneSignal izin isteği hatası:', err);
               }
               resolve();
             });
@@ -120,6 +122,16 @@ export default function PushStatusBar() {
             oneSignalPromise,
             new Promise<void>((resolve) => setTimeout(resolve, 3000)),
           ]);
+          if (
+            !tamamlandi &&
+            typeof Notification !== 'undefined' &&
+            Notification.permission === 'default' &&
+            typeof Notification.requestPermission === 'function'
+          ) {
+            await Notification.requestPermission().catch((err) => {
+              console.warn('[PushStatusBar] Tarayıcı izin isteği hatası:', err);
+            });
+          }
         }
 
         const yeniIzin: NotificationPermission =

@@ -96,13 +96,15 @@ export default function PushPromptSheet() {
           ]);
         }
       } else {
+        let tamamlandi = false;
         const oneSignalPromise = new Promise<void>((resolve) => {
           window.OneSignalDeferred!.push(async (OneSignal) => {
             try {
               await OneSignal.Notifications.requestPermission();
               await OneSignal.User.PushSubscription.optIn();
-            } catch {
-              // Tarayıcı izin hatası sessizce geçilir
+              tamamlandi = true;
+            } catch (err) {
+              console.warn('[PushPromptSheet] OneSignal izin isteği hatası:', err);
             }
             resolve();
           });
@@ -111,6 +113,16 @@ export default function PushPromptSheet() {
           oneSignalPromise,
           new Promise<void>((resolve) => setTimeout(resolve, 3000)),
         ]);
+        if (
+          !tamamlandi &&
+          typeof Notification !== 'undefined' &&
+          Notification.permission === 'default' &&
+          typeof Notification.requestPermission === 'function'
+        ) {
+          await Notification.requestPermission().catch((err) => {
+            console.warn('[PushPromptSheet] Tarayıcı izin isteği hatası:', err);
+          });
+        }
       }
 
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
