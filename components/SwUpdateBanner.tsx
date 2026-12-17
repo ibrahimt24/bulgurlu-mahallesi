@@ -185,7 +185,7 @@ export default function SwUpdateBanner() {
         <button
           type="button"
           onClick={handleRefresh}
-          className="shrink-0 whitespace-nowrap rounded-full bg-[#EA580C] px-3.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-[#DC4C06] active:scale-95"
+          className="animate-update-breathe shrink-0 whitespace-nowrap rounded-full bg-[#EA580C] px-3.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-[#DC4C06] active:scale-95"
         >
           Yenile
         </button>
