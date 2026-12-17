@@ -256,8 +256,8 @@ export default function HaritaBolumu({
   ];
 
   return (
-    <div>
-      <div className="mb-3 flex w-full items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className={tamEkran ? "flex min-h-0 flex-1 flex-col overflow-hidden" : ""}>
+      <div className="mb-2.5 flex w-full shrink-0 items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {sekmeler.map(([k, ad]) => (
           <button
             key={k}
@@ -303,7 +303,7 @@ export default function HaritaBolumu({
         yenileAnahtari={yenileAnahtari}
         tamEkran={tamEkran}
       />
-      {noktalar.length === 0 && kayipPinleri.length === 0 && (
+      {!tamEkran && noktalar.length === 0 && kayipPinleri.length === 0 && (
         <p className="mt-2 text-xs text-slate-500">Henüz haritaya eklenmiş nokta yok.</p>
       )}
 

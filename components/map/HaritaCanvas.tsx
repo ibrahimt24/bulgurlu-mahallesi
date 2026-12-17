@@ -400,10 +400,10 @@ export default function HaritaCanvas({
   return (
     <div
       className={`relative isolate z-0 overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#EAF0EC] shadow-[0_4px_20px_rgba(27,67,50,0.06)] ${
-        tamEkran ? "h-[calc(100dvh-235px)] min-h-[420px]" : "h-[420px] min-h-[420px]"
+        tamEkran ? "min-h-0 w-full flex-1" : "h-[420px] min-h-[420px]"
       }`}
     >
-      <div ref={kapsayiciRef} className="h-full min-h-[420px] w-full" />
+      <div ref={kapsayiciRef} className={tamEkran ? "h-full w-full" : "h-full min-h-[420px] w-full"} />
 
       <div className="pointer-events-none absolute left-2 right-2 top-2.5 z-[500] flex flex-nowrap items-center justify-center gap-1.5">
         {nobetciEczaneler.length > 0 && (

@@ -80,19 +80,55 @@ export default function PushStatusBar() {
     if (islemSuruyor) return;
 
     const guncelIzin: NotificationPermission =
-      typeof Notification !== 'undefined' ? Notification.permission : izin;
+      typeof Notification !== 'undefined' ? Notification.permission : 'default';
     setIzin(guncelIzin);
 
-    const guncelAcikMi = guncelIzin === 'granted' && tercihAcik;
+    if (guncelIzin === 'denied') {
+      setRehberAcik(true);
+      return;
+    }
 
-    // Açık -> Kapalı
-    if (guncelAcikMi) {
-      setRehberAcik(false);
+    setRehberAcik(false);
+
+    if (guncelIzin === 'default') {
       setIslemSuruyor(true);
       try {
-        localStorage.setItem(ENABLED_KEY, 'false');
-        setTercihAcik(false);
-        await oneSignalCagir('optOut');
+        const localhostMu =
+          typeof window !== 'undefined' &&
+          (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+        if (localhostMu || !window.OneSignalDeferred) {
+          if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
+            await Promise.race([
+              Notification.requestPermission(),
+              new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+            ]);
+          }
+        } else {
+          const oneSignalPromise = new Promise<void>((resolve) => {
+            window.OneSignalDeferred!.push(async (OneSignal) => {
+              try {
+                await OneSignal.Notifications.requestPermission();
+                await OneSignal.User.PushSubscription.optIn();
+              } catch {
+                // Yoksay
+              }
+              resolve();
+            });
+          });
+          await Promise.race([
+            oneSignalPromise,
+            new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+          ]);
+        }
+
+        const yeniIzin: NotificationPermission =
+          typeof Notification !== 'undefined' ? Notification.permission : 'default';
+        setIzin(yeniIzin);
+        if (yeniIzin === 'granted') {
+          localStorage.setItem(ENABLED_KEY, 'true');
+          setTercihAcik(true);
+        }
         window.dispatchEvent(new CustomEvent('bulgurlu:push-durum-degisti'));
       } catch {
         // Yoksay
@@ -102,25 +138,18 @@ export default function PushStatusBar() {
       return;
     }
 
-    // Kapalı -> Açık
-    if (guncelIzin === 'default') {
-      setRehberAcik(false);
-      window.dispatchEvent(new CustomEvent('bulgurlu:push-prompt-ac'));
-      return;
-    }
-
-    if (guncelIzin === 'denied') {
-      setRehberAcik(true);
-      return;
-    }
-
-    // guncelIzin === 'granted': İzin zaten verilmişse rehberi açmadan sessizce optIn yap
-    setRehberAcik(false);
+    // guncelIzin === 'granted': optIn / optOut ile sessizce Aç/Kapat
     setIslemSuruyor(true);
     try {
-      localStorage.setItem(ENABLED_KEY, 'true');
-      setTercihAcik(true);
-      await oneSignalCagir('optIn');
+      if (tercihAcik) {
+        localStorage.setItem(ENABLED_KEY, 'false');
+        setTercihAcik(false);
+        await oneSignalCagir('optOut');
+      } else {
+        localStorage.setItem(ENABLED_KEY, 'true');
+        setTercihAcik(true);
+        await oneSignalCagir('optIn');
+      }
       window.dispatchEvent(new CustomEvent('bulgurlu:push-durum-degisti'));
     } catch {
       // Yoksay
@@ -178,6 +207,8 @@ export default function PushStatusBar() {
       </div>
 
       {rehberAcik &&
+        typeof Notification !== 'undefined' &&
+        Notification.permission === 'denied' &&
         typeof document !== 'undefined' &&
         createPortal(
           <div

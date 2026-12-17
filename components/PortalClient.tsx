@@ -390,6 +390,31 @@ export default function PortalClient({
   const gordumModalSwipe = useSwipeToDismiss(() => setGordumHedef(null), Boolean(gordumHedef));
   const [odakIlanId, setOdakIlanId] = useState<string | null>(null);
   const [odakEczaneId, setOdakEczaneId] = useState<string | null>(null);
+  const [haritaHeaderH, setHaritaHeaderH] = useState(86);
+
+  useEffect(() => {
+    if (sekme !== "harita") return;
+    window.scrollTo(0, 0);
+    const headerEl = document.querySelector("header");
+    const olc = () => {
+      const h = headerEl?.getBoundingClientRect().height;
+      if (h && h > 0) setHaritaHeaderH(Math.ceil(h));
+    };
+    olc();
+    const ro = headerEl ? new ResizeObserver(olc) : null;
+    if (headerEl && ro) ro.observe(headerEl);
+    window.addEventListener("resize", olc);
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", olc);
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [sekme]);
   const [haritaPinSayisi, setHaritaPinSayisi] = useState<number | null>(null);
   const [canliOnemliNoktalar, setCanliOnemliNoktalar] = useState<ImportantPlace[]>(onemliNoktalar);
   const [canliIhbarlar, setCanliIhbarlar] = useState<OnayliIhbar[]>(ihbarlar);
@@ -645,8 +670,22 @@ export default function PortalClient({
 
   return (
     <>
-      <main className="px-4 pb-28">
-        <div key={sekme} className={sekme === "harita" ? "animate-map-fade-in" : "animate-page-fade-in"}>
+      <main
+        style={sekme === "harita" ? { height: `calc(100dvh - ${haritaHeaderH}px)` } : undefined}
+        className={
+          sekme === "harita"
+            ? "flex flex-col overflow-hidden px-3 pb-[calc(92px+env(safe-area-inset-bottom))]"
+            : "px-4 pb-28"
+        }
+      >
+        <div
+          key={sekme}
+          className={
+            sekme === "harita"
+              ? "animate-map-fade-in flex min-h-0 flex-1 flex-col overflow-hidden"
+              : "animate-page-fade-in"
+          }
+        >
         {/* ==================== 1. ANA SAYFA ==================== */}
         {sekme === "ana" && (
           <>
@@ -1181,8 +1220,8 @@ export default function PortalClient({
 
         {/* ==================== 2. HARİTA SEKMESİ ==================== */}
         {sekme === "harita" && (
-          <div className="mt-4">
-            <div className="mb-2 flex items-center justify-between">
+          <div className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="mb-2 flex shrink-0 items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Mahalle Haritası</h2>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-medium text-slate-500">
@@ -1200,7 +1239,7 @@ export default function PortalClient({
                 </button>
               </div>
             </div>
-            <div className="rounded-3xl border border-[#EAE5DC] bg-white p-3 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
+            <div className="mb-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-[#EAE5DC] bg-white p-2.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
               <HaritaBolumu
                 noktalar={noktalar}
                 onemliNoktalar={canliOnemliNoktalar}
@@ -1576,6 +1615,7 @@ export default function PortalClient({
               </button>
               {(Object.entries(KATEGORI_ETIKET) as [DuyuruKategori, string][])
                 .filter(([k]) => k !== "kayip_ilan" && k !== "belediye_muhtarlik")
+                .sort(([a], [b]) => (a === "acil_kesinti" ? 1 : b === "acil_kesinti" ? -1 : 0))
                 .map(([k, ad]) => {
                   const aktif = duyuruFiltre === k;
                   const stil =
