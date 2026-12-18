@@ -6,10 +6,7 @@ const OFFLINE_URLS = ["/", "/manifest.webmanifest", "/icons/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((c) => c.addAll(OFFLINE_URLS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE).then((c) => c.addAll(OFFLINE_URLS))
   );
 });
 
@@ -18,7 +15,6 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
   );
 });
 
