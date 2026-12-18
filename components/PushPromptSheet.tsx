@@ -42,8 +42,20 @@ export default function PushPromptSheet() {
       return () => window.removeEventListener('bulgurlu:push-prompt-ac', onManuelAc);
     }
 
+    const standaloneMi = () => {
+      try {
+        return (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          (navigator as Navigator & { standalone?: boolean }).standalone === true
+        );
+      } catch {
+        return false;
+      }
+    };
+
     const uygunMu = () => {
       try {
+        if (!standaloneMi()) return false;
         if (Notification.permission !== 'default') return false;
         if (localStorage.getItem(DISMISS_KEY)) return false;
         return true;
@@ -53,27 +65,22 @@ export default function PushPromptSheet() {
     };
 
     let timer: ReturnType<typeof setTimeout> | null = null;
-    if (uygunMu()) {
+    const planla = () => {
+      if (timer || !uygunMu()) return;
       timer = setTimeout(() => {
         if (uygunMu()) setAcik(true);
-      }, 1500);
-    }
-
-    const onAppInstalled = () => {
-      if (Notification.permission === 'default') {
-        try {
-          localStorage.removeItem(DISMISS_KEY);
-        } catch {
-          // Yoksay
-        }
-        setAcik(true);
-      }
+      }, 350);
     };
 
-    window.addEventListener('appinstalled', onAppInstalled);
+    const onSplashKapandi = () => {
+      planla();
+    };
+
+    window.addEventListener('bulgurlu:splash-closed', onSplashKapandi);
+
     return () => {
       if (timer) clearTimeout(timer);
-      window.removeEventListener('appinstalled', onAppInstalled);
+      window.removeEventListener('bulgurlu:splash-closed', onSplashKapandi);
       window.removeEventListener('bulgurlu:push-prompt-ac', onManuelAc);
     };
   }, [adminSayfasi]);
