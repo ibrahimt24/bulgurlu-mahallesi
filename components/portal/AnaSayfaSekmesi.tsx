@@ -1,0 +1,360 @@
+"use client";
+
+import { Camera, ChevronRight, MapPin, Navigation, Phone, Pill, Pin, ZoomIn } from "lucide-react";
+import { zamanOnce } from "@/lib/tarihYardimci";
+import {
+  haritaAra,
+  KATEGORI_ETIKET,
+  type BuyukGorsel,
+  type Duyuru,
+  type DuyuruKategori,
+  type GordumHedef,
+  type IhbarTuru,
+  type MahalleHikayesi,
+  type NeighborhoodNews,
+  type NobetciEczane,
+  type Sponsor,
+} from "@/lib/types";
+import MahalleHikayeleriBar from "@/components/MahalleHikayeleriBar";
+import MahalleHaberleriHero from "@/components/MahalleHaberleriHero";
+import SponsorHeroVitrin from "@/components/SponsorHeroVitrin";
+import AcilDuyuruCarousel from "@/components/portal/AcilDuyuruCarousel";
+import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
+import UzunMetin from "@/components/portal/UzunMetin";
+import { PORTAL_KAT_STIL, PORTAL_PILL } from "./portalStiller";
+
+export type AkisFiltre = "tumu" | "kayip_hayvan" | "bulunan_esya" | "sorun" | "cozulenler";
+
+export type AkisOgesi =
+  | {
+      key: string;
+      kaynak: "duyuru";
+      duyuruKat: DuyuruKategori;
+      isPinned: boolean;
+      ihbarTur?: IhbarTuru;
+      baslik: string;
+      aciklama: string;
+      gorsel: string | null;
+      zaman: string;
+      link: string | null;
+      yer: string | null;
+    }
+  | {
+      key: string;
+      kaynak: "ihbar";
+      duyuruKat?: DuyuruKategori;
+      isPinned: boolean;
+      ihbarTur: IhbarTuru;
+      baslik: string;
+      aciklama: string;
+      gorsel: string | null;
+      zaman: string;
+      link: string | null;
+      yer: string | null;
+      cozuldu: boolean;
+      ihbarId: string;
+      enlem: number | null;
+      boylam: number | null;
+      telefon: string | null;
+      sonGorulme: string | null;
+    };
+
+export interface AnaSayfaSekmesiProps {
+  hikayeler: MahalleHikayesi[];
+  onHikayeAc: (idx: number) => void;
+  onHikayeEkleAc: () => void;
+  acilDuyurular: Duyuru[];
+  okunanDuyurular: string[];
+  duraklatModalAcik: boolean;
+  aktifSekmeAna: boolean;
+  onAcilDuyuruAc: (d: Duyuru) => void;
+  haberler: NeighborhoodNews[];
+  sponsorlar: Sponsor[];
+  onSponsorIncele: (s: Sponsor) => void;
+  akisFiltre: AkisFiltre;
+  onAkisFiltreDegistir: (f: AkisFiltre) => void;
+  gorunenAkis: AkisOgesi[];
+  acikAkisKartlar: Record<string, boolean>;
+  onAcikAkisKartDegistir: (key: string, acik: boolean) => void;
+  kirikGorseller: Record<string, boolean>;
+  onGorselHata: (key: string) => void;
+  onBuyukGorsel: (g: BuyukGorsel) => void;
+  onKonumuGor: (ihbarId: string) => void;
+  onGordumAc: (hedef: GordumHedef) => void;
+  guncelMs: number;
+  canliEczaneler: NobetciEczane[];
+  eczaneIdx: number;
+  onSonrakiEczane: () => void;
+  aktifEczane?: NobetciEczane;
+  onEczaneHaritadaGor: (eczaneId: string) => void;
+}
+
+export default function AnaSayfaSekmesi({
+  hikayeler,
+  onHikayeAc,
+  onHikayeEkleAc,
+  acilDuyurular,
+  okunanDuyurular,
+  duraklatModalAcik,
+  aktifSekmeAna,
+  onAcilDuyuruAc,
+  haberler,
+  sponsorlar,
+  onSponsorIncele,
+  akisFiltre,
+  onAkisFiltreDegistir,
+  gorunenAkis,
+  acikAkisKartlar,
+  onAcikAkisKartDegistir,
+  kirikGorseller,
+  onGorselHata,
+  onBuyukGorsel,
+  onKonumuGor,
+  onGordumAc,
+  guncelMs,
+  canliEczaneler,
+  eczaneIdx,
+  onSonrakiEczane,
+  aktifEczane,
+  onEczaneHaritadaGor,
+}: AnaSayfaSekmesiProps) {
+  return (
+    <>
+      {/* MAHALLE HİKAYELERİ (24 Saatlik Günün Paylaşımları) */}
+      <MahalleHikayeleriBar
+        hikayeler={hikayeler}
+        onHikayeAc={onHikayeAc}
+        onEkleAc={onHikayeEkleAc}
+      />
+
+      <AcilDuyuruCarousel
+        acilDuyurular={acilDuyurular}
+        okunanDuyurular={okunanDuyurular}
+        duraklatModalAcik={duraklatModalAcik}
+        aktifSekmeAna={aktifSekmeAna}
+        onDuyuruAc={onAcilDuyuruAc}
+      />
+
+      {/* MAHALLE HABERLERİ / ÖNE ÇIKANLAR HERO VİTRİN */}
+      <MahalleHaberleriHero haberler={haberler} />
+
+      {/* SPONSOR HERO VİTRİN */}
+      <SponsorHeroVitrin sponsorlar={sponsorlar} onIncele={onSponsorIncele} />
+
+      {/* MAHALLE AKIŞI (duyurular + onaylı ihbarlar) */}
+      <h2 className="mb-2.5 mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">
+        Mahalle Akışı
+      </h2>
+      <div className="mb-3 flex w-full items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {(
+          [
+            ["tumu", "Tümü"],
+            ["kayip_hayvan", "Kayıp / Bulunan Hayvan"],
+            ["bulunan_esya", "Kayıp / Bulunan Eşya"],
+            ["sorun", "Mahalle Sorunu"],
+            ["cozulenler", "Çözülenler"],
+          ] as const
+        ).map(([k, ad]) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => onAkisFiltreDegistir(k)}
+            className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide transition-all duration-200 active:scale-95 ${
+              akisFiltre === k
+                ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm"
+                : "border-stone-200/80 bg-white text-[#1B4332] hover:bg-[#FAF8F5] dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+            }`}
+          >
+            {ad}
+          </button>
+        ))}
+      </div>
+
+      <div className="min-h-[280px] [overflow-anchor:none]">
+        {gorunenAkis.length === 0 ? (
+          <div className="flex min-h-[280px] items-center justify-center rounded-2xl border border-stone-200/80 bg-white/60 p-6 text-center dark:border-white/10 dark:bg-[#16221C]/60">
+            <p className="text-sm text-slate-500 dark:text-stone-300">Bu filtre için kayıt bulunamadı.</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {gorunenAkis.map((o) => {
+              if (o.kaynak === "duyuru" && o.duyuruKat) {
+                const kartAcik = Boolean(acikAkisKartlar[o.key]);
+                const st = PORTAL_KAT_STIL[o.duyuruKat];
+                return (
+                  <article
+                    key={o.key}
+                    className="flex items-center gap-3 rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]"
+                  >
+                    {o.gorsel && !kirikGorseller[o.key] && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onBuyukGorsel({
+                            url: o.gorsel!,
+                            baslik: o.baslik,
+                            rozet: KATEGORI_ETIKET[o.duyuruKat],
+                            rozetStil: "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]",
+                            aciklama: o.aciklama,
+                          });
+                        }}
+                        aria-label="Fotoğrafı büyüt"
+                        className="group relative h-[84px] w-[84px] shrink-0 cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-[#FAF8F5] transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={o.gorsel}
+                          alt={o.baslik}
+                          loading="lazy"
+                          onError={() => onGorselHata(o.key)}
+                          className="block h-full w-full object-cover object-center"
+                        />
+                        <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+                          <ZoomIn size={11} />
+                        </span>
+                      </button>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        {!o.isPinned && (
+                          <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${st.rozet}`}>
+                            <st.Ikon size={12} /> {KATEGORI_ETIKET[o.duyuruKat]}
+                          </span>
+                        )}
+                        <div className={`flex items-center gap-1.5 ${o.isPinned ? "w-full" : "shrink-0"}`}>
+                          {o.isPinned && (
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#1B4332]/25 bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4332] dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-300">
+                              <Pin size={10} /> Sabitlendi
+                            </span>
+                          )}
+                          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
+                            {zamanOnce(o.zaman, guncelMs)}
+                          </span>
+                          {o.isPinned && (
+                            <span
+                              aria-label="Sabitlenmiş bildirim"
+                              className="ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-orange-200/80 bg-orange-100 text-orange-700 dark:border-orange-800/60 dark:bg-orange-950/50 dark:text-orange-300"
+                            >
+                              <Pin className="h-3.5 w-3.5 rotate-45" />
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <h3 className={`mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-[#1B4332] dark:text-[#FAF8F5] ${!kartAcik ? "line-clamp-2" : ""}`}>{o.baslik}</h3>
+                      <UzunMetin
+                        metin={o.aciklama}
+                        acik={kartAcik}
+                        satirSiniri={o.isPinned ? 2 : 4}
+                        onDegistir={(v) => onAcikAkisKartDegistir(o.key, v)}
+                      />
+                      {o.yer && <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500 dark:text-stone-300"><MapPin size={11} />{o.yer}</p>}
+                      {o.link && (
+                        <a href={o.link} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} mt-2 bg-[#1B4332] text-white`}>
+                          <Camera size={12} /> Detay
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                );
+              }
+
+              const kartAcik = Boolean(acikAkisKartlar[o.key]);
+              return (
+                <BildirimIlanKarti
+                  key={o.key}
+                  itemKey={o.key}
+                  ihbarId={o.ihbarId}
+                  tur={o.ihbarTur ?? "genel"}
+                  konum={o.baslik}
+                  aciklama={o.aciklama}
+                  gorsel={o.gorsel ?? null}
+                  zaman={o.zaman}
+                  telefon={o.telefon}
+                  cozuldu={Boolean(o.cozuldu)}
+                  enlem={o.enlem}
+                  boylam={o.boylam}
+                  sonGorulme={o.sonGorulme}
+                  guncelMs={guncelMs}
+                  kartAcik={kartAcik}
+                  onAcikDegistir={(v) => onAcikAkisKartDegistir(o.key, v)}
+                  kirikGorsel={Boolean(kirikGorseller[o.key])}
+                  onGorselHata={() => onGorselHata(o.key)}
+                  onBuyukGorsel={onBuyukGorsel}
+                  onKonumuGor={onKonumuGor}
+                  onGordumAc={onGordumAc}
+                />
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* BUGÜN BULGURLU — Tam Genişlik Nöbetçi Eczane */}
+      <div className="mt-6">
+        <h2 className="mb-2.5 mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">
+          Bugün Bulgurlu
+        </h2>
+        <div className="grid grid-cols-1">
+          <div className="flex w-full min-w-0 flex-col justify-between rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-acil">
+                  <Pill size={13} /> Nöbetçi Eczane
+                </p>
+                {canliEczaneler.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={onSonrakiEczane}
+                    className="inline-flex items-center gap-0.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-0.5 text-[11px] font-bold text-[#1B4332] transition-transform duration-200 active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-[#FAF8F5]"
+                    title="Sonraki nöbetçi eczane"
+                  >
+                    {eczaneIdx + 1}/{canliEczaneler.length}
+                    <ChevronRight size={11} />
+                  </button>
+                )}
+              </div>
+              {aktifEczane ? (
+                <>
+                  <p className="mt-1.5 min-w-0 break-words [overflow-wrap:anywhere] text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+                    {aktifEczane.eczane_adi}
+                  </p>
+                  <p className="mt-1 min-w-0 break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600 dark:text-stone-300">
+                    {aktifEczane.adres}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-2 text-xs text-slate-500 dark:text-stone-300">Bugün için kayıt yok.</p>
+              )}
+            </div>
+            {aktifEczane && (
+              <div className="mt-3 flex items-center gap-1.5">
+                <a
+                  href={`tel:${aktifEczane.telefon}`}
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:px-2.5 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300"
+                >
+                  <Phone size={12} className="shrink-0" /> Ara
+                </a>
+                <a
+                  href={aktifEczane.harita_url || haritaAra(`${aktifEczane.eczane_adi} ${aktifEczane.adres}`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2 text-[11px] font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
+                >
+                  <Navigation size={12} className="shrink-0" /> Yol Tarifi
+                </a>
+                <button
+                  type="button"
+                  onClick={() => onEczaneHaritadaGor(aktifEczane.id)}
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2 text-[11px] font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
+                >
+                  <MapPin size={12} className="shrink-0" /> Haritada Gör
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
