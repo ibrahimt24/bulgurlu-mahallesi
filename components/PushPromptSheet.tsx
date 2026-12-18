@@ -65,7 +65,12 @@ export default function PushPromptSheet() {
     };
 
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
     const planla = () => {
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
       if (timer || !uygunMu()) return;
       timer = setTimeout(() => {
         if (uygunMu()) setAcik(true);
@@ -78,8 +83,16 @@ export default function PushPromptSheet() {
 
     window.addEventListener('bulgurlu:splash-closed', onSplashKapandi);
 
+    if (uygunMu()) {
+      fallbackTimer = setTimeout(() => {
+        fallbackTimer = null;
+        if (!timer && uygunMu()) setAcik(true);
+      }, 2500);
+    }
+
     return () => {
       if (timer) clearTimeout(timer);
+      if (fallbackTimer) clearTimeout(fallbackTimer);
       window.removeEventListener('bulgurlu:splash-closed', onSplashKapandi);
       window.removeEventListener('bulgurlu:push-prompt-ac', onManuelAc);
     };

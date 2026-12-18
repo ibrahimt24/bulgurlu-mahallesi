@@ -30,6 +30,7 @@ export async function POST(req: Request) {
 
   const acil = d.kategori === "acil_kesinti";
   const baslik = `${acil ? "🚨 " : ""}${KATEGORI_ETIKET[d.kategori as DuyuruKategori]}: ${d.baslik}`;
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://bulgurlu-mahallesi.vercel.app").replace(/\/$/, "");
 
   const res = await fetch("https://api.onesignal.com/notifications?c=push", {
     method: "POST",
@@ -40,7 +41,8 @@ export async function POST(req: Request) {
       target_channel: "push",
       headings: { tr: baslik, en: baslik },
       contents: { tr: String(d.aciklama).slice(0, 180), en: String(d.aciklama).slice(0, 180) },
-      url: process.env.NEXT_PUBLIC_SITE_URL || undefined,
+      url: siteUrl,
+      web_url: siteUrl,
       ...(d.gorsel_url ? { big_picture: d.gorsel_url, chrome_web_image: d.gorsel_url } : {}),
     }),
   });

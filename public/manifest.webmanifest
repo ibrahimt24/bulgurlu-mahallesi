@@ -3,6 +3,7 @@
   "short_name": "Bulgurlu",
   "description": "Bulgurlu Mahallesi duyuruları, nöbetçi eczaneler ve mahalle rehberi",
   "lang": "tr",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
