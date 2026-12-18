@@ -153,6 +153,16 @@ export default function PushButton({ sonDuyuruTarihi = null }: { sonDuyuruTarihi
           serviceWorkerParam: { scope: "/" },
           allowLocalhostAsSecureOrigin: true,
           notifyButton: { enable: false },
+          promptOptions: {
+            slidedown: {
+              prompts: [
+                {
+                  type: "push",
+                  autoPrompt: false,
+                },
+              ],
+            },
+          },
         });
         const guncelle = () => {
           if (Notification.permission === "denied") setDurum("engelli");
