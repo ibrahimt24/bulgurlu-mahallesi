@@ -67,7 +67,7 @@ export default function HaritaBolumu({
   yenileAnahtari?: number;
   tamEkran?: boolean;
 }) {
-  const [filtre, setFiltre] = useState<HaritaFiltre>("tumu");
+  const [filtre, setFiltre] = useState<HaritaFiltre>("bildirimler");
   const [secili, setSecili] = useState<HaritaNoktasi | null>(null);
   const [seciliOnemli, setSeciliOnemli] = useState<ImportantPlace | null>(null);
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
@@ -298,6 +298,7 @@ export default function HaritaBolumu({
         }}
         yenileAnahtari={yenileAnahtari}
         tamEkran={tamEkran}
+        nobetciButonGoster={filtre === "saglik"}
       />
       {!tamEkran && noktalar.length === 0 && kayipPinleri.length === 0 && (
         <p className="mt-2 text-xs text-slate-500">Henüz haritaya eklenmiş nokta yok.</p>
