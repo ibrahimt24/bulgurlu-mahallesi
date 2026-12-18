@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, ImagePlus, Lightbulb, Send, X } from 'lucide-react';
+import { AlertCircle, ImagePlus, Lightbulb, Send, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { gorselSikistir } from '@/lib/gorselSikistir';
+import FormOnayModal from '@/components/FormOnayModal';
 import KarakterSayaci from '@/components/KarakterSayaci';
 import type { GeriBildirimTuru } from '@/lib/types';
 
@@ -211,15 +212,9 @@ export default function GeriBildirimKart() {
           )}
         </div>
 
-        {bilgi && (
-          <div
-            className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ${
-              durum === 'tamam'
-                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200'
-                : 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-200'
-            }`}
-          >
-            {durum === 'tamam' ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
+        {bilgi && durum === 'hata' && (
+          <div className="flex items-center gap-1.5 rounded-xl bg-rose-100 px-3 py-2 text-xs font-semibold text-rose-800 dark:bg-rose-500/20 dark:text-rose-200">
+            <AlertCircle size={14} />
             <span>{bilgi}</span>
           </div>
         )}
@@ -235,6 +230,15 @@ export default function GeriBildirimKart() {
           {durum === 'gonderiliyor' ? 'Gönderiliyor…' : 'Gönder'}
         </button>
       </form>
+      <FormOnayModal
+        acik={durum === 'tamam'}
+        baslik="Görüşünüz İletildi"
+        aciklama={bilgi || 'Görüşünüz doğrudan mahalle yönetimine iletildi. Teşekkürler!'}
+        onKapat={() => {
+          setDurum('bos');
+          setBilgi('');
+        }}
+      />
     </section>
   );
 }

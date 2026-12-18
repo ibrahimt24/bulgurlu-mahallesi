@@ -257,8 +257,10 @@ export default function HaritaCanvas({
 
     for (const n of noktalar) {
       const k = HARITA_KATEGORI[n.kategori];
-      const el = rozetElemaniOlustur(k.renk, "rgba(27,67,50,0.32)", k.ikon, () => onSecRef.current(n));
+      const el = rozetElemaniOlustur(k.renk, "rgba(27,67,50,0.22)", k.ikon, () => onSecRef.current(n), 26);
       const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([n.boylam, n.enlem]).addTo(map);
+      const w = m.getElement();
+      if (w) w.style.zIndex = "200";
       markerlarRef.current.push(m);
     }
 
@@ -268,19 +270,21 @@ export default function HaritaCanvas({
         const el = nobetciPinElemaniOlustur(() => onOnemliSecRef.current?.(p));
         const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(map);
         const w = m.getElement();
-        if (w) w.style.zIndex = "500";
+        if (w) w.style.zIndex = "450";
         markerlarRef.current.push(m);
         continue;
       }
       const b = IMPORTANT_PLACE_BILGI[p.category] ?? IMPORTANT_PLACE_BILGI.MUHTARLIK;
       const el = rozetElemaniOlustur(
         b.renk,
-        "rgba(15,23,42,0.24)",
+        "rgba(15,23,42,0.20)",
         b.harf,
         () => onOnemliSecRef.current?.(p),
-        28
+        26
       );
       const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(map);
+      const w = m.getElement();
+      if (w) w.style.zIndex = "200";
       markerlarRef.current.push(m);
     }
 
@@ -289,11 +293,15 @@ export default function HaritaCanvas({
       const tur: IhbarTuru | undefined = i.tur;
       const kayipMi = tur === "kayip_hayvan" || tur === "kayip_esya" || tur === "genel";
       const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
-      const renk = kayipMi ? "#EA580C" : "#1B4332";
-      const golge = kayipMi ? "rgba(234,88,12,0.38)" : "rgba(27,67,50,0.34)";
-      const ikon = esyaMi ? "📦" : "🐾";
-      const el = rozetElemaniOlustur(renk, golge, ikon, () => onIhbarSecRef.current?.(i));
+      const renk = kayipMi ? "#EA580C" : "#10b981";
+      const golge = kayipMi ? "rgba(234,88,12,0.42)" : "rgba(16,185,129,0.42)";
+      const beyazPatiSvg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" aria-hidden="true"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="20" cy="14" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>';
+      const ikon = esyaMi ? "📦" : beyazPatiSvg;
+      const el = rozetElemaniOlustur(renk, golge, ikon, () => onIhbarSecRef.current?.(i), 36);
       const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([i.boylam, i.enlem]).addTo(map);
+      const w = m.getElement();
+      if (w) w.style.zIndex = "650";
       markerlarRef.current.push(m);
     }
   }, [noktalar, onemliNoktalar, ihbarPinleri]);

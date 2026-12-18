@@ -217,7 +217,7 @@ export default function WhatsNewModal() {
 
         <h2
           id="whats-new-title"
-          className="mt-3 text-lg font-extrabold tracking-tight text-[#1B4332] dark:text-[#FAF8F5]"
+          className="mt-3 text-lg font-semibold tracking-tight text-[#1B4332] dark:text-[#FAF8F5]"
         >
           {guncelleme.title}
         </h2>

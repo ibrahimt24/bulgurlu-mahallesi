@@ -163,7 +163,7 @@ export default function PushPromptSheet() {
               <BellRing size={21} />
             </span>
             <div>
-              <h2 id="push-prompt-title" className="text-[17px] font-extrabold leading-tight">
+              <h2 id="push-prompt-title" className="text-[17px] font-semibold leading-tight">
                 Mahalle Bildirimlerini Aç
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-stone-300">

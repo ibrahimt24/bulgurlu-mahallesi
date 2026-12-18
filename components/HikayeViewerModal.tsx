@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Clock, ExternalLink, MessageCircle, Phone, X } from "lucide-react";
 import { kalanSureMetni, utmEkle, waLink, type MahalleHikayesi } from "@/lib/types";
+import { useScrollLock } from "@/lib/scrollLock";
 
 const HIKAYE_SURESI_MS = 5000;
 const SWIPE_ESIK_PX = 50;
@@ -25,6 +26,7 @@ export default function HikayeViewerModal({
   baslangicIdx: number;
   onKapat: () => void;
 }) {
+  useScrollLock(true);
   const [idx, setIdx] = useState(() =>
     Math.min(Math.max(0, baslangicIdx), Math.max(0, hikayeler.length - 1))
   );

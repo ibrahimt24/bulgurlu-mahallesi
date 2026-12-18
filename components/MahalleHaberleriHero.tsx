@@ -232,7 +232,7 @@ export default function MahalleHaberleriHero({
               )}
 
               <div className="relative z-10 px-4 pb-3.5">
-                <h3 className="line-clamp-2 text-[15px] font-extrabold leading-snug text-white drop-shadow-sm">
+                <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-white drop-shadow-sm">
                   {h.title}
                 </h3>
                 <div className="mt-1 flex items-end justify-between gap-3">
@@ -390,7 +390,7 @@ export default function MahalleHaberleriHero({
 
                 <h2
                   id="haber-modal-baslik"
-                  className="mt-2 text-lg font-extrabold leading-snug text-[#1B4332] dark:text-[#FAF8F5]"
+                  className="mt-2 text-lg font-semibold leading-snug text-[#1B4332] dark:text-[#FAF8F5]"
                 >
                   {seciliHaber.title}
                 </h2>

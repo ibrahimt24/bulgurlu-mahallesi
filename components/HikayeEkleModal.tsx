@@ -8,6 +8,7 @@ import { gorselSikistir } from "@/lib/gorselSikistir";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
+import FormOnayModal from "@/components/FormOnayModal";
 import KarakterSayaci from "@/components/KarakterSayaci";
 
 /**
@@ -29,20 +30,6 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
 
   const kameraRef = useRef<HTMLInputElement>(null);
   const galeriRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const prevOverflow = document.body.style.overflow;
-    const prevOverscroll = document.body.style.overscrollBehavior;
-    const prevTouchAction = document.body.style.touchAction;
-    document.body.style.overflow = "hidden";
-    document.body.style.overscrollBehavior = "contain";
-    document.body.style.touchAction = "none";
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.body.style.overscrollBehavior = prevOverscroll;
-      document.body.style.touchAction = prevTouchAction;
-    };
-  }, []);
 
   useEffect(() => {
     if (!dosya) {
@@ -279,14 +266,18 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
             <Send size={15} /> {durum === "gonderiliyor" ? "Sıkıştırılıyor ve Gönderiliyor…" : "Hikayeyi Gönder"}
           </button>
 
-          {durum === "tamam" && (
-            <p className="rounded-xl border border-orange-200 bg-orange-50 p-3 text-xs font-medium leading-relaxed text-orange-800">
-              Paylaşımınız alındı; yönetici onayının ardından 24 saat boyunca Mahalle Hikayeleri&apos;nde yayınlanacaktır.
-            </p>
-          )}
           {durum === "hata" && <p className="text-xs font-medium text-acil">{mesaj}</p>}
         </form>
       </div>
+      <FormOnayModal
+        acik={durum === "tamam"}
+        baslik="Hikayeniz Onaya Gönderildi"
+        aciklama="Yönetici onayının ardından 24 saat boyunca Mahalle Hikayeleri'nde yayınlanacaktır."
+        onKapat={() => {
+          setDurum("bos");
+          swipe.dismiss();
+        }}
+      />
     </div>,
     document.body
   );

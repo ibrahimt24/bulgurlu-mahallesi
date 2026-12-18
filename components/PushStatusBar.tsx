@@ -240,7 +240,7 @@ export default function PushStatusBar() {
 
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 id="bildirim-rehber-baslik" className="text-base font-extrabold">
+                  <h3 id="bildirim-rehber-baslik" className="text-base font-semibold">
                     Bildirimler Nasıl Açılır?
                   </h3>
                   <p className="mt-0.5 text-xs text-slate-600 dark:text-stone-300">

@@ -16,7 +16,7 @@ const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
   loading: () => <div className="flex h-80 items-center justify-center rounded-2xl bg-gumus-koyu text-sm text-slate-500">Harita yükleniyor…</div>,
 });
 
-type HaritaFiltre = "tumu" | ImportantPlaceCategory | "kayip_bulunan" | HaritaKategori;
+type HaritaFiltre = "tumu" | "bildirimler" | "saglik" | "mahalle";
 
 const normAd = (s: string) =>
   s
@@ -69,6 +69,8 @@ export default function HaritaBolumu({
   const [secili, setSecili] = useState<HaritaNoktasi | null>(null);
   const [seciliOnemli, setSeciliOnemli] = useState<ImportantPlace | null>(null);
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
+  const [sonOdakIhbar, setSonOdakIhbar] = useState<OnayliIhbar | null>(null);
+  const [kirikPinGorsel, setKirikPinGorsel] = useState<Record<string, boolean>>({});
 
   const seciliSwipe = useSwipeToDismiss(() => setSecili(null), Boolean(secili));
   const onemliSwipe = useSwipeToDismiss(() => {
@@ -86,27 +88,39 @@ export default function HaritaBolumu({
 
   useEffect(() => {
     if (!odakIhbar) return;
-    setFiltre((prev) => (prev !== "tumu" && prev !== "kayip_bulunan" ? "kayip_bulunan" : prev));
+    setFiltre((prev) => (prev !== "tumu" && prev !== "bildirimler" ? "bildirimler" : prev));
     setSecili(null);
+    setSonOdakIhbar(odakIhbar);
     setSeciliIhbar(odakIhbar);
   }, [odakIhbar]);
 
-  const kayipPinleri = ihbarlar.filter(
-    (i) =>
-      !i.cozuldu &&
-      i.enlem != null &&
-      i.boylam != null &&
-      (KAYIP_BULUNAN_TURLERI as string[]).includes(i.tur ?? "")
-  );
+  const kayipPinleri = useMemo(() => {
+    const ham = ihbarlar.filter(
+      (i): i is OnayliIhbar & { enlem: number; boylam: number } =>
+        !i.cozuldu &&
+        i.enlem != null &&
+        i.boylam != null &&
+        !(i.aciklama?.trim() ?? "").startsWith("[GÖRÜLDÜ / BİLGİ]")
+    );
+
+    const koordinatSayac = new Map<string, number>();
+    return ham.map((i) => {
+      const key = `${i.enlem.toFixed(6)},${i.boylam.toFixed(6)}`;
+      const adet = koordinatSayac.get(key) ?? 0;
+      koordinatSayac.set(key, adet + 1);
+      if (adet === 0) return i;
+      const aci = adet * 1.4;
+      const yaricap = 0.00012 * Math.ceil(adet / 2);
+      return {
+        ...i,
+        enlem: Number((i.enlem + Math.sin(aci) * yaricap).toFixed(6)),
+        boylam: Number((i.boylam + Math.cos(aci) * yaricap).toFixed(6)),
+      };
+    });
+  }, [ihbarlar]);
 
   const gorunenNoktalar =
-    filtre === "tumu"
-      ? noktalar
-      : filtre === "MUHTARLIK"
-        ? noktalar.filter((n) => n.kategori === "muhtarlik")
-        : filtre in HARITA_KATEGORI
-          ? noktalar.filter((n) => n.kategori === filtre)
-          : [];
+    filtre === "tumu" || filtre === "mahalle" ? noktalar : [];
 
   const senkronOnemli = useMemo(() => {
     const muhtarlikMevcut =
@@ -216,7 +230,7 @@ export default function HaritaBolumu({
 
   useEffect(() => {
     if (!odakEczane) return;
-    setFiltre((prev) => (prev !== "tumu" && prev !== "ECZANE" ? "ECZANE" : prev));
+    setFiltre((prev) => (prev !== "tumu" && prev !== "saglik" ? "saglik" : prev));
     setSecili(null);
     setSeciliIhbar(null);
     setSeciliOnemli(odakEczane);
@@ -225,16 +239,22 @@ export default function HaritaBolumu({
   const gorunenOnemli =
     filtre === "tumu"
       ? senkronOnemli
-      : filtre in IMPORTANT_PLACE_BILGI
-        ? senkronOnemli.filter((p) => p.category === filtre)
-        : [];
+      : filtre === "saglik"
+        ? senkronOnemli.filter((p) => p.category === "ECZANE" || p.category === "SAGLIK_OCAGI")
+        : filtre === "mahalle"
+          ? senkronOnemli.filter((p) => p.category !== "ECZANE" && p.category !== "SAGLIK_OCAGI")
+          : [];
 
   const tabanIhbarlar =
-    filtre === "tumu" || filtre === "kayip_bulunan" ? kayipPinleri : [];
+    filtre === "tumu" || filtre === "bildirimler" ? kayipPinleri : [];
+
+  const aktifOdakIhbar = odakIhbar ?? sonOdakIhbar;
 
   const gorunenIhbarlar =
-    odakIhbar && !tabanIhbarlar.some((i) => i.id === odakIhbar.id)
-      ? [odakIhbar, ...tabanIhbarlar]
+    aktifOdakIhbar &&
+    (filtre === "tumu" || filtre === "bildirimler") &&
+    !tabanIhbarlar.some((i) => i.id === aktifOdakIhbar.id)
+      ? [aktifOdakIhbar, ...tabanIhbarlar]
       : tabanIhbarlar;
 
   const toplamGorunenPin =
@@ -245,25 +265,20 @@ export default function HaritaBolumu({
   }, [toplamGorunenPin, onPinSayisi]);
 
   const sekmeler: [HaritaFiltre, string][] = [
-    ["tumu", "TÜMÜ"],
-    ["kayip_bulunan", "KAYIP & BİLDİRİMLER"],
-    ["ECZANE", "ECZANELER"],
-    ["SAGLIK_OCAGI", "SAĞLIK OCAKLARI"],
-    ["BENZINLIK", "BENZİNLİKLER"],
-    ["MUHTARLIK", "MUHTARLIK"],
-    ...(Object.entries(HARITA_KATEGORI) as [HaritaKategori, { etiket: string }][])
-      .filter(([k]) => k !== "muhtarlik")
-      .map(([k, v]) => [k, v.etiket.toLocaleUpperCase("tr-TR")] as [HaritaFiltre, string]),
+    ["tumu", "Tümü"],
+    ["bildirimler", "Bildirimler"],
+    ["saglik", "Sağlık"],
+    ["mahalle", "Mahalle"],
   ];
 
   return (
     <div className={tamEkran ? "flex min-h-0 flex-1 flex-col overflow-hidden" : ""}>
-      <div className="mb-2.5 flex w-full shrink-0 items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mb-2.5 flex w-full shrink-0 items-center justify-center gap-1.5 pb-1">
         {sekmeler.map(([k, ad]) => (
           <button
             key={k}
             onClick={() => setFiltre(k)}
-            className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide transition-all duration-200 active:scale-95 ${
+            className={`flex-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-all duration-200 active:scale-95 ${
               filtre === k
                 ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm"
                 : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:hover:bg-[#1E2E26]"
@@ -291,7 +306,10 @@ export default function HaritaBolumu({
         onIhbarSec={(i) => {
           setSecili(null);
           setSeciliOnemli(null);
-          setSeciliIhbar(i);
+          const gercek = ihbarlar.find((x) => x.id === i.id);
+          setSeciliIhbar(
+            gercek ? { ...gercek, enlem: gercek.enlem ?? i.enlem, boylam: gercek.boylam ?? i.boylam } : i
+          );
         }}
         hedefKoordinat={
           odakIhbar
@@ -300,7 +318,10 @@ export default function HaritaBolumu({
               ? [odakEczane.lat, odakEczane.lng]
               : null
         }
-        onMerkezeDon={onOdakTemizle}
+        onMerkezeDon={() => {
+          setSonOdakIhbar(null);
+          onOdakTemizle?.();
+        }}
         yenileAnahtari={yenileAnahtari}
         tamEkran={tamEkran}
       />
@@ -315,13 +336,18 @@ export default function HaritaBolumu({
           <div style={seciliSwipe.backdropStyle} className="fixed inset-x-0 top-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-end justify-center bg-black/50 sm:bottom-0 sm:z-[99990] sm:items-center" onClick={seciliSwipe.dismiss}>
             <div
               {...seciliSwipe.sheetProps}
-              className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl sm:rounded-3xl"
+              className="max-h-[85vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl sm:rounded-3xl"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={seciliSwipe.handleClick} className="sm:hidden" />
-              {secili.gorsel_url && (
+              {secili.gorsel_url && !kirikPinGorsel[`n-${secili.id}`] && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={secili.gorsel_url} alt={secili.ad} className="h-44 w-full object-cover" />
+                <img
+                  src={secili.gorsel_url}
+                  alt={secili.ad}
+                  onError={() => setKirikPinGorsel((prev) => ({ ...prev, [`n-${secili.id}`]: true }))}
+                  className="h-44 w-full object-cover"
+                />
               )}
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
@@ -329,7 +355,7 @@ export default function HaritaBolumu({
                     <span className="inline-block rounded-full px-2.5 py-1 text-xs font-semibold text-white" style={{ background: k.renk }}>
                       {k.ikon} {k.etiket}
                     </span>
-                    <h3 className="mt-2 text-xl font-bold text-lacivert">{secili.ad}</h3>
+                    <h3 className="mt-2 text-xl font-semibold text-lacivert">{secili.ad}</h3>
                   </div>
                   <button onClick={seciliSwipe.dismiss} aria-label="Kapat" className="rounded-full bg-gumus p-2 text-lacivert"><X size={18} /></button>
                 </div>
@@ -381,7 +407,7 @@ export default function HaritaBolumu({
                       {bilgi.etiket}
                     </span>
                   )}
-                  <h3 className="mt-1.5 min-w-0 w-full break-words [overflow-wrap:anywhere] text-base font-extrabold text-[#1B4332] dark:text-[#FAF8F5]">
+                  <h3 className="mt-1.5 min-w-0 w-full break-words [overflow-wrap:anywhere] text-base font-semibold text-[#1B4332] dark:text-[#FAF8F5]">
                     {seciliOnemli.name}
                   </h3>
                 </div>
@@ -448,11 +474,12 @@ export default function HaritaBolumu({
             >
               <DragHandle onClick={ihbarSwipe.handleClick} className="sm:hidden" />
               <div className="flex items-start gap-3">
-                {seciliIhbar.gorsel_url ? (
+                {seciliIhbar.gorsel_url && !kirikPinGorsel[`i-${seciliIhbar.id}`] ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={seciliIhbar.gorsel_url}
                     alt={seciliIhbar.sokak_adi}
+                    onError={() => setKirikPinGorsel((prev) => ({ ...prev, [`i-${seciliIhbar.id}`]: true }))}
                     className="h-16 w-16 shrink-0 rounded-xl border border-slate-200 object-cover"
                   />
                 ) : (

@@ -81,7 +81,7 @@ export default function EsnafDetayModal({
             )}
           </div>
 
-          <h3 className="mt-2 text-xl font-bold text-[#1B4332]">{esnaf.isletme_adi}</h3>
+          <h3 className="mt-2 text-xl font-semibold text-[#1B4332]">{esnaf.isletme_adi}</h3>
 
           {esnaf.kampanya_metni && (
             <div className="mt-3 flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-xs font-semibold text-[#EA580C]">

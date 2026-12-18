@@ -113,7 +113,7 @@ export default function PwaInstallBar() {
                 <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-bold text-[#EA580C]">
                   <Download size={12} /> Cihaza Kurulum
                 </span>
-                <h2 className="mt-2 text-base font-extrabold text-[#1B4332]">
+                <h2 className="mt-2 text-base font-semibold text-[#1B4332]">
                   Bulgurlu Mahallesi Uygulamasını Yükleyin
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-600">

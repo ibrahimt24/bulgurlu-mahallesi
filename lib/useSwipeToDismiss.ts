@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useScrollLock } from '@/lib/scrollLock';
 
 interface SwipeState {
   startX: number;
@@ -11,6 +12,7 @@ interface SwipeState {
 }
 
 export function useSwipeToDismiss(onClose: () => void, enabled = true) {
+  useScrollLock(enabled);
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const swipeRef = useRef<SwipeState | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

@@ -6,6 +6,7 @@ import { Camera, ChevronDown, ChevronUp, Image as ImageIcon, LocateFixed, MapPin
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, KAYIP_BULUNAN_TURLERI, type IhbarTuru } from "@/lib/types";
 import { telefonMaskele } from "@/lib/formYardimci";
+import FormOnayModal from "@/components/FormOnayModal";
 import KarakterSayaci from "@/components/KarakterSayaci";
 
 const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
@@ -37,9 +38,11 @@ function cihazId(): string {
 export default function IhbarForm({
   varsayilanTur = "genel",
   sadeceKayipBulunan = false,
+  onBasariliKapat,
 }: {
   varsayilanTur?: IhbarTuru;
   sadeceKayipBulunan?: boolean;
+  onBasariliKapat?: () => void;
 }) {
   const [tur, setTur] = useState<IhbarTuru>(varsayilanTur);
   const [ad, setAd] = useState("");
@@ -172,7 +175,13 @@ export default function IhbarForm({
 
   const girdi = "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2 text-sm text-[#1B4332] outline-none focus:border-[#EA580C]";
 
+  const onayKapat = () => {
+    setDurum("bos");
+    onBasariliKapat?.();
+  };
+
   return (
+    <>
     <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
       <div>
         <p className="mb-1.5 text-xs font-bold text-slate-600">Bildirim / İlan Türü</p>
@@ -388,8 +397,15 @@ export default function IhbarForm({
       >
         <Send size={15} /> {durum === "gonderiliyor" ? "Gönderiliyor…" : "Onaya Gönder"}
       </button>
-      {durum === "tamam" && <p className="text-xs font-medium text-green-700">Teşekkürler! İlanınız yönetici onayından sonra yayınlanacaktır.</p>}
       {durum === "hata" && <p className="text-xs font-medium text-acil">{mesaj}</p>}
     </form>
+
+    <FormOnayModal
+      acik={durum === "tamam"}
+      baslik="Bildiriminiz Onaya Gönderildi"
+      aciklama="İncelemenin ardından mahalle akışında yayınlanacaktır."
+      onKapat={onayKapat}
+    />
+    </>
   );
 }

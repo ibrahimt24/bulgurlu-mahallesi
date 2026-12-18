@@ -2,25 +2,45 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, ImageOff, CheckCircle2, Sparkles, Edit3, X, ExternalLink, type LucideIcon } from "lucide-react";
+import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, X, ExternalLink, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
+import IhbarDuzenleModal from "./IhbarDuzenleModal";
 
 /** Kompakt ihbar kartı: solda foto önizleme, sağda yeşil ONAYLA / kırmızı REDDET ve çözüldü butonu. */
 export function IhbarKarti({
-  i, onDurum, onSil, onCozuldu, onDuzenle,
+  i, onDurum, onSil, onCozuldu, onDuzenle, yedekGorselUrl,
 }: {
   i: Ihbar;
   onDurum: (id: string, d: Ihbar["durum"]) => void;
   onSil?: (id: string) => void;
   onCozuldu?: (id: string, cozuldu: boolean) => void;
   onDuzenle?: (i: Ihbar) => void;
+  yedekGorselUrl?: string | null;
 }) {
   const rozet =
     i.durum === "onaylandi" ? "bg-green-100 text-green-700" : i.durum === "reddedildi" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700";
-  const turBilgi = IHBAR_TURU_BILGI[i.tur ?? "genel"] ?? IHBAR_TURU_BILGI.genel;
+  const tur = i.tur ?? "genel";
+  const turBilgi = IHBAR_TURU_BILGI[tur] ?? IHBAR_TURU_BILGI.genel;
   const cozuldu = Boolean(i.cozuldu);
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
+  const [gorselHata, setGorselHata] = useState(false);
+  const gorselUrl = i.gorsel_url || yedekGorselUrl || null;
+
+  useEffect(() => {
+    setGorselHata(false);
+  }, [gorselUrl]);
+
+  const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
+  const hayvanMi = tur === "kayip_hayvan" || tur === "bulunan_hayvan";
+  const kayipMi = tur === "kayip_hayvan" || tur === "kayip_esya";
+  const bulunanMi = tur === "bulunan_hayvan" || tur === "bulunan_esya";
+  const YedekIkon = esyaMi ? Package : hayvanMi ? PawPrint : Megaphone;
+  const yedekStil = kayipMi
+    ? "border border-red-200 bg-red-50 text-acil"
+    : bulunanMi
+      ? "border border-sky-200 bg-sky-50 text-sky-700"
+      : "border border-stone-200 bg-stone-100 text-slate-600";
 
   useEffect(() => {
     if (!selectedImageUrl) return;
@@ -35,22 +55,25 @@ export function IhbarKarti({
     <>
     <div className={`flex gap-3 rounded-2xl border border-slate-200/80 p-3 shadow-sm ${cozuldu ? "bg-slate-50 opacity-80" : "bg-white"}`}>
       <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gumus">
-        {i.gorsel_url ? (
+        {gorselUrl && !gorselHata ? (
           <button
             type="button"
-            onClick={() => setSelectedImageUrl(i.gorsel_url)}
+            onClick={() => setSelectedImageUrl(gorselUrl)}
             aria-label="Fotoğrafı büyüt"
             className="group block h-full w-full cursor-pointer overflow-hidden rounded-xl focus:outline-none"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={i.gorsel_url}
+              src={gorselUrl}
               alt=""
+              onError={() => setGorselHata(true)}
               className="h-full w-full object-cover transition duration-150 group-hover:scale-[1.03] group-hover:opacity-90"
             />
           </button>
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-slate-400"><ImageOff size={20} /></div>
+          <div className={`flex h-full w-full items-center justify-center rounded-xl ${yedekStil}`}>
+            <YedekIkon size={22} />
+          </div>
         )}
       </div>
       <div className="min-w-0 flex-1">
@@ -62,7 +85,7 @@ export function IhbarKarti({
               </span>
               {cozuldu && (
                 <span className="inline-flex items-center gap-0.5 rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-green-800">
-                  <CheckCircle2 size={10} /> BULUNDU / ÇÖZÜLDÜ
+                  <CheckCircle2 size={10} /> {bulunanMi ? "SAHİBİ BULUNMUŞTUR" : kayipMi ? "BULUNDU" : "ÇÖZÜLDÜ"}
                 </span>
               )}
             </div>
@@ -174,6 +197,8 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
   const [bekleyen, setBekleyen] = useState<Ihbar[]>([]);
   const [aktifler, setAktifler] = useState<Duyuru[]>([]);
   const [anlikAktif, setAnlikAktif] = useState(0);
+  const [duzenlenen, setDuzenlenen] = useState<Ihbar | null>(null);
+  const [yedekGorseller, setYedekGorseller] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const supabase = createClient();
@@ -202,14 +227,22 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
       if (kosul) q = q.eq(kosul[0], kosul[1]);
       return q;
     };
-    const [d, ih, n, e, bl, ad] = await Promise.all([
+    const [d, ih, n, e, bl, ad, gr] = await Promise.all([
       sayim("duyurular", ["aktif_mi", true]),
       sayim("ihbarlar", ["durum", "bekliyor"]),
       sayim("harita_noktalari"),
       sayim("esnaf_rehberi", ["aktif_mi", true]),
       db.from("ihbarlar").select("*").eq("durum", "bekliyor").order("created_at", { ascending: false }),
       db.from("duyurular").select("*").eq("aktif_mi", true).order("created_at", { ascending: false }).limit(5),
+      db.from("ihbarlar").select("id, sokak_adi, aciklama, gorsel_url").not("gorsel_url", "is", null).order("created_at", { ascending: false }).limit(60),
     ]);
+    const gMap: Record<string, string> = {};
+    for (const row of (gr.data ?? []) as Pick<Ihbar, "id" | "sokak_adi" | "aciklama" | "gorsel_url">[]) {
+      if (!row.gorsel_url || (row.aciklama?.trim() ?? "").startsWith("[GÖRÜLDÜ / BİLGİ]")) continue;
+      const key = row.sokak_adi.trim().toLowerCase();
+      if (!gMap[key]) gMap[key] = row.gorsel_url;
+    }
+    setYedekGorseller(gMap);
     setSay({ duyuru: d.count ?? 0, ihbar: ih.count ?? 0, nokta: n.count ?? 0, esnaf: e.count ?? 0 });
     setBekleyen((bl.data ?? []) as Ihbar[]);
     setAktifler((ad.data ?? []) as Duyuru[]);
@@ -262,9 +295,19 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
         <h2 className="mb-2 text-[13px] font-extrabold uppercase tracking-wider text-lacivert">Onay Bekleyen İhbarlar ({bekleyen.length})</h2>
         <div className="space-y-2.5">
           {bekleyen.length === 0 && <p className="text-sm text-slate-500">Bekleyen ihbar yok.</p>}
-          {bekleyen.map((i) => <IhbarKarti key={i.id} i={i} onDurum={durum} />)}
+          {bekleyen.map((i) => {
+            const gordumMu = (i.aciklama?.trim() ?? "").startsWith("[GÖRÜLDÜ / BİLGİ]");
+            const yedekGorselUrl = gordumMu && !i.gorsel_url ? yedekGorseller[i.sokak_adi.trim().toLowerCase()] ?? null : null;
+            return <IhbarKarti key={i.id} i={i} onDurum={durum} onDuzenle={setDuzenlenen} yedekGorselUrl={yedekGorselUrl} />;
+          })}
         </div>
       </div>
+
+      <IhbarDuzenleModal
+        ihbar={duzenlenen}
+        onKapat={() => setDuzenlenen(null)}
+        onKaydedildi={yukle}
+      />
 
       <div>
         <h2 className="mb-2 text-[13px] font-extrabold uppercase tracking-wider text-lacivert">Aktif Duyurular</h2>
