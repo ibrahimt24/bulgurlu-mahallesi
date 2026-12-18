@@ -3,29 +3,24 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Phone, MapPin, Camera, MessageCircle, Landmark, Navigation, Pill, ShoppingBasket,
-  Zap, PawPrint, Megaphone, TriangleAlert, Plus, X, ChevronLeft, ChevronRight,
+  Zap, PawPrint, Megaphone, TriangleAlert, Plus, X, ChevronRight,
   Package, CheckCircle2, Eye, Send, Sparkles, Tag, ExternalLink, ZoomIn, RefreshCw, Pin,
   type LucideIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { telefonMaskele } from "@/lib/formYardimci";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import {
-  GORDUM_ON_EK,
   cozulenDurumEtiketi,
   gordumBilgisiMi,
-  gordumButonEtiketi,
-  gordumModalBasligi,
   kayipBulunanMi,
 } from "@/lib/ihbarYardimci";
 import DragHandle from "@/components/DragHandle";
-import KarakterSayaci from "@/components/KarakterSayaci";
 import {
-  bugunIstanbul, ESNAF_ETIKET, IHBAR_TURU_BILGI, KATEGORI_ETIKET, KAYIP_BULUNAN_TURLERI,
-  esnafSponsorAktifMi, haritaAra, waLink, yolTarifi,
-  type Duyuru, type DuyuruKategori, type Esnaf, type EsnafKategori,
-  type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type KayipBulunanTuru, type MahalleHikayesi, type NeighborhoodNews, type NobetciEczane,
+  bugunIstanbul, ESNAF_ETIKET, KATEGORI_ETIKET,
+  esnafSponsorAktifMi, haritaAra, waLink,
+  type BuyukGorsel, type Duyuru, type DuyuruKategori, type Esnaf, type EsnafKategori,
+  type GordumHedef, type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type KayipBulunanTuru, type MahalleHikayesi, type NeighborhoodNews, type NobetciEczane,
   type OnayliIhbar, type Sponsor,
 } from "@/lib/types";
 import SponsorHeroVitrin from "@/components/SponsorHeroVitrin";
@@ -39,8 +34,11 @@ import PushStatusBar from "@/components/PushStatusBar";
 import BottomNav, { type PortalSekme } from "@/components/BottomNav";
 import IhbarForm from "@/components/IhbarForm";
 import EsnafDetayModal from "@/components/EsnafDetayModal";
-import FormOnayModal from "@/components/FormOnayModal";
 import LightboxModal from "@/components/LightboxModal";
+import UzunMetin from "@/components/portal/UzunMetin";
+import GordumForm from "@/components/portal/GordumForm";
+import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
+import AcilDuyuruCarousel from "@/components/portal/AcilDuyuruCarousel";
 
 const KART = "rounded-3xl border border-[#EAE5DC] bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)]";
 const PILL = "inline-flex items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-transform duration-200 active:scale-95";
@@ -57,51 +55,6 @@ function Baslik({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-2.5 mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">{children}</h2>;
 }
 
-function UzunMetin({
-  metin,
-  sinif = "",
-  acik: disAcik,
-  onDegistir,
-  satirSiniri = 4,
-}: {
-  metin: string;
-  sinif?: string;
-  acik?: boolean;
-  onDegistir?: (yeni: boolean) => void;
-  satirSiniri?: 2 | 4;
-}) {
-  const [icAcik, setIcAcik] = useState(false);
-  const acik = disAcik !== undefined ? disAcik : icAcik;
-  const uzunMu =
-    satirSiniri === 2
-      ? metin.length > 85 || metin.split("\n").length > 2
-      : metin.length > 160 || metin.split("\n").length > 4;
-  return (
-    <div className="min-w-0 w-full">
-      <p
-        className={`min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600 dark:text-stone-300 ${
-          !acik ? (satirSiniri === 2 ? "line-clamp-2" : "line-clamp-4") : ""
-        } ${sinif}`}
-      >
-        {metin}
-      </p>
-      {uzunMu && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (onDegistir) onDegistir(!acik);
-            else setIcAcik((v) => !v);
-          }}
-          className="mt-1 text-[11px] font-bold text-[#EA580C]"
-        >
-          {acik ? "Daralt" : "Devamını Oku"}
-        </button>
-      )}
-    </div>
-  );
-}
-
 function getCihazId(): string {
   if (typeof window === "undefined") return "";
   let id = localStorage.getItem("cihaz_id");
@@ -115,340 +68,10 @@ function getCihazId(): string {
   return id;
 }
 
-interface GordumHedef {
-  key: string;
-  konum: string;
-  tur: KayipBulunanTuru;
-  ozet: string;
-}
-
-function GordumForm({
-  hedef,
-  onBasariliKapat,
-}: {
-  hedef: GordumHedef;
-  onBasariliKapat?: () => void;
-}) {
-  const [mesaj, setMesaj] = useState("");
-  const [adSoyad, setAdSoyad] = useState("");
-  const [iletisim, setIletisim] = useState("");
-  const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
-  const [hata, setHata] = useState("");
-
-  const gonder = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const son = Number(localStorage.getItem("son_gordum") || 0);
-    if (Date.now() - son < 30_000) {
-      setDurum("hata");
-      setHata("Lütfen 30 saniye sonra tekrar deneyin.");
-      return;
-    }
-    if (!mesaj.trim()) return;
-    setDurum("gonderiliyor");
-    setHata("");
-
-    const adEtiket = adSoyad.trim() ? `[Gönderen: ${adSoyad.trim()}] ` : "";
-    const ozetKisa = hedef.ozet.trim().slice(0, 80);
-    const tamAciklama = `${GORDUM_ON_EK} ${adEtiket}${mesaj.trim()}${ozetKisa ? ` (İlan: ${ozetKisa})` : ""}`;
-
-    const { error } = await createClient().from("ihbarlar").insert({
-      tur: hedef.tur,
-      sokak_adi: hedef.konum,
-      aciklama: tamAciklama,
-      gonderen_ad: adSoyad.trim() || null,
-      gonderen_iletisim: iletisim.trim() || null,
-      telefon_paylas: false,
-      cihaz_id: getCihazId(),
-      durum: "bekliyor",
-    });
-
-    if (error) {
-      setDurum("hata");
-      setHata("Bilgi gönderilemedi, lütfen tekrar deneyin.");
-      return;
-    }
-    localStorage.setItem("son_gordum", String(Date.now()));
-    setDurum("tamam");
-    setMesaj("");
-    setAdSoyad("");
-    setIletisim("");
-  };
-
-  const girdi = "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2 text-sm text-[#1B4332] outline-none focus:border-[#EA580C]";
-
-  const placeholderMetni =
-    hedef.tur === "bulunan_hayvan"
-      ? "Ayırt edici özellik, isim veya tasma bilgisi yazın... *"
-      : hedef.tur === "bulunan_esya"
-        ? "Eşyanın size ait olduğunu gösteren detayları yazın... *"
-        : "Nerede, ne zaman gördünüz? Kısa bilgi yazın... *";
-
-  return (
-    <>
-    <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
-      <div className="rounded-2xl bg-[#FAF8F5] p-3 text-xs text-slate-600">
-        <p className="font-bold text-[#1B4332]">{hedef.konum}</p>
-        {hedef.ozet.trim() && hedef.ozet.trim() !== hedef.konum.trim() && (
-          <p className="mt-1 line-clamp-3 whitespace-pre-line">{hedef.ozet}</p>
-        )}
-      </div>
-      <div>
-        <textarea
-          className={girdi}
-          rows={3}
-          maxLength={400}
-          required
-          placeholder={placeholderMetni}
-          value={mesaj}
-          onChange={(e) => setMesaj(e.target.value)}
-        />
-        <KarakterSayaci uzunluk={mesaj.length} sinir={400} />
-      </div>
-      <input
-        type="text"
-        maxLength={50}
-        className={girdi}
-        placeholder="Ad Soyad (İsteğe bağlı)"
-        value={adSoyad}
-        onChange={(e) => setAdSoyad(e.target.value)}
-      />
-      <input
-        type="tel"
-        inputMode="numeric"
-        maxLength={14}
-        className={girdi}
-        placeholder="Telefon (05XX XXX XX XX)"
-        value={iletisim}
-        onChange={(e) => setIletisim(telefonMaskele(e.target.value))}
-      />
-      <button
-        disabled={durum === "gonderiliyor"}
-        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:bg-[#143326] active:scale-95 disabled:opacity-60"
-      >
-        <Send size={15} /> {durum === "gonderiliyor" ? "Gönderiliyor…" : "Yöneticiye İlet"}
-      </button>
-      {durum === "hata" && <p className="text-xs font-medium text-acil">{hata}</p>}
-    </form>
-    <FormOnayModal
-      acik={durum === "tamam"}
-      baslik="Bilginiz İletildi"
-      aciklama="Bilginiz yöneticiye iletildi. Desteğiniz için teşekkürler!"
-      onKapat={() => {
-        setDurum("bos");
-        onBasariliKapat?.();
-      }}
-    />
-    </>
-  );
-}
-
-interface BuyukGorsel {
-  url: string;
-  baslik: string;
-  rozet: string;
-  rozetStil: string;
-  aciklama?: string | null;
-}
-
-/** Ana Sayfa (Mahalle Akışı) ve Kayıp & Bulunan sekmesi için ortak bildirim/ilan kartı. */
-function BildirimIlanKarti({
-  itemKey,
-  ihbarId,
-  tur,
-  konum,
-  aciklama,
-  gorsel,
-  zaman,
-  telefon,
-  link = null,
-  cozuldu,
-  enlem,
-  boylam,
-  sonGorulme,
-  guncelMs,
-  kartAcik,
-  onAcikDegistir,
-  kirikGorsel,
-  onGorselHata,
-  onBuyukGorsel,
-  onKonumuGor,
-  onGordumAc,
-}: {
-  itemKey: string;
-  ihbarId: string | null;
-  tur: IhbarTuru;
-  konum: string;
-  aciklama: string;
-  gorsel: string | null;
-  zaman: string;
-  telefon: string | null;
-  link?: string | null;
-  cozuldu: boolean;
-  enlem: number | null;
-  boylam: number | null;
-  sonGorulme: string | null;
-  guncelMs: number;
-  kartAcik?: boolean;
-  onAcikDegistir?: (v: boolean) => void;
-  kirikGorsel: boolean;
-  onGorselHata: () => void;
-  onBuyukGorsel: (g: BuyukGorsel) => void;
-  onKonumuGor: (ihbarId: string) => void;
-  onGordumAc: (hedef: GordumHedef) => void;
-}) {
-  const bilgi = IHBAR_TURU_BILGI[tur] ?? IHBAR_TURU_BILGI.genel;
-  const kb = kayipBulunanMi(tur);
-  const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
-  const TurIkon = esyaMi ? Package : kb ? PawPrint : Megaphone;
-  const konumButonVar = Boolean(!cozuldu && ihbarId && enlem != null && boylam != null);
-  const sagButonVar = Boolean(!cozuldu && (telefon || (kb && ihbarId)));
-  const cokluButon = [Boolean(link), konumButonVar, sagButonVar].filter(Boolean).length > 1;
-  const aciklamaTemiz = aciklama.trim();
-  const gosterAciklama = aciklamaTemiz.length > 0 && aciklamaTemiz !== konum.trim();
-
-  return (
-    <article
-      className={`flex flex-col rounded-2xl border border-stone-200/80 p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 ${
-        cozuldu
-          ? "bg-white/70 opacity-75 dark:bg-[#16221C]/70"
-          : "bg-white dark:bg-[#16221C]"
-      }`}
-    >
-      <div className="flex items-center gap-3">
-        {gorsel && !kirikGorsel ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onBuyukGorsel({
-                url: gorsel,
-                baslik: konum,
-                rozet: cozuldu
-                  ? `${kb ? bilgi.kisa : bilgi.etiket} · ${cozulenDurumEtiketi(tur)}`
-                  : kb
-                    ? bilgi.kisa
-                    : bilgi.etiket,
-                rozetStil: cozuldu
-                  ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                  : bilgi.rozet,
-                aciklama,
-              });
-            }}
-            aria-label="Fotoğrafı büyüt"
-            className="group relative h-[84px] w-[84px] shrink-0 cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-[#FAF8F5] transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={gorsel}
-              alt={konum}
-              loading="lazy"
-              onError={onGorselHata}
-              className="block h-full w-full object-cover object-center"
-            />
-            <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
-              <ZoomIn size={11} />
-            </span>
-          </button>
-        ) : (
-          (gorsel || kb) && (
-            <div className="flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-xl border border-stone-200/80 bg-[#FAF8F5] text-[#1B4332] sm:h-24 sm:w-24 dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
-              <TurIkon size={24} />
-            </div>
-          )
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            {cozuldu ? (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-200/80 bg-stone-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
-                  {kb ? bilgi.kisa : bilgi.etiket}
-                </span>
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-                  <CheckCircle2 size={11} /> {cozulenDurumEtiketi(tur)}
-                </span>
-              </div>
-            ) : (
-              <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${bilgi.rozet}`}>
-                <TurIkon size={11} /> {kb ? bilgi.kisa : bilgi.etiket}
-              </span>
-            )}
-            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
-              {zamanOnce(zaman, guncelMs)}
-            </span>
-          </div>
-          <h3 className="mt-1 flex min-w-0 w-full items-center gap-1 break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-slate-900 dark:text-[#FAF8F5]/90">
-            <MapPin size={12} className="shrink-0 text-[#EA580C]" />{" "}
-            <span className={`min-w-0 break-words [overflow-wrap:anywhere] ${!kartAcik ? "line-clamp-2" : ""}`}>
-              {konum}
-            </span>
-          </h3>
-          {gosterAciklama && (
-            <UzunMetin
-              metin={aciklamaTemiz}
-              acik={kartAcik}
-              onDegistir={onAcikDegistir}
-            />
-          )}
-          {sonGorulme && (
-            <p className="mt-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:text-amber-300">
-              <span className="font-bold">Son Görülme Notu:</span> {sonGorulme}
-            </p>
-          )}
-        </div>
-      </div>
-      {(!cozuldu || link) && (link || konumButonVar || sagButonVar) && (
-        <div className={cokluButon ? "mt-3 flex w-full items-center gap-2" : "mt-3 flex w-full justify-end"}>
-          {link && (
-            <a
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${PILL} ${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} border border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]`}
-            >
-              <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
-            </a>
-          )}
-          {konumButonVar && ihbarId && (
-            <button
-              type="button"
-              onClick={() => onKonumuGor(ihbarId)}
-              className={`${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 text-[11px] font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
-            >
-              <MapPin className="h-3.5 w-3.5 shrink-0" /> Konumu Gör
-            </button>
-          )}
-          {!cozuldu && (
-            telefon ? (
-              <a
-                href={`tel:${telefon}`}
-                className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300`}
-              >
-                <Phone className="h-3.5 w-3.5 shrink-0" /> Ara
-              </a>
-            ) : (
-              kb &&
-              ihbarId && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onGordumAc({
-                      key: itemKey.startsWith("kb-") ? itemKey : `kb-${ihbarId}`,
-                      konum,
-                      tur: tur as KayipBulunanTuru,
-                      ozet: aciklama,
-                    })
-                  }
-                  className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-sky-300 bg-sky-100 text-[11px] font-semibold text-sky-800 transition-all duration-200 hover:bg-sky-200/80 active:scale-95 sm:text-xs dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300`}
-                >
-                  <Eye className="h-3.5 w-3.5 shrink-0" /> {gordumButonEtiketi(tur)}
-                </button>
-              )
-            )
-          )}
-        </div>
-      )}
-    </article>
-  );
+function gordumModalBasligi(tur?: KayipBulunanTuru): string {
+  if (tur === "bulunan_esya") return "Bana Ait / Haber Ver";
+  if (tur === "bulunan_hayvan") return "Benim / Sahibi Benim";
+  return "Görüldü / Bilgi Ver";
 }
 
 export default function PortalClient({
@@ -524,14 +147,7 @@ export default function PortalClient({
     };
   }, []);
   const [sekme, setSekme] = useState<PortalSekme>("ana");
-  const [acilIdx, setAcilIdx] = useState(0);
-  const [acilDuraklat, setAcilDuraklat] = useState(false);
-  const [acilSayacReset, setAcilSayacReset] = useState(0);
-  const [acilSurukleX, setAcilSurukleX] = useState(0);
-  const [acilSurukleniyor, setAcilSurukleniyor] = useState(false);
-  const [acilIsManual, setAcilIsManual] = useState(false);
   const [seciliAcilDuyuru, setSeciliAcilDuyuru] = useState<Duyuru | null>(null);
-  const acilSwipeRef = useRef<{ x: number; dx: number; kaydirildi: boolean }>({ x: 0, dx: 0, kaydirildi: false });
   const duyurularBolumRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -722,22 +338,6 @@ export default function PortalClient({
       d.kategori === "acil_kesinti" &&
       (!d.bitis_zamani || new Date(d.bitis_zamani).getTime() > guncelMs)
   );
-  const acilSlaytaGit = (yeniIdx: number, kullaniciTikladi = false) => {
-    setAcilIsManual(kullaniciTikladi);
-    setAcilIdx(yeniIdx);
-    if (kullaniciTikladi) {
-      setAcilSayacReset((c) => c + 1);
-    }
-  };
-
-  useEffect(() => {
-    if (sekme !== "ana" || acilDuyurular.length <= 1 || acilDuraklat || seciliAcilDuyuru) return;
-    const timer = setInterval(() => {
-      setAcilIsManual(false);
-      setAcilIdx((prev) => (prev + 1) % acilDuyurular.length);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, [sekme, acilDuyurular.length, acilDuraklat, acilSayacReset, seciliAcilDuyuru]);
   const aktifEczane = canliEczaneler[eczaneIdx] ?? canliEczaneler[0];
   const muhtarlik = noktalar.find((n) => n.kategori === "muhtarlik");
   const pazar =
@@ -938,216 +538,16 @@ export default function PortalClient({
               onEkleAc={() => setHikayeEkleAcik(true)}
             />
 
-            {acilDuyurular.length === 1 && (
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => {
-                  duyuruOkunduIsaretle(acilDuyurular[0].id);
-                  setSeciliAcilDuyuru(acilDuyurular[0]);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    duyuruOkunduIsaretle(acilDuyurular[0].id);
-                    setSeciliAcilDuyuru(acilDuyurular[0]);
-                  }
-                }}
-                className={`group mt-3 flex cursor-pointer gap-2.5 rounded-3xl border border-red-200/90 bg-red-50/90 p-3.5 shadow-[0_4px_20px_rgba(220,38,38,0.08)] transition-all duration-200 ease-out hover:scale-[1.01] hover:border-red-300 hover:shadow-md active:scale-[0.99] dark:border-red-500/30 dark:bg-red-950/35 dark:hover:border-red-700 ${
-                  !okunanDuyurular.includes(acilDuyurular[0].id) ? "animate-nefes" : ""
-                }`}
-              >
-                <span className="mt-1.5 h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-acil" />
-                <div className="min-w-0 flex-1">
-                  <p className="flex transform-gpu items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-acil will-change-auto">
-                    <TriangleAlert size={13} className="shrink-0" /> Acil Duyuru{acilDuyurular[0].kurum_adi ? ` · ${acilDuyurular[0].kurum_adi}` : ""}
-                  </p>
-                  <p className="mt-0.5 text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">{acilDuyurular[0].baslik}</p>
-                  <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-700 dark:text-stone-300">{acilDuyurular[0].aciklama}</p>
-                  <div className="mt-1 flex items-center justify-between gap-2">
-                    {acilDuyurular[0].etkilenen_sokaklar ? (
-                      <p className="line-clamp-1 min-w-0 flex-1 text-[11px] font-medium text-slate-600 dark:text-stone-400">
-                        {acilDuyurular[0].etkilenen_sokaklar}
-                      </p>
-                    ) : (
-                      <span />
-                    )}
-                    <span className="inline-block shrink-0 text-[11px] font-bold text-red-700 transition-transform group-hover:translate-x-0.5 dark:text-red-300">
-                      {acilDuyurular[0].aciklama.length > 120 || acilDuyurular[0].aciklama.split("\n").length > 3
-                        ? "Devamını Oku →"
-                        : "Detayı Gör →"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {acilDuyurular.length > 1 && (
-              <div
-                onMouseEnter={() => setAcilDuraklat(true)}
-                onMouseLeave={() => {
-                  setAcilDuraklat(false);
-                  setAcilSurukleniyor(false);
-                  setAcilSurukleX(0);
-                }}
-                onTouchStart={() => setAcilDuraklat(true)}
-                onTouchEnd={() => setAcilDuraklat(false)}
-                onTouchCancel={() => setAcilDuraklat(false)}
-                className={`relative mt-3 rounded-3xl border border-red-200/90 bg-red-50/90 shadow-[0_4px_20px_rgba(220,38,38,0.08)] transition-all duration-200 ease-out hover:scale-[1.01] hover:border-red-300 hover:shadow-md active:scale-[0.99] dark:border-red-500/30 dark:bg-red-950/35 dark:hover:border-red-700 ${
-                  !okunanDuyurular.includes(acilDuyurular[acilIdx]?.id ?? "") ? "animate-nefes" : ""
-                }`}
-              >
-                <button
-                  type="button"
-                  aria-label="Önceki acil duyuru"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    acilSlaytaGit((acilIdx - 1 + acilDuyurular.length) % acilDuyurular.length, true);
-                  }}
-                  className="absolute left-1.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-red-200/70 bg-white/75 text-red-600/85 shadow-sm transition-transform hover:bg-white/95 active:scale-95 dark:border-red-800/60 dark:bg-stone-900/70 dark:text-red-300/85 dark:hover:bg-stone-900/90"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Sonraki acil duyuru"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    acilSlaytaGit((acilIdx + 1) % acilDuyurular.length, true);
-                  }}
-                  className="absolute right-1.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-red-200/70 bg-white/75 text-red-600/85 shadow-sm transition-transform hover:bg-white/95 active:scale-95 dark:border-red-800/60 dark:bg-stone-900/70 dark:text-red-300/85 dark:hover:bg-stone-900/90"
-                >
-                  <ChevronRight size={18} />
-                </button>
-
-                <div className="flex items-center justify-between gap-2 px-12 pt-3">
-                  <p className="flex min-w-0 transform-gpu items-center gap-1.5 truncate text-[11px] font-extrabold uppercase tracking-wider text-acil will-change-auto">
-                    <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-acil" />
-                    <TriangleAlert size={13} className="shrink-0" />
-                    <span className="truncate">
-                      Acil Duyuru{acilDuyurular[acilIdx]?.kurum_adi ? ` · ${acilDuyurular[acilIdx].kurum_adi}` : ""}
-                    </span>
-                  </p>
-                  <span className="shrink-0 rounded-full bg-red-100/90 px-2 py-0.5 text-[10px] font-bold tabular-nums text-red-700 dark:bg-red-900/50 dark:text-red-200">
-                    {acilIdx + 1}/{acilDuyurular.length}
-                  </span>
-                </div>
-
-                <div className="w-full overflow-hidden touch-pan-y">
-                  <div
-                    style={{
-                      transform: `translateX(calc(-${acilIdx * 100}% + ${acilSurukleX}px))`,
-                      transition: acilSurukleniyor
-                        ? "none"
-                        : acilIsManual
-                          ? "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)"
-                          : "transform 1100ms cubic-bezier(0.25, 0.85, 0.35, 1)",
-                      willChange: "transform",
-                      backfaceVisibility: "hidden",
-                    }}
-                    className="flex w-full"
-                  >
-                  {acilDuyurular.map((a) => (
-                    <div
-                      key={a.id}
-                      role="button"
-                      tabIndex={0}
-                      onTouchStart={(e) => {
-                        acilSwipeRef.current = { x: e.touches[0]?.clientX ?? 0, dx: 0, kaydirildi: false };
-                        setAcilSurukleniyor(true);
-                      }}
-                      onTouchMove={(e) => {
-                        const dx = (e.touches[0]?.clientX ?? 0) - acilSwipeRef.current.x;
-                        acilSwipeRef.current.dx = dx;
-                        if (Math.abs(dx) > 10) {
-                          acilSwipeRef.current.kaydirildi = true;
-                        }
-                        setAcilSurukleX(dx);
-                      }}
-                      onTouchEnd={() => {
-                        const dx = acilSwipeRef.current.dx;
-                        setAcilIsManual(true);
-                        setAcilSurukleniyor(false);
-                        setAcilSurukleX(0);
-                        if (dx < -45 && acilIdx < acilDuyurular.length - 1) {
-                          acilSlaytaGit(acilIdx + 1, true);
-                        } else if (dx > 45 && acilIdx > 0) {
-                          acilSlaytaGit(acilIdx - 1, true);
-                        }
-                      }}
-                      onTouchCancel={() => {
-                        setAcilSurukleniyor(false);
-                        setAcilSurukleX(0);
-                      }}
-                      onPointerDown={(e) => {
-                        if (e.pointerType === "touch") return;
-                        acilSwipeRef.current = { x: e.clientX, dx: 0, kaydirildi: false };
-                        setAcilSurukleniyor(true);
-                      }}
-                      onPointerMove={(e) => {
-                        if (e.pointerType === "touch" || !acilSurukleniyor) return;
-                        const dx = e.clientX - acilSwipeRef.current.x;
-                        acilSwipeRef.current.dx = dx;
-                        if (Math.abs(dx) > 10) {
-                          acilSwipeRef.current.kaydirildi = true;
-                        }
-                        setAcilSurukleX(dx);
-                      }}
-                      onPointerUp={(e) => {
-                        if (e.pointerType === "touch") return;
-                        const dx = acilSwipeRef.current.dx;
-                        setAcilIsManual(true);
-                        setAcilSurukleniyor(false);
-                        setAcilSurukleX(0);
-                        if (dx < -45 && acilIdx < acilDuyurular.length - 1) {
-                          acilSlaytaGit(acilIdx + 1, true);
-                        } else if (dx > 45 && acilIdx > 0) {
-                          acilSlaytaGit(acilIdx - 1, true);
-                        }
-                      }}
-                      onPointerCancel={() => {
-                        setAcilSurukleniyor(false);
-                        setAcilSurukleX(0);
-                      }}
-                      onClick={() => {
-                        if (acilSwipeRef.current.kaydirildi) {
-                          acilSwipeRef.current.kaydirildi = false;
-                          return;
-                        }
-                        duyuruOkunduIsaretle(a.id);
-                        setSeciliAcilDuyuru(a);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          duyuruOkunduIsaretle(a.id);
-                          setSeciliAcilDuyuru(a);
-                        }
-                      }}
-                      className="group flex w-full min-w-0 shrink-0 cursor-pointer flex-col gap-1.5 px-12 pb-3 pt-1.5"
-                    >
-                      <p className="line-clamp-1 text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">{a.baslik}</p>
-                      <p className="line-clamp-2 text-xs leading-relaxed text-slate-700 dark:text-stone-300">{a.aciklama}</p>
-                      <div className="flex items-center justify-between gap-2">
-                        {a.etkilenen_sokaklar ? (
-                          <p className="line-clamp-1 min-w-0 flex-1 text-[11px] font-medium text-slate-600 dark:text-stone-400">
-                            {a.etkilenen_sokaklar}
-                          </p>
-                        ) : (
-                          <span />
-                        )}
-                        <span className="inline-block shrink-0 text-[11px] font-bold text-red-700 transition-transform group-hover:translate-x-0.5 dark:text-red-300">
-                          {a.aciklama.length > 90 || a.aciklama.split("\n").length > 2
-                            ? "Devamını Oku →"
-                            : "Detayı Gör →"}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                  </div>
-                </div>
-              </div>
-            )}
+            <AcilDuyuruCarousel
+              acilDuyurular={acilDuyurular}
+              okunanDuyurular={okunanDuyurular}
+              duraklatModalAcik={Boolean(seciliAcilDuyuru)}
+              aktifSekmeAna={sekme === "ana"}
+              onDuyuruAc={(d) => {
+                duyuruOkunduIsaretle(d.id);
+                setSeciliAcilDuyuru(d);
+              }}
+            />
 
             {/* MAHALLE HABERLERİ / ÖNE ÇIKANLAR HERO VİTRİN */}
             <MahalleHaberleriHero haberler={haberler} />

@@ -304,3 +304,18 @@ export interface GeriBildirim {
   durum?: string | null;
   created_at: string;
 }
+
+export interface GordumHedef {
+  key: string;
+  konum: string;
+  tur: KayipBulunanTuru;
+  ozet: string;
+}
+
+export interface BuyukGorsel {
+  url: string;
+  baslik: string;
+  rozet: string;
+  rozetStil: string;
+  aciklama?: string | null;
+}

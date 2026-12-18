@@ -1,0 +1,210 @@
+"use client";
+
+import { Camera, CheckCircle2, Eye, MapPin, Megaphone, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
+import { zamanOnce } from "@/lib/tarihYardimci";
+import { cozulenDurumEtiketi, gordumButonEtiketi, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { IHBAR_TURU_BILGI, type BuyukGorsel, type GordumHedef, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
+import UzunMetin from "@/components/portal/UzunMetin";
+
+const PILL = "inline-flex items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-transform duration-200 active:scale-95";
+
+/** Ana Sayfa (Mahalle Akışı) ve Kayıp & Bulunan sekmesi için ortak bildirim/ilan kartı. */
+export default function BildirimIlanKarti({
+  itemKey,
+  ihbarId,
+  tur,
+  konum,
+  aciklama,
+  gorsel,
+  zaman,
+  telefon,
+  link = null,
+  cozuldu,
+  enlem,
+  boylam,
+  sonGorulme,
+  guncelMs,
+  kartAcik,
+  onAcikDegistir,
+  kirikGorsel,
+  onGorselHata,
+  onBuyukGorsel,
+  onKonumuGor,
+  onGordumAc,
+}: {
+  itemKey: string;
+  ihbarId: string | null;
+  tur: IhbarTuru;
+  konum: string;
+  aciklama: string;
+  gorsel: string | null;
+  zaman: string;
+  telefon: string | null;
+  link?: string | null;
+  cozuldu: boolean;
+  enlem: number | null;
+  boylam: number | null;
+  sonGorulme: string | null;
+  guncelMs: number;
+  kartAcik?: boolean;
+  onAcikDegistir?: (v: boolean) => void;
+  kirikGorsel: boolean;
+  onGorselHata: () => void;
+  onBuyukGorsel: (g: BuyukGorsel) => void;
+  onKonumuGor: (ihbarId: string) => void;
+  onGordumAc: (hedef: GordumHedef) => void;
+}) {
+  const bilgi = IHBAR_TURU_BILGI[tur] ?? IHBAR_TURU_BILGI.genel;
+  const kb = kayipBulunanMi(tur);
+  const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
+  const TurIkon = esyaMi ? Package : kb ? PawPrint : Megaphone;
+  const konumButonVar = Boolean(!cozuldu && ihbarId && enlem != null && boylam != null);
+  const sagButonVar = Boolean(!cozuldu && (telefon || (kb && ihbarId)));
+  const cokluButon = [Boolean(link), konumButonVar, sagButonVar].filter(Boolean).length > 1;
+  const aciklamaTemiz = aciklama.trim();
+  const gosterAciklama = aciklamaTemiz.length > 0 && aciklamaTemiz !== konum.trim();
+
+  return (
+    <article
+      className={`flex flex-col rounded-2xl border border-stone-200/80 p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 ${
+        cozuldu
+          ? "bg-white/70 opacity-75 dark:bg-[#16221C]/70"
+          : "bg-white dark:bg-[#16221C]"
+      }`}
+    >
+      <div className="flex items-center gap-3">
+        {gorsel && !kirikGorsel ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onBuyukGorsel({
+                url: gorsel,
+                baslik: konum,
+                rozet: cozuldu
+                  ? `${kb ? bilgi.kisa : bilgi.etiket} · ${cozulenDurumEtiketi(tur)}`
+                  : kb
+                    ? bilgi.kisa
+                    : bilgi.etiket,
+                rozetStil: cozuldu
+                  ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                  : bilgi.rozet,
+                aciklama,
+              });
+            }}
+            aria-label="Fotoğrafı büyüt"
+            className="group relative h-[84px] w-[84px] shrink-0 cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-[#FAF8F5] transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={gorsel}
+              alt={konum}
+              loading="lazy"
+              onError={onGorselHata}
+              className="block h-full w-full object-cover object-center"
+            />
+            <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+              <ZoomIn size={11} />
+            </span>
+          </button>
+        ) : (
+          (gorsel || kb) && (
+            <div className="flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-xl border border-stone-200/80 bg-[#FAF8F5] text-[#1B4332] sm:h-24 sm:w-24 dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
+              <TurIkon size={24} />
+            </div>
+          )
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            {cozuldu ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-200/80 bg-stone-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
+                  {kb ? bilgi.kisa : bilgi.etiket}
+                </span>
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                  <CheckCircle2 size={11} /> {cozulenDurumEtiketi(tur)}
+                </span>
+              </div>
+            ) : (
+              <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${bilgi.rozet}`}>
+                <TurIkon size={11} /> {kb ? bilgi.kisa : bilgi.etiket}
+              </span>
+            )}
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
+              {zamanOnce(zaman, guncelMs)}
+            </span>
+          </div>
+          <h3 className="mt-1 flex min-w-0 w-full items-center gap-1 break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-slate-900 dark:text-[#FAF8F5]/90">
+            <MapPin size={12} className="shrink-0 text-[#EA580C]" />{" "}
+            <span className={`min-w-0 break-words [overflow-wrap:anywhere] ${!kartAcik ? "line-clamp-2" : ""}`}>
+              {konum}
+            </span>
+          </h3>
+          {gosterAciklama && (
+            <UzunMetin
+              metin={aciklamaTemiz}
+              acik={kartAcik}
+              onDegistir={onAcikDegistir}
+            />
+          )}
+          {sonGorulme && (
+            <p className="mt-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:text-amber-300">
+              <span className="font-bold">Son Görülme Notu:</span> {sonGorulme}
+            </p>
+          )}
+        </div>
+      </div>
+      {(!cozuldu || link) && (link || konumButonVar || sagButonVar) && (
+        <div className={cokluButon ? "mt-3 flex w-full items-center gap-2" : "mt-3 flex w-full justify-end"}>
+          {link && (
+            <a
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${PILL} ${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} border border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]`}
+            >
+              <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
+            </a>
+          )}
+          {konumButonVar && ihbarId && (
+            <button
+              type="button"
+              onClick={() => onKonumuGor(ihbarId)}
+              className={`${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 text-[11px] font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
+            >
+              <MapPin className="h-3.5 w-3.5 shrink-0" /> Konumu Gör
+            </button>
+          )}
+          {!cozuldu && (
+            telefon ? (
+              <a
+                href={`tel:${telefon}`}
+                className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300`}
+              >
+                <Phone className="h-3.5 w-3.5 shrink-0" /> Ara
+              </a>
+            ) : (
+              kb &&
+              ihbarId && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onGordumAc({
+                      key: itemKey.startsWith("kb-") ? itemKey : `kb-${ihbarId}`,
+                      konum,
+                      tur: tur as KayipBulunanTuru,
+                      ozet: aciklama,
+                    })
+                  }
+                  className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-sky-300 bg-sky-100 text-[11px] font-semibold text-sky-800 transition-all duration-200 hover:bg-sky-200/80 active:scale-95 sm:text-xs dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300`}
+                >
+                  <Eye className="h-3.5 w-3.5 shrink-0" /> {gordumButonEtiketi(tur)}
+                </button>
+              )
+            )
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
