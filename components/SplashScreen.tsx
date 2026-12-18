@@ -16,7 +16,7 @@ const SPLASH_GORSELLER = [
 const INDEX_KEY = "bulgurlu_splash_index";
 const SESSION_KEY = "bulgurlu_splash_seen";
 const GOSTERIM_SURESI_MS = 2200;
-const EMNIYET_SURESI_MS = 4500;
+const EMNIYET_SURESI_MS = 4000;
 const FADE_SURESI_MS = 300;
 
 export default function SplashScreen() {
@@ -68,10 +68,13 @@ export default function SplashScreen() {
     try {
       const ham = localStorage.getItem(INDEX_KEY);
       const onceki = ham !== null ? Number.parseInt(ham, 10) : -1;
-      seciliIdx = Number.isFinite(onceki) && onceki >= 0 ? (onceki + 1) % SPLASH_GORSELLER.length : 0;
+      const adaylar = SPLASH_GORSELLER.map((_, i) => i).filter(
+        (i) => !Number.isFinite(onceki) || onceki < 0 || i !== onceki || SPLASH_GORSELLER.length <= 1
+      );
+      seciliIdx = adaylar[Math.floor(Math.random() * adaylar.length)] ?? 0;
       localStorage.setItem(INDEX_KEY, String(seciliIdx));
     } catch {
-      seciliIdx = 0;
+      seciliIdx = Math.floor(Math.random() * SPLASH_GORSELLER.length);
     }
 
     setGorselSrc(SPLASH_GORSELLER[seciliIdx]);
@@ -104,7 +107,7 @@ export default function SplashScreen() {
       role="presentation"
       aria-hidden={durum === "kapaniyor"}
       onClick={kapat}
-      className={`fixed inset-0 z-[9999] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#0c1a14] px-6 text-white transition-opacity duration-300 ease-out ${
+      className={`fixed inset-0 z-[9999] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#0F2A1F] px-6 text-white transition-opacity duration-300 ease-out ${
         durum === "kapaniyor" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
@@ -113,6 +116,7 @@ export default function SplashScreen() {
         <img
           src={gorselSrc}
           alt=""
+          loading="eager"
           decoding="sync"
           fetchPriority="high"
           onLoad={() => setGorselYuklendi(true)}
