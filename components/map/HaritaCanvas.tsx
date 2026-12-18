@@ -426,43 +426,41 @@ export default function HaritaCanvas({
     >
       <div ref={kapsayiciRef} className={tamEkran ? "h-full w-full" : "h-full min-h-[420px] w-full"} />
 
-      <div className="pointer-events-none absolute left-2 right-2 top-2.5 z-[500] flex flex-nowrap items-center justify-center gap-1.5">
-        {nobetciButonGoster && nobetciEczaneler.length > 0 && (
-          <button
-            type="button"
-            onClick={nobetciyeOdaklan}
-            className="pointer-events-auto relative flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-red-600/65 px-2.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md transition-transform active:scale-95 hover:bg-red-600/80"
-          >
-            <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
-            <span>Nöbetçi Eczane</span>
-            {nobetciEczaneler.length > 1 && pharmacyCycleIndex >= 0 && (
-              <span className="pointer-events-none absolute -right-1.5 -top-1.5 rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums text-red-600 shadow-sm">
-                {pharmacyCycleIndex + 1}/{nobetciEczaneler.length}
-              </span>
-            )}
-          </button>
-        )}
+      {nobetciButonGoster && nobetciEczaneler.length > 0 && (
         <button
           type="button"
-          onClick={konumaGit}
-          disabled={konumAliniyor}
-          aria-label="Konumuma odaklan"
-          title="Konumum"
-          className="pointer-events-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/15 bg-white/65 text-[#1B4332] shadow-sm backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-white/85 disabled:opacity-70"
+          onClick={nobetciyeOdaklan}
+          className="absolute left-3 top-3 z-[500] flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-red-500/75 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-transform active:scale-95 hover:bg-red-500/85"
         >
-          <LocateFixed size={15} className={konumAliniyor ? "animate-pulse text-[#EA580C]" : ""} />
+          <span className="h-2 w-2 animate-pulse rounded-full bg-red-100" />
+          <span>Nöbetçi Eczane</span>
+          {nobetciEczaneler.length > 1 && pharmacyCycleIndex >= 0 && (
+            <span className="pointer-events-none absolute -right-1.5 -top-1.5 rounded-full bg-white px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums text-red-600 shadow-sm">
+              {pharmacyCycleIndex + 1}/{nobetciEczaneler.length}
+            </span>
+          )}
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            onMerkezeDon?.();
-            mapRef.current?.flyTo({ center: HARITA_MERKEZ_LNGLAT, zoom: BULGURLU_MERKEZ.zoom, duration: 700 });
-          }}
-          className="pointer-events-auto flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-[#1B4332]/65 px-2.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-[#1B4332]/80"
-        >
-          <Crosshair size={13} /> Mahalleye Odaklan
-        </button>
-      </div>
+      )}
+      <button
+        type="button"
+        onClick={() => {
+          onMerkezeDon?.();
+          mapRef.current?.flyTo({ center: HARITA_MERKEZ_LNGLAT, zoom: BULGURLU_MERKEZ.zoom, duration: 700 });
+        }}
+        className="absolute right-3 top-3 z-[500] flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-[#1B4332]/65 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-[#1B4332]/80"
+      >
+        <Crosshair size={13} /> Mahalleye Odaklan
+      </button>
+      <button
+        type="button"
+        onClick={konumaGit}
+        disabled={konumAliniyor}
+        aria-label="Konumuma odaklan"
+        title="Konumum"
+        className="absolute bottom-11 right-3 z-[500] flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white/85 text-[#1B4332] shadow-md backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-white dark:border-white/20 dark:bg-[#1a1d20]/80 dark:text-white dark:hover:bg-[#1a1d20] disabled:opacity-70"
+      >
+        <LocateFixed size={16} className={konumAliniyor ? "animate-pulse text-[#EA580C]" : ""} />
+      </button>
 
       {konumUyari && (
         <div

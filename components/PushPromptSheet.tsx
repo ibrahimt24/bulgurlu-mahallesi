@@ -164,10 +164,10 @@ export default function PushPromptSheet() {
             </span>
             <div>
               <h2 id="push-prompt-title" className="text-[17px] font-semibold leading-tight">
-                Mahalle Bildirimlerini Aç
+                Bulgurlu&apos;dan Haberdar Olun
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-stone-300">
-                Su/elektrik kesintisi, yol çalışması ve acil mahalle duyurularından anında haberdar olun.
+                Kesinti, yol çalışması ve önemli mahalle duyurularını anında telefonunuza gönderelim.
               </p>
             </div>
           </div>
@@ -190,7 +190,7 @@ export default function PushPromptSheet() {
             className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#1B4332] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#143326] active:scale-[0.98] disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-700"
           >
             <BellRing size={16} />
-            {istekSuruyor ? 'İzin İsteniyor…' : 'Bildirimleri Aç'}
+            {istekSuruyor ? 'İzin İsteniyor…' : 'İzin Ver'}
           </button>
           <button
             type="button"

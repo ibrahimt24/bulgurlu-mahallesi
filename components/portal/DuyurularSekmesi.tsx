@@ -43,7 +43,7 @@ export default function DuyurularSekmesi({
           className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
             duyuruFiltre === "tumu"
               ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm"
-              : "border-[#1e3d32]/25 bg-[#1e3d32]/10 text-[#1e3d32] hover:bg-[#1e3d32]/15 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200"
+              : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:hover:bg-[#1E2E26]"
           }`}
         >
           Tümü

@@ -177,7 +177,7 @@ export default function PushStatusBar() {
           <span
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
               acikMi
-                ? 'bg-orange-50 text-[#EA580C]'
+                ? 'bg-orange-50 text-[#EA580C] dark:bg-orange-500/15 dark:text-orange-400'
                 : 'bg-stone-100 text-slate-500 dark:bg-white/10 dark:text-stone-300'
             }`}
           >
@@ -211,7 +211,7 @@ export default function PushStatusBar() {
           }`}
         >
           <span
-            className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+            className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-200 dark:bg-white ${
               acikMi ? 'translate-x-6' : 'translate-x-1'
             }`}
           />

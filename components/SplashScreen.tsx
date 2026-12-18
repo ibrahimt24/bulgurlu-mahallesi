@@ -104,7 +104,7 @@ export default function SplashScreen() {
       role="presentation"
       aria-hidden={durum === "kapaniyor"}
       onClick={kapat}
-      className={`fixed inset-0 z-[9999] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#0F2A1F] px-6 text-white transition-opacity duration-300 ease-out ${
+      className={`fixed inset-0 z-[9999] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#0c1a14] px-6 text-white transition-opacity duration-300 ease-out ${
         durum === "kapaniyor" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
@@ -121,9 +121,7 @@ export default function SplashScreen() {
             setGorselYuklendi(false);
             kapat();
           }}
-          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-200 ease-out ${
-            gorselYuklendi ? "opacity-100" : "opacity-0"
-          }`}
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
       )}
 
