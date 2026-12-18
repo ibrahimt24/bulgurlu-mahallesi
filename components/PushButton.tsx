@@ -154,6 +154,7 @@ export default function PushButton({ sonDuyuruTarihi = null }: { sonDuyuruTarihi
           allowLocalhostAsSecureOrigin: true,
           autoResubscribe: false,
           notifyButton: { enable: false },
+          welcomeNotification: { disable: true },
           promptOptions: {
             slidedown: {
               prompts: [
