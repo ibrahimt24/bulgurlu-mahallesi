@@ -7,6 +7,7 @@ import type { AppUpdate } from '@/lib/types';
 
 const STORAGE_KEY = 'bulgurlu_seen_version';
 const PENDING_UPDATE_KEY = 'bulgurlu_pending_update';
+const PENDING_CHANGELOG_KEY = 'bulgurlu_pending_changelog';
 
 export default function UpdatePrompt() {
   const pathname = usePathname();
@@ -49,14 +50,17 @@ export default function UpdatePrompt() {
       }
 
       const gorulen = window.localStorage.getItem(STORAGE_KEY);
-      let yeniYenilendi = false;
+      let bekleyenChangelogVersion: string | null = null;
       try {
-        const reloaded = window.sessionStorage.getItem('bulgurlu_reloaded_for_update');
-        yeniYenilendi = Boolean(reloaded && (reloaded === '1' || reloaded === aktif.version));
+        const ham = window.localStorage.getItem(PENDING_CHANGELOG_KEY);
+        if (ham) {
+          const parsed = JSON.parse(ham) as Partial<AppUpdate>;
+          if (typeof parsed?.version === 'string') bekleyenChangelogVersion = parsed.version;
+        }
       } catch {
         // Yoksay
       }
-      if (gorulen !== aktif.version && !yeniYenilendi) {
+      if (gorulen !== aktif.version && bekleyenChangelogVersion !== aktif.version) {
         setPanelGuncelleme(aktif);
       } else {
         setPanelGuncelleme(null);
@@ -120,6 +124,9 @@ export default function UpdatePrompt() {
   const guncelle = () => {
     try {
       window.localStorage.removeItem(PENDING_UPDATE_KEY);
+      if (panelGuncelleme) {
+        window.localStorage.setItem(PENDING_CHANGELOG_KEY, JSON.stringify(panelGuncelleme));
+      }
       window.sessionStorage.setItem('bulgurlu_reloaded_for_update', panelGuncelleme?.version || '1');
     } catch {
       // Yoksay
@@ -127,12 +134,6 @@ export default function UpdatePrompt() {
     (window as Window & { __bulgurluBuildDegisti?: boolean }).__bulgurluBuildDegisti = false;
     window.location.reload();
   };
-
-  const kisaNot =
-    panelGuncelleme?.title ||
-    (Array.isArray(panelGuncelleme?.features) && panelGuncelleme.features[0]
-      ? String(panelGuncelleme.features[0])
-      : null);
 
   return (
     <div
@@ -150,9 +151,6 @@ export default function UpdatePrompt() {
                 ? `Yeni sürüm mevcut (${panelGuncelleme.version})`
                 : 'Yeni bir güncelleme mevcut'}
             </p>
-            {kisaNot && (
-              <p className="mt-0.5 truncate text-[11px] text-[#FAF8F5]/75">{kisaNot}</p>
-            )}
           </div>
         </div>
         <button

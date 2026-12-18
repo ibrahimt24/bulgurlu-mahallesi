@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { CheckCircle2, Sparkles, X } from "lucide-react";
@@ -9,180 +9,63 @@ import DragHandle from "@/components/DragHandle";
 import type { AppUpdate } from "@/lib/types";
 
 const STORAGE_KEY = "bulgurlu_seen_version";
-const PENDING_UPDATE_KEY = "bulgurlu_pending_update";
+const PENDING_CHANGELOG_KEY = "bulgurlu_pending_changelog";
 
 export default function WhatsNewModal() {
   const pathname = usePathname();
   const adminSayfasi = pathname?.startsWith("/admin") ?? false;
   const [guncelleme, setGuncelleme] = useState<AppUpdate | null>(null);
-  const [buildBekliyor, setBuildBekliyor] = useState(false);
-  const swipe = useSwipeToDismiss(() => {
-    if (guncelleme && typeof window !== "undefined") {
-      try {
-        localStorage.setItem(STORAGE_KEY, guncelleme.version);
-      } catch {
-        // yoksay
-      }
-    }
-    setGuncelleme(null);
-  }, Boolean(guncelleme));
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const w = window as Window & { __bulgurluBuildDegisti?: boolean; __bulgurluSwWaiting?: boolean };
-    let pendingVar = false;
+  const kapat = useCallback(() => {
     try {
-      pendingVar = Boolean(window.localStorage.getItem(PENDING_UPDATE_KEY));
-    } catch {
-      // yoksay
-    }
-    if (w.__bulgurluBuildDegisti || w.__bulgurluSwWaiting || pendingVar) {
-      setBuildBekliyor(true);
-      setGuncelleme(null);
-    }
-    const onBuildDegisti = () => {
-      setBuildBekliyor(true);
-      setGuncelleme(null);
-    };
-    const onBuildTemizlendi = () => {
-      setBuildBekliyor(false);
-    };
-    window.addEventListener("bulgurlu:build-degisti", onBuildDegisti);
-    window.addEventListener("bulgurlu:build-temizlendi", onBuildTemizlendi);
-    return () => {
-      window.removeEventListener("bulgurlu:build-degisti", onBuildDegisti);
-      window.removeEventListener("bulgurlu:build-temizlendi", onBuildTemizlendi);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || adminSayfasi || buildBekliyor) return;
-
-    const w = window as Window & { __bulgurluBuildDegisti?: boolean; __bulgurluSwWaiting?: boolean };
-    if (w.__bulgurluBuildDegisti || w.__bulgurluSwWaiting) return;
-    try {
-      if (window.localStorage.getItem(PENDING_UPDATE_KEY)) return;
-    } catch {
-      // yoksay
-    }
-
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!supabaseUrl || !supabaseKey) return;
-
-    let iptal = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-
-    const bekleyenSwVarMi = async (): Promise<boolean> => {
-      if (w.__bulgurluBuildDegisti || w.__bulgurluSwWaiting) return true;
-      try {
-        if (window.localStorage.getItem(PENDING_UPDATE_KEY)) return true;
-      } catch {
-        // yoksay
-      }
-      try {
-        if ("serviceWorker" in navigator) {
-          const reg = await navigator.serviceWorker.getRegistration("/");
-          if (reg?.waiting && navigator.serviceWorker.controller) return true;
-        }
-      } catch {
-        // yoksay
-      }
-      return false;
-    };
-
-    const guncellemeKontrolEt = async () => {
-      if (iptal || (await bekleyenSwVarMi())) return;
-      try {
-        const res = await fetch(
-          `${supabaseUrl}/rest/v1/app_updates?select=id,version,title,features,is_active,created_at&is_active=eq.true&order=created_at.desc&limit=1`,
-          {
-            headers: {
-              apikey: supabaseKey,
-              Authorization: `Bearer ${supabaseKey}`,
-            },
-            cache: "no-store",
-          }
-        );
-        if (!res.ok || iptal || (await bekleyenSwVarMi())) return;
-
-        const rows = (await res.json()) as AppUpdate[];
-        const aktif = Array.isArray(rows) ? rows[0] : undefined;
-        if (!aktif || !aktif.version || iptal) return;
-
-        let gorulen: string | null = null;
-        try {
-          gorulen = window.localStorage.getItem(STORAGE_KEY);
-        } catch {
-          return;
-        }
-
-        if (gorulen === aktif.version) return;
-        if (await bekleyenSwVarMi()) return;
-
-        const maddeler = Array.isArray(aktif.features)
-          ? aktif.features.map((m) => String(m).trim()).filter(Boolean)
-          : [];
-
-        setGuncelleme({
-          ...aktif,
-          features: maddeler,
-        });
-      } catch {
-        // Tablo henüz oluşturulmamışsa veya ağ hatası varsa sessizce geç
-      }
-    };
-
-    const zamanla = (gecikmeMs: number) => {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(guncellemeKontrolEt, gecikmeMs);
-    };
-
-    zamanla(1500);
-
-    const onResume = () => {
-      if (document.visibilityState === "visible") {
-        zamanla(900);
-      }
-    };
-
-    document.addEventListener("visibilitychange", onResume);
-    window.addEventListener("focus", onResume);
-    window.addEventListener("pageshow", onResume);
-
-    return () => {
-      iptal = true;
-      if (timer) clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onResume);
-      window.removeEventListener("focus", onResume);
-      window.removeEventListener("pageshow", onResume);
-    };
-  }, [adminSayfasi, buildBekliyor]);
-
-  const kapat = () => {
-    if (guncelleme?.version) {
-      try {
+      window.localStorage.removeItem(PENDING_CHANGELOG_KEY);
+      if (guncelleme?.version) {
         window.localStorage.setItem(STORAGE_KEY, guncelleme.version);
+      }
+    } catch {
+      // yoksay
+    }
+    setGuncelleme(null);
+  }, [guncelleme]);
+
+  const swipe = useSwipeToDismiss(kapat, Boolean(guncelleme));
+
+  useEffect(() => {
+    if (typeof window === "undefined" || adminSayfasi) return;
+
+    try {
+      const ham = window.localStorage.getItem(PENDING_CHANGELOG_KEY);
+      if (!ham) return;
+      const parsed = JSON.parse(ham) as AppUpdate;
+      if (!parsed?.version) {
+        window.localStorage.removeItem(PENDING_CHANGELOG_KEY);
+        return;
+      }
+
+      const gorulen = window.localStorage.getItem(STORAGE_KEY);
+      if (gorulen === parsed.version) {
+        window.localStorage.removeItem(PENDING_CHANGELOG_KEY);
+        return;
+      }
+
+      const maddeler = Array.isArray(parsed.features)
+        ? parsed.features.map((m) => String(m).trim()).filter(Boolean)
+        : [];
+
+      setGuncelleme({
+        ...parsed,
+        features: maddeler,
+      });
+    } catch {
+      try {
+        window.localStorage.removeItem(PENDING_CHANGELOG_KEY);
       } catch {
         // yoksay
       }
     }
-    setGuncelleme(null);
-  };
+  }, [adminSayfasi]);
 
-  let pendingKilitli = false;
-  if (typeof window !== "undefined") {
-    const w = window as Window & { __bulgurluBuildDegisti?: boolean; __bulgurluSwWaiting?: boolean };
-    try {
-      pendingKilitli = Boolean(
-        w.__bulgurluBuildDegisti || w.__bulgurluSwWaiting || window.localStorage.getItem(PENDING_UPDATE_KEY)
-      );
-    } catch {
-      pendingKilitli = Boolean(w.__bulgurluBuildDegisti || w.__bulgurluSwWaiting);
-    }
-  }
-
-  if (adminSayfasi || buildBekliyor || pendingKilitli || !guncelleme || typeof document === "undefined") return null;
+  if (adminSayfasi || !guncelleme || typeof document === "undefined") return null;
 
   return createPortal(
     <div
