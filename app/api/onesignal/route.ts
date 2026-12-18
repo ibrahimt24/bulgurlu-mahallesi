@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     headers: { "Content-Type": "application/json", Authorization: `Key ${key}` },
     body: JSON.stringify({
       app_id: appId,
-      included_segments: ["Total Subscriptions"],
+      included_segments: ["Total Users"],
       target_channel: "push",
       headings: { tr: baslik, en: baslik },
       contents: { tr: String(d.aciklama).slice(0, 180), en: String(d.aciklama).slice(0, 180) },
