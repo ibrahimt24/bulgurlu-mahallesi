@@ -25,11 +25,13 @@ export default function SplashScreen() {
   const [gorselYuklendi, setGorselYuklendi] = useState(false);
   const kapandiRef = useRef(false);
   const otoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const emniyetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const kaldirTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const kapat = useCallback(() => {
     if (kapandiRef.current) return;
     kapandiRef.current = true;
+    if (emniyetTimerRef.current) clearTimeout(emniyetTimerRef.current);
     if (otoTimerRef.current) clearTimeout(otoTimerRef.current);
     setDurum("kapaniyor");
     try {
@@ -74,9 +76,9 @@ export default function SplashScreen() {
 
     setGorselSrc(SPLASH_GORSELLER[seciliIdx]);
 
-    const emniyetTimer = setTimeout(kapat, EMNIYET_SURESI_MS);
+    emniyetTimerRef.current = setTimeout(kapat, EMNIYET_SURESI_MS);
     return () => {
-      clearTimeout(emniyetTimer);
+      if (emniyetTimerRef.current) clearTimeout(emniyetTimerRef.current);
       if (otoTimerRef.current) clearTimeout(otoTimerRef.current);
       if (kaldirTimerRef.current) clearTimeout(kaldirTimerRef.current);
     };
@@ -84,6 +86,10 @@ export default function SplashScreen() {
 
   useEffect(() => {
     if (!gorselYuklendi || kapandiRef.current) return;
+    if (emniyetTimerRef.current) {
+      clearTimeout(emniyetTimerRef.current);
+      emniyetTimerRef.current = null;
+    }
     if (otoTimerRef.current) clearTimeout(otoTimerRef.current);
     otoTimerRef.current = setTimeout(kapat, GOSTERIM_SURESI_MS);
     return () => {
@@ -107,9 +113,11 @@ export default function SplashScreen() {
         <img
           src={gorselSrc}
           alt=""
-          decoding="async"
+          decoding="sync"
+          fetchPriority="high"
           onLoad={() => setGorselYuklendi(true)}
           onError={() => {
+            console.warn("[SplashScreen] Görsel yüklenemedi:", gorselSrc);
             setGorselYuklendi(false);
             kapat();
           }}
