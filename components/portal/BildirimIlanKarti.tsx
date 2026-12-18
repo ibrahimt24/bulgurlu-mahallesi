@@ -140,13 +140,28 @@ export default function BildirimIlanKarti({
               {konum}
             </span>
           </h3>
-          {gosterAciklama && (
-            <UzunMetin
-              metin={aciklamaTemiz}
-              acik={kartAcik}
-              onDegistir={onAcikDegistir}
-            />
-          )}
+          {gosterAciklama && (() => {
+            const satirIdx = aciklamaTemiz.indexOf("\n");
+            const ilkSatir = satirIdx !== -1 ? aciklamaTemiz.slice(0, satirIdx).trim() : "";
+            const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70;
+            const kalanMetin = baslikVar ? aciklamaTemiz.slice(satirIdx + 1).trim() : aciklamaTemiz;
+            return (
+              <>
+                {baslikVar && (
+                  <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs font-semibold leading-snug text-[#1B4332] dark:text-[#FAF8F5]">
+                    {ilkSatir}
+                  </p>
+                )}
+                {kalanMetin && (
+                  <UzunMetin
+                    metin={kalanMetin}
+                    acik={kartAcik}
+                    onDegistir={onAcikDegistir}
+                  />
+                )}
+              </>
+            );
+          })()}
           {sonGorulme && (
             <p className="mt-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:text-amber-300">
               <span className="font-bold">Son Görülme Notu:</span> {sonGorulme}

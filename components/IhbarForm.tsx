@@ -220,7 +220,7 @@ export default function IhbarForm({
 
       <div>
         <input
-          className={girdi}
+          className={`${girdi} font-semibold placeholder:font-normal`}
           placeholder={BASLIK_PLACEHOLDER[tur]}
           maxLength={70}
           required

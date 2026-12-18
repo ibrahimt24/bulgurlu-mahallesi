@@ -12,6 +12,7 @@ import CanliSaat from "@/components/CanliSaat";
 import PortalClient from "@/components/PortalClient";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 /** Sorguyu çalıştırır; hata (dönen veya fırlatılan) terminale net yazılır, sayfa boş liste ile devam eder. */
 async function guvenli<T>(

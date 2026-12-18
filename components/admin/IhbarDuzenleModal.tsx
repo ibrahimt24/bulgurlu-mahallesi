@@ -125,7 +125,7 @@ export default function IhbarDuzenleModal({
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600">Başlık</label>
             <input
-              className={girdi}
+              className={`${girdi} font-semibold text-[#1B4332] placeholder:font-normal`}
               maxLength={70}
               placeholder="İlan / bildirim başlığı"
               value={form.baslik}

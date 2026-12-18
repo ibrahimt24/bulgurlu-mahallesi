@@ -177,7 +177,7 @@ export default function PushStatusBar() {
           <span
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
               acikMi
-                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                ? 'bg-orange-50 text-[#EA580C]'
                 : 'bg-stone-100 text-slate-500 dark:bg-white/10 dark:text-stone-300'
             }`}
           >
@@ -207,7 +207,7 @@ export default function PushStatusBar() {
           disabled={islemSuruyor}
           onClick={anahtariDegistir}
           className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus:outline-none disabled:opacity-60 ${
-            acikMi ? 'bg-[#1B4332] dark:bg-emerald-600' : 'bg-stone-300 dark:bg-white/20'
+            acikMi ? 'bg-[#EA580C]' : 'bg-stone-300 dark:bg-white/20'
           }`}
         >
           <span

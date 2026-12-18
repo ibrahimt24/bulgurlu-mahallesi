@@ -94,7 +94,25 @@ export function IhbarKarti({
           </div>
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${rozet}`}>{i.durum}</span>
         </div>
-        <p className="mt-0.5 min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs text-slate-600">{i.aciklama}</p>
+        {(() => {
+          const ham = i.aciklama?.trim() ?? "";
+          const satirIdx = ham.indexOf("\n");
+          const ilkSatir = satirIdx !== -1 ? ham.slice(0, satirIdx).trim() : "";
+          const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70 && !gordumBilgisiMi(ham);
+          return (
+            <p className="mt-0.5 min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs text-slate-600">
+              {baslikVar ? (
+                <>
+                  <span className="font-semibold text-[#1B4332]">{ilkSatir}</span>
+                  {"\n"}
+                  {ham.slice(satirIdx + 1).trim()}
+                </>
+              ) : (
+                i.aciklama
+              )}
+            </p>
+          );
+        })()}
         <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">
           <span>Gönderen:</span>
           {i.gonderen_ad && <span className="min-w-0 break-words [overflow-wrap:anywhere]">{i.gonderen_ad}</span>}

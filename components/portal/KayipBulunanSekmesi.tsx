@@ -75,7 +75,7 @@ export default function KayipBulunanSekmesi({
           const stil =
             k === "tumu"
               ? aktif
-                ? "border border-[#1e3d32] bg-[#1e3d32] text-white shadow-sm dark:border-emerald-500 dark:bg-emerald-700 dark:text-white"
+                ? "border border-[#EA580C] bg-[#EA580C] text-white shadow-sm"
                 : "border border-[#1e3d32]/25 bg-[#1e3d32]/10 text-[#1e3d32] hover:bg-[#1e3d32]/15 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200"
               : k === "hayvan"
                 ? aktif

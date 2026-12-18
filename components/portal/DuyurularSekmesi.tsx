@@ -42,7 +42,7 @@ export default function DuyurularSekmesi({
           onClick={() => onDuyuruFiltreDegistir("tumu")}
           className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${
             duyuruFiltre === "tumu"
-              ? "border-[#1e3d32] bg-[#1e3d32] text-white shadow-sm dark:border-emerald-500 dark:bg-emerald-700 dark:text-white"
+              ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm"
               : "border-[#1e3d32]/25 bg-[#1e3d32]/10 text-[#1e3d32] hover:bg-[#1e3d32]/15 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200"
           }`}
         >

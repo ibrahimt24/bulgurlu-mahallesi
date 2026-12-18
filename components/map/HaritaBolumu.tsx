@@ -497,11 +497,25 @@ export default function HaritaBolumu({
                   <h3 className="mt-1 flex min-w-0 w-full items-center gap-1 break-words [overflow-wrap:anywhere] text-sm font-semibold text-lacivert">
                     <MapPin size={13} className="shrink-0 text-vurgu" /> <span className="min-w-0 break-words">{seciliIhbar.sokak_adi}</span>
                   </h3>
-                  {seciliIhbar.aciklama && (
-                    <p className="mt-1 min-w-0 w-full line-clamp-4 whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600">
-                      {seciliIhbar.aciklama}
-                    </p>
-                  )}
+                  {seciliIhbar.aciklama && (() => {
+                    const ham = seciliIhbar.aciklama.trim();
+                    const satirIdx = ham.indexOf("\n");
+                    const ilkSatir = satirIdx !== -1 ? ham.slice(0, satirIdx).trim() : "";
+                    const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70 && !gordumBilgisiMi(ham);
+                    return (
+                      <p className="mt-1 min-w-0 w-full line-clamp-4 whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600">
+                        {baslikVar ? (
+                          <>
+                            <span className="font-semibold text-[#1B4332]">{ilkSatir}</span>
+                            {"\n"}
+                            {ham.slice(satirIdx + 1).trim()}
+                          </>
+                        ) : (
+                          seciliIhbar.aciklama
+                        )}
+                      </p>
+                    );
+                  })()}
                 </div>
               </div>
 
