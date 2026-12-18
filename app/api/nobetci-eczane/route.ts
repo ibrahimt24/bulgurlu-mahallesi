@@ -10,12 +10,24 @@ export const dynamic = "force-dynamic";
  * `Authorization: Bearer CRON_SECRET` ile çağrılırsa Supabase tablosunu da senkronize eder.
  */
 export async function GET(req: Request) {
-  if (req.headers.get("authorization") === `Bearer ${process.env.CRON_SECRET}` && process.env.CRON_SECRET) {
+  const authHeader = req.headers.get("authorization");
+  const isCron = req.headers.has("x-vercel-cron");
+
+  if (authHeader !== null || isCron) {
+    if (!process.env.CRON_SECRET) {
+      console.error("[nobetci-eczane] CRON_SECRET ortam değişkeni tanımlı değil.");
+      return NextResponse.json({ error: "Yetkisiz" }, { status: 401 });
+    }
+    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+      console.error("[nobetci-eczane] Geçersiz Authorization başlığı (CRON_SECRET eşleşmedi).");
+      return NextResponse.json({ error: "Yetkisiz" }, { status: 401 });
+    }
     const sonuc = await nobetciEczaneleriSenkronizeEt();
     if (!sonuc.ok) {
+      console.error("[nobetci-eczane] Senkronizasyon hatası:", sonuc.hata);
       return NextResponse.json({ error: sonuc.hata ?? "Güncelleme başarısız" }, { status: sonuc.durum ?? 500 });
     }
-    return NextResponse.json({ ok: true, eklenen: sonuc.eklenen });
+    return NextResponse.json({ ok: true, eklenen: sonuc.eklenen, silinen: sonuc.silinen ?? 0 });
   }
 
   const veri = await canliNobetciEczaneleriGetir();
@@ -36,5 +48,5 @@ export async function POST() {
   if (!sonuc.ok) {
     return NextResponse.json({ error: sonuc.hata ?? "Güncelleme başarısız" }, { status: sonuc.durum ?? 500 });
   }
-  return NextResponse.json({ ok: true, eklenen: sonuc.eklenen });
+  return NextResponse.json({ ok: true, eklenen: sonuc.eklenen, silinen: sonuc.silinen ?? 0 });
 }

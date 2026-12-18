@@ -275,6 +275,7 @@ export async function birlesikNobetciEczaneler(
 export async function nobetciEczaneleriSenkronizeEt(): Promise<{
   ok: boolean;
   eklenen: number;
+  silinen?: number;
   hata?: string;
   durum?: number;
 }> {
@@ -282,26 +283,32 @@ export async function nobetciEczaneleriSenkronizeEt(): Promise<{
     return { ok: false, eklenen: 0, hata: "Supabase service anahtarı tanımlı değil", durum: 500 };
   }
 
-  const { liste, nobetTarihi } = await canliNobetciEczaneleriGetir(true);
+  const { liste } = await canliNobetciEczaneleriGetir(true);
   if (!liste.length) {
     return { ok: false, eklenen: 0, hata: "Canlı nöbetçi eczane kaynağından veri alınamadı", durum: 502 };
   }
 
-  const bugun = bugunIstanbul();
+  const hedefTarih = aktifNobetTarihiIstanbul();
   const satirlar = liste.map((e) => ({
     eczane_adi: e.eczane_adi,
     mahalle: e.mahalle,
     adres: e.adres,
     telefon: e.telefon,
     harita_url: e.harita_url,
-    nobet_tarihi: bugun,
+    nobet_tarihi: hedefTarih,
   }));
 
   const db = createServiceClient();
-  await db.from("nobetci_eczaneler").delete().lt("nobet_tarihi", nobetTarihi);
-  await db.from("nobetci_eczaneler").delete().eq("nobet_tarihi", bugun);
+  const { count: eskiSilinen } = await db
+    .from("nobetci_eczaneler")
+    .delete({ count: "exact" })
+    .lt("nobet_tarihi", hedefTarih);
+  const { count: gunSilinen } = await db
+    .from("nobetci_eczaneler")
+    .delete({ count: "exact" })
+    .eq("nobet_tarihi", hedefTarih);
   const { error } = await db.from("nobetci_eczaneler").insert(satirlar);
   if (error) return { ok: false, eklenen: 0, hata: error.message, durum: 500 };
 
-  return { ok: true, eklenen: satirlar.length };
+  return { ok: true, eklenen: satirlar.length, silinen: (eskiSilinen ?? 0) + (gunSilinen ?? 0) };
 }

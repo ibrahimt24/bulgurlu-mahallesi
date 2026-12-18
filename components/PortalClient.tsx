@@ -38,6 +38,24 @@ function getCihazId(): string {
   return id;
 }
 
+function aktifNobetTarihiIstanbul(simdiMs = Date.now()): string {
+  const d = new Date(simdiMs);
+  const parcalar = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Europe/Istanbul",
+  }).formatToParts(d);
+  const saat = Number(parcalar.find((p) => p.type === "hour")?.value ?? 0);
+  const dakika = Number(parcalar.find((p) => p.type === "minute")?.value ?? 0);
+  if (saat * 60 + dakika < 8 * 60 + 30) {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(
+      new Date(simdiMs - 24 * 60 * 60 * 1000)
+    );
+  }
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(d);
+}
+
 function gordumModalBasligi(tur?: KayipBulunanTuru): string {
   if (tur === "bulunan_esya") return "Bana Ait / Haber Ver";
   if (tur === "bulunan_hayvan") return "Benim / Sahibi Benim";
@@ -187,14 +205,11 @@ export default function PortalClient({
 
   useEffect(() => {
     let iptal = false;
-    const guncelBugun = bugunIstanbul();
-    const dun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(
-      new Date(Date.now() - 24 * 60 * 60 * 1000)
-    );
+    const nobetTarihi = aktifNobetTarihiIstanbul();
     createClient()
       .from("nobetci_eczaneler")
       .select("*")
-      .in("nobet_tarihi", Array.from(new Set([bugun, guncelBugun, dun])))
+      .eq("nobet_tarihi", nobetTarihi)
       .order("mahalle")
       .then(({ data, error }) => {
         if (iptal || error || !data) return;
@@ -266,17 +281,14 @@ export default function PortalClient({
     setHaritaYenileniyor(true);
     try {
       const supabase = createClient();
-      const guncelBugun = bugunIstanbul();
-      const dun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(
-        new Date(Date.now() - 24 * 60 * 60 * 1000)
-      );
+      const nobetTarihi = aktifNobetTarihiIstanbul();
       const [noktaRes, ihbarRes, eczaneRes] = await Promise.all([
         supabase.from("important_places").select("*").eq("is_active", true).order("name"),
         supabase.from("onayli_ihbarlar").select("*").order("created_at", { ascending: false }).limit(30),
         supabase
           .from("nobetci_eczaneler")
           .select("*")
-          .in("nobet_tarihi", Array.from(new Set([bugun, guncelBugun, dun])))
+          .eq("nobet_tarihi", nobetTarihi)
           .order("mahalle"),
       ]);
       if (noktaRes.data) setCanliOnemliNoktalar(noktaRes.data as ImportantPlace[]);

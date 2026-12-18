@@ -109,7 +109,7 @@ export default async function Home() {
             supabase
               .from("nobetci_eczaneler")
               .select("*")
-              .in("nobet_tarihi", Array.from(new Set([bugun, nobetTarihi])))
+              .eq("nobet_tarihi", nobetTarihi)
               .order("mahalle")
           ),
           guvenli<Esnaf>(
