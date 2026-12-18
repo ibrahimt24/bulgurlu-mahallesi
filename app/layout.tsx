@@ -23,6 +23,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="tr" suppressHydrationWarning>
       <head>
         <link rel="preload" as="image" href="/splash/01_yagmurlu_cadde.webp" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.__deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredInstallPrompt=e;});window.addEventListener('appinstalled',function(){window.__deferredInstallPrompt=null;});`,
+          }}
+        />
       </head>
       <body suppressHydrationWarning className="min-h-screen overflow-x-hidden antialiased">
         <SplashScreen />

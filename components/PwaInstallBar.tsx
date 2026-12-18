@@ -10,6 +10,12 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
+declare global {
+  interface Window {
+    __deferredInstallPrompt?: BeforeInstallPromptEvent | null;
+  }
+}
+
 export default function PwaInstallBar() {
   const [tarayiciModu, setTarayiciModu] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -36,12 +42,18 @@ export default function PwaInstallBar() {
     const isIos = /iPad|iPhone|iPod/.test(ua) && !(window as Window & { MSStream?: unknown }).MSStream;
     setIosMu(isIos);
 
+    if (window.__deferredInstallPrompt) {
+      setDeferredPrompt(window.__deferredInstallPrompt);
+    }
+
     const handleBeforeInstall = (e: Event) => {
       e.preventDefault();
+      window.__deferredInstallPrompt = e as BeforeInstallPromptEvent;
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
 
     const handleInstalled = () => {
+      window.__deferredInstallPrompt = null;
       setDeferredPrompt(null);
       setTarayiciModu(false);
       setRehberAcik(false);
@@ -59,13 +71,15 @@ export default function PwaInstallBar() {
   if (!tarayiciModu) return null;
 
   const yukleTikla = async () => {
-    if (deferredPrompt) {
+    const promptEvent = deferredPrompt ?? window.__deferredInstallPrompt ?? null;
+    if (promptEvent) {
       try {
-        await deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
         if (choice.outcome === "accepted") {
           setTarayiciModu(false);
         }
+        window.__deferredInstallPrompt = null;
         setDeferredPrompt(null);
         return;
       } catch {
