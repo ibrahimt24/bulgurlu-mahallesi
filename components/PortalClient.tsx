@@ -203,21 +203,35 @@ export default function PortalClient({
     setEczaneIdx(0);
   }, [eczaneler]);
 
-  useEffect(() => {
-    let iptal = false;
+  const guncelEczaneleriGetir = async (): Promise<NobetciEczane[]> => {
+    try {
+      const r = await fetch("/api/nobetci-eczane", { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        if (Array.isArray(j?.liste) && j.liste.length > 0) {
+          return j.liste as NobetciEczane[];
+        }
+      }
+    } catch {
+      // Canlı API hatasında Supabase yedeğine düş
+    }
     const nobetTarihi = aktifNobetTarihiIstanbul();
-    createClient()
+    const { data, error } = await createClient()
       .from("nobetci_eczaneler")
       .select("*")
       .eq("nobet_tarihi", nobetTarihi)
-      .order("mahalle")
-      .then(({ data, error }) => {
-        if (iptal || error || !data) return;
-        if (data.length > 0) {
-          setCanliEczaneler(data as NobetciEczane[]);
-          setEczaneIdx((idx) => (idx >= data.length ? 0 : idx));
-        }
-      });
+      .order("mahalle");
+    if (error || !data) return [];
+    return data as NobetciEczane[];
+  };
+
+  useEffect(() => {
+    let iptal = false;
+    guncelEczaneleriGetir().then((liste) => {
+      if (iptal || liste.length === 0) return;
+      setCanliEczaneler(liste);
+      setEczaneIdx((idx) => (idx >= liste.length ? 0 : idx));
+    });
     return () => {
       iptal = true;
     };
@@ -281,20 +295,15 @@ export default function PortalClient({
     setHaritaYenileniyor(true);
     try {
       const supabase = createClient();
-      const nobetTarihi = aktifNobetTarihiIstanbul();
-      const [noktaRes, ihbarRes, eczaneRes] = await Promise.all([
+      const [noktaRes, ihbarRes, guncelEczaneler] = await Promise.all([
         supabase.from("important_places").select("*").eq("is_active", true).order("name"),
         supabase.from("onayli_ihbarlar").select("*").order("created_at", { ascending: false }).limit(30),
-        supabase
-          .from("nobetci_eczaneler")
-          .select("*")
-          .eq("nobet_tarihi", nobetTarihi)
-          .order("mahalle"),
+        guncelEczaneleriGetir(),
       ]);
       if (noktaRes.data) setCanliOnemliNoktalar(noktaRes.data as ImportantPlace[]);
       if (ihbarRes.data) setCanliIhbarlar(ihbarRes.data as OnayliIhbar[]);
-      if (eczaneRes.data && eczaneRes.data.length > 0) {
-        setCanliEczaneler(eczaneRes.data as NobetciEczane[]);
+      if (guncelEczaneler.length > 0) {
+        setCanliEczaneler(guncelEczaneler);
       }
       setHaritaYenileSayac((s) => s + 1);
     } catch {

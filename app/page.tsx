@@ -91,8 +91,12 @@ export default async function Home() {
   const nobetTarihi = aktifNobetTarihiIstanbul(simdiMs);
   const simdi = new Date(simdiMs).toISOString();
 
-  const [hava, [duyurular, eczaneler, esnaf, sponsorlar, noktalar, onemliNoktalar, ihbarlar, hikayeler, haberler]] = await Promise.all([
+  const [hava, canliEczaneSonuc, [duyurular, eczaneler, esnaf, sponsorlar, noktalar, onemliNoktalar, ihbarlar, hikayeler, haberler]] = await Promise.all([
     havaDurumu(),
+    canliNobetciEczaneleriGetir().catch((err) => {
+      console.error("[page] Canlı nöbetçi eczane API hatası:", err);
+      return { kaynak: "bos" as const, nobetTarihi, liste: [] as NobetciEczane[] };
+    }),
     supabase
       ? Promise.all([
           guvenli<Duyuru>(
@@ -171,9 +175,9 @@ export default async function Home() {
         ]),
   ]);
 
-  const tazeEczaneler = eczaneler.length > 0
-    ? eczaneler
-    : (await canliNobetciEczaneleriGetir()).liste;
+  const tazeEczaneler = canliEczaneSonuc.liste.length > 0
+    ? canliEczaneSonuc.liste
+    : eczaneler;
   const kalanHaberSlot = Math.max(0, 5 - haberler.length);
   const belediyeHaberleri =
     kalanHaberSlot > 0 ? await uskudarBelediyesiHaberleriniGetir(kalanHaberSlot) : [];
