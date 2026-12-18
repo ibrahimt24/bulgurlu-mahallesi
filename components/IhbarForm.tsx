@@ -63,6 +63,7 @@ export default function IhbarForm({
 
   const kameraRef = useRef<HTMLInputElement>(null);
   const galeriRef = useRef<HTMLInputElement>(null);
+  const gonderiliyorRef = useRef(false);
 
   useEffect(() => {
     setTur(varsayilanTur);
@@ -108,65 +109,71 @@ export default function IhbarForm({
 
   const gonder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (gonderiliyorRef.current) return;
     const son = Number(localStorage.getItem("son_ihbar") || 0);
     if (Date.now() - son < 60_000) {
       setDurum("hata");
       setMesaj("Lütfen bir dakika sonra tekrar deneyin.");
       return;
     }
+    gonderiliyorRef.current = true;
     setDurum("gonderiliyor");
     setMesaj("");
-    const supabase = createClient();
-    let gorsel_url: string | null = null;
+    try {
+      const supabase = createClient();
+      let gorsel_url: string | null = null;
 
-    if (dosya) {
-      const uzanti = dosya.name.split(".").pop() || "jpg";
-      const yol = `${crypto.randomUUID()}.${uzanti}`;
-      const { error } = await supabase.storage.from("ihbar-gorselleri").upload(yol, dosya);
+      if (dosya) {
+        const uzanti = dosya.name.split(".").pop() || "jpg";
+        const yol = `${crypto.randomUUID()}.${uzanti}`;
+        const { error } = await supabase.storage.from("ihbar-gorselleri").upload(yol, dosya);
+        if (error) {
+          setDurum("hata");
+          setMesaj("Fotoğraf yüklenemedi.");
+          return;
+        }
+        gorsel_url = supabase.storage.from("ihbar-gorselleri").getPublicUrl(yol).data.publicUrl;
+      }
+
+      const tamAciklama = baslik.trim()
+        ? `${baslik.trim()}\n${aciklama.trim()}`
+        : aciklama.trim();
+
+      const { error } = await supabase.from("ihbarlar").insert({
+        tur,
+        gonderen_ad: ad || null,
+        gonderen_iletisim: iletisim.trim() || null,
+        telefon_paylas: telefonPaylas && Boolean(iletisim.trim()),
+        sokak_adi: sokak,
+        aciklama: tamAciklama,
+        gorsel_url,
+        enlem,
+        boylam,
+        cihaz_id: cihazId(),
+        durum: "bekliyor",
+      });
+
       if (error) {
         setDurum("hata");
-        setMesaj("Fotoğraf yüklenemedi.");
+        setMesaj("Gönderilemedi, tekrar deneyin.");
         return;
       }
-      gorsel_url = supabase.storage.from("ihbar-gorselleri").getPublicUrl(yol).data.publicUrl;
+      localStorage.setItem("son_ihbar", String(Date.now()));
+      setDurum("tamam");
+      setAd("");
+      setIletisim("");
+      setTelefonPaylas(false);
+      setSokak("");
+      setBaslik("");
+      setAciklama("");
+      setEnlem(null);
+      setBoylam(null);
+      setHaritaAcik(false);
+      setKonumHata("");
+      dosyaSec(null);
+    } finally {
+      gonderiliyorRef.current = false;
     }
-
-    const tamAciklama = baslik.trim()
-      ? `${baslik.trim()}\n${aciklama.trim()}`
-      : aciklama.trim();
-
-    const { error } = await supabase.from("ihbarlar").insert({
-      tur,
-      gonderen_ad: ad || null,
-      gonderen_iletisim: iletisim.trim() || null,
-      telefon_paylas: telefonPaylas && Boolean(iletisim.trim()),
-      sokak_adi: sokak,
-      aciklama: tamAciklama,
-      gorsel_url,
-      enlem,
-      boylam,
-      cihaz_id: cihazId(),
-      durum: "bekliyor",
-    });
-
-    if (error) {
-      setDurum("hata");
-      setMesaj("Gönderilemedi, tekrar deneyin.");
-      return;
-    }
-    localStorage.setItem("son_ihbar", String(Date.now()));
-    setDurum("tamam");
-    setAd("");
-    setIletisim("");
-    setTelefonPaylas(false);
-    setSokak("");
-    setBaslik("");
-    setAciklama("");
-    setEnlem(null);
-    setBoylam(null);
-    setHaritaAcik(false);
-    setKonumHata("");
-    dosyaSec(null);
   };
 
   const secenekler: IhbarTuru[] = sadeceKayipBulunan

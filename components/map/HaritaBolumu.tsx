@@ -96,6 +96,19 @@ export default function HaritaBolumu({
     setSeciliIhbar(odakIhbar);
   }, [odakIhbar]);
 
+  useEffect(() => {
+    setSeciliIhbar((prev) => {
+      if (!prev) return null;
+      const guncel = ihbarlar.find((x) => x.id === prev.id);
+      if (!guncel) return prev;
+      return {
+        ...guncel,
+        enlem: guncel.enlem ?? prev.enlem,
+        boylam: guncel.boylam ?? prev.boylam,
+      };
+    });
+  }, [ihbarlar]);
+
   const kayipPinleri = useMemo(() => {
     const ham = ihbarlar.filter(
       (i): i is OnayliIhbar & { enlem: number; boylam: number } =>

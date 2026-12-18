@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { gordumBilgisiMi } from "@/lib/ihbarYardimci";
+import { gordumBilgisiMi, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
 import LightboxModal from "@/components/LightboxModal";
 import IhbarDuzenleModal from "./IhbarDuzenleModal";
@@ -75,6 +75,15 @@ export function IhbarKarti({
               <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${turBilgi.rozet}`}>
                 {turBilgi.etiket}
               </span>
+              {gordumBilgisiMi(i.aciklama) ? (
+                <span className="inline-block rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                  [GÖRÜLDÜ / BİLGİ] · Haritada yok
+                </span>
+              ) : (i.enlem == null || i.boylam == null) ? (
+                <span className="inline-block rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+                  Haritada yok
+                </span>
+              ) : null}
               {cozuldu && (
                 <span className="inline-flex items-center gap-0.5 rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-green-800">
                   <CheckCircle2 size={10} /> {bulunanMi ? "SAHİBİ BULUNMUŞTUR" : kayipMi ? "BULUNDU" : "ÇÖZÜLDÜ"}
@@ -195,13 +204,15 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
       sayim("esnaf_rehberi", ["aktif_mi", true]),
       db.from("ihbarlar").select("*").eq("durum", "bekliyor").order("created_at", { ascending: false }),
       db.from("duyurular").select("*").eq("aktif_mi", true).order("created_at", { ascending: false }).limit(5),
-      db.from("ihbarlar").select("id, sokak_adi, aciklama, gorsel_url").not("gorsel_url", "is", null).order("created_at", { ascending: false }).limit(60),
+      db.from("ihbarlar").select("id, sokak_adi, tur, aciklama, gorsel_url").not("gorsel_url", "is", null).order("created_at", { ascending: false }).limit(60),
     ]);
     const gMap: Record<string, string> = {};
-    for (const row of (gr.data ?? []) as Pick<Ihbar, "id" | "sokak_adi" | "aciklama" | "gorsel_url">[]) {
+    for (const row of (gr.data ?? []) as Pick<Ihbar, "id" | "sokak_adi" | "tur" | "aciklama" | "gorsel_url">[]) {
       if (!row.gorsel_url || gordumBilgisiMi(row.aciklama)) continue;
-      const key = row.sokak_adi.trim().toLowerCase();
-      if (!gMap[key]) gMap[key] = row.gorsel_url;
+      const sokakKey = row.sokak_adi.trim().toLocaleLowerCase("tr-TR");
+      const turKey = `${row.tur ?? "genel"}|${sokakKey}`;
+      if (!gMap[sokakKey]) gMap[sokakKey] = row.gorsel_url;
+      if (!gMap[turKey]) gMap[turKey] = row.gorsel_url;
     }
     setYedekGorseller(gMap);
     setSay({ duyuru: d.count ?? 0, ihbar: ih.count ?? 0, nokta: n.count ?? 0, esnaf: e.count ?? 0 });
@@ -258,7 +269,11 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
           {bekleyen.length === 0 && <p className="text-sm text-slate-500">Bekleyen ihbar yok.</p>}
           {bekleyen.map((i) => {
             const gordumMu = gordumBilgisiMi(i.aciklama);
-            const yedekGorselUrl = gordumMu && !i.gorsel_url ? yedekGorseller[i.sokak_adi.trim().toLowerCase()] ?? null : null;
+            const sokakKey = i.sokak_adi.trim().toLocaleLowerCase("tr-TR");
+            const turKey = `${i.tur ?? "genel"}|${sokakKey}`;
+            const yedekGorselUrl = !i.gorsel_url
+              ? (gordumMu ? yedekGorseller[sokakKey] : kayipBulunanMi(i.tur) ? yedekGorseller[turKey] : null) ?? null
+              : null;
             return <IhbarKarti key={i.id} i={i} onDurum={durum} onDuzenle={setDuzenlenen} yedekGorselUrl={yedekGorselUrl} />;
           })}
         </div>

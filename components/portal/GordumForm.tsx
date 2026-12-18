@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
@@ -34,9 +34,11 @@ export default function GordumForm({
   const [iletisim, setIletisim] = useState("");
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
   const [hata, setHata] = useState("");
+  const gonderiliyorRef = useRef(false);
 
   const gonder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (gonderiliyorRef.current) return;
     const son = Number(localStorage.getItem("son_gordum") || 0);
     if (Date.now() - son < 30_000) {
       setDurum("hata");
@@ -44,34 +46,39 @@ export default function GordumForm({
       return;
     }
     if (!mesaj.trim()) return;
+    gonderiliyorRef.current = true;
     setDurum("gonderiliyor");
     setHata("");
 
-    const adEtiket = adSoyad.trim() ? `[Gönderen: ${adSoyad.trim()}] ` : "";
-    const ozetKisa = hedef.ozet.trim().slice(0, 80);
-    const tamAciklama = `${GORDUM_ON_EK} ${adEtiket}${mesaj.trim()}${ozetKisa ? ` (İlan: ${ozetKisa})` : ""}`;
+    try {
+      const adEtiket = adSoyad.trim() ? `[Gönderen: ${adSoyad.trim()}] ` : "";
+      const ozetKisa = hedef.ozet.trim().slice(0, 80);
+      const tamAciklama = `${GORDUM_ON_EK} ${adEtiket}${mesaj.trim()}${ozetKisa ? ` (İlan: ${ozetKisa})` : ""}`;
 
-    const { error } = await createClient().from("ihbarlar").insert({
-      tur: hedef.tur,
-      sokak_adi: hedef.konum,
-      aciklama: tamAciklama,
-      gonderen_ad: adSoyad.trim() || null,
-      gonderen_iletisim: iletisim.trim() || null,
-      telefon_paylas: false,
-      cihaz_id: getCihazId(),
-      durum: "bekliyor",
-    });
+      const { error } = await createClient().from("ihbarlar").insert({
+        tur: hedef.tur,
+        sokak_adi: hedef.konum,
+        aciklama: tamAciklama,
+        gonderen_ad: adSoyad.trim() || null,
+        gonderen_iletisim: iletisim.trim() || null,
+        telefon_paylas: false,
+        cihaz_id: getCihazId(),
+        durum: "bekliyor",
+      });
 
-    if (error) {
-      setDurum("hata");
-      setHata("Bilgi gönderilemedi, lütfen tekrar deneyin.");
-      return;
+      if (error) {
+        setDurum("hata");
+        setHata("Bilgi gönderilemedi, lütfen tekrar deneyin.");
+        return;
+      }
+      localStorage.setItem("son_gordum", String(Date.now()));
+      setDurum("tamam");
+      setMesaj("");
+      setAdSoyad("");
+      setIletisim("");
+    } finally {
+      gonderiliyorRef.current = false;
     }
-    localStorage.setItem("son_gordum", String(Date.now()));
-    setDurum("tamam");
-    setMesaj("");
-    setAdSoyad("");
-    setIletisim("");
   };
 
   const girdi = "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2 text-sm text-[#1B4332] outline-none focus:border-[#EA580C]";

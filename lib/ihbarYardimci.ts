@@ -7,18 +7,22 @@ export function gordumBilgisiMi(aciklama?: string | null): boolean {
   return (aciklama?.trim() ?? "").startsWith(GORDUM_ON_EK);
 }
 
-/** "[GÖRÜLDÜ / BİLGİ]" kaydı için aynı sokaktaki ana ilanın görsel URL'sini bulur. */
+/** "[GÖRÜLDÜ / BİLGİ]" kaydı veya aynı sokak/türdeki fotoğrafsız kayıt için ana ilanın görsel URL'sini bulur. */
 export function anaIlanGorseliBul<
-  T extends { id: string; sokak_adi: string; aciklama?: string | null; gorsel_url?: string | null },
+  T extends { id: string; sokak_adi: string; tur?: IhbarTuru | null; aciklama?: string | null; gorsel_url?: string | null },
 >(kayit: T, liste: T[]): string | null {
-  if (kayit.gorsel_url || !gordumBilgisiMi(kayit.aciklama)) return null;
-  const hedefSokak = kayit.sokak_adi.trim().toLowerCase();
+  if (kayit.gorsel_url) return null;
+  const gordumMu = gordumBilgisiMi(kayit.aciklama);
+  const kayitTur = kayit.tur ?? "genel";
+  if (!gordumMu && !kayipBulunanMi(kayitTur)) return null;
+  const hedefSokak = kayit.sokak_adi.trim().toLocaleLowerCase("tr-TR");
   const anaIlan = liste.find(
     (x) =>
       x.id !== kayit.id &&
       Boolean(x.gorsel_url) &&
       !gordumBilgisiMi(x.aciklama) &&
-      x.sokak_adi.trim().toLowerCase() === hedefSokak
+      x.sokak_adi.trim().toLocaleLowerCase("tr-TR") === hedefSokak &&
+      (gordumMu || (x.tur ?? "genel") === kayitTur)
   );
   return anaIlan?.gorsel_url ?? null;
 }

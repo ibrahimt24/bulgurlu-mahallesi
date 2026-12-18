@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { anaIlanGorseliBul } from "@/lib/ihbarYardimci";
 import { useListe } from "@/hooks/useAdminListe";
@@ -11,6 +11,24 @@ import IhbarDuzenleModal from "./IhbarDuzenleModal";
 export default function IhbarlarYonetimi() {
   const [liste, yenile] = useListe<Ihbar>("ihbarlar", "created_at");
   const [duzenlenen, setDuzenlenen] = useState<Ihbar | null>(null);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel("admin-ihbarlar-changes")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "ihbarlar" },
+        () => {
+          yenile();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [yenile]);
 
   const durum = async (id: string, d: Ihbar["durum"]) => { await createClient().from("ihbarlar").update({ durum: d }).eq("id", id); yenile(); };
   const cozulduDegistir = async (id: string, cozuldu: boolean) => { await createClient().from("ihbarlar").update({ cozuldu }).eq("id", id); yenile(); };

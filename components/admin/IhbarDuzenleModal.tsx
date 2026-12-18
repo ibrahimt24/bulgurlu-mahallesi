@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
@@ -21,6 +22,7 @@ export default function IhbarDuzenleModal({
   onKaydedildi: () => void;
 }) {
   useScrollLock(Boolean(ihbar));
+  const router = useRouter();
 
   const [form, setForm] = useState({
     tur: "genel" as IhbarTuru,
@@ -79,6 +81,7 @@ export default function IhbarDuzenleModal({
     }
     onKapat();
     onKaydedildi();
+    router.refresh();
   };
 
   return (

@@ -290,6 +290,23 @@ export default function PortalClient({
     setCanliIhbarlar(ihbarlar);
   }, [ihbarlar]);
 
+  useEffect(() => {
+    if (sekme !== "harita") return;
+    let iptal = false;
+    createClient()
+      .from("onayli_ihbarlar")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(30)
+      .then(({ data, error }) => {
+        if (iptal || error || !data) return;
+        setCanliIhbarlar(data as OnayliIhbar[]);
+      });
+    return () => {
+      iptal = true;
+    };
+  }, [sekme]);
+
   const haritayiYenile = async () => {
     if (haritaYenileniyor) return;
     setHaritaYenileniyor(true);
