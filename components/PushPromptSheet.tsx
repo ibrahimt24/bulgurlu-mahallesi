@@ -95,21 +95,20 @@ export default function PushPromptSheet() {
         typeof window !== 'undefined' &&
         (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
-      if (localhostMu || !window.OneSignalDeferred) {
+      if (localhostMu) {
         if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
           await Promise.race([
             Notification.requestPermission(),
-            new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+            new Promise<void>((resolve) => setTimeout(resolve, 10000)),
           ]);
         }
       } else {
-        let tamamlandi = false;
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
         const oneSignalPromise = new Promise<void>((resolve) => {
           window.OneSignalDeferred!.push(async (OneSignal) => {
             try {
               await OneSignal.Notifications.requestPermission();
               await OneSignal.User.PushSubscription.optIn();
-              tamamlandi = true;
             } catch (err) {
               console.warn('[PushPromptSheet] OneSignal izin isteği hatası:', err);
             }
@@ -118,18 +117,8 @@ export default function PushPromptSheet() {
         });
         await Promise.race([
           oneSignalPromise,
-          new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+          new Promise<void>((resolve) => setTimeout(resolve, 10000)),
         ]);
-        if (
-          !tamamlandi &&
-          typeof Notification !== 'undefined' &&
-          Notification.permission === 'default' &&
-          typeof Notification.requestPermission === 'function'
-        ) {
-          await Notification.requestPermission().catch((err) => {
-            console.warn('[PushPromptSheet] Tarayıcı izin isteği hatası:', err);
-          });
-        }
       }
 
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {

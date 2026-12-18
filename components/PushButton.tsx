@@ -169,6 +169,23 @@ export default function PushButton({ sonDuyuruTarihi = null }: { sonDuyuruTarihi
           if (Notification.permission === "denied") setDurum("engelli");
           else setDurum(OneSignal.User.PushSubscription.optedIn ? "acik" : "kapali");
         };
+        let kullaniciKapatti = false;
+        try {
+          kullaniciKapatti = localStorage.getItem("bulgurlu_push_enabled") === "false";
+        } catch {
+          kullaniciKapatti = false;
+        }
+        if (
+          Notification.permission === "granted" &&
+          !OneSignal.User.PushSubscription.optedIn &&
+          !kullaniciKapatti
+        ) {
+          try {
+            await OneSignal.User.PushSubscription.optIn();
+          } catch {
+            // Sessizce geç; izin penceresi açılmaz
+          }
+        }
         guncelle();
         OneSignal.User.PushSubscription.addEventListener("change", guncelle);
       } catch {

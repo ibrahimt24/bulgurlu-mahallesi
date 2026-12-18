@@ -111,35 +111,27 @@ export default function DuyurularSekmesi({
     try {
       const localhostMu =
         window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-      if (localhostMu || !window.OneSignalDeferred) {
+      if (localhostMu) {
         if (typeof Notification.requestPermission === "function") {
           await Promise.race([
             Notification.requestPermission(),
-            new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+            new Promise<void>((resolve) => setTimeout(resolve, 10000)),
           ]);
         }
       } else {
-        let tamamlandi = false;
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
         const p = new Promise<void>((resolve) => {
           window.OneSignalDeferred!.push(async (OneSignal) => {
             try {
               await OneSignal.Notifications.requestPermission();
               await OneSignal.User.PushSubscription.optIn();
-              tamamlandi = true;
             } catch {
               // yoksay
             }
             resolve();
           });
         });
-        await Promise.race([p, new Promise<void>((resolve) => setTimeout(resolve, 3000))]);
-        if (
-          !tamamlandi &&
-          Notification.permission === "default" &&
-          typeof Notification.requestPermission === "function"
-        ) {
-          await Notification.requestPermission().catch(() => {});
-        }
+        await Promise.race([p, new Promise<void>((resolve) => setTimeout(resolve, 10000))]);
       }
       const yeniIzin = Notification.permission as NotificationPermission;
       if (yeniIzin === "granted") {
