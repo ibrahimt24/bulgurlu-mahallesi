@@ -186,6 +186,22 @@ nextjs-portal {
   }
 }
 
+@keyframes pushStripBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.018);
+  }
+}
+
+.animate-push-strip-breathe {
+  animation: pushStripBreathe 2.4s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
 
 
 html.dark .maplibregl-canvas {

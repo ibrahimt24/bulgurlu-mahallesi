@@ -155,38 +155,40 @@ export default function DuyurularSekmesi({
     <div ref={duyurularBolumRef} className="mt-4 scroll-mt-20 pb-24">
       <h2 className="mb-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Mahalle Duyuruları</h2>
       {seritGorunur && (
-        <div className="mb-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[#1B4332] dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-[#FAF8F5]">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <Bell size={14} className="shrink-0 text-[#EA580C]" />
-              <span className="truncate text-[11px] font-semibold">
-                Acil duyurular için bildirimler kapalı
-              </span>
+        <div className="mb-2.5 px-1">
+          <div className="animate-push-strip-breathe motion-reduce:animate-none mx-auto w-full max-w-md rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-[#1B4332] dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-[#FAF8F5]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <Bell size={14} className="shrink-0 text-[#EA580C]" />
+                <span className="truncate text-[11px] font-semibold">
+                  Acil duyurular için bildirimler kapalı
+                </span>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  disabled={seritIslem}
+                  onClick={seritAcTikla}
+                  className="rounded-lg border border-red-200 bg-red-100 px-2.5 py-1 text-[11px] font-semibold text-red-700 transition hover:bg-red-200 active:scale-95 disabled:opacity-60 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300"
+                >
+                  {seritIslem ? "…" : "Aç"}
+                </button>
+                <button
+                  type="button"
+                  onClick={seritKapat}
+                  aria-label="Kapat"
+                  className="rounded-lg p-1 text-slate-500 transition hover:bg-black/5 hover:text-[#1B4332] dark:text-stone-300 dark:hover:bg-white/10"
+                >
+                  <X size={14} />
+                </button>
+              </div>
             </div>
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                disabled={seritIslem}
-                onClick={seritAcTikla}
-                className="rounded-lg bg-[#1B4332] px-2.5 py-1 text-[11px] font-semibold text-white transition active:scale-95 disabled:opacity-60 dark:bg-emerald-600"
-              >
-                {seritIslem ? "…" : "Aç"}
-              </button>
-              <button
-                type="button"
-                onClick={seritKapat}
-                aria-label="Kapat"
-                className="rounded-lg p-1 text-slate-500 transition hover:bg-black/5 hover:text-[#1B4332] dark:text-stone-300 dark:hover:bg-white/10"
-              >
-                <X size={14} />
-              </button>
-            </div>
+            {seritIpucu && (
+              <p className="mt-1.5 text-[11px] leading-snug text-amber-900 dark:text-amber-200">
+                Bildirimler cihaz ayarlarından engellenmiş. Uygulama ayarlarından izin verebilirsiniz.
+              </p>
+            )}
           </div>
-          {seritIpucu && (
-            <p className="mt-1.5 text-[11px] leading-snug text-amber-900 dark:text-amber-200">
-              Bildirimler cihaz ayarlarından engellenmiş. Uygulama ayarlarından izin verebilirsiniz.
-            </p>
-          )}
         </div>
       )}
       <PushStatusBar />
