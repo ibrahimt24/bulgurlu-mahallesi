@@ -53,6 +53,12 @@ export default function DuyurularYonetimi() {
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const pushHataMesaji = async (r: Response): Promise<string> => {
+    const j = await r.json().catch(() => null);
+    if (j?.error) return String(j.error);
+    return `HTTP ${r.status}`;
+  };
+
   const ekle = async (e: React.FormEvent) => {
     e.preventDefault();
     setMesgul(true); setMesaj("");
@@ -76,7 +82,7 @@ export default function DuyurularYonetimi() {
         formuSifirla();
         if (pushGonderilecek) {
           const r = await fetch("/api/onesignal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ duyuru_id: hedefId }) });
-          setMesaj(r.ok ? "Duyuru güncellendi ve bildirim gönderildi." : "Duyuru güncellendi, bildirim gönderilemedi.");
+          setMesaj(r.ok ? "Duyuru güncellendi ve bildirim gönderildi." : `Duyuru güncellendi, bildirim gönderilemedi: ${await pushHataMesaji(r)}`);
         } else setMesaj("Duyuru güncellendi.");
         yenile();
       } else {
@@ -91,7 +97,7 @@ export default function DuyurularYonetimi() {
         formuSifirla();
         if (pushGonderilecek && data) {
           const r = await fetch("/api/onesignal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ duyuru_id: data.id }) });
-          setMesaj(r.ok ? "Duyuru yayınlandı ve bildirim gönderildi." : "Duyuru yayınlandı, bildirim gönderilemedi.");
+          setMesaj(r.ok ? "Duyuru yayınlandı ve bildirim gönderildi." : `Duyuru yayınlandı, bildirim gönderilemedi: ${await pushHataMesaji(r)}`);
         } else setMesaj("Duyuru yayınlandı.");
         yenile();
       }
@@ -101,7 +107,7 @@ export default function DuyurularYonetimi() {
 
   const pushGonder = async (id: string) => {
     const r = await fetch("/api/onesignal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ duyuru_id: id }) });
-    setMesaj(r.ok ? "Bildirim gönderildi." : "Bildirim gönderilemedi.");
+    setMesaj(r.ok ? "Bildirim gönderildi." : `Bildirim gönderilemedi: ${await pushHataMesaji(r)}`);
     yenile();
   };
   const degistir = async (id: string, aktif_mi: boolean) => { await createClient().from("duyurular").update({ aktif_mi }).eq("id", id); yenile(); };

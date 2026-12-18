@@ -16,11 +16,17 @@ export async function POST(req: Request) {
 
   const db = createServiceClient();
   const { data: d, error } = await db.from("duyurular").select("*").eq("id", duyuru_id).single();
-  if (error || !d) return NextResponse.json({ error: "Duyuru bulunamadı" }, { status: 404 });
+  if (error || !d) {
+    console.error("[api/onesignal] Duyuru sorgu hatası:", { duyuru_id, error: error?.message ?? "kayıt yok" });
+    return NextResponse.json(
+      { ok: false, error: error ? `Duyuru sorgulanamadı: ${error.message}` : `Duyuru bulunamadı (duyuru_id: ${duyuru_id})` },
+      { status: 404 }
+    );
+  }
 
   const appId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
   const key = process.env.ONESIGNAL_REST_API_KEY;
-  if (!appId || !key) return NextResponse.json({ error: "OneSignal ayarlı değil" }, { status: 500 });
+  if (!appId || !key) return NextResponse.json({ ok: false, error: "OneSignal ayarlı değil" }, { status: 500 });
 
   const acil = d.kategori === "acil_kesinti";
   const baslik = `${acil ? "🚨 " : ""}${KATEGORI_ETIKET[d.kategori as DuyuruKategori]}: ${d.baslik}`;
@@ -39,9 +45,34 @@ export async function POST(req: Request) {
     }),
   });
 
+  const data = await res.json().catch(() => null);
+
   if (!res.ok) {
-    return NextResponse.json({ error: "OneSignal hatası", detay: await res.text() }, { status: 502 });
+    const detay = data?.errors ?? data;
+    console.error("[api/onesignal] OneSignal HTTP hatası:", res.status, detay);
+    return NextResponse.json(
+      { ok: false, error: Array.isArray(data?.errors) ? data.errors.join(" ") : "OneSignal hatası", detay },
+      { status: 502 }
+    );
   }
+
+  const hataVar =
+    Array.isArray(data?.errors) ? data.errors.length > 0 : Boolean(data?.errors);
+  if (hataVar || !data?.id) {
+    const hataMesaji = Array.isArray(data?.errors)
+      ? data.errors.join(" ")
+      : typeof data?.errors === "string"
+        ? data.errors
+        : data?.errors
+          ? JSON.stringify(data.errors)
+          : "OneSignal geçerli bir bildirim kimliği (id) döndürmedi.";
+    console.error("[api/onesignal] OneSignal gönderim reddedildi:", data);
+    return NextResponse.json(
+      { ok: false, error: hataMesaji, detay: data?.errors ?? null },
+      { status: 422 }
+    );
+  }
+
   await db.from("duyurular").update({ push_gonderildi: true }).eq("id", duyuru_id);
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, id: data.id });
 }
