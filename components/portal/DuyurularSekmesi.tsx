@@ -1,11 +1,12 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useState, type RefObject } from "react";
 import { Camera, MapPin, Pin } from "lucide-react";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import { KATEGORI_ETIKET, type Duyuru, type DuyuruKategori } from "@/lib/types";
 import PushStatusBar from "@/components/PushStatusBar";
 import GeriBildirimKart from "@/components/GeriBildirimKart";
+import LightboxModal from "@/components/LightboxModal";
 import UzunMetin from "@/components/portal/UzunMetin";
 import { PORTAL_FILTRE_SATIR, PORTAL_KAT_STIL, PORTAL_PILL } from "./portalStiller";
 
@@ -32,6 +33,8 @@ export default function DuyurularSekmesi({
   kirikGorseller,
   onGorselHata,
 }: DuyurularSekmesiProps) {
+  const [buyukGorsel, setBuyukGorsel] = useState<{ url: string; alt: string } | null>(null);
+
   return (
     <div ref={duyurularBolumRef} className="mt-4 scroll-mt-20 pb-24">
       <h2 className="mb-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Mahalle Duyuruları</h2>
@@ -131,14 +134,24 @@ export default function DuyurularSekmesi({
                 <p className="mt-2 flex gap-1 text-xs text-slate-600"><MapPin size={13} className="mt-0.5 shrink-0 text-[#EA580C]" />{d.etkilenen_sokaklar}</p>
               )}
               {d.gorsel_url && !kirikGorseller[`duy-${d.id}`] && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={d.gorsel_url}
-                  alt={d.baslik}
-                  loading="lazy"
-                  onError={() => onGorselHata(`duy-${d.id}`)}
-                  className="mt-3 w-full rounded-2xl object-cover"
-                />
+                <button
+                  type="button"
+                  aria-label="Fotoğrafı büyüt"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setBuyukGorsel({ url: d.gorsel_url!, alt: d.baslik });
+                  }}
+                  className="mt-3 block w-full cursor-pointer overflow-hidden rounded-2xl text-left transition active:scale-[0.99]"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={d.gorsel_url}
+                    alt={d.baslik}
+                    loading="lazy"
+                    onError={() => onGorselHata(`duy-${d.id}`)}
+                    className="w-full rounded-2xl object-cover"
+                  />
+                </button>
               )}
               {d.instagram_url && (
                 <a href={d.instagram_url} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} mt-2.5 bg-[#1B4332] text-white`}>
@@ -151,6 +164,12 @@ export default function DuyurularSekmesi({
       </div>
 
       <GeriBildirimKart />
+
+      <LightboxModal
+        url={buyukGorsel?.url ?? null}
+        alt={buyukGorsel?.alt}
+        onKapat={() => setBuyukGorsel(null)}
+      />
     </div>
   );
 }

@@ -34,14 +34,14 @@ export default function LightboxModal({
       role="dialog"
       aria-modal="true"
       aria-label="Fotoğraf önizleme"
-      className="fixed inset-0 z-[3500] flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[9998] flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
       onClick={onKapat}
     >
       <button
         type="button"
         onClick={onKapat}
         aria-label="Fotoğrafı kapat"
-        className="absolute right-4 top-4 z-10 rounded-full bg-white/15 p-2.5 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
+        className="absolute right-4 top-4 z-10 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/15 p-2.5 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
       >
         <X size={22} />
       </button>
@@ -51,7 +51,7 @@ export default function LightboxModal({
         <img
           src={url}
           alt={alt}
-          className="max-h-[85vh] max-w-[92vw] rounded-2xl object-contain shadow-2xl"
+          className="max-h-[85dvh] max-w-full rounded-lg object-contain shadow-2xl"
         />
         {yeniSekmedeAc && (
           <a
