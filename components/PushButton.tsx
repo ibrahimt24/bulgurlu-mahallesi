@@ -152,6 +152,7 @@ export default function PushButton({ sonDuyuruTarihi = null }: { sonDuyuruTarihi
           serviceWorkerPath: "/sw.js",
           serviceWorkerParam: { scope: "/" },
           allowLocalhostAsSecureOrigin: true,
+          autoResubscribe: false,
           notifyButton: { enable: false },
           promptOptions: {
             slidedown: {
