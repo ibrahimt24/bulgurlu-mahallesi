@@ -94,6 +94,7 @@ export default function HaritaCanvas({
   onMerkezeDon,
   yenileAnahtari = 0,
   tamEkran = false,
+  nobetciButonGoster = true,
 }: {
   noktalar: HaritaNoktasi[];
   onSec: (n: HaritaNoktasi) => void;
@@ -105,6 +106,7 @@ export default function HaritaCanvas({
   onMerkezeDon?: () => void;
   yenileAnahtari?: number;
   tamEkran?: boolean;
+  nobetciButonGoster?: boolean;
 }) {
   const kapsayiciRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -425,7 +427,7 @@ export default function HaritaCanvas({
       <div ref={kapsayiciRef} className={tamEkran ? "h-full w-full" : "h-full min-h-[420px] w-full"} />
 
       <div className="pointer-events-none absolute left-2 right-2 top-2.5 z-[500] flex flex-nowrap items-center justify-center gap-1.5">
-        {nobetciEczaneler.length > 0 && (
+        {nobetciButonGoster && nobetciEczaneler.length > 0 && (
           <button
             type="button"
             onClick={nobetciyeOdaklan}
