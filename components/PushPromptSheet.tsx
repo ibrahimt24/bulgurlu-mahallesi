@@ -159,24 +159,19 @@ export default function PushPromptSheet() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="push-prompt-title"
-        className="w-full max-w-md rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+        className="w-full max-w-md rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 pb-6 text-[#1B4332] shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
         onClick={(e) => e.stopPropagation()}
       >
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
 
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1B4332]/10 text-[#1B4332] dark:bg-emerald-500/20 dark:text-emerald-300">
               <BellRing size={21} />
             </span>
-            <div>
-              <h2 id="push-prompt-title" className="text-[17px] font-semibold leading-tight">
-                Bulgurlu&apos;dan Haberdar Olun
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-stone-300">
-                Kesinti, yol çalışması ve önemli mahalle duyurularını anında telefonunuza gönderelim.
-              </p>
-            </div>
+            <h2 id="push-prompt-title" className="min-w-0 text-[17px] font-semibold leading-tight">
+              Bulgurlu&apos;dan Haberdar Olun
+            </h2>
           </div>
 
           <button
@@ -189,21 +184,25 @@ export default function PushPromptSheet() {
           </button>
         </div>
 
-        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+        <p className="mt-3.5 w-full text-sm leading-relaxed text-slate-600 dark:text-stone-300">
+          Kayıp bildirimleri, acil duyurular ve mahallemizdeki diğer önemli gelişmelerden anında haberdar olun.
+        </p>
+
+        <div className="mt-5 flex flex-col gap-2.5">
           <button
             type="button"
             disabled={istekSuruyor}
             onClick={bildirimleriAc}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#1B4332] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#143326] active:scale-[0.98] disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-700"
+            className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#1B4332] px-5 py-3.5 text-[15px] font-semibold text-white shadow-md shadow-[#1B4332]/20 transition hover:bg-[#0F2A1F] active:scale-[0.98] active:bg-[#0F2A1F] disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-700"
           >
-            <BellRing size={16} />
+            <BellRing size={17} />
             {istekSuruyor ? 'İzin İsteniyor…' : 'İzin Ver'}
           </button>
           <button
             type="button"
             disabled={istekSuruyor}
             onClick={swipe.dismiss}
-            className="flex h-12 items-center justify-center rounded-full border border-[#EAE5DC] bg-white px-5 text-sm font-semibold text-slate-600 transition hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-300"
+            className="flex min-h-[48px] w-full items-center justify-center rounded-2xl border border-[#1B4332]/15 bg-white px-5 py-3 text-[15px] font-semibold text-[#1B4332]/80 transition hover:bg-stone-50 active:scale-[0.98] disabled:opacity-60 dark:border-white/10 dark:bg-white/10 dark:text-stone-300"
           >
             Daha Sonra
           </button>
