@@ -15,19 +15,22 @@ const SPLASH_GORSELLER = [
 
 const INDEX_KEY = "bulgurlu_splash_index";
 const SESSION_KEY = "bulgurlu_splash_seen";
-const GOSTERIM_SURESI_MS = 1650;
-const FADE_SURESI_MS = 500;
+const GOSTERIM_SURESI_MS = 2200;
+const EMNIYET_SURESI_MS = 4500;
+const FADE_SURESI_MS = 300;
 
 export default function SplashScreen() {
   const [durum, setDurum] = useState<"gorunur" | "kapaniyor" | "gizli">("gorunur");
   const [gorselSrc, setGorselSrc] = useState<string | null>(null);
   const [gorselYuklendi, setGorselYuklendi] = useState(false);
   const kapandiRef = useRef(false);
+  const otoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const kaldirTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const kapat = useCallback(() => {
     if (kapandiRef.current) return;
     kapandiRef.current = true;
+    if (otoTimerRef.current) clearTimeout(otoTimerRef.current);
     setDurum("kapaniyor");
     try {
       window.dispatchEvent(new Event("resize"));
@@ -71,12 +74,22 @@ export default function SplashScreen() {
 
     setGorselSrc(SPLASH_GORSELLER[seciliIdx]);
 
-    const otoTimer = setTimeout(kapat, GOSTERIM_SURESI_MS);
+    const emniyetTimer = setTimeout(kapat, EMNIYET_SURESI_MS);
     return () => {
-      clearTimeout(otoTimer);
+      clearTimeout(emniyetTimer);
+      if (otoTimerRef.current) clearTimeout(otoTimerRef.current);
       if (kaldirTimerRef.current) clearTimeout(kaldirTimerRef.current);
     };
   }, [kapat]);
+
+  useEffect(() => {
+    if (!gorselYuklendi || kapandiRef.current) return;
+    if (otoTimerRef.current) clearTimeout(otoTimerRef.current);
+    otoTimerRef.current = setTimeout(kapat, GOSTERIM_SURESI_MS);
+    return () => {
+      if (otoTimerRef.current) clearTimeout(otoTimerRef.current);
+    };
+  }, [gorselYuklendi, kapat]);
 
   if (durum === "gizli") return null;
 
@@ -85,7 +98,7 @@ export default function SplashScreen() {
       role="presentation"
       aria-hidden={durum === "kapaniyor"}
       onClick={kapat}
-      className={`fixed inset-0 z-[9999] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#0F2A1F] px-6 text-white transition-opacity duration-500 ease-out ${
+      className={`fixed inset-0 z-[9999] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#0F2A1F] px-6 text-white transition-opacity duration-300 ease-out ${
         durum === "kapaniyor" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
@@ -96,8 +109,11 @@ export default function SplashScreen() {
           alt=""
           decoding="async"
           onLoad={() => setGorselYuklendi(true)}
-          onError={() => setGorselYuklendi(false)}
-          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-out ${
+          onError={() => {
+            setGorselYuklendi(false);
+            kapat();
+          }}
+          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-200 ease-out ${
             gorselYuklendi ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -127,7 +143,13 @@ export default function SplashScreen() {
         </p>
 
         <div className="mt-7 h-1.5 w-44 overflow-hidden rounded-full bg-white/20 backdrop-blur-[2px]">
-          <div className="h-full w-2/3 rounded-full bg-[#EA580C] animate-splash-bar" />
+          <div
+            className="h-full rounded-full bg-[#EA580C] transition-[width] ease-linear"
+            style={{
+              width: gorselYuklendi ? "100%" : "0%",
+              transitionDuration: gorselYuklendi ? `${GOSTERIM_SURESI_MS}ms` : "0ms",
+            }}
+          />
         </div>
       </div>
     </div>
