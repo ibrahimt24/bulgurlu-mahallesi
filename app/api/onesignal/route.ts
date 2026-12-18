@@ -41,7 +41,6 @@ export async function POST(req: Request) {
       target_channel: "push",
       headings: { tr: baslik, en: baslik },
       contents: { tr: String(d.aciklama).slice(0, 180), en: String(d.aciklama).slice(0, 180) },
-      url: siteUrl,
       web_url: siteUrl,
       ...(d.gorsel_url ? { big_picture: d.gorsel_url, chrome_web_image: d.gorsel_url } : {}),
     }),
