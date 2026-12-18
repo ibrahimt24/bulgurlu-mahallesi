@@ -6,8 +6,10 @@ import dynamic from "next/dynamic";
 import { LogOut, Trash2, Check, X, Bell, Clock, Plus, Sparkles, Edit3, CheckCircle2, Newspaper, MapPin, Download, Pin } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
+import { anaIlanGorseliBul } from "@/lib/ihbarYardimci";
 import { telefonMaskele } from "@/lib/formYardimci";
 import KarakterSayaci from "@/components/KarakterSayaci";
+import LightboxModal from "@/components/LightboxModal";
 import AdminOzet, { IhbarKarti } from "./AdminOzet";
 import IhbarDuzenleModal from "./IhbarDuzenleModal";
 import {
@@ -366,30 +368,17 @@ function Ihbarlar() {
   return (
     <>
       {liste.length === 0 && <p className="text-sm text-slate-500">İhbar yok.</p>}
-      {liste.map((i) => {
-        const gordumMu = (i.aciklama?.trim() ?? "").startsWith("[GÖRÜLDÜ / BİLGİ]");
-        const anaIlan =
-          gordumMu && !i.gorsel_url
-            ? liste.find(
-                (x) =>
-                  x.id !== i.id &&
-                  Boolean(x.gorsel_url) &&
-                  !(x.aciklama?.trim() ?? "").startsWith("[GÖRÜLDÜ / BİLGİ]") &&
-                  x.sokak_adi.trim().toLowerCase() === i.sokak_adi.trim().toLowerCase()
-              )
-            : undefined;
-        return (
-          <IhbarKarti
-            key={i.id}
-            i={i}
-            onDurum={durum}
-            onCozuldu={cozulduDegistir}
-            onDuzenle={setDuzenlenen}
-            onSil={sil}
-            yedekGorselUrl={anaIlan?.gorsel_url ?? null}
-          />
-        );
-      })}
+      {liste.map((i) => (
+        <IhbarKarti
+          key={i.id}
+          i={i}
+          onDurum={durum}
+          onCozuldu={cozulduDegistir}
+          onDuzenle={setDuzenlenen}
+          onSil={sil}
+          yedekGorselUrl={anaIlanGorseliBul(i, liste)}
+        />
+      ))}
 
       <IhbarDuzenleModal
         ihbar={duzenlenen}
@@ -2072,29 +2061,7 @@ function GeriBildirimlerBolum({ onDegisim }: { onDegisim?: () => void }) {
         );
       })}
 
-      {buyukGorsel && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-          onClick={() => setBuyukGorsel(null)}
-        >
-          <div className="relative max-h-[90vh] max-w-lg" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              onClick={() => setBuyukGorsel(null)}
-              aria-label="Kapat"
-              className="absolute -right-2 -top-2 rounded-full bg-white p-1.5 text-lacivert shadow-lg"
-            >
-              <X size={16} />
-            </button>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={buyukGorsel}
-              alt="Büyük görsel"
-              className="max-h-[85vh] w-auto rounded-2xl object-contain shadow-2xl"
-            />
-          </div>
-        </div>
-      )}
+      <LightboxModal url={buyukGorsel} alt="Büyük görsel" onKapat={() => setBuyukGorsel(null)} />
     </div>
   );
 }

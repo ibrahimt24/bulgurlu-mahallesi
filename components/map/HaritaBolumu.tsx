@@ -6,9 +6,11 @@ import dynamic from "next/dynamic";
 import { Clock, Eye, MapPin, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
+import { gordumBilgisiMi } from "@/lib/ihbarYardimci";
+import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
-  HARITA_KATEGORI, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, KAYIP_BULUNAN_TURLERI, yolTarifi,
-  type HaritaKategori, type HaritaNoktasi, type ImportantPlace, type ImportantPlaceCategory, type NobetciEczane, type OnayliIhbar,
+  HARITA_KATEGORI, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, yolTarifi,
+  type HaritaNoktasi, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
 } from "@/lib/types";
 
 const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
@@ -100,7 +102,7 @@ export default function HaritaBolumu({
         !i.cozuldu &&
         i.enlem != null &&
         i.boylam != null &&
-        !(i.aciklama?.trim() ?? "").startsWith("[GÖRÜLDÜ / BİLGİ]")
+        !gordumBilgisiMi(i.aciklama)
     );
 
     const koordinatSayac = new Map<string, number>();
@@ -140,36 +142,8 @@ export default function HaritaBolumu({
       );
 
     const sabitMuhtarlik: ImportantPlace[] = [
-      ...(muhtarlikMevcut
-        ? []
-        : [
-            {
-              id: "sabit-bulgurlu-muhtarlik",
-              name: "Bulgurlu Mahalle Muhtarlığı",
-              category: "MUHTARLIK" as const,
-              address: "Bulgurlu Mah., Bulgurlu Cd. No:118/1, Üsküdar / İstanbul",
-              phone: "0216 344 99 60",
-              lat: 41.0167,
-              lng: 29.0768,
-              is_active: true,
-              created_at: "2025-01-01T00:00:00.000Z",
-            },
-          ]),
-      ...(kucukCamlicaMuhtarlikMevcut
-        ? []
-        : [
-            {
-              id: "sabit-kucuk-camlica-muhtarlik",
-              name: "Küçük Çamlıca Mahalle Muhtarlığı",
-              category: "MUHTARLIK" as const,
-              address: "Küçük Çamlıca Mah., Bodrumi Cami Sk. No:1, Üsküdar / İstanbul",
-              phone: "0216 340 28 68",
-              lat: 41.010126,
-              lng: 29.064428,
-              is_active: true,
-              created_at: "2025-01-01T00:00:00.000Z",
-            },
-          ]),
+      ...(muhtarlikMevcut ? [] : [SABIT_BULGURLU_MUHTARLIK]),
+      ...(kucukCamlicaMuhtarlikMevcut ? [] : [SABIT_KUCUK_CAMLICA_MUHTARLIK]),
     ];
 
     const temelOnemli = [...sabitMuhtarlik, ...onemliNoktalar];

@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, X, ExternalLink, type LucideIcon } from "lucide-react";
+import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { gordumBilgisiMi } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
+import LightboxModal from "@/components/LightboxModal";
 import IhbarDuzenleModal from "./IhbarDuzenleModal";
 
 /** Kompakt ihbar kartı: solda foto önizleme, sağda yeşil ONAYLA / kırmızı REDDET ve çözüldü butonu. */
@@ -41,15 +42,6 @@ export function IhbarKarti({
     : bulunanMi
       ? "border border-sky-200 bg-sky-50 text-sky-700"
       : "border border-stone-200 bg-stone-100 text-slate-600";
-
-  useEffect(() => {
-    if (!selectedImageUrl) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedImageUrl(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [selectedImageUrl]);
 
   return (
     <>
@@ -139,43 +131,12 @@ export function IhbarKarti({
       </div>
     </div>
 
-    {selectedImageUrl &&
-      typeof document !== "undefined" &&
-      createPortal(
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Fotoğraf önizleme"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
-          onClick={() => setSelectedImageUrl(null)}
-        >
-          <button
-            type="button"
-            onClick={() => setSelectedImageUrl(null)}
-            aria-label="Kapat"
-            className="absolute right-4 top-4 rounded-full bg-white/15 p-2 text-white transition hover:bg-white/25"
-          >
-            <X size={22} />
-          </button>
-          <div className="flex max-w-full flex-col items-center" onClick={(e) => e.stopPropagation()}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={selectedImageUrl}
-              alt="İhbar fotoğrafı"
-              className="max-h-[90vh] max-w-full rounded-lg object-contain shadow-2xl"
-            />
-            <a
-              href={selectedImageUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
-            >
-              <ExternalLink size={13} /> Yeni sekmede aç
-            </a>
-          </div>
-        </div>,
-        document.body
-      )}
+    <LightboxModal
+      url={selectedImageUrl}
+      alt="İhbar fotoğrafı"
+      onKapat={() => setSelectedImageUrl(null)}
+      yeniSekmedeAc
+    />
     </>
   );
 }
@@ -238,7 +199,7 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
     ]);
     const gMap: Record<string, string> = {};
     for (const row of (gr.data ?? []) as Pick<Ihbar, "id" | "sokak_adi" | "aciklama" | "gorsel_url">[]) {
-      if (!row.gorsel_url || (row.aciklama?.trim() ?? "").startsWith("[GÖRÜLDÜ / BİLGİ]")) continue;
+      if (!row.gorsel_url || gordumBilgisiMi(row.aciklama)) continue;
       const key = row.sokak_adi.trim().toLowerCase();
       if (!gMap[key]) gMap[key] = row.gorsel_url;
     }
@@ -296,7 +257,7 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
         <div className="space-y-2.5">
           {bekleyen.length === 0 && <p className="text-sm text-slate-500">Bekleyen ihbar yok.</p>}
           {bekleyen.map((i) => {
-            const gordumMu = (i.aciklama?.trim() ?? "").startsWith("[GÖRÜLDÜ / BİLGİ]");
+            const gordumMu = gordumBilgisiMi(i.aciklama);
             const yedekGorselUrl = gordumMu && !i.gorsel_url ? yedekGorseller[i.sokak_adi.trim().toLowerCase()] ?? null : null;
             return <IhbarKarti key={i.id} i={i} onDurum={durum} onDuzenle={setDuzenlenen} yedekGorselUrl={yedekGorselUrl} />;
           })}

@@ -10,7 +10,7 @@ import {
 } from "@/lib/types";
 import { OPENFREEMAP_POSITRON, OSM_YEDEK_STIL, uberStilUygula } from "./uberStilUygula";
 
-const MERKEZ_LNGLAT: [number, number] = [BULGURLU_MERKEZ.lng, BULGURLU_MERKEZ.lat];
+import { HARITA_MERKEZ_LNGLAT, NOBETCI_ECZANE_MERKEZ } from "@/constants/harita";
 
 if (typeof window !== "undefined") {
   maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
@@ -129,7 +129,7 @@ export default function HaritaCanvas({
     const map = new maplibregl.Map({
       container: el,
       style: OPENFREEMAP_POSITRON,
-      center: MERKEZ_LNGLAT,
+      center: HARITA_MERKEZ_LNGLAT,
       zoom: BULGURLU_MERKEZ.zoom,
       minZoom: 10,
       maxZoom: 18,
@@ -384,8 +384,8 @@ export default function HaritaCanvas({
   const [pharmacyCycleIndex, setPharmacyCycleIndex] = useState(-1);
 
   const nobetciEczaneler = useMemo(() => {
-    const merkezLat = 41.0225;
-    const merkezLng = 29.0885;
+    const merkezLat = NOBETCI_ECZANE_MERKEZ.lat;
+    const merkezLng = NOBETCI_ECZANE_MERKEZ.lng;
     return onemliNoktalar
       .filter((p) => p.category === "ECZANE" && p.is_on_duty)
       .slice()
@@ -454,7 +454,7 @@ export default function HaritaCanvas({
           type="button"
           onClick={() => {
             onMerkezeDon?.();
-            mapRef.current?.flyTo({ center: MERKEZ_LNGLAT, zoom: BULGURLU_MERKEZ.zoom, duration: 700 });
+            mapRef.current?.flyTo({ center: HARITA_MERKEZ_LNGLAT, zoom: BULGURLU_MERKEZ.zoom, duration: 700 });
           }}
           className="pointer-events-auto flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-[#1B4332]/65 px-2.5 text-[11px] font-semibold text-white shadow-sm backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-[#1B4332]/80"
         >

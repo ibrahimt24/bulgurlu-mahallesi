@@ -10,7 +10,15 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
-import { useScrollLock } from "@/lib/scrollLock";
+import { zamanOnce } from "@/lib/tarihYardimci";
+import {
+  GORDUM_ON_EK,
+  cozulenDurumEtiketi,
+  gordumBilgisiMi,
+  gordumButonEtiketi,
+  gordumModalBasligi,
+  kayipBulunanMi,
+} from "@/lib/ihbarYardimci";
 import DragHandle from "@/components/DragHandle";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import {
@@ -32,6 +40,7 @@ import BottomNav, { type PortalSekme } from "@/components/BottomNav";
 import IhbarForm from "@/components/IhbarForm";
 import EsnafDetayModal from "@/components/EsnafDetayModal";
 import FormOnayModal from "@/components/FormOnayModal";
+import LightboxModal from "@/components/LightboxModal";
 
 const KART = "rounded-3xl border border-[#EAE5DC] bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)]";
 const PILL = "inline-flex items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-transform duration-200 active:scale-95";
@@ -93,36 +102,6 @@ function UzunMetin({
   );
 }
 
-function zamanOnce(iso: string, simdiMs: number): string {
-  const dk = Math.max(1, Math.round((simdiMs - new Date(iso).getTime()) / 60000));
-  if (dk < 60) return `${dk} dk önce`;
-  const sa = Math.round(dk / 60);
-  if (sa < 24) return `${sa} sa önce`;
-  return `${Math.round(sa / 24)} gün önce`;
-}
-
-function kayipBulunanMi(tur?: IhbarTuru): tur is KayipBulunanTuru {
-  return !!tur && (KAYIP_BULUNAN_TURLERI as string[]).includes(tur);
-}
-
-function gordumButonEtiketi(tur?: IhbarTuru): string {
-  if (tur === "bulunan_esya") return "Bana Ait / Haber Ver";
-  if (tur === "bulunan_hayvan") return "Benim / Sahibi Benim";
-  return "Gördüm / Haber Ver";
-}
-
-function gordumModalBasligi(tur?: KayipBulunanTuru): string {
-  if (tur === "bulunan_esya") return "Bana Ait / Haber Ver";
-  if (tur === "bulunan_hayvan") return "Benim / Sahibi Benim";
-  return "Görüldü / Bilgi Ver";
-}
-
-function cozulenDurumEtiketi(tur?: IhbarTuru): string {
-  if (tur === "kayip_hayvan" || tur === "kayip_esya") return "BULUNDU";
-  if (tur === "bulunan_hayvan" || tur === "bulunan_esya") return "SAHİBİ BULUNMUŞTUR";
-  return "ÇÖZÜLDÜ";
-}
-
 function getCihazId(): string {
   if (typeof window === "undefined") return "";
   let id = localStorage.getItem("cihaz_id");
@@ -170,7 +149,7 @@ function GordumForm({
 
     const adEtiket = adSoyad.trim() ? `[Gönderen: ${adSoyad.trim()}] ` : "";
     const ozetKisa = hedef.ozet.trim().slice(0, 80);
-    const tamAciklama = `[GÖRÜLDÜ / BİLGİ] ${adEtiket}${mesaj.trim()}${ozetKisa ? ` (İlan: ${ozetKisa})` : ""}`;
+    const tamAciklama = `${GORDUM_ON_EK} ${adEtiket}${mesaj.trim()}${ozetKisa ? ` (İlan: ${ozetKisa})` : ""}`;
 
     const { error } = await createClient().from("ihbarlar").insert({
       tur: hedef.tur,
@@ -642,7 +621,6 @@ export default function PortalClient({
   const [modalMod, setModalMod] = useState<null | "genel" | "kayip">(null);
   const [buyukGorsel, setBuyukGorsel] = useState<BuyukGorsel | null>(null);
   const [kirikGorseller, setKirikGorseller] = useState<Record<string, boolean>>({});
-  useScrollLock(Boolean(buyukGorsel));
   const [gordumHedef, setGordumHedef] = useState<GordumHedef | null>(null);
   const [seciliEsnaf, setSeciliEsnaf] = useState<Esnaf | null>(null);
 
@@ -770,7 +748,7 @@ export default function PortalClient({
   const gordumNotuHaritasi = new Map<string, string>();
   for (const i of ihbarlar) {
     const metin = i.aciklama?.trim() ?? "";
-    if (!metin.startsWith("[GÖRÜLDÜ / BİLGİ]")) continue;
+    if (!gordumBilgisiMi(metin)) continue;
     const temizNot = metin
       .replace(/^\[GÖRÜLDÜ \/ BİLGİ\]\s*/i, "")
       .replace(/\s*\(İlan:[\s\S]*\)$/, "")
@@ -798,7 +776,7 @@ export default function PortalClient({
       yer: d.etkilenen_sokaklar,
     })),
     ...ihbarlar
-      .filter((i) => !(i.aciklama?.trim() ?? "").startsWith("[GÖRÜLDÜ / BİLGİ]"))
+      .filter((i) => !gordumBilgisiMi(i.aciklama))
       .map((i) => ({
         key: `i-${i.id}`,
         kaynak: "ihbar" as const,
@@ -844,7 +822,7 @@ export default function PortalClient({
   // Kayıp & Bulunan sekmesi: onaylı kayıp/bulunan ihbarları + kayip_ilan duyuruları
   const kayipListesi = [
     ...ihbarlar
-      .filter((i) => kayipBulunanMi(i.tur) && !(i.aciklama?.trim() ?? "").startsWith("[GÖRÜLDÜ / BİLGİ]"))
+      .filter((i) => kayipBulunanMi(i.tur) && !gordumBilgisiMi(i.aciklama))
       .map((i) => ({
         key: `kb-${i.id}`,
         ihbarId: i.id as string | null,
@@ -1977,29 +1955,11 @@ export default function PortalClient({
       )}
 
       {/* Fotoğraf Tam Ekran / Lightbox Modalı */}
-      {buyukGorsel && (
-        <div
-          className="fixed inset-0 z-[3500] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
-          onClick={() => setBuyukGorsel(null)}
-        >
-          <button
-            type="button"
-            onClick={() => setBuyukGorsel(null)}
-            aria-label="Fotoğrafı kapat"
-            className="absolute right-4 top-4 z-10 rounded-full bg-white/15 p-2.5 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
-          >
-            <X size={22} />
-          </button>
-
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={buyukGorsel.url}
-            alt={buyukGorsel.baslik}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[92vw] rounded-2xl object-contain shadow-2xl"
-          />
-        </div>
-      )}
+      <LightboxModal
+        url={buyukGorsel?.url ?? null}
+        alt={buyukGorsel?.baslik}
+        onKapat={() => setBuyukGorsel(null)}
+      />
 
       {/* İşletme Detay Modalı */}
       {seciliEsnaf && (
