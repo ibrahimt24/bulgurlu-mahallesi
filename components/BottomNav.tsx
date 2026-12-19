@@ -7,7 +7,7 @@ export type PortalSekme = "ana" | "harita" | "kayip" | "esnaf" | "duyurular";
 const SEKMELER: { id: PortalSekme; ad: string; Ikon: LucideIcon }[] = [
   { id: "ana", ad: "Ana Sayfa", Ikon: Home },
   { id: "harita", ad: "Harita", Ikon: Map },
-  { id: "kayip", ad: "Kayıp & Bul.", Ikon: PawPrint },
+  { id: "kayip", ad: "Bildirimler", Ikon: PawPrint },
   { id: "esnaf", ad: "Esnaf", Ikon: Store },
   { id: "duyurular", ad: "Duyurular", Ikon: Megaphone },
 ];

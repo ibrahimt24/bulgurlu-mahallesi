@@ -83,6 +83,17 @@ function kullaniciNoktasiOlustur(): HTMLDivElement {
   return dis;
 }
 
+function secimPinElemaniOlustur(): HTMLDivElement {
+  const dis = document.createElement("div");
+  dis.style.cssText = "width:28px;height:28px;pointer-events:none;";
+  const ic = document.createElement("div");
+  ic.style.cssText =
+    "width:100%;height:100%;border-radius:9999px;background:#1B4332;border:3px solid #FAF8F5;box-shadow:0 0 0 5px rgba(27,67,50,0.22),0 4px 12px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;";
+  ic.innerHTML = `<span style="width:8px;height:8px;border-radius:9999px;background:#FAF8F5;display:block"></span>`;
+  dis.appendChild(ic);
+  return dis;
+}
+
 export default function HaritaCanvas({
   noktalar,
   onSec,
@@ -95,6 +106,8 @@ export default function HaritaCanvas({
   yenileAnahtari = 0,
   tamEkran = false,
   nobetciButonGoster = true,
+  seciliKonumPin = null,
+  onBosTikla,
 }: {
   noktalar: HaritaNoktasi[];
   onSec: (n: HaritaNoktasi) => void;
@@ -107,11 +120,14 @@ export default function HaritaCanvas({
   yenileAnahtari?: number;
   tamEkran?: boolean;
   nobetciButonGoster?: boolean;
+  seciliKonumPin?: [number, number] | null;
+  onBosTikla?: (enlem: number, boylam: number) => void;
 }) {
   const kapsayiciRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerlarRef = useRef<maplibregl.Marker[]>([]);
   const kullaniciMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const secimMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   const onSecRef = useRef(onSec);
   onSecRef.current = onSec;
@@ -119,6 +135,8 @@ export default function HaritaCanvas({
   onOnemliSecRef.current = onOnemliSec;
   const onIhbarSecRef = useRef(onIhbarSec);
   onIhbarSecRef.current = onIhbarSec;
+  const onBosTiklaRef = useRef(onBosTikla);
+  onBosTiklaRef.current = onBosTikla;
 
   const [kullaniciKonum, setKullaniciKonum] = useState<[number, number] | null>(null);
   const [konumAliniyor, setKonumAliniyor] = useState(false);
@@ -206,6 +224,12 @@ export default function HaritaCanvas({
       }
     });
 
+    map.on("click", (e) => {
+      const target = e.originalEvent?.target as HTMLElement | null;
+      if (target?.closest?.(".maplibregl-marker, .maplibregl-ctrl")) return;
+      onBosTiklaRef.current?.(e.lngLat.lat, e.lngLat.lng);
+    });
+
     const gozlemci = new ResizeObserver(() => {
       try {
         mapRef.current?.resize();
@@ -234,6 +258,12 @@ export default function HaritaCanvas({
         // yoksay
       }
       kullaniciMarkerRef.current = null;
+      try {
+        secimMarkerRef.current?.remove();
+      } catch {
+        // yoksay
+      }
+      secimMarkerRef.current = null;
       if (mapRef.current) {
         try {
           mapRef.current.remove();
@@ -308,9 +338,15 @@ export default function HaritaCanvas({
             ? "#7C3AED"
             : tur === "bulunan_esya"
               ? "#2563EB"
-              : tur === "genel"
-                ? "#EA580C"
-                : "#10b981";
+              : tur === "kaza"
+                ? "#E11D48"
+                : tur === "trafik"
+                  ? "#D97706"
+                  : tur === "etkinlik"
+                    ? "#0D9488"
+                    : tur === "genel"
+                      ? "#EA580C"
+                      : "#10b981";
       const golge =
         tur === "kayip_hayvan"
           ? "rgba(220,38,38,0.42)"
@@ -318,12 +354,27 @@ export default function HaritaCanvas({
             ? "rgba(124,58,237,0.42)"
             : tur === "bulunan_esya"
               ? "rgba(37,99,235,0.42)"
-              : tur === "genel"
-                ? "rgba(234,88,12,0.42)"
-                : "rgba(16,185,129,0.42)";
+              : tur === "kaza"
+                ? "rgba(225,29,72,0.42)"
+                : tur === "trafik"
+                  ? "rgba(217,119,6,0.42)"
+                  : tur === "etkinlik"
+                    ? "rgba(13,148,136,0.42)"
+                    : tur === "genel"
+                      ? "rgba(234,88,12,0.42)"
+                      : "rgba(16,185,129,0.42)";
       const beyazPatiSvg =
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" aria-hidden="true"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="20" cy="14" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>';
-      const ikon = esyaMi ? "📦" : beyazPatiSvg;
+      const ikon =
+        tur === "kaza"
+          ? "🚗"
+          : tur === "trafik"
+            ? "🚧"
+            : tur === "etkinlik"
+              ? "📅"
+              : esyaMi
+                ? "📦"
+                : beyazPatiSvg;
       const el = rozetElemaniOlustur(renk, golge, ikon, () => onIhbarSecRef.current?.(i), 36);
       const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([i.boylam, i.enlem]).addTo(map);
       const w = m.getElement();
@@ -331,6 +382,37 @@ export default function HaritaCanvas({
       markerlarRef.current.push(m);
     }
   }, [noktalar, onemliNoktalar, ihbarPinleri]);
+
+  // Boş noktaya tek tık ile seçilen geçici pini güncelle
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (!seciliKonumPin) {
+      if (secimMarkerRef.current) {
+        try {
+          secimMarkerRef.current.remove();
+        } catch {
+          // yoksay
+        }
+        secimMarkerRef.current = null;
+      }
+      return;
+    }
+
+    if (!secimMarkerRef.current) {
+      secimMarkerRef.current = new maplibregl.Marker({
+        element: secimPinElemaniOlustur(),
+        anchor: "center",
+      })
+        .setLngLat([seciliKonumPin[1], seciliKonumPin[0]])
+        .addTo(map);
+    } else {
+      secimMarkerRef.current.setLngLat([seciliKonumPin[1], seciliKonumPin[0]]);
+    }
+    const wrapper = secimMarkerRef.current.getElement();
+    if (wrapper) wrapper.style.zIndex = "700";
+  }, [seciliKonumPin]);
 
   // Kullanıcı mavi konum noktasını en üstte güncelle
   useEffect(() => {

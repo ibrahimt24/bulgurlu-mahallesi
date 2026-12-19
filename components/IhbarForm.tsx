@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Camera, ChevronDown, ChevronUp, Image as ImageIcon, LocateFixed, MapPin, Send, Trash2, X } from "lucide-react";
+import { Camera, ChevronDown, ChevronUp, Clock, Image as ImageIcon, LocateFixed, MapPin, Send, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { IHBAR_TURU_BILGI, KAYIP_BULUNAN_TURLERI, type IhbarTuru } from "@/lib/types";
+import { IHBAR_TURU_BILGI, KAYIP_BULUNAN_TURLERI, type GorselDurumu, type IhbarTuru } from "@/lib/types";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import FormOnayModal from "@/components/FormOnayModal";
@@ -25,7 +25,21 @@ const BASLIK_PLACEHOLDER: Record<IhbarTuru, string> = {
   bulunan_hayvan: "Örn: Yavru köpek bulundu",
   kayip_esya: "Örn: Siyah deri cüzdan kayıp",
   bulunan_esya: "Örn: Siyah anahtarlık bulundu",
+  kaza: "Örn: Bulgurlu Cad. kavşağında maddi hasarlı kaza",
+  trafik: "Örn: Söğütlüçayır yönü yol çalışması / yoğunluk",
+  etkinlik: "Örn: Cumartesi parkta mahalle buluşması",
 };
+
+const CANLI_SPAM_SURESI_MS = 15 * 60_000;
+
+function yerelTarihSaatFormatla(d: Date): string {
+  const yil = d.getFullYear();
+  const ay = String(d.getMonth() + 1).padStart(2, "0");
+  const gun = String(d.getDate()).padStart(2, "0");
+  const saat = String(d.getHours()).padStart(2, "0");
+  const dk = String(d.getMinutes()).padStart(2, "0");
+  return `${yil}-${ay}-${gun}T${saat}:${dk}`;
+}
 
 function cihazId(): string {
   let id = localStorage.getItem("cihaz_id");
@@ -39,24 +53,41 @@ function cihazId(): string {
 export default function IhbarForm({
   varsayilanTur = "genel",
   sadeceKayipBulunan = false,
+  varsayilanSokak,
+  varsayilanEnlem = null,
+  varsayilanBoylam = null,
   onBasariliKapat,
+  onKayitBasarili,
 }: {
   varsayilanTur?: IhbarTuru;
   sadeceKayipBulunan?: boolean;
+  varsayilanSokak?: string;
+  varsayilanEnlem?: number | null;
+  varsayilanBoylam?: number | null;
   onBasariliKapat?: () => void;
+  onKayitBasarili?: () => void;
 }) {
   const [tur, setTur] = useState<IhbarTuru>(varsayilanTur);
   const [ad, setAd] = useState("");
   const [iletisim, setIletisim] = useState("");
   const [telefonPaylas, setTelefonPaylas] = useState(false);
-  const [sokak, setSokak] = useState("");
+  const [sokak, setSokak] = useState(varsayilanSokak ?? "");
   const [baslik, setBaslik] = useState("");
   const [aciklama, setAciklama] = useState("");
+  const [kazaSureDk, setKazaSureDk] = useState<30 | 60>(60);
+  const [trafikSureDk, setTrafikSureDk] = useState<60 | 120 | 240 | 720 | 1440>(120);
+  const [etkinlikBitis, setEtkinlikBitis] = useState<string>(() =>
+    yerelTarihSaatFormatla(new Date(Date.now() + 24 * 60 * 60_000))
+  );
+  const [sonGonderimBilgi, setSonGonderimBilgi] = useState<{
+    dogrudanYayin: boolean;
+    gorselBekliyor: boolean;
+  }>({ dogrudanYayin: false, gorselBekliyor: false });
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState<string | null>(null);
   const [haritaAcik, setHaritaAcik] = useState(false);
-  const [enlem, setEnlem] = useState<number | null>(null);
-  const [boylam, setBoylam] = useState<number | null>(null);
+  const [enlem, setEnlem] = useState<number | null>(varsayilanEnlem ?? null);
+  const [boylam, setBoylam] = useState<number | null>(varsayilanBoylam ?? null);
   const [konumAliniyor, setKonumAliniyor] = useState(false);
   const [konumHata, setKonumHata] = useState("");
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
@@ -69,6 +100,17 @@ export default function IhbarForm({
   useEffect(() => {
     setTur(varsayilanTur);
   }, [varsayilanTur]);
+
+  useEffect(() => {
+    if (varsayilanSokak !== undefined) {
+      setSokak(varsayilanSokak);
+    }
+  }, [varsayilanSokak]);
+
+  useEffect(() => {
+    setEnlem(varsayilanEnlem ?? null);
+    setBoylam(varsayilanBoylam ?? null);
+  }, [varsayilanEnlem, varsayilanBoylam]);
 
   useEffect(() => {
     if (!dosya) {
@@ -131,12 +173,48 @@ export default function IhbarForm({
   const gonder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (gonderiliyorRef.current) return;
-    const son = Number(localStorage.getItem("son_ihbar") || 0);
-    if (Date.now() - son < 60_000) {
-      setDurum("hata");
-      setMesaj("Lütfen bir dakika sonra tekrar deneyin.");
-      return;
+
+    const dogrudanYayin = tur === "kaza" || tur === "trafik";
+    const simdi = Date.now();
+
+    if (dogrudanYayin) {
+      const sonCanli = Number(localStorage.getItem("son_canli_bildirim") || 0);
+      if (simdi - sonCanli < CANLI_SPAM_SURESI_MS) {
+        const kalanDk = Math.max(1, Math.ceil((CANLI_SPAM_SURESI_MS - (simdi - sonCanli)) / 60_000));
+        setDurum("hata");
+        setMesaj(`Kaza ve trafik bildirimleri 15 dakikada en fazla 1 kez gönderilebilir. Lütfen ${kalanDk} dk sonra tekrar deneyin.`);
+        return;
+      }
+    } else {
+      const son = Number(localStorage.getItem("son_ihbar") || 0);
+      if (simdi - son < 60_000) {
+        setDurum("hata");
+        setMesaj("Lütfen bir dakika sonra tekrar deneyin.");
+        return;
+      }
     }
+
+    let bitis_zamani: string | null = null;
+    if (tur === "kaza") {
+      bitis_zamani = new Date(simdi + kazaSureDk * 60_000).toISOString();
+    } else if (tur === "trafik") {
+      bitis_zamani = new Date(simdi + trafikSureDk * 60_000).toISOString();
+    } else if (tur === "etkinlik") {
+      const secilenMs = new Date(etkinlikBitis).getTime();
+      const maksMs = simdi + 2 * 24 * 60 * 60_000 + 60_000;
+      if (!etkinlikBitis || !Number.isFinite(secilenMs) || secilenMs <= simdi) {
+        setDurum("hata");
+        setMesaj("Lütfen etkinlik için gelecekte geçerli bir bitiş tarih ve saati seçin.");
+        return;
+      }
+      if (secilenMs > maksMs) {
+        setDurum("hata");
+        setMesaj("Etkinlik bitiş zamanı en fazla 2 gün sonrası olabilir.");
+        return;
+      }
+      bitis_zamani = new Date(secilenMs).toISOString();
+    }
+
     gonderiliyorRef.current = true;
     setDurum("gonderiliyor");
     setMesaj("");
@@ -159,6 +237,12 @@ export default function IhbarForm({
         gorsel_url = supabase.storage.from("ihbar-gorselleri").getPublicUrl(yol).data.publicUrl;
       }
 
+      const gorsel_durumu: GorselDurumu = !gorsel_url
+        ? "yok"
+        : dogrudanYayin
+          ? "bekliyor"
+          : "onaylandi";
+
       const tamAciklama = baslik.trim()
         ? `${baslik.trim()}\n${aciklama.trim()}`
         : aciklama.trim();
@@ -171,10 +255,12 @@ export default function IhbarForm({
         sokak_adi: sokak,
         aciklama: tamAciklama,
         gorsel_url,
+        gorsel_durumu,
+        bitis_zamani,
         enlem,
         boylam,
         cihaz_id: cihazId(),
-        durum: "bekliyor",
+        durum: dogrudanYayin ? "onaylandi" : "bekliyor",
       });
 
       if (error) {
@@ -182,7 +268,16 @@ export default function IhbarForm({
         setMesaj("Gönderilemedi, tekrar deneyin.");
         return;
       }
-      localStorage.setItem("son_ihbar", String(Date.now()));
+      if (dogrudanYayin) {
+        localStorage.setItem("son_canli_bildirim", String(Date.now()));
+      } else {
+        localStorage.setItem("son_ihbar", String(Date.now()));
+      }
+      setSonGonderimBilgi({
+        dogrudanYayin,
+        gorselBekliyor: gorsel_durumu === "bekliyor",
+      });
+      onKayitBasarili?.();
       setDurum("tamam");
       setAd("");
       setIletisim("");
@@ -215,27 +310,34 @@ export default function IhbarForm({
     <>
     <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
       <div>
-        <p className="mb-1.5 text-xs font-bold text-slate-600">Bildirim / İlan Türü</p>
+        <p className="mb-1.5 text-xs font-bold text-slate-600">Bildirim Türü</p>
         <div className="grid w-full grid-cols-2 gap-2">
           {secenekler.map((t) => {
             const bilgi = IHBAR_TURU_BILGI[t];
             const secili = tur === t;
             const aktifStil =
               t === "kayip_hayvan"
-                ? "border-acil bg-acil text-white shadow-sm"
+                ? "border-[#DC2626] bg-[#DC2626] text-white shadow-sm"
                 : t === "bulunan_hayvan"
-                  ? "border-green-600 bg-green-600 text-white shadow-sm"
+                  ? "border-[#10B981] bg-[#10B981] text-white shadow-sm"
                   : t === "kayip_esya"
                     ? "border-[#7C3AED] bg-[#7C3AED] text-white shadow-sm"
                     : t === "bulunan_esya"
                       ? "border-[#2563EB] bg-[#2563EB] text-white shadow-sm"
-                      : "border-lacivert bg-lacivert text-white shadow-sm";
+                      : t === "kaza"
+                        ? "border-[#E11D48] bg-[#E11D48] text-white shadow-sm"
+                        : t === "trafik"
+                          ? "border-[#D97706] bg-[#D97706] text-white shadow-sm"
+                          : t === "etkinlik"
+                            ? "border-[#0D9488] bg-[#0D9488] text-white shadow-sm"
+                            : "border-lacivert bg-lacivert text-white shadow-sm";
+            const tamSatir = t === "genel" || t === "etkinlik";
             return (
               <button
                 key={t}
                 type="button"
                 onClick={() => setTur(t)}
-                className={`${t === "genel" ? "col-span-2 " : ""}flex h-9 w-full items-center justify-center whitespace-nowrap rounded-full border px-3 text-[11px] font-semibold tracking-wide transition-all active:scale-95 ${
+                className={`${tamSatir ? "col-span-2 " : ""}flex h-9 w-full items-center justify-center whitespace-nowrap rounded-full border px-3 text-[11px] font-semibold tracking-wide transition-all active:scale-95 ${
                   secili ? aktifStil : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]"
                 }`}
               >
@@ -245,6 +347,96 @@ export default function IhbarForm({
           })}
         </div>
       </div>
+
+      {/* Süreli Bildirim Seçenekleri: Kaza / Trafik / Etkinlik */}
+      {tur === "kaza" && (
+        <div className="rounded-2xl border border-[#E11D48]/25 bg-[#E11D48]/5 p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E11D48]">
+              <Clock size={13} /> Haritada Kalış Süresi (Maks. 1 Saat)
+            </span>
+            <span className="rounded-full bg-[#E11D48]/15 px-2 py-0.5 text-[10px] font-bold text-[#E11D48]">
+              Anında Yayınlanır
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {([
+              [30, "30 dk"],
+              [60, "1 saat"],
+            ] as const).map(([dk, etiket]) => (
+              <button
+                key={dk}
+                type="button"
+                onClick={() => setKazaSureDk(dk)}
+                className={`h-8 rounded-full border text-xs font-semibold transition active:scale-95 ${
+                  kazaSureDk === dk
+                    ? "border-[#E11D48] bg-[#E11D48] text-white shadow-sm"
+                    : "border-[#EAE5DC] bg-white text-[#1B4332]"
+                }`}
+              >
+                {etiket}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tur === "trafik" && (
+        <div className="rounded-2xl border border-[#D97706]/25 bg-[#D97706]/5 p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D97706]">
+              <Clock size={13} /> Haritada Kalış Süresi
+            </span>
+            <span className="rounded-full bg-[#D97706]/15 px-2 py-0.5 text-[10px] font-bold text-[#D97706]">
+              Anında Yayınlanır
+            </span>
+          </div>
+          <div className="grid grid-cols-5 gap-1.5">
+            {([
+              [60, "1s"],
+              [120, "2s"],
+              [240, "4s"],
+              [720, "12s"],
+              [1440, "24s"],
+            ] as const).map(([dk, etiket]) => (
+              <button
+                key={dk}
+                type="button"
+                onClick={() => setTrafikSureDk(dk)}
+                className={`h-8 rounded-full border text-xs font-semibold transition active:scale-95 ${
+                  trafikSureDk === dk
+                    ? "border-[#D97706] bg-[#D97706] text-white shadow-sm"
+                    : "border-[#EAE5DC] bg-white text-[#1B4332]"
+                }`}
+              >
+                {etiket}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tur === "etkinlik" && (
+        <div className="rounded-2xl border border-[#0D9488]/25 bg-[#0D9488]/5 p-3">
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <label className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0D9488]">
+              <Clock size={13} /> Etkinlik Bitiş Tarihi &amp; Saati (En fazla 2 gün)
+            </label>
+            <span className="rounded-full bg-[#0D9488]/15 px-2 py-0.5 text-[10px] font-bold text-[#0D9488]">
+              Yönetici Onaylı
+            </span>
+          </div>
+          <input
+            type="datetime-local"
+            required
+            min={yerelTarihSaatFormatla(new Date(Date.now() + 10 * 60_000))}
+            max={yerelTarihSaatFormatla(new Date(Date.now() + 2 * 24 * 60 * 60_000))}
+            value={etkinlikBitis}
+            onChange={(e) => setEtkinlikBitis(e.target.value)}
+            className={girdi}
+          />
+        </div>
+      )}
 
       <div>
         <input
@@ -430,15 +622,26 @@ export default function IhbarForm({
         disabled={durum === "gonderiliyor"}
         className="flex w-full items-center justify-center gap-2 rounded-full bg-[#EA580C] py-2.5 text-sm font-semibold text-white transition-transform duration-200 active:scale-95 disabled:opacity-60"
       >
-        <Send size={15} /> {durum === "gonderiliyor" ? "Gönderiliyor…" : "Onaya Gönder"}
+        <Send size={15} />{" "}
+        {durum === "gonderiliyor"
+          ? "Gönderiliyor…"
+          : tur === "kaza" || tur === "trafik"
+            ? "Hemen Yayınla"
+            : "Onaya Gönder"}
       </button>
       {durum === "hata" && <p className="text-xs font-medium text-acil">{mesaj}</p>}
     </form>
 
     <FormOnayModal
       acik={durum === "tamam"}
-      baslik="Bildiriminiz Onaya Gönderildi"
-      aciklama="İncelemenin ardından mahalle akışında yayınlanacaktır."
+      baslik={sonGonderimBilgi.dogrudanYayin ? "Bildiriminiz Yayınlandı" : "Bildiriminiz Onaya Gönderildi"}
+      aciklama={
+        sonGonderimBilgi.dogrudanYayin
+          ? sonGonderimBilgi.gorselBekliyor
+            ? "Bildiriminiz hemen yayına alındı. Eklediğiniz fotoğraf yönetici onayından sonra görünecektir."
+            : "Bildiriminiz haritada ve bildirim listesinde hemen yayına alındı."
+          : "İncelemenin ardından mahalle akışında yayınlanacaktır."
+      }
       onKapat={onayKapat}
     />
     </>

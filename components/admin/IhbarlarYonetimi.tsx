@@ -33,6 +33,15 @@ export default function IhbarlarYonetimi() {
 
   const durum = async (id: string, d: Ihbar["durum"]) => { await createClient().from("ihbarlar").update({ durum: d }).eq("id", id); yenile(); };
   const cozulduDegistir = async (id: string, cozuldu: boolean) => { await createClient().from("ihbarlar").update({ cozuldu }).eq("id", id); yenile(); };
+  const gorselOnayla = async (id: string) => {
+    await createClient().from("ihbarlar").update({ gorsel_durumu: "onaylandi" }).eq("id", id);
+    yenile();
+  };
+  const gorselReddet = async (kayit: Ihbar) => {
+    await createClient().from("ihbarlar").update({ gorsel_durumu: "reddedildi", gorsel_url: null }).eq("id", kayit.id);
+    await storageGorselSil("ihbar-gorselleri", kayit.gorsel_url);
+    yenile();
+  };
   const sil = async (id: string) => {
     if (confirm("Silinsin mi?")) {
       const kayit = liste.find((x) => x.id === id);
@@ -51,6 +60,8 @@ export default function IhbarlarYonetimi() {
           i={i}
           onDurum={durum}
           onCozuldu={cozulduDegistir}
+          onGorselOnayla={gorselOnayla}
+          onGorselReddet={gorselReddet}
           onDuzenle={setDuzenlenen}
           onSil={sil}
           yedekGorselUrl={anaIlanGorseliBul(i, liste)}

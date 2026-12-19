@@ -1,22 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, type LucideIcon } from "lucide-react";
+import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, Calendar, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { gordumBilgisiMi, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { gordumBilgisiMi, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { storageGorselSil } from "@/lib/storageSil";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
 import LightboxModal from "@/components/LightboxModal";
 import IhbarDuzenleModal from "./IhbarDuzenleModal";
 
 /** Kompakt ihbar kartı: solda foto önizleme, sağda yeşil ONAYLA / kırmızı REDDET ve çözüldü butonu. */
 export function IhbarKarti({
-  i, onDurum, onSil, onCozuldu, onDuzenle, yedekGorselUrl,
+  i, onDurum, onSil, onCozuldu, onDuzenle, onGorselOnayla, onGorselReddet, yedekGorselUrl,
 }: {
   i: Ihbar;
   onDurum: (id: string, d: Ihbar["durum"]) => void;
   onSil?: (id: string) => void;
   onCozuldu?: (id: string, cozuldu: boolean) => void;
   onDuzenle?: (i: Ihbar) => void;
+  onGorselOnayla?: (id: string) => void;
+  onGorselReddet?: (i: Ihbar) => void;
   yedekGorselUrl?: string | null;
 }) {
   const rozet =
@@ -24,6 +27,18 @@ export function IhbarKarti({
   const tur = i.tur ?? "genel";
   const turBilgi = IHBAR_TURU_BILGI[tur] ?? IHBAR_TURU_BILGI.genel;
   const cozuldu = Boolean(i.cozuldu);
+  const gorselBekliyor = i.gorsel_durumu === "bekliyor";
+  const gorselReddedildi = i.gorsel_durumu === "reddedildi";
+  const kalanSure = ihbarKalanSureMetni(i.bitis_zamani);
+  const suresiDoldu = ihbarSuresiDolduMu(i.bitis_zamani);
+  const bitisSaatMetni = i.bitis_zamani
+    ? new Date(i.bitis_zamani).toLocaleString("tr-TR", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : null;
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
   const [gorselHata, setGorselHata] = useState(false);
   const gorselUrl = i.gorsel_url || yedekGorselUrl || null;
@@ -36,7 +51,18 @@ export function IhbarKarti({
   const hayvanMi = tur === "kayip_hayvan" || tur === "bulunan_hayvan";
   const kayipMi = tur === "kayip_hayvan" || tur === "kayip_esya";
   const bulunanMi = tur === "bulunan_hayvan" || tur === "bulunan_esya";
-  const YedekIkon = esyaMi ? Package : hayvanMi ? PawPrint : Megaphone;
+  const YedekIkon =
+    tur === "kaza"
+      ? Car
+      : tur === "trafik"
+        ? AlertTriangle
+        : tur === "etkinlik"
+          ? Calendar
+          : esyaMi
+            ? Package
+            : hayvanMi
+              ? PawPrint
+              : Megaphone;
   const yedekStil = kayipMi
     ? "border border-red-200 bg-red-50 text-acil"
     : bulunanMi
@@ -45,7 +71,15 @@ export function IhbarKarti({
 
   return (
     <>
-    <div className={`flex gap-3 rounded-2xl border border-slate-200/80 p-3 shadow-sm ${cozuldu ? "bg-slate-50 opacity-80" : "bg-white"}`}>
+    <div
+      className={`flex gap-3 rounded-2xl border p-3 shadow-sm ${
+        gorselBekliyor
+          ? "border-amber-400 bg-amber-50/30 ring-1 ring-amber-300/60"
+          : cozuldu || suresiDoldu
+            ? "border-slate-200/80 bg-slate-50 opacity-80"
+            : "border-slate-200/80 bg-white"
+      }`}
+    >
       <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gumus">
         {gorselUrl && !gorselHata ? (
           <button
@@ -89,6 +123,28 @@ export function IhbarKarti({
                   <CheckCircle2 size={10} /> {bulunanMi ? "SAHİBİ BULUNMUŞTUR" : kayipMi ? "BULUNDU" : "ÇÖZÜLDÜ"}
                 </span>
               )}
+              {gorselBekliyor && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-900">
+                  <ImageIcon size={10} /> Fotoğraf Onay Bekliyor
+                </span>
+              )}
+              {gorselReddedildi && (
+                <span className="inline-block rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                  Fotoğraf Reddedildi
+                </span>
+              )}
+              {bitisSaatMetni && (
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                    suresiDoldu
+                      ? "border-rose-200 bg-rose-50 text-rose-700"
+                      : "border-slate-200 bg-slate-100 text-slate-700"
+                  }`}
+                >
+                  <Clock size={10} /> Bitiş: {bitisSaatMetni}
+                  {kalanSure ? ` · ${kalanSure}` : ""}
+                </span>
+              )}
             </div>
             <p className="mt-0.5 min-w-0 w-full break-words [overflow-wrap:anywhere] text-sm font-bold text-lacivert">{i.sokak_adi}</p>
           </div>
@@ -121,6 +177,24 @@ export function IhbarKarti({
           {i.telefon_paylas && <span className="shrink-0 whitespace-nowrap">(İlanda açık)</span>}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
+          {gorselBekliyor && onGorselOnayla && (
+            <button
+              type="button"
+              onClick={() => onGorselOnayla(i.id)}
+              className="inline-flex items-center gap-1 rounded-md bg-sky-600 px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-white active:scale-95"
+            >
+              <ImageIcon size={12} /> Fotoğrafı Onayla
+            </button>
+          )}
+          {gorselBekliyor && onGorselReddet && (
+            <button
+              type="button"
+              onClick={() => onGorselReddet(i)}
+              className="inline-flex items-center gap-1 rounded-md border border-red-300 bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-700 active:scale-95"
+            >
+              Fotoğrafı Reddet
+            </button>
+          )}
           {i.durum !== "onaylandi" && (
             <button onClick={() => onDurum(i.id, "onaylandi")} className="rounded-md bg-green-600 px-3 py-1 text-[11px] font-extrabold tracking-wide text-white active:scale-95">ONAYLA</button>
           )}
@@ -217,10 +291,10 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
     };
     const [d, ih, n, e, bl, ad, gr] = await Promise.all([
       sayim("duyurular", ["aktif_mi", true]),
-      sayim("ihbarlar", ["durum", "bekliyor"]),
+      db.from("ihbarlar").select("*", { count: "exact", head: true }).or("durum.eq.bekliyor,gorsel_durumu.eq.bekliyor"),
       sayim("harita_noktalari"),
       sayim("esnaf_rehberi", ["aktif_mi", true]),
-      db.from("ihbarlar").select("*").eq("durum", "bekliyor").order("created_at", { ascending: false }),
+      db.from("ihbarlar").select("*").or("durum.eq.bekliyor,gorsel_durumu.eq.bekliyor").order("created_at", { ascending: false }),
       db.from("duyurular").select("*").eq("aktif_mi", true).order("created_at", { ascending: false }).limit(5),
       db.from("ihbarlar").select("id, sokak_adi, tur, aciklama, gorsel_url").not("gorsel_url", "is", null).order("created_at", { ascending: false }).limit(60),
     ]);
@@ -242,6 +316,23 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
   const durum = async (id: string, d: Ihbar["durum"]) => {
     await createClient().from("ihbarlar").update({ durum: d }).eq("id", id);
     yukle();
+  };
+  const gorselOnayla = async (id: string) => {
+    await createClient().from("ihbarlar").update({ gorsel_durumu: "onaylandi" }).eq("id", id);
+    yukle();
+  };
+  const gorselReddet = async (kayit: Ihbar) => {
+    await createClient().from("ihbarlar").update({ gorsel_durumu: "reddedildi", gorsel_url: null }).eq("id", kayit.id);
+    await storageGorselSil("ihbar-gorselleri", kayit.gorsel_url);
+    yukle();
+  };
+  const sil = async (id: string) => {
+    if (confirm("Silinsin mi?")) {
+      const kayit = bekleyen.find((x) => x.id === id);
+      await createClient().from("ihbarlar").delete().eq("id", id);
+      await storageGorselSil("ihbar-gorselleri", kayit?.gorsel_url);
+      yukle();
+    }
   };
 
   const aksiyonlar: { ad: string; Ikon: LucideIcon; renk: string; hedef: Hedef }[] = [
@@ -289,10 +380,26 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
             const gordumMu = gordumBilgisiMi(i.aciklama);
             const sokakKey = i.sokak_adi.trim().toLocaleLowerCase("tr-TR");
             const turKey = `${i.tur ?? "genel"}|${sokakKey}`;
+            const klasikKb =
+              i.tur === "kayip_hayvan" ||
+              i.tur === "bulunan_hayvan" ||
+              i.tur === "kayip_esya" ||
+              i.tur === "bulunan_esya";
             const yedekGorselUrl = !i.gorsel_url
-              ? (gordumMu ? yedekGorseller[sokakKey] : kayipBulunanMi(i.tur) ? yedekGorseller[turKey] : null) ?? null
+              ? (gordumMu ? yedekGorseller[sokakKey] : klasikKb ? yedekGorseller[turKey] : null) ?? null
               : null;
-            return <IhbarKarti key={i.id} i={i} onDurum={durum} onDuzenle={setDuzenlenen} yedekGorselUrl={yedekGorselUrl} />;
+            return (
+              <IhbarKarti
+                key={i.id}
+                i={i}
+                onDurum={durum}
+                onDuzenle={setDuzenlenen}
+                onGorselOnayla={gorselOnayla}
+                onGorselReddet={gorselReddet}
+                onSil={sil}
+                yedekGorselUrl={yedekGorselUrl}
+              />
+            );
           })}
         </div>
       </div>

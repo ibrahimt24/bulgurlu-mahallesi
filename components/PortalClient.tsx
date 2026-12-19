@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MapPin, Plus, TriangleAlert, X, ExternalLink, RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
-import { gordumBilgisiMi, ilanGordumNotlariBul, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { gordumBilgisiMi, ihbarSuresiDolduMu, ilanGordumNotlariBul, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import DragHandle from "@/components/DragHandle";
 import {
   bugunIstanbul, esnafSponsorAktifMi,
@@ -382,6 +382,20 @@ export default function PortalClient({
   const gordumModalSwipe = useSwipeToDismiss(() => setGordumHedef(null), Boolean(gordumHedef));
   const [odakIlanId, setOdakIlanId] = useState<string | null>(null);
   const [vurgulananIlanId, setVurgulananIlanId] = useState<string | null>(null);
+  const [hizliIlanOnDoldur, setHizliIlanOnDoldur] = useState<{
+    tur: KayipBulunanTuru;
+    enlem: number;
+    boylam: number;
+    sokakAdi: string;
+  } | null>(null);
+  const [haritaSecimSifirla, setHaritaSecimSifirla] = useState(0);
+
+  useEffect(() => {
+    if (modalMod === null) {
+      setHizliIlanOnDoldur(null);
+      setHaritaSecimSifirla((n) => n + 1);
+    }
+  }, [modalMod]);
   const [odakEczaneId, setOdakEczaneId] = useState<string | null>(null);
   const [haritaHeaderH, setHaritaHeaderH] = useState(86);
 
@@ -425,14 +439,25 @@ export default function PortalClient({
     setCanliIhbarlar(ihbarlar);
   }, [ihbarlar]);
 
+  const canliIhbarlariTazele = () => {
+    createClient()
+      .from("onayli_ihbarlar")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(40)
+      .then(({ data, error }) => {
+        if (!error && data) setCanliIhbarlar(data as OnayliIhbar[]);
+      });
+  };
+
   useEffect(() => {
-    if (sekme !== "harita") return;
+    if (sekme !== "harita" && sekme !== "kayip") return;
     let iptal = false;
     createClient()
       .from("onayli_ihbarlar")
       .select("*")
       .order("created_at", { ascending: false })
-      .limit(30)
+      .limit(40)
       .then(({ data, error }) => {
         if (iptal || error || !data) return;
         setCanliIhbarlar(data as OnayliIhbar[]);
@@ -489,7 +514,8 @@ export default function PortalClient({
   const aktifEczane = canliEczaneler[eczaneIdx] ?? canliEczaneler[0];
 
   // "[GÖRÜLDÜ / BİLGİ]" bildirimlerini ana akışta ayrı kart olarak gösterme; ilgili ana ilanın altında tüm onaylı notları listele
-  // (ana_ihbar_id varsa doğrudan, eski kayıtlar için aynı tür + sokak fallback'iyle eşleşir)
+  // Süresi dolan (bitis_zamani <= şimdi) süreli bildirimleri istemci tarafında da anında gizle
+  const aktifIhbarlar = canliIhbarlar.filter((i) => !ihbarSuresiDolduMu(i.bitis_zamani, guncelMs));
   const gorulduKaynak = canliIhbarlar;
 
   // Mahalle Akışı: duyurular + onaylı ihbarlar (Görüldü bildirimleri hariç)
@@ -507,7 +533,7 @@ export default function PortalClient({
       link: d.instagram_url,
       yer: d.etkilenen_sokaklar,
     })),
-    ...ihbarlar
+    ...aktifIhbarlar
       .filter((i) => !gordumBilgisiMi(i.aciklama))
       .map((i) => ({
         key: `i-${i.id}`,
@@ -518,6 +544,8 @@ export default function PortalClient({
         baslik: i.sokak_adi,
         aciklama: i.aciklama,
         gorsel: i.gorsel_url,
+        gorselDurumu: i.gorsel_durumu,
+        bitisZamani: i.bitis_zamani ?? null,
         zaman: i.created_at,
         link: null as string | null,
         yer: null as string | null,
@@ -549,9 +577,9 @@ export default function PortalClient({
     return true;
   });
 
-  // Kayıp & Bulunan sekmesi: onaylı kayıp/bulunan ihbarları + kayip_ilan duyuruları
+  // Bildirimler sekmesi: onaylı bildirimler + kayip_ilan duyuruları
   const kayipListesi: KayipIlanOgesi[] = [
-    ...ihbarlar
+    ...aktifIhbarlar
       .filter((i) => kayipBulunanMi(i.tur) && !gordumBilgisiMi(i.aciklama))
       .map((i) => ({
         key: `kb-${i.id}`,
@@ -560,6 +588,8 @@ export default function PortalClient({
         konum: i.sokak_adi,
         aciklama: i.aciklama,
         gorsel: i.gorsel_url,
+        gorselDurumu: i.gorsel_durumu,
+        bitisZamani: i.bitis_zamani ?? null,
         zaman: i.created_at,
         link: null as string | null,
         telefon: i.paylasilan_iletisim ?? null,
@@ -591,6 +621,8 @@ export default function PortalClient({
     .filter((item) => {
       if (kayipFiltre === "hayvan") return item.tur === "kayip_hayvan" || item.tur === "bulunan_hayvan";
       if (kayipFiltre === "esya") return item.tur === "kayip_esya" || item.tur === "bulunan_esya";
+      if (kayipFiltre === "trafik") return item.tur === "kaza" || item.tur === "trafik";
+      if (kayipFiltre === "etkinlik") return item.tur === "etkinlik";
       return true;
     });
 
@@ -791,11 +823,16 @@ export default function PortalClient({
                 noktalar={noktalar}
                 onemliNoktalar={canliOnemliNoktalar}
                 nobetciEczaneler={canliEczaneler}
-                ihbarlar={canliIhbarlar}
+                ihbarlar={aktifIhbarlar}
                 odakIlanId={odakIlanId}
                 odakEczaneId={odakEczaneId}
                 onPinSayisi={setHaritaPinSayisi}
                 yenileAnahtari={haritaYenileSayac}
+                secimSifirlaAnahtari={haritaSecimSifirla}
+                onHizliIlanBaslat={(veri) => {
+                  setHizliIlanOnDoldur(veri);
+                  setModalMod("kayip");
+                }}
                 onOdakTemizle={() => {
                   setOdakIlanId(null);
                   setOdakEczaneId(null);
@@ -805,11 +842,18 @@ export default function PortalClient({
                   setKayipFiltre("tumu");
                   setVurgulananIlanId(i.id);
                   setSekme("kayip");
-                  if (!i.paylasilan_iletisim && kayipBulunanMi(i.tur)) {
+                  const tur = i.tur;
+                  if (
+                    !i.paylasilan_iletisim &&
+                    (tur === "kayip_hayvan" ||
+                      tur === "bulunan_hayvan" ||
+                      tur === "kayip_esya" ||
+                      tur === "bulunan_esya")
+                  ) {
                     setGordumHedef({
                       key: `kb-${i.id}`,
                       konum: i.sokak_adi,
-                      tur: i.tur,
+                      tur,
                       ozet: i.aciklama,
                     });
                   }
@@ -1001,9 +1045,13 @@ export default function PortalClient({
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-[#1B4332]">
-                  {modalMod === "kayip" ? "Kayıp / Bulunan İlanı Ekle" : "Mahallende Ne Var?"}
+                  {modalMod === "kayip" ? "Bildirim Yap" : "Mahallende Ne Var?"}
                 </h2>
-                <p className="text-xs text-slate-500">Yönetici onayından sonra otomatik yayınlanır.</p>
+                <p className="text-xs text-slate-500">
+                  {modalMod === "kayip"
+                    ? "Kaza ve trafik bildirimleri anında, diğerleri onay sonrası yayınlanır."
+                    : "Yönetici onayından sonra otomatik yayınlanır."}
+                </p>
               </div>
               <button
                 type="button"
@@ -1015,8 +1063,12 @@ export default function PortalClient({
               </button>
             </div>
             <IhbarForm
-              varsayilanTur={modalMod === "kayip" ? "kayip_hayvan" : "genel"}
+              varsayilanTur={hizliIlanOnDoldur?.tur ?? (modalMod === "kayip" ? "kayip_hayvan" : "genel")}
               sadeceKayipBulunan={modalMod === "kayip"}
+              varsayilanSokak={hizliIlanOnDoldur?.sokakAdi}
+              varsayilanEnlem={hizliIlanOnDoldur?.enlem ?? null}
+              varsayilanBoylam={hizliIlanOnDoldur?.boylam ?? null}
+              onKayitBasarili={canliIhbarlariTazele}
               onBasariliKapat={formModalSwipe.dismiss}
             />
           </div>

@@ -65,7 +65,12 @@ export function anaIlanGorseliBul<
   if (kayit.gorsel_url) return null;
   const gordumMu = gordumBilgisiMi(kayit.aciklama);
   const kayitTur = kayit.tur ?? "genel";
-  if (!gordumMu && !kayipBulunanMi(kayitTur)) return null;
+  const klasikKb =
+    kayitTur === "kayip_hayvan" ||
+    kayitTur === "bulunan_hayvan" ||
+    kayitTur === "kayip_esya" ||
+    kayitTur === "bulunan_esya";
+  if (!gordumMu && !klasikKb) return null;
   const hedefSokak = kayit.sokak_adi.trim().toLocaleLowerCase("tr-TR");
   const anaIlan = liste.find(
     (x) =>
@@ -87,6 +92,7 @@ export function kayipBulunanMi(tur?: IhbarTuru): tur is KayipBulunanTuru {
 export function gordumButonEtiketi(tur?: IhbarTuru): string {
   if (tur === "bulunan_esya") return "Bana Ait / Haber Ver";
   if (tur === "bulunan_hayvan") return "Benim / Sahibi Benim";
+  if (tur === "kaza" || tur === "trafik" || tur === "etkinlik") return "Bilgi / Not Ekle";
   return "Gördüm / Haber Ver";
 }
 
@@ -94,6 +100,7 @@ export function gordumButonEtiketi(tur?: IhbarTuru): string {
 export function gordumModalBasligi(tur?: KayipBulunanTuru): string {
   if (tur === "bulunan_esya") return "Bana Ait / Haber Ver";
   if (tur === "bulunan_hayvan") return "Benim / Sahibi Benim";
+  if (tur === "kaza" || tur === "trafik" || tur === "etkinlik") return "Bilgi / Not Ekle";
   return "Görüldü / Bilgi Ver";
 }
 
@@ -102,4 +109,26 @@ export function cozulenDurumEtiketi(tur?: IhbarTuru): string {
   if (tur === "kayip_hayvan" || tur === "kayip_esya") return "BULUNDU";
   if (tur === "bulunan_hayvan" || tur === "bulunan_esya") return "SAHİBİ BULUNMUŞTUR";
   return "ÇÖZÜLDÜ";
+}
+
+/** Süreli bildirimin bitiş zamanının geçip geçmediğini kontrol eder. */
+export function ihbarSuresiDolduMu(bitisZamani?: string | null, simdiMs = Date.now()): boolean {
+  if (!bitisZamani) return false;
+  const t = new Date(bitisZamani).getTime();
+  return Number.isFinite(t) && t <= simdiMs;
+}
+
+/** Süreli bildirimler için kalan süre metnini döndürür (ör. "42 dk kaldı", "3 sa kaldı"). */
+export function ihbarKalanSureMetni(bitisZamani?: string | null, simdiMs = Date.now()): string | null {
+  if (!bitisZamani) return null;
+  const t = new Date(bitisZamani).getTime();
+  if (!Number.isFinite(t)) return null;
+  const farkMs = t - simdiMs;
+  if (farkMs <= 0) return "Süresi doldu";
+  const dk = Math.max(1, Math.ceil(farkMs / 60000));
+  if (dk < 60) return `${dk} dk kaldı`;
+  const sa = Math.floor(dk / 60);
+  const kalanDk = dk % 60;
+  if (sa < 6 && kalanDk > 0) return `${sa} sa ${kalanDk} dk kaldı`;
+  return `${sa} sa kaldı`;
 }

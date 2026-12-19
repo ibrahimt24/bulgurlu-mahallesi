@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { Clock, Eye, MapPin, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
+import { AlertTriangle, Calendar, Car, Clock, Eye, ImageIcon, MapPin, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
-import { gordumBilgisiMi, ilanGordumNotlariBul } from "@/lib/ihbarYardimci";
+import { gordumBilgisiMi, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul } from "@/lib/ihbarYardimci";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
   HARITA_KATEGORI, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, yolTarifi,
-  type HaritaNoktasi, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
+  type HaritaNoktasi, type ImportantPlace, type KayipBulunanTuru, type NobetciEczane, type OnayliIhbar,
 } from "@/lib/types";
 
 const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
@@ -56,6 +56,8 @@ export default function HaritaBolumu({
   onPinSayisi,
   yenileAnahtari = 0,
   tamEkran = false,
+  onHizliIlanBaslat,
+  secimSifirlaAnahtari = 0,
 }: {
   noktalar: HaritaNoktasi[];
   onemliNoktalar?: ImportantPlace[];
@@ -68,6 +70,13 @@ export default function HaritaBolumu({
   onPinSayisi?: (sayi: number) => void;
   yenileAnahtari?: number;
   tamEkran?: boolean;
+  onHizliIlanBaslat?: (veri: {
+    tur: KayipBulunanTuru;
+    enlem: number;
+    boylam: number;
+    sokakAdi: string;
+  }) => void;
+  secimSifirlaAnahtari?: number;
 }) {
   const [filtre, setFiltre] = useState<HaritaFiltre>("bildirimler");
   const [secili, setSecili] = useState<HaritaNoktasi | null>(null);
@@ -76,6 +85,18 @@ export default function HaritaBolumu({
   const [sonOdakIhbar, setSonOdakIhbar] = useState<OnayliIhbar | null>(null);
   const [kirikPinGorsel, setKirikPinGorsel] = useState<Record<string, boolean>>({});
   const [buyukGorsel, setBuyukGorsel] = useState<{ url: string; alt: string } | null>(null);
+  const [secilenNokta, setSecilenNokta] = useState<{
+    enlem: number;
+    boylam: number;
+    adres: string;
+    yukleniyor: boolean;
+  } | null>(null);
+  const adresIstekRef = useRef(0);
+
+  useEffect(() => {
+    adresIstekRef.current += 1;
+    setSecilenNokta(null);
+  }, [secimSifirlaAnahtari]);
 
   useEffect(() => {
     setBuyukGorsel(null);
@@ -92,7 +113,13 @@ export default function HaritaBolumu({
   }, Boolean(seciliIhbar));
 
   const odakIhbar = odakIlanId
-    ? ihbarlar.find((i) => i.id === odakIlanId && Number.isFinite(i.enlem) && Number.isFinite(i.boylam)) ?? null
+    ? ihbarlar.find(
+        (i) =>
+          i.id === odakIlanId &&
+          !ihbarSuresiDolduMu(i.bitis_zamani) &&
+          Number.isFinite(i.enlem) &&
+          Number.isFinite(i.boylam)
+      ) ?? null
     : null;
 
   useEffect(() => {
@@ -107,7 +134,7 @@ export default function HaritaBolumu({
     setSeciliIhbar((prev) => {
       if (!prev) return null;
       const guncel = ihbarlar.find((x) => x.id === prev.id);
-      if (!guncel || guncel.cozuldu) return null;
+      if (!guncel || guncel.cozuldu || ihbarSuresiDolduMu(guncel.bitis_zamani)) return null;
       return {
         ...guncel,
         enlem: Number.isFinite(guncel.enlem) ? guncel.enlem : prev.enlem,
@@ -120,6 +147,7 @@ export default function HaritaBolumu({
     const ham = ihbarlar.filter(
       (i): i is OnayliIhbar & { enlem: number; boylam: number } =>
         !i.cozuldu &&
+        !ihbarSuresiDolduMu(i.bitis_zamani) &&
         Number.isFinite(i.enlem) &&
         Number.isFinite(i.boylam) &&
         !gordumBilgisiMi(i.aciklama)
@@ -286,24 +314,62 @@ export default function HaritaBolumu({
       <HaritaCanvas
         noktalar={gorunenNoktalar}
         onSec={(n) => {
+          setSecilenNokta(null);
           setSeciliIhbar(null);
           setSeciliOnemli(null);
           setSecili(n);
         }}
         onemliNoktalar={gorunenOnemli}
         onOnemliSec={(p) => {
+          setSecilenNokta(null);
           setSecili(null);
           setSeciliIhbar(null);
           setSeciliOnemli(p);
         }}
         ihbarPinleri={gorunenIhbarlar}
         onIhbarSec={(i) => {
+          setSecilenNokta(null);
           setSecili(null);
           setSeciliOnemli(null);
           const gercek = ihbarlar.find((x) => x.id === i.id);
           setSeciliIhbar(
             gercek ? { ...gercek, enlem: gercek.enlem ?? i.enlem, boylam: gercek.boylam ?? i.boylam } : i
           );
+        }}
+        seciliKonumPin={secilenNokta ? [secilenNokta.enlem, secilenNokta.boylam] : null}
+        onBosTikla={(enlem, boylam) => {
+          if (seciliIhbar) {
+            setSeciliIhbar(null);
+            onOdakTemizle?.();
+            return;
+          }
+          if (secili || seciliOnemli) {
+            setSecili(null);
+            setSeciliOnemli(null);
+            return;
+          }
+          const istekNo = adresIstekRef.current + 1;
+          adresIstekRef.current = istekNo;
+          setSecilenNokta({ enlem, boylam, adres: "", yukleniyor: true });
+          fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${enlem}&lon=${boylam}&accept-language=tr`
+          )
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (adresIstekRef.current !== istekNo) return;
+              const addr = data?.address;
+              const yol = addr?.road
+                ? [addr.road, addr.house_number].filter(Boolean).join(" ")
+                : "";
+              const adres = (yol || addr?.suburb || addr?.neighbourhood || "").trim();
+              setSecilenNokta((prev) =>
+                prev ? { ...prev, adres, yukleniyor: false } : null
+              );
+            })
+            .catch(() => {
+              if (adresIstekRef.current !== istekNo) return;
+              setSecilenNokta((prev) => (prev ? { ...prev, yukleniyor: false } : null));
+            });
         }}
         hedefKoordinat={
           odakIhbar
@@ -447,12 +513,22 @@ export default function HaritaBolumu({
         );
       })()}
 
-      {/* Kayıp & Bulunan İlan Pini Önizleme Kartı */}
+      {/* Kayıp & Bulunan / Bildirim Pini Önizleme Kartı */}
       {seciliIhbar && typeof document !== "undefined" && (() => {
         const tur = seciliIhbar.tur ?? "genel";
         const bilgi = IHBAR_TURU_BILGI[tur] ?? IHBAR_TURU_BILGI.genel;
         const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
-        const KutuIkon = esyaMi ? Package : PawPrint;
+        const kazaTrafikMi = tur === "kaza" || tur === "trafik";
+        const KutuIkon =
+          tur === "kaza"
+            ? Car
+            : tur === "trafik"
+              ? AlertTriangle
+              : tur === "etkinlik"
+                ? Calendar
+                : esyaMi
+                  ? Package
+                  : PawPrint;
         const rozetRenk = bilgi.rozet;
         const kutuRenk =
           tur === "kayip_hayvan"
@@ -461,11 +537,33 @@ export default function HaritaBolumu({
               ? "border-[#7C3AED]/30 bg-[#7C3AED]/10 text-[#7C3AED]"
               : tur === "bulunan_esya"
                 ? "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB]"
-                : tur === "genel"
-                  ? "border-[#EA580C]/30 bg-[#EA580C]/10 text-[#EA580C]"
-                  : "border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]";
+                : tur === "kaza"
+                  ? "border-[#E11D48]/30 bg-[#E11D48]/10 text-[#E11D48]"
+                  : tur === "trafik"
+                    ? "border-[#D97706]/30 bg-[#D97706]/10 text-[#D97706]"
+                    : tur === "etkinlik"
+                      ? "border-[#0D9488]/30 bg-[#0D9488]/10 text-[#0D9488]"
+                      : tur === "genel"
+                        ? "border-[#EA580C]/30 bg-[#EA580C]/10 text-[#EA580C]"
+                        : "border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]";
 
         const gorulduNotlari = ilanGordumNotlariBul(seciliIhbar, ihbarlar);
+        const kalanSure = ihbarKalanSureMetni(seciliIhbar.bitis_zamani);
+        const gorselDurum = seciliIhbar.gorsel_durumu;
+        const gorselBekliyor = gorselDurum === "bekliyor";
+        const gorselGoster = Boolean(
+          seciliIhbar.gorsel_url &&
+            !kirikPinGorsel[`i-${seciliIhbar.id}`] &&
+            !gorselBekliyor &&
+            gorselDurum !== "reddedildi" &&
+            (!kazaTrafikMi || gorselDurum === "onaylandi")
+        );
+        const yedekKutuGoster =
+          !gorselGoster &&
+          !gorselBekliyor &&
+          gorselDurum !== "reddedildi" &&
+          !kazaTrafikMi &&
+          tur !== "etkinlik";
 
         const ihbarKapat = () => {
           setSeciliIhbar(null);
@@ -482,7 +580,7 @@ export default function HaritaBolumu({
               <DragHandle onClick={ihbarSwipe.handleClick} className="sm:hidden" />
               <div className="max-h-[45vh] overflow-y-auto overscroll-contain">
               <div className="flex items-start gap-3">
-                {seciliIhbar.gorsel_url && !kirikPinGorsel[`i-${seciliIhbar.id}`] ? (
+                {gorselGoster ? (
                   <button
                     type="button"
                     aria-label="Fotoğrafı büyüt"
@@ -494,19 +592,19 @@ export default function HaritaBolumu({
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={seciliIhbar.gorsel_url}
+                      src={seciliIhbar.gorsel_url!}
                       alt={seciliIhbar.sokak_adi}
                       onError={() => setKirikPinGorsel((prev) => ({ ...prev, [`i-${seciliIhbar.id}`]: true }))}
                       className="h-full w-full object-cover"
                     />
                   </button>
-                ) : (
+                ) : yedekKutuGoster ? (
                   <div
                     className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border ${kutuRenk}`}
                   >
                     <KutuIkon size={24} />
                   </div>
-                )}
+                ) : null}
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
@@ -517,6 +615,11 @@ export default function HaritaBolumu({
                       {seciliIhbar.created_at && (
                         <span className="text-[11px] font-medium text-slate-500">
                           {zamanOnce(seciliIhbar.created_at, Date.now())}
+                        </span>
+                      )}
+                      {kalanSure && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                          <Clock size={10} /> {kalanSure}
                         </span>
                       )}
                     </div>
@@ -532,6 +635,11 @@ export default function HaritaBolumu({
                   <h3 className="mt-1 flex min-w-0 w-full items-center gap-1 break-words [overflow-wrap:anywhere] text-sm font-semibold text-lacivert">
                     <MapPin size={13} className="shrink-0 text-vurgu" /> <span className="min-w-0 break-words">{seciliIhbar.sokak_adi}</span>
                   </h3>
+                  {gorselBekliyor && (
+                    <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/80 px-2.5 py-1 text-[11px] font-medium text-amber-800">
+                      <ImageIcon size={12} className="shrink-0" /> Fotoğraf yükleniyor...
+                    </p>
+                  )}
                   {seciliIhbar.aciklama && (() => {
                     const ham = seciliIhbar.aciklama.trim();
                     const satirIdx = ham.indexOf("\n");
@@ -622,6 +730,91 @@ export default function HaritaBolumu({
         alt={buyukGorsel?.alt}
         onKapat={() => setBuyukGorsel(null)}
       />
+
+      {/* Boş Noktaya Tek Tıkla Hızlı İlan Başlatma Kartı */}
+      {secilenNokta && typeof document !== "undefined" && createPortal(
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 flex justify-center px-3 sm:bottom-4">
+          <div
+            className="pointer-events-auto w-full max-w-md rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]/95 p-3 shadow-2xl backdrop-blur-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-2.5 flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                  Seçilen Konumda Bildirim Yap
+                </p>
+                <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-[#1B4332]">
+                  <MapPin size={13} className="shrink-0 text-[#EA580C]" />
+                  <span className="truncate">
+                    {secilenNokta.yukleniyor
+                      ? "Adres alınıyor..."
+                      : secilenNokta.adres || "Adres bulunamadı (elle yazabilirsiniz)"}
+                  </span>
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Kapat"
+                onClick={() => {
+                  adresIstekRef.current += 1;
+                  setSecilenNokta(null);
+                }}
+                className="shrink-0 rounded-full bg-gumus p-1.5 text-lacivert"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                { tur: "kayip_hayvan", etiket: "Kayıp Hayvan", renk: "bg-[#DC2626] hover:bg-[#b91c1c]" },
+                { tur: "bulunan_hayvan", etiket: "Bulunan Hayvan", renk: "bg-[#10B981] hover:bg-[#059669]" },
+                { tur: "kayip_esya", etiket: "Kayıp Eşya", renk: "bg-[#7C3AED] hover:bg-[#6d28d9]" },
+                { tur: "bulunan_esya", etiket: "Bulunan Eşya", renk: "bg-[#2563EB] hover:bg-[#1d4ed8]" },
+              ] as const).map((b) => (
+                <button
+                  key={b.tur}
+                  type="button"
+                  onClick={() =>
+                    onHizliIlanBaslat?.({
+                      tur: b.tur,
+                      enlem: secilenNokta.enlem,
+                      boylam: secilenNokta.boylam,
+                      sokakAdi: secilenNokta.adres,
+                    })
+                  }
+                  className={`flex h-9 items-center justify-center rounded-full px-3 text-xs font-semibold text-white shadow-sm transition active:scale-95 ${b.renk}`}
+                >
+                  {b.etiket}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 grid grid-cols-3 gap-1.5">
+              {([
+                { tur: "kaza", etiket: "Kaza", renk: "bg-[#E11D48] hover:bg-[#be123c]" },
+                { tur: "trafik", etiket: "Trafik / Yol", renk: "bg-[#D97706] hover:bg-[#b45309]" },
+                { tur: "etkinlik", etiket: "Etkinlik", renk: "bg-[#0D9488] hover:bg-[#0f766e]" },
+              ] as const).map((b) => (
+                <button
+                  key={b.tur}
+                  type="button"
+                  onClick={() =>
+                    onHizliIlanBaslat?.({
+                      tur: b.tur,
+                      enlem: secilenNokta.enlem,
+                      boylam: secilenNokta.boylam,
+                      sokakAdi: secilenNokta.adres,
+                    })
+                  }
+                  className={`flex h-8 items-center justify-center whitespace-nowrap rounded-full px-2 text-[11px] font-semibold text-white shadow-sm transition active:scale-95 ${b.renk}`}
+                >
+                  {b.etiket}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }

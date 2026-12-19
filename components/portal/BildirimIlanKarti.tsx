@@ -1,9 +1,10 @@
 "use client";
 
-import { Camera, CheckCircle2, Eye, MapPin, Megaphone, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
+import { useState } from "react";
+import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, Eye, ImageIcon, MapPin, Megaphone, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
 import { zamanOnce } from "@/lib/tarihYardimci";
-import { cozulenDurumEtiketi, gordumButonEtiketi, kayipBulunanMi, type TemizGordumNotu } from "@/lib/ihbarYardimci";
-import { IHBAR_TURU_BILGI, type BuyukGorsel, type GordumHedef, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
+import { cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, kayipBulunanMi, type TemizGordumNotu } from "@/lib/ihbarYardimci";
+import { IHBAR_TURU_BILGI, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import UzunMetin from "@/components/portal/UzunMetin";
 
 const PILL = "inline-flex items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-transform duration-200 active:scale-95";
@@ -16,6 +17,8 @@ export default function BildirimIlanKarti({
   konum,
   aciklama,
   gorsel,
+  gorselDurumu,
+  bitisZamani = null,
   zaman,
   telefon,
   link = null,
@@ -41,6 +44,8 @@ export default function BildirimIlanKarti({
   konum: string;
   aciklama: string;
   gorsel: string | null;
+  gorselDurumu?: GorselDurumu;
+  bitisZamani?: string | null;
   zaman: string;
   telefon: string | null;
   link?: string | null;
@@ -63,12 +68,44 @@ export default function BildirimIlanKarti({
   const bilgi = IHBAR_TURU_BILGI[tur] ?? IHBAR_TURU_BILGI.genel;
   const kb = kayipBulunanMi(tur);
   const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
-  const TurIkon = esyaMi ? Package : kb ? PawPrint : Megaphone;
+  const kazaTrafikMi = tur === "kaza" || tur === "trafik";
+  const TurIkon =
+    tur === "kaza"
+      ? Car
+      : tur === "trafik"
+        ? AlertTriangle
+        : tur === "etkinlik"
+          ? Calendar
+          : esyaMi
+            ? Package
+            : kb
+              ? PawPrint
+              : Megaphone;
   const konumButonVar = Boolean(!cozuldu && ihbarId && enlem != null && boylam != null);
   const sagButonVar = Boolean(!cozuldu && (telefon || (kb && ihbarId)));
   const cokluButon = [Boolean(link), konumButonVar, sagButonVar].filter(Boolean).length > 1;
   const aciklamaTemiz = aciklama.trim();
   const gosterAciklama = aciklamaTemiz.length > 0 && aciklamaTemiz !== konum.trim();
+  const [notlarAcik, setNotlarAcik] = useState(false);
+  const gosterilecekNotlar = notlarAcik ? gorulduNotlari : gorulduNotlari.slice(0, 1);
+  const notToggleVar = gorulduNotlari.length > 1 || (gorulduNotlari[0]?.metin.length ?? 0) > 90;
+  const kalanSure = ihbarKalanSureMetni(bitisZamani, guncelMs);
+  const gorselBekliyor = gorselDurumu === "bekliyor";
+  const gorselGoster = Boolean(
+    gorsel &&
+      !kirikGorsel &&
+      !gorselBekliyor &&
+      gorselDurumu !== "reddedildi" &&
+      (!kazaTrafikMi || gorselDurumu === "onaylandi")
+  );
+  const yedekKutuGoster = Boolean(
+    !gorselGoster &&
+      !gorselBekliyor &&
+      gorselDurumu !== "reddedildi" &&
+      !kazaTrafikMi &&
+      tur !== "etkinlik" &&
+      (gorsel || kb)
+  );
 
   return (
     <article
@@ -82,15 +119,15 @@ export default function BildirimIlanKarti({
             : "border-stone-200/80 bg-white dark:border-white/10 dark:bg-[#16221C]"
       }`}
     >
-      <div className="flex items-center gap-3">
-        {gorsel && !kirikGorsel ? (
+      <div className="flex items-start gap-3">
+        {gorselGoster ? (
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               if (vurgulu) onVurguTemizle?.();
               onBuyukGorsel({
-                url: gorsel,
+                url: gorsel!,
                 baslik: konum,
                 rozet: cozuldu
                   ? `${kb ? bilgi.kisa : bilgi.etiket} · ${cozulenDurumEtiketi(tur)}`
@@ -108,7 +145,7 @@ export default function BildirimIlanKarti({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={gorsel}
+              src={gorsel!}
               alt={konum}
               loading="lazy"
               onError={onGorselHata}
@@ -119,7 +156,7 @@ export default function BildirimIlanKarti({
             </span>
           </button>
         ) : (
-          (gorsel || kb) && (
+          yedekKutuGoster && (
             <div className="flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-xl border border-stone-200/80 bg-[#FAF8F5] text-[#1B4332] sm:h-24 sm:w-24 dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
               <TurIkon size={24} />
             </div>
@@ -137,9 +174,16 @@ export default function BildirimIlanKarti({
                 </span>
               </div>
             ) : (
-              <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${bilgi.rozet}`}>
-                <TurIkon size={11} /> {kb ? bilgi.kisa : bilgi.etiket}
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${bilgi.rozet}`}>
+                  <TurIkon size={11} /> {kb ? bilgi.kisa : bilgi.etiket}
+                </span>
+                {kalanSure && (
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-200/80 bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
+                    <Clock size={10} /> {kalanSure}
+                  </span>
+                )}
+              </div>
             )}
             <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
               {zamanOnce(zaman, guncelMs)}
@@ -151,6 +195,11 @@ export default function BildirimIlanKarti({
               {konum}
             </span>
           </h3>
+          {gorselBekliyor && (
+            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/80 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-300">
+              <ImageIcon size={12} className="shrink-0" /> Fotoğraf yükleniyor...
+            </p>
+          )}
           {gosterAciklama && (() => {
             const satirIdx = aciklamaTemiz.indexOf("\n");
             const ilkSatir = satirIdx !== -1 ? aciklamaTemiz.slice(0, satirIdx).trim() : "";
@@ -173,35 +222,53 @@ export default function BildirimIlanKarti({
               </>
             );
           })()}
-          {gorulduNotlari.length > 0 ? (
-            <div className="mt-2 space-y-1.5 border-t border-amber-500/20 pt-2">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:text-amber-300">
-                Görüldü / Bilgi Notları ({gorulduNotlari.length})
-              </p>
-              {gorulduNotlari.map((not) => (
-                <div
-                  key={not.id}
-                  className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-900 dark:text-amber-200"
-                >
-                  <div className="mb-0.5 flex items-center justify-between gap-2">
-                    <span className="font-semibold">{not.gonderen}</span>
-                    <span className="shrink-0 text-[10px] opacity-75">
-                      {zamanOnce(not.created_at, guncelMs)}
-                    </span>
-                  </div>
-                  <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed">
-                    {not.metin}
-                  </p>
-                </div>
-              ))}
-            </div>
-          ) : sonGorulme && (
-            <p className="mt-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:text-amber-300">
-              <span className="font-bold">Son Görülme Notu:</span> {sonGorulme}
-            </p>
-          )}
         </div>
       </div>
+      {gorulduNotlari.length > 0 ? (
+        <div className="mt-2.5 w-full space-y-1.5 border-t border-amber-500/20 pt-2">
+          <p className="text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:text-amber-300">
+            Görüldü / Bilgi Notları ({gorulduNotlari.length})
+          </p>
+          {gosterilecekNotlar.map((not) => (
+            <div
+              key={not.id}
+              className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-900 dark:text-amber-200"
+            >
+              <div className="mb-0.5 flex items-center justify-between gap-2">
+                <span className="font-semibold">{not.gonderen}</span>
+                <span className="shrink-0 text-[10px] opacity-75">
+                  {zamanOnce(not.created_at, guncelMs)}
+                </span>
+              </div>
+              <p
+                className={
+                  notlarAcik
+                    ? "whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed"
+                    : "line-clamp-2 break-words [overflow-wrap:anywhere] leading-relaxed"
+                }
+              >
+                {not.metin}
+              </p>
+            </div>
+          ))}
+          {notToggleVar && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setNotlarAcik((v) => !v);
+              }}
+              className="text-[11px] font-semibold text-amber-800 underline underline-offset-2 transition hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-200"
+            >
+              {notlarAcik ? "Notları gizle" : `Tüm notları gör (${gorulduNotlari.length})`}
+            </button>
+          )}
+        </div>
+      ) : sonGorulme && (
+        <p className="mt-2.5 w-full rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-medium text-amber-800 dark:text-amber-300">
+          <span className="font-bold">Son Görülme Notu:</span> {sonGorulme}
+        </p>
+      )}
       {(!cozuldu || link) && (link || konumButonVar || sagButonVar) && (
         <div className={cokluButon ? "mt-3 flex w-full items-center gap-2" : "mt-3 flex w-full justify-end"}>
           {link && (

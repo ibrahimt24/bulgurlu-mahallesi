@@ -10,6 +10,7 @@ import {
   type Duyuru,
   type DuyuruKategori,
   type GordumHedef,
+  type GorselDurumu,
   type IhbarTuru,
   type MahalleHikayesi,
   type NeighborhoodNews,
@@ -57,6 +58,8 @@ export type AkisOgesi =
       enlem: number | null;
       boylam: number | null;
       telefon: string | null;
+      gorselDurumu?: GorselDurumu;
+      bitisZamani?: string | null;
       sonGorulme: string | null;
       gorulduNotlari?: TemizGordumNotu[];
     };
@@ -271,6 +274,8 @@ export default function AnaSayfaSekmesi({
                   konum={o.baslik}
                   aciklama={o.aciklama}
                   gorsel={o.gorsel ?? null}
+                  gorselDurumu={o.gorselDurumu}
+                  bitisZamani={o.bitisZamani}
                   zaman={o.zaman}
                   telefon={o.telefon}
                   cozuldu={Boolean(o.cozuldu)}

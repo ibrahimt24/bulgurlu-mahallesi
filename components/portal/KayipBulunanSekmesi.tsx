@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
-import type { BuyukGorsel, GordumHedef, KayipBulunanTuru } from "@/lib/types";
+import type { BuyukGorsel, GordumHedef, GorselDurumu, KayipBulunanTuru } from "@/lib/types";
 import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
 import { PORTAL_KART } from "./portalStiller";
 
-export type KayipFiltre = "tumu" | "hayvan" | "esya";
+export type KayipFiltre = "tumu" | "hayvan" | "esya" | "trafik" | "etkinlik";
 
 export interface KayipIlanOgesi {
   key: string;
@@ -16,6 +16,8 @@ export interface KayipIlanOgesi {
   konum: string;
   aciklama: string;
   gorsel: string | null;
+  gorselDurumu?: GorselDurumu;
+  bitisZamani?: string | null;
   zaman: string;
   link: string | null;
   telefon: string | null;
@@ -59,11 +61,21 @@ export default function KayipBulunanSekmesi({
   vurgulananIlanId = null,
   onVurguTemizle,
 }: KayipBulunanSekmesiProps) {
+  const [gorunenAdet, setGorunenAdet] = useState(10);
   const sonKaydirilanIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    setGorunenAdet(10);
+  }, [kayipFiltre]);
 
   useEffect(() => {
     if (!vurgulananIlanId) {
       sonKaydirilanIdRef.current = null;
+      return;
+    }
+    const hedefIdx = kayipListesi.findIndex((item) => item.ihbarId === vurgulananIlanId);
+    if (hedefIdx >= gorunenAdet) {
+      setGorunenAdet(hedefIdx + 1);
       return;
     }
     if (sonKaydirilanIdRef.current === vurgulananIlanId) return;
@@ -75,25 +87,30 @@ export default function KayipBulunanSekmesi({
       }
     });
     return () => cancelAnimationFrame(raf);
-  }, [vurgulananIlanId, kayipListesi]);
+  }, [vurgulananIlanId, kayipListesi, gorunenAdet]);
+
+  const gorunenListe = kayipListesi.slice(0, gorunenAdet);
+  const kalanAdet = kayipListesi.length - gorunenListe.length;
   return (
     <div className="mt-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Kayıp &amp; Bulunan</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Bildirim Yap</h2>
         <button
           type="button"
           onClick={onIlanEkleAc}
           className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#EA580C] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-transform duration-200 active:scale-95"
         >
-          <Plus size={14} /> İlan Ekle
+          <Plus size={14} /> Bildirim Yap
         </button>
       </div>
 
-      <div className="mb-3 flex w-full items-center justify-center gap-1.5">
+      <div className="mb-3 flex w-full flex-wrap items-center justify-center gap-1.5">
         {([
           ["tumu", "Tümü"],
           ["hayvan", "Kayıp / Bulunan Hayvan"],
           ["esya", "Kayıp / Bulunan Eşya"],
+          ["trafik", "Kaza / Trafik"],
+          ["etkinlik", "Etkinlik"],
         ] as const).map(([k, ad]) => {
           const aktif = kayipFiltre === k;
           const stil =
@@ -105,9 +122,17 @@ export default function KayipBulunanSekmesi({
                 ? aktif
                   ? "border border-red-600 bg-red-600 text-white"
                   : "border border-red-200 bg-red-50/80 text-red-700 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300"
-                : aktif
-                  ? "border border-emerald-600 bg-emerald-600 text-white"
-                  : "border border-emerald-200 bg-emerald-50/80 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300";
+                : k === "esya"
+                  ? aktif
+                    ? "border border-emerald-600 bg-emerald-600 text-white"
+                    : "border border-emerald-200 bg-emerald-50/80 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                  : k === "trafik"
+                    ? aktif
+                      ? "border border-[#D97706] bg-[#D97706] text-white"
+                      : "border border-amber-300 bg-amber-50/80 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300"
+                    : aktif
+                      ? "border border-[#0D9488] bg-[#0D9488] text-white"
+                      : "border border-teal-300 bg-teal-50/80 text-teal-800 dark:border-teal-800/60 dark:bg-teal-950/50 dark:text-teal-300";
           return (
             <button
               key={k}
@@ -123,12 +148,12 @@ export default function KayipBulunanSekmesi({
 
       {kayipListesi.length === 0 ? (
         <div className={`${PORTAL_KART} text-center`}>
-          <p className="text-sm font-semibold text-[#1B4332]">Henüz onaylı ilan yok.</p>
-          <p className="mt-1 text-xs text-slate-500">Kayıp veya bulduğunuz bir hayvan/eşya varsa yukarıdaki butondan ilan ekleyebilirsiniz.</p>
+          <p className="text-sm font-semibold text-[#1B4332]">Henüz aktif bildirim yok.</p>
+          <p className="mt-1 text-xs text-slate-500">Mahalleyle paylaşmak istediğiniz bir durum varsa yukarıdaki butondan bildirim yapabilirsiniz.</p>
         </div>
       ) : (
         <div className="space-y-3">
-          {kayipListesi.map((item) => (
+          {gorunenListe.map((item) => (
             <BildirimIlanKarti
               key={item.key}
               itemKey={item.key}
@@ -137,6 +162,8 @@ export default function KayipBulunanSekmesi({
               konum={item.konum}
               aciklama={item.aciklama}
               gorsel={item.gorsel}
+              gorselDurumu={item.gorselDurumu}
+              bitisZamani={item.bitisZamani}
               zaman={item.zaman}
               telefon={item.telefon}
               link={item.link}
@@ -157,6 +184,15 @@ export default function KayipBulunanSekmesi({
               onVurguTemizle={onVurguTemizle}
             />
           ))}
+          {kalanAdet > 0 && (
+            <button
+              type="button"
+              onClick={() => setGorunenAdet((n) => n + 10)}
+              className="w-full rounded-full border border-[#EAE5DC] bg-white py-2.5 text-xs font-semibold text-[#1B4332] shadow-sm transition-all duration-200 hover:bg-[#FAF8F5] active:scale-[0.98] dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:hover:bg-[#1E2E26]"
+            >
+              Daha Fazla Göster (+10)
+            </button>
+          )}
         </div>
       )}
     </div>

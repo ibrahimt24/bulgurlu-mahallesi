@@ -29,7 +29,17 @@ export interface NobetciEczane {
   created_at: string;
 }
 
-export type IhbarTuru = "genel" | "kayip_hayvan" | "bulunan_hayvan" | "kayip_esya" | "bulunan_esya";
+export type GorselDurumu = "yok" | "bekliyor" | "onaylandi" | "reddedildi";
+
+export type IhbarTuru =
+  | "genel"
+  | "kayip_hayvan"
+  | "bulunan_hayvan"
+  | "kayip_esya"
+  | "bulunan_esya"
+  | "kaza"
+  | "trafik"
+  | "etkinlik";
 export type KayipBulunanTuru = Exclude<IhbarTuru, "genel">;
 
 export interface Ihbar {
@@ -39,12 +49,15 @@ export interface Ihbar {
   sokak_adi: string;
   aciklama: string;
   gorsel_url: string | null;
+  gorsel_durumu?: GorselDurumu;
+  bitis_zamani?: string | null;
   cihaz_id: string;
   tur?: IhbarTuru;
   telefon_paylas?: boolean;
   cozuldu?: boolean;
   enlem?: number | null;
   boylam?: number | null;
+  ana_ihbar_id?: string | null;
   durum: "bekliyor" | "onaylandi" | "reddedildi";
   created_at: string;
 }
@@ -54,6 +67,8 @@ export interface OnayliIhbar {
   sokak_adi: string;
   aciklama: string;
   gorsel_url: string | null;
+  gorsel_durumu?: GorselDurumu;
+  bitis_zamani?: string | null;
   tur?: IhbarTuru;
   paylasilan_iletisim?: string | null;
   cozuldu?: boolean;
@@ -69,6 +84,9 @@ export const IHBAR_TURU_BILGI: Record<IhbarTuru, { etiket: string; kisa: string;
   kayip_esya: { etiket: "KAYIP EŞYA", kisa: "KAYIP EŞYA", rozet: "bg-[#7C3AED]/10 text-[#7C3AED] border-[#7C3AED]/30 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800/60", serit: "border-l-[#7C3AED]", kayipMi: true },
   bulunan_hayvan: { etiket: "BULUNAN HAYVAN", kisa: "BULUNAN HAYVAN", rozet: "bg-[#10B981]/10 text-[#10B981] border-[#10B981]/30 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60", serit: "border-l-[#10B981]", kayipMi: false },
   bulunan_esya: { etiket: "BULUNAN EŞYA", kisa: "BULUNAN EŞYA", rozet: "bg-[#2563EB]/10 text-[#2563EB] border-[#2563EB]/30 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/60", serit: "border-l-[#2563EB]", kayipMi: false },
+  kaza: { etiket: "KAZA", kisa: "KAZA", rozet: "bg-[#E11D48]/10 text-[#E11D48] border-[#E11D48]/30 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60", serit: "border-l-[#E11D48]" },
+  trafik: { etiket: "TRAFİK / YOL ÇALIŞMASI", kisa: "TRAFİK / YOL", rozet: "bg-[#D97706]/10 text-[#D97706] border-[#D97706]/30 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60", serit: "border-l-[#D97706]" },
+  etkinlik: { etiket: "MAHALLE ETKİNLİĞİ", kisa: "ETKİNLİK", rozet: "bg-[#0D9488]/10 text-[#0D9488] border-[#0D9488]/30 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800/60", serit: "border-l-[#0D9488]" },
 };
 
 export const KAYIP_BULUNAN_TURLERI: KayipBulunanTuru[] = [
@@ -76,6 +94,9 @@ export const KAYIP_BULUNAN_TURLERI: KayipBulunanTuru[] = [
   "bulunan_hayvan",
   "kayip_esya",
   "bulunan_esya",
+  "kaza",
+  "trafik",
+  "etkinlik",
 ];
 
 export interface Esnaf {
