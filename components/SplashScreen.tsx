@@ -139,8 +139,11 @@ export default function SplashScreen() {
         <div className="h-24 w-24 overflow-hidden rounded-3xl shadow-[0_12px_36px_rgba(0,0,0,0.35)] ring-2 ring-white/25">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/app-icon.png"
+            src="/icons/icon-192.png"
             alt="Bulgurlu Mahallesi"
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
             className="h-full w-full scale-125 object-cover"
           />
         </div>
