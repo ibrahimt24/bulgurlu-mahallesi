@@ -745,7 +745,7 @@ export default function PortalClient({
         className={
           sekme === "harita"
             ? "flex flex-col overflow-hidden px-3 pb-[calc(104px+env(safe-area-inset-bottom))] touch-pan-y"
-            : "min-h-[calc(100dvh-140px)] px-4 pb-28 touch-pan-y"
+            : "min-h-[calc(100dvh-140px)] px-4 pb-36 touch-pan-y"
         }
       >
         <div
@@ -800,7 +800,7 @@ export default function PortalClient({
         {sekme === "harita" && (
           <div className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="mb-2 flex shrink-0 items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Mahalle Haritası</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Canlı Mahalle Haritası</h2>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-medium text-slate-500">
                   {haritaPinSayisi ?? noktalar.length + canliOnemliNoktalar.length} nokta
@@ -927,7 +927,7 @@ export default function PortalClient({
 
       {/* Yüzen Aksiyon Butonu (FAB) — Yalnızca Ana Sayfa sekmesinde görünür */}
       {sekme === "ana" && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(70px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-lg justify-end px-4">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-lg justify-end px-4">
           <button
             type="button"
             onClick={() => setModalMod("genel")}
@@ -940,6 +940,19 @@ export default function PortalClient({
               <span className="block text-xs font-semibold leading-tight">Mahallende Ne Var?</span>
               <span className="block text-[10px] leading-tight text-white/80">(Sorun Bildir)</span>
             </span>
+          </button>
+        </div>
+      )}
+
+      {/* Yüzen Aksiyon Butonu (FAB) — Yalnızca Bildirimler sekmesinde görünür */}
+      {sekme === "kayip" && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-lg justify-end px-4">
+          <button
+            type="button"
+            onClick={() => setModalMod("kayip")}
+            className="pointer-events-auto inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#EA580C] px-4 text-xs font-bold text-white shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl active:scale-95"
+          >
+            <Plus size={16} /> Bildirim Yap
           </button>
         </div>
       )}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Plus } from "lucide-react";
 import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
 import type { BuyukGorsel, GordumHedef, GorselDurumu, KayipBulunanTuru } from "@/lib/types";
 import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
@@ -94,14 +93,7 @@ export default function KayipBulunanSekmesi({
   return (
     <div className="mt-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Bildirim Yap</h2>
-        <button
-          type="button"
-          onClick={onIlanEkleAc}
-          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#EA580C] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-transform duration-200 active:scale-95"
-        >
-          <Plus size={14} /> Bildirim Yap
-        </button>
+        <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Bildirimler</h2>
       </div>
 
       <div className="mb-3 flex w-full flex-wrap items-center justify-center gap-1.5">
@@ -149,7 +141,7 @@ export default function KayipBulunanSekmesi({
       {kayipListesi.length === 0 ? (
         <div className={`${PORTAL_KART} text-center`}>
           <p className="text-sm font-semibold text-[#1B4332]">Henüz aktif bildirim yok.</p>
-          <p className="mt-1 text-xs text-slate-500">Mahalleyle paylaşmak istediğiniz bir durum varsa yukarıdaki butondan bildirim yapabilirsiniz.</p>
+          <p className="mt-1 text-xs text-slate-500">Mahalleyle paylaşmak istediğiniz bir durum varsa sağ alttaki butondan bildirim yapabilirsiniz.</p>
         </div>
       ) : (
         <div className="space-y-3">

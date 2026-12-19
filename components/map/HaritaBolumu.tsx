@@ -293,25 +293,34 @@ export default function HaritaBolumu({
     ["tumu", "Tümü"],
     ["bildirimler", "Bildirimler"],
     ["saglik", "Sağlık"],
-    ["mahalle", "Mahalle"],
+    ["mahalle", "Yerler"],
   ];
 
   return (
     <div className={tamEkran ? "flex min-h-0 flex-1 flex-col overflow-hidden" : ""}>
       <div className="mb-2.5 flex w-full shrink-0 items-center justify-center gap-1.5 pb-1">
-        {sekmeler.map(([k, ad]) => (
-          <button
-            key={k}
-            onClick={() => setFiltre(k)}
-            className={`flex-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-all duration-200 active:scale-95 ${
-              filtre === k
-                ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm"
-                : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:hover:bg-[#1E2E26]"
-            }`}
-          >
-            {ad}
-          </button>
-        ))}
+        {sekmeler.map(([k, ad]) => {
+          const aktif = filtre === k;
+          const pasifStil =
+            k === "bildirimler"
+              ? "border-amber-200 bg-amber-50/80 text-amber-800 hover:bg-amber-50 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300"
+              : k === "saglik"
+                ? "border-red-200 bg-red-50/80 text-red-700 hover:bg-red-50 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300"
+                : k === "mahalle"
+                  ? "border-emerald-200 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                  : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:hover:bg-[#1E2E26]";
+          return (
+            <button
+              key={k}
+              onClick={() => setFiltre(k)}
+              className={`flex-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-all duration-200 active:scale-95 ${
+                aktif ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm" : pasifStil
+              }`}
+            >
+              {ad}
+            </button>
+          );
+        })}
       </div>
 
       <HaritaCanvas
