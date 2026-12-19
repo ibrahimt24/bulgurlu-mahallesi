@@ -55,7 +55,8 @@ export default function GordumForm({
       const ozetKisa = hedef.ozet.trim().slice(0, 80);
       const tamAciklama = `${GORDUM_ON_EK} ${adEtiket}${mesaj.trim()}${ozetKisa ? ` (İlan: ${ozetKisa})` : ""}`;
 
-      const { error } = await createClient().from("ihbarlar").insert({
+      const anaIlanId = hedef.key.startsWith("kb-") ? hedef.key.slice(3) : null;
+      const temelKayit: Record<string, unknown> = {
         tur: hedef.tur,
         sokak_adi: hedef.konum,
         aciklama: tamAciklama,
@@ -64,7 +65,15 @@ export default function GordumForm({
         telefon_paylas: false,
         cihaz_id: getCihazId(),
         durum: "bekliyor",
-      });
+      };
+
+      const supabase = createClient();
+      const kayit = anaIlanId ? { ...temelKayit, ana_ihbar_id: anaIlanId } : temelKayit;
+      let { error } = await supabase.from("ihbarlar").insert(kayit);
+
+      if (error && anaIlanId && (error.code === "PGRST204" || error.message?.includes("ana_ihbar_id"))) {
+        ({ error } = await supabase.from("ihbarlar").insert(temelKayit));
+      }
 
       if (error) {
         setDurum("hata");

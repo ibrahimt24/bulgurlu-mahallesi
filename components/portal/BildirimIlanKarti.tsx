@@ -2,7 +2,7 @@
 
 import { Camera, CheckCircle2, Eye, MapPin, Megaphone, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
 import { zamanOnce } from "@/lib/tarihYardimci";
-import { cozulenDurumEtiketi, gordumButonEtiketi, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { cozulenDurumEtiketi, gordumButonEtiketi, kayipBulunanMi, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, type BuyukGorsel, type GordumHedef, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import UzunMetin from "@/components/portal/UzunMetin";
 
@@ -23,6 +23,7 @@ export default function BildirimIlanKarti({
   enlem,
   boylam,
   sonGorulme,
+  gorulduNotlari = [],
   guncelMs,
   kartAcik,
   onAcikDegistir,
@@ -47,6 +48,7 @@ export default function BildirimIlanKarti({
   enlem: number | null;
   boylam: number | null;
   sonGorulme: string | null;
+  gorulduNotlari?: TemizGordumNotu[];
   guncelMs: number;
   kartAcik?: boolean;
   onAcikDegistir?: (v: boolean) => void;
@@ -171,7 +173,29 @@ export default function BildirimIlanKarti({
               </>
             );
           })()}
-          {sonGorulme && (
+          {gorulduNotlari.length > 0 ? (
+            <div className="mt-2 space-y-1.5 border-t border-amber-500/20 pt-2">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:text-amber-300">
+                Görüldü / Bilgi Notları ({gorulduNotlari.length})
+              </p>
+              {gorulduNotlari.map((not) => (
+                <div
+                  key={not.id}
+                  className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-900 dark:text-amber-200"
+                >
+                  <div className="mb-0.5 flex items-center justify-between gap-2">
+                    <span className="font-semibold">{not.gonderen}</span>
+                    <span className="shrink-0 text-[10px] opacity-75">
+                      {zamanOnce(not.created_at, guncelMs)}
+                    </span>
+                  </div>
+                  <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed">
+                    {not.metin}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : sonGorulme && (
             <p className="mt-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:text-amber-300">
               <span className="font-bold">Son Görülme Notu:</span> {sonGorulme}
             </p>

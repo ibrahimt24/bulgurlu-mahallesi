@@ -59,6 +59,7 @@ export interface OnayliIhbar {
   cozuldu?: boolean;
   enlem?: number | null;
   boylam?: number | null;
+  ana_ihbar_id?: string | null;
   created_at: string;
 }
 

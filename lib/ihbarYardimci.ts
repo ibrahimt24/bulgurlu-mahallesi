@@ -2,9 +2,60 @@ import { KAYIP_BULUNAN_TURLERI, type IhbarTuru, type KayipBulunanTuru } from "@/
 
 export const GORDUM_ON_EK = "[GÖRÜLDÜ / BİLGİ]";
 
+export interface TemizGordumNotu {
+  id: string;
+  gonderen: string;
+  metin: string;
+  created_at: string;
+}
+
 /** Kaydın "[GÖRÜLDÜ / BİLGİ]" yanıtı olup olmadığını kontrol eder. */
 export function gordumBilgisiMi(aciklama?: string | null): boolean {
   return (aciklama?.trim() ?? "").startsWith(GORDUM_ON_EK);
+}
+
+/** "[GÖRÜLDÜ / BİLGİ] [Gönderen: ...] <metin> (İlan: ...)" metnini temizler. */
+export function gordumNotuAyristir(aciklama?: string | null): { gonderen: string; metin: string } {
+  const ham = (aciklama ?? "").trim();
+  let kalan = ham.replace(/^\[GÖRÜLDÜ \/ BİLGİ\]\s*/i, "");
+  let gonderen = "Mahalle sakini";
+  const gonderenEslesme = kalan.match(/^\[Gönderen:\s*([^\]]+)\]\s*/i);
+  if (gonderenEslesme) {
+    gonderen = gonderenEslesme[1].trim() || "Mahalle sakini";
+    kalan = kalan.slice(gonderenEslesme[0].length);
+  }
+  kalan = kalan.replace(/\s*\(İlan:[\s\S]*\)$/, "").trim();
+  return { gonderen, metin: kalan };
+}
+
+/** Ana ilana bağlı tüm onaylı [GÖRÜLDÜ / BİLGİ] notlarını en yeniden eskiye doğru döndürür. */
+export function ilanGordumNotlariBul<
+  T extends {
+    id: string;
+    sokak_adi: string;
+    aciklama: string;
+    tur?: IhbarTuru | null;
+    created_at: string;
+    ana_ihbar_id?: string | null;
+  },
+>(anaIlan: T, liste: T[]): TemizGordumNotu[] {
+  const hedefTur = anaIlan.tur ?? "genel";
+  const hedefSokak = anaIlan.sokak_adi.trim().toLocaleLowerCase("tr-TR");
+  return liste
+    .filter((x) => {
+      if (x.id === anaIlan.id || !gordumBilgisiMi(x.aciklama)) return false;
+      if (x.ana_ihbar_id) return x.ana_ihbar_id === anaIlan.id;
+      return (
+        (x.tur ?? "genel") === hedefTur &&
+        x.sokak_adi.trim().toLocaleLowerCase("tr-TR") === hedefSokak
+      );
+    })
+    .map((x) => {
+      const { gonderen, metin } = gordumNotuAyristir(x.aciklama);
+      return { id: x.id, gonderen, metin, created_at: x.created_at };
+    })
+    .filter((n) => n.metin.length > 0)
+    .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
 }
 
 /** "[GÖRÜLDÜ / BİLGİ]" kaydı veya aynı sokak/türdeki fotoğrafsız kayıt için ana ilanın görsel URL'sini bulur. */

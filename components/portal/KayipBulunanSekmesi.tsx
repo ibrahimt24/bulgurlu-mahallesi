@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Plus } from "lucide-react";
+import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
 import type { BuyukGorsel, GordumHedef, KayipBulunanTuru } from "@/lib/types";
 import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
 import { PORTAL_KART } from "./portalStiller";
@@ -22,6 +23,7 @@ export interface KayipIlanOgesi {
   enlem: number | null;
   boylam: number | null;
   sonGorulme: string | null;
+  gorulduNotlari?: TemizGordumNotu[];
 }
 
 export interface KayipBulunanSekmesiProps {
@@ -142,6 +144,7 @@ export default function KayipBulunanSekmesi({
               enlem={item.enlem}
               boylam={item.boylam}
               sonGorulme={item.sonGorulme}
+              gorulduNotlari={item.gorulduNotlari}
               guncelMs={guncelMs}
               kartAcik={Boolean(acikAkisKartlar[item.key])}
               onAcikDegistir={(v) => onAcikAkisKartDegistir(item.key, v)}

@@ -7,7 +7,7 @@ import { Clock, Eye, MapPin, Navigation, Package, PawPrint, Phone, X } from "luc
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
-import { gordumBilgisiMi } from "@/lib/ihbarYardimci";
+import { gordumBilgisiMi, ilanGordumNotlariBul } from "@/lib/ihbarYardimci";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
@@ -465,6 +465,8 @@ export default function HaritaBolumu({
                   ? "border-[#EA580C]/30 bg-[#EA580C]/10 text-[#EA580C]"
                   : "border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]";
 
+        const gorulduNotlari = ilanGordumNotlariBul(seciliIhbar, ihbarlar);
+
         const ihbarKapat = () => {
           setSeciliIhbar(null);
           onOdakTemizle?.();
@@ -478,7 +480,8 @@ export default function HaritaBolumu({
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={ihbarSwipe.handleClick} className="sm:hidden" />
-              <div className="flex max-h-[45vh] items-start gap-3 overflow-y-auto overscroll-contain">
+              <div className="max-h-[45vh] overflow-y-auto overscroll-contain">
+              <div className="flex items-start gap-3">
                 {seciliIhbar.gorsel_url && !kirikPinGorsel[`i-${seciliIhbar.id}`] ? (
                   <button
                     type="button"
@@ -549,6 +552,33 @@ export default function HaritaBolumu({
                     );
                   })()}
                 </div>
+              </div>
+
+              {gorulduNotlari.length > 0 && (
+                <div className="mt-3 border-t border-[#EAE5DC] pt-3">
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-amber-800">
+                    Görüldü / Bilgi Notları ({gorulduNotlari.length})
+                  </p>
+                  <div className="space-y-2">
+                    {gorulduNotlari.map((not) => (
+                      <div
+                        key={not.id}
+                        className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-xs text-slate-700"
+                      >
+                        <div className="mb-0.5 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[#1B4332]">{not.gonderen}</span>
+                          <span className="shrink-0 text-[10px] font-medium text-slate-500">
+                            {zamanOnce(not.created_at, Date.now())}
+                          </span>
+                        </div>
+                        <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed">
+                          {not.metin}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               </div>
 
               <div className="mt-4 flex items-center gap-2">

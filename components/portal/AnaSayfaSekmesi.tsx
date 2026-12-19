@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, ChevronRight, MapPin, Navigation, Phone, Pill, Pin, ZoomIn } from "lucide-react";
+import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import {
   haritaAra,
@@ -57,6 +58,7 @@ export type AkisOgesi =
       boylam: number | null;
       telefon: string | null;
       sonGorulme: string | null;
+      gorulduNotlari?: TemizGordumNotu[];
     };
 
 export interface AnaSayfaSekmesiProps {
@@ -275,6 +277,7 @@ export default function AnaSayfaSekmesi({
                   enlem={o.enlem}
                   boylam={o.boylam}
                   sonGorulme={o.sonGorulme}
+                  gorulduNotlari={o.gorulduNotlari}
                   guncelMs={guncelMs}
                   kartAcik={kartAcik}
                   onAcikDegistir={(v) => onAcikAkisKartDegistir(o.key, v)}

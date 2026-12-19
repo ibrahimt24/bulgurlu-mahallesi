@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MapPin, Plus, TriangleAlert, X, ExternalLink, RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
-import { gordumBilgisiMi, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { gordumBilgisiMi, ilanGordumNotlariBul, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import DragHandle from "@/components/DragHandle";
 import {
   bugunIstanbul, esnafSponsorAktifMi,
@@ -488,21 +488,9 @@ export default function PortalClient({
   );
   const aktifEczane = canliEczaneler[eczaneIdx] ?? canliEczaneler[0];
 
-  // "[GÖRÜLDÜ / BİLGİ]" bildirimlerini ana akışta ayrı kart olarak gösterme; ilgili ana ilanın altında son görülme notu olarak eşle
-  const gordumNotuHaritasi = new Map<string, string>();
-  for (const i of ihbarlar) {
-    const metin = i.aciklama?.trim() ?? "";
-    if (!gordumBilgisiMi(metin)) continue;
-    const temizNot = metin
-      .replace(/^\[GÖRÜLDÜ \/ BİLGİ\]\s*/i, "")
-      .replace(/\s*\(İlan:[\s\S]*\)$/, "")
-      .trim();
-    if (!temizNot) continue;
-    const anahtar = `${i.tur ?? "genel"}|${i.sokak_adi.trim().toLocaleLowerCase("tr-TR")}`;
-    if (!gordumNotuHaritasi.has(anahtar)) {
-      gordumNotuHaritasi.set(anahtar, temizNot);
-    }
-  }
+  // "[GÖRÜLDÜ / BİLGİ]" bildirimlerini ana akışta ayrı kart olarak gösterme; ilgili ana ilanın altında tüm onaylı notları listele
+  // (ana_ihbar_id varsa doğrudan, eski kayıtlar için aynı tür + sokak fallback'iyle eşleşir)
+  const gorulduKaynak = canliIhbarlar;
 
   // Mahalle Akışı: duyurular + onaylı ihbarlar (Görüldü bildirimleri hariç)
   const akis: AkisOgesi[] = [
@@ -538,10 +526,8 @@ export default function PortalClient({
         enlem: i.enlem ?? null,
         boylam: i.boylam ?? null,
         telefon: i.paylasilan_iletisim ?? null,
-        sonGorulme:
-          gordumNotuHaritasi.get(
-            `${i.tur ?? "genel"}|${i.sokak_adi.trim().toLocaleLowerCase("tr-TR")}`
-          ) ?? null,
+        sonGorulme: null as string | null,
+        gorulduNotlari: ilanGordumNotlariBul(i, gorulduKaynak),
       })),
   ].sort((a, b) => {
     const aCoz = "cozuldu" in a && Boolean(a.cozuldu) ? 1 : 0;
@@ -580,7 +566,8 @@ export default function PortalClient({
         cozuldu: Boolean(i.cozuldu),
         enlem: i.enlem ?? null,
         boylam: i.boylam ?? null,
-        sonGorulme: gordumNotuHaritasi.get(i.sokak_adi.trim().toLowerCase()) ?? null,
+        sonGorulme: null as string | null,
+        gorulduNotlari: ilanGordumNotlariBul(i, gorulduKaynak),
       })),
     ...duyurular
       .filter((d) => d.kategori === "kayip_ilan")
