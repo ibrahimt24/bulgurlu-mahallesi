@@ -7,7 +7,7 @@ import { AlertTriangle, Calendar, Car, Clock, Eye, ImageIcon, MapPin, Navigation
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
-import { gordumBilgisiMi, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul } from "@/lib/ihbarYardimci";
+import { bildirimZamanMetni, gordumBilgisiMi, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul } from "@/lib/ihbarYardimci";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
@@ -614,7 +614,7 @@ export default function HaritaBolumu({
                       </span>
                       {seciliIhbar.created_at && (
                         <span className="text-[11px] font-medium text-slate-500">
-                          {zamanOnce(seciliIhbar.created_at, Date.now())}
+                          {bildirimZamanMetni(seciliIhbar.created_at, Date.now(), tur)}
                         </span>
                       )}
                       {kalanSure && (

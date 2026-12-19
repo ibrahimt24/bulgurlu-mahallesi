@@ -1,4 +1,5 @@
 import { KAYIP_BULUNAN_TURLERI, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
+import { zamanOnce } from "@/lib/tarihYardimci";
 
 export const GORDUM_ON_EK = "[GÖRÜLDÜ / BİLGİ]";
 
@@ -131,4 +132,34 @@ export function ihbarKalanSureMetni(bitisZamani?: string | null, simdiMs = Date.
   const kalanDk = dk % 60;
   if (sa < 6 && kalanDk > 0) return `${sa} sa ${kalanDk} dk kaldı`;
   return `${sa} sa kaldı`;
+}
+
+/** Süreli/anlık bildirimlerde tam Türkiye saatini (veya 24 sa / etkinlikte gün+saat) gösterir. */
+export function bildirimZamanMetni(createdAt: string, simdiMs: number, tur?: IhbarTuru): string {
+  const goreceli = zamanOnce(createdAt, simdiMs);
+  if (tur !== "kaza" && tur !== "trafik" && tur !== "etkinlik") {
+    return goreceli;
+  }
+  const tarih = new Date(createdAt);
+  const ms = tarih.getTime();
+  if (!Number.isFinite(ms)) return goreceli;
+  if (tur === "etkinlik" || simdiMs - ms >= 24 * 60 * 60_000) {
+    const gunAy = tarih.toLocaleDateString("tr-TR", {
+      timeZone: "Europe/Istanbul",
+      day: "numeric",
+      month: "short",
+    });
+    const saat = tarih.toLocaleTimeString("tr-TR", {
+      timeZone: "Europe/Istanbul",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    return `${gunAy} ${saat}`;
+  }
+  const saat = tarih.toLocaleTimeString("tr-TR", {
+    timeZone: "Europe/Istanbul",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return `${saat} · ${goreceli}`;
 }

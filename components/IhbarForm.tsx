@@ -230,6 +230,7 @@ export default function IhbarForm({
           .from("ihbar-gorselleri")
           .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
         if (error) {
+          console.error("Fotoğraf yükleme hatası:", error);
           setDurum("hata");
           setMesaj("Fotoğraf yüklenemedi.");
           return;
@@ -264,6 +265,7 @@ export default function IhbarForm({
       });
 
       if (error) {
+        console.error("İhbar gönderim hatası:", error);
         setDurum("hata");
         setMesaj("Gönderilemedi, tekrar deneyin.");
         return;

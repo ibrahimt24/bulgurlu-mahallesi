@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, Eye, ImageIcon, MapPin, Megaphone, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
 import { zamanOnce } from "@/lib/tarihYardimci";
-import { cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, kayipBulunanMi, type TemizGordumNotu } from "@/lib/ihbarYardimci";
+import { bildirimZamanMetni, cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, kayipBulunanMi, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import UzunMetin from "@/components/portal/UzunMetin";
 
@@ -186,7 +186,7 @@ export default function BildirimIlanKarti({
               </div>
             )}
             <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
-              {zamanOnce(zaman, guncelMs)}
+              {bildirimZamanMetni(zaman, guncelMs, tur)}
             </span>
           </div>
           <h3 className="mt-1 flex min-w-0 w-full items-center gap-1 break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-slate-900 dark:text-[#FAF8F5]/90">
