@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Clock, Edit3, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
@@ -18,6 +18,7 @@ export default function HikayelerYonetimi() {
   const [dosya, setDosya] = useState<File | null>(null);
   const [mesaj, setMesaj] = useState("");
   const [mesgul, setMesgul] = useState(false);
+  const backdropMouseDownRef = useRef(false);
 
   const yirmiDortSaatSonra = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
@@ -294,7 +295,15 @@ export default function HikayelerYonetimi() {
       {duzenlenen && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center"
-          onClick={() => !duzenKaydediliyor && setDuzenlenen(null)}
+          onMouseDown={(e) => {
+            backdropMouseDownRef.current = e.target === e.currentTarget;
+          }}
+          onClick={(e) => {
+            if (backdropMouseDownRef.current && e.target === e.currentTarget && !duzenKaydediliyor) {
+              setDuzenlenen(null);
+            }
+            backdropMouseDownRef.current = false;
+          }}
         >
           <div
             className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl"

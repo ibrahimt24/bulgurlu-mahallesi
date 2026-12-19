@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -35,6 +35,7 @@ export default function IhbarDuzenleModal({
   });
   const [kaydediliyor, setKaydediliyor] = useState(false);
   const [hata, setHata] = useState("");
+  const backdropMouseDownRef = useRef(false);
 
   useEffect(() => {
     if (!ihbar) return;
@@ -87,7 +88,15 @@ export default function IhbarDuzenleModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center"
-      onClick={() => !kaydediliyor && onKapat()}
+      onMouseDown={(e) => {
+        backdropMouseDownRef.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        if (backdropMouseDownRef.current && e.target === e.currentTarget && !kaydediliyor) {
+          onKapat();
+        }
+        backdropMouseDownRef.current = false;
+      }}
     >
       <div
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 shadow-2xl"

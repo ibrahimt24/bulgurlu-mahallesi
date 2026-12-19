@@ -31,6 +31,8 @@ export default function BildirimIlanKarti({
   onBuyukGorsel,
   onKonumuGor,
   onGordumAc,
+  vurgulu = false,
+  onVurguTemizle,
 }: {
   itemKey: string;
   ihbarId: string | null;
@@ -53,6 +55,8 @@ export default function BildirimIlanKarti({
   onBuyukGorsel: (g: BuyukGorsel) => void;
   onKonumuGor: (ihbarId: string) => void;
   onGordumAc: (hedef: GordumHedef) => void;
+  vurgulu?: boolean;
+  onVurguTemizle?: () => void;
 }) {
   const bilgi = IHBAR_TURU_BILGI[tur] ?? IHBAR_TURU_BILGI.genel;
   const kb = kayipBulunanMi(tur);
@@ -66,10 +70,14 @@ export default function BildirimIlanKarti({
 
   return (
     <article
-      className={`flex flex-col rounded-2xl border border-stone-200/80 p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 ${
-        cozuldu
-          ? "bg-white/70 opacity-75 dark:bg-[#16221C]/70"
-          : "bg-white dark:bg-[#16221C]"
+      id={ihbarId ? `kayip-ilan-${ihbarId}` : undefined}
+      onClick={vurgulu ? onVurguTemizle : undefined}
+      className={`flex flex-col rounded-2xl border p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-colors duration-300 ${
+        vurgulu
+          ? "border-red-200 bg-red-50/80 ring-1 ring-red-200/70 dark:border-red-800/60 dark:bg-red-950/35 dark:ring-red-800/40"
+          : cozuldu
+            ? "border-stone-200/80 bg-white/70 opacity-75 dark:border-white/10 dark:bg-[#16221C]/70"
+            : "border-stone-200/80 bg-white dark:border-white/10 dark:bg-[#16221C]"
       }`}
     >
       <div className="flex items-center gap-3">
@@ -78,6 +86,7 @@ export default function BildirimIlanKarti({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              if (vurgulu) onVurguTemizle?.();
               onBuyukGorsel({
                 url: gorsel,
                 baslik: konum,
@@ -211,9 +220,9 @@ export default function BildirimIlanKarti({
                       ozet: aciklama,
                     })
                   }
-                  className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-sky-300 bg-sky-100 text-[11px] font-semibold text-sky-800 transition-all duration-200 hover:bg-sky-200/80 active:scale-95 sm:text-xs dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300`}
+                  className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-sky-300 bg-sky-100 text-[13px] font-semibold leading-none text-sky-800 transition-all duration-200 hover:bg-sky-200/80 active:scale-95 sm:text-sm dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300`}
                 >
-                  <Eye className="h-3.5 w-3.5 shrink-0" /> {gordumButonEtiketi(tur)}
+                  <Eye className="h-4 w-4 shrink-0" /> {gordumButonEtiketi(tur)}
                 </button>
               )
             )

@@ -81,9 +81,29 @@ export default function IhbarForm({
   }, [dosya]);
 
   const dosyaSec = (f: File | null) => {
-    setDosya(f);
     if (kameraRef.current) kameraRef.current.value = "";
     if (galeriRef.current) galeriRef.current.value = "";
+    if (!f) {
+      setDosya(null);
+      return;
+    }
+    if (!f.type.startsWith("image/")) {
+      setDosya(null);
+      setDurum("hata");
+      setMesaj("Lütfen yalnızca geçerli bir fotoğraf dosyası seçin.");
+      return;
+    }
+    if (f.size > 10 * 1024 * 1024) {
+      setDosya(null);
+      setDurum("hata");
+      setMesaj("Fotoğraf boyutu en fazla 10 MB olabilir.");
+      return;
+    }
+    if (durum === "hata") {
+      setDurum("bos");
+      setMesaj("");
+    }
+    setDosya(f);
   };
 
   const konumumuAl = () => {
@@ -201,11 +221,15 @@ export default function IhbarForm({
             const bilgi = IHBAR_TURU_BILGI[t];
             const secili = tur === t;
             const aktifStil =
-              t === "kayip_hayvan" || t === "kayip_esya"
+              t === "kayip_hayvan"
                 ? "border-acil bg-acil text-white shadow-sm"
-                : t === "bulunan_hayvan" || t === "bulunan_esya"
+                : t === "bulunan_hayvan"
                   ? "border-green-600 bg-green-600 text-white shadow-sm"
-                  : "border-lacivert bg-lacivert text-white shadow-sm";
+                  : t === "kayip_esya"
+                    ? "border-[#7C3AED] bg-[#7C3AED] text-white shadow-sm"
+                    : t === "bulunan_esya"
+                      ? "border-[#2563EB] bg-[#2563EB] text-white shadow-sm"
+                      : "border-lacivert bg-lacivert text-white shadow-sm";
             return (
               <button
                 key={t}

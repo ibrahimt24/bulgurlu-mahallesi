@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { anaIlanGorseliBul } from "@/lib/ihbarYardimci";
+import { storageGorselSil } from "@/lib/storageSil";
 import { useListe } from "@/hooks/useAdminListe";
 import type { Ihbar } from "@/lib/types";
 import { IhbarKarti } from "./AdminOzet";
@@ -32,7 +33,14 @@ export default function IhbarlarYonetimi() {
 
   const durum = async (id: string, d: Ihbar["durum"]) => { await createClient().from("ihbarlar").update({ durum: d }).eq("id", id); yenile(); };
   const cozulduDegistir = async (id: string, cozuldu: boolean) => { await createClient().from("ihbarlar").update({ cozuldu }).eq("id", id); yenile(); };
-  const sil = async (id: string) => { if (confirm("Silinsin mi?")) { await createClient().from("ihbarlar").delete().eq("id", id); yenile(); } };
+  const sil = async (id: string) => {
+    if (confirm("Silinsin mi?")) {
+      const kayit = liste.find((x) => x.id === id);
+      await createClient().from("ihbarlar").delete().eq("id", id);
+      await storageGorselSil("ihbar-gorselleri", kayit?.gorsel_url);
+      yenile();
+    }
+  };
 
   return (
     <>

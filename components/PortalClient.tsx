@@ -381,6 +381,7 @@ export default function PortalClient({
   const formModalSwipe = useSwipeToDismiss(() => setModalMod(null), Boolean(modalMod));
   const gordumModalSwipe = useSwipeToDismiss(() => setGordumHedef(null), Boolean(gordumHedef));
   const [odakIlanId, setOdakIlanId] = useState<string | null>(null);
+  const [vurgulananIlanId, setVurgulananIlanId] = useState<string | null>(null);
   const [odakEczaneId, setOdakEczaneId] = useState<string | null>(null);
   const [haritaHeaderH, setHaritaHeaderH] = useState(86);
 
@@ -709,6 +710,7 @@ export default function PortalClient({
       setOdakIlanId(null);
       setOdakEczaneId(null);
     }
+    setVurgulananIlanId(null);
     setSekme(yeniSekme);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -813,6 +815,8 @@ export default function PortalClient({
                 }}
                 onIlanaGit={(i) => {
                   setOdakIlanId(null);
+                  setKayipFiltre("tumu");
+                  setVurgulananIlanId(i.id);
                   setSekme("kayip");
                   if (!i.paylasilan_iletisim && kayipBulunanMi(i.tur)) {
                     setGordumHedef({
@@ -844,6 +848,8 @@ export default function PortalClient({
             onBuyukGorsel={setBuyukGorsel}
             onKonumuGor={konumuGor}
             onGordumAc={setGordumHedef}
+            vurgulananIlanId={vurgulananIlanId}
+            onVurguTemizle={() => setVurgulananIlanId(null)}
           />
         )}
 
@@ -1097,6 +1103,7 @@ export default function PortalClient({
             setOdakIlanId(null);
             setOdakEczaneId(null);
           }
+          setVurgulananIlanId(null);
           setSekme(s);
         }}
       />

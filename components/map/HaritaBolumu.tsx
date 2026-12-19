@@ -6,7 +6,9 @@ import dynamic from "next/dynamic";
 import { Clock, Eye, MapPin, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
+import LightboxModal from "@/components/LightboxModal";
 import { gordumBilgisiMi } from "@/lib/ihbarYardimci";
+import { zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
   HARITA_KATEGORI, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, yolTarifi,
@@ -73,6 +75,11 @@ export default function HaritaBolumu({
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
   const [sonOdakIhbar, setSonOdakIhbar] = useState<OnayliIhbar | null>(null);
   const [kirikPinGorsel, setKirikPinGorsel] = useState<Record<string, boolean>>({});
+  const [buyukGorsel, setBuyukGorsel] = useState<{ url: string; alt: string } | null>(null);
+
+  useEffect(() => {
+    setBuyukGorsel(null);
+  }, [seciliIhbar?.id]);
 
   const seciliSwipe = useSwipeToDismiss(() => setSecili(null), Boolean(secili));
   const onemliSwipe = useSwipeToDismiss(() => {
@@ -85,7 +92,7 @@ export default function HaritaBolumu({
   }, Boolean(seciliIhbar));
 
   const odakIhbar = odakIlanId
-    ? ihbarlar.find((i) => i.id === odakIlanId && i.enlem != null && i.boylam != null) ?? null
+    ? ihbarlar.find((i) => i.id === odakIlanId && Number.isFinite(i.enlem) && Number.isFinite(i.boylam)) ?? null
     : null;
 
   useEffect(() => {
@@ -100,11 +107,11 @@ export default function HaritaBolumu({
     setSeciliIhbar((prev) => {
       if (!prev) return null;
       const guncel = ihbarlar.find((x) => x.id === prev.id);
-      if (!guncel) return prev;
+      if (!guncel || guncel.cozuldu) return null;
       return {
         ...guncel,
-        enlem: guncel.enlem ?? prev.enlem,
-        boylam: guncel.boylam ?? prev.boylam,
+        enlem: Number.isFinite(guncel.enlem) ? guncel.enlem : prev.enlem,
+        boylam: Number.isFinite(guncel.boylam) ? guncel.boylam : prev.boylam,
       };
     });
   }, [ihbarlar]);
@@ -113,8 +120,8 @@ export default function HaritaBolumu({
     const ham = ihbarlar.filter(
       (i): i is OnayliIhbar & { enlem: number; boylam: number } =>
         !i.cozuldu &&
-        i.enlem != null &&
-        i.boylam != null &&
+        Number.isFinite(i.enlem) &&
+        Number.isFinite(i.boylam) &&
         !gordumBilgisiMi(i.aciklama)
     );
 
@@ -444,9 +451,19 @@ export default function HaritaBolumu({
       {seciliIhbar && typeof document !== "undefined" && (() => {
         const tur = seciliIhbar.tur ?? "genel";
         const bilgi = IHBAR_TURU_BILGI[tur] ?? IHBAR_TURU_BILGI.genel;
-        const kayipMi = tur === "kayip_hayvan" || tur === "kayip_esya";
         const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
         const KutuIkon = esyaMi ? Package : PawPrint;
+        const rozetRenk = bilgi.rozet;
+        const kutuRenk =
+          tur === "kayip_hayvan"
+            ? "border-[#DC2626]/30 bg-[#DC2626]/10 text-[#DC2626]"
+            : tur === "kayip_esya"
+              ? "border-[#7C3AED]/30 bg-[#7C3AED]/10 text-[#7C3AED]"
+              : tur === "bulunan_esya"
+                ? "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB]"
+                : tur === "genel"
+                  ? "border-[#EA580C]/30 bg-[#EA580C]/10 text-[#EA580C]"
+                  : "border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]";
 
         const ihbarKapat = () => {
           setSeciliIhbar(null);
@@ -461,20 +478,28 @@ export default function HaritaBolumu({
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={ihbarSwipe.handleClick} className="sm:hidden" />
-              <div className="flex items-start gap-3">
+              <div className="flex max-h-[45vh] items-start gap-3 overflow-y-auto overscroll-contain">
                 {seciliIhbar.gorsel_url && !kirikPinGorsel[`i-${seciliIhbar.id}`] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={seciliIhbar.gorsel_url}
-                    alt={seciliIhbar.sokak_adi}
-                    onError={() => setKirikPinGorsel((prev) => ({ ...prev, [`i-${seciliIhbar.id}`]: true }))}
-                    className="h-16 w-16 shrink-0 rounded-xl border border-slate-200 object-cover"
-                  />
+                  <button
+                    type="button"
+                    aria-label="Fotoğrafı büyüt"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setBuyukGorsel({ url: seciliIhbar.gorsel_url!, alt: seciliIhbar.sokak_adi });
+                    }}
+                    className="h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-200 transition active:scale-95"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={seciliIhbar.gorsel_url}
+                      alt={seciliIhbar.sokak_adi}
+                      onError={() => setKirikPinGorsel((prev) => ({ ...prev, [`i-${seciliIhbar.id}`]: true }))}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
                 ) : (
                   <div
-                    className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border ${
-                      kayipMi ? "border-red-200 bg-red-50 text-acil" : "border-green-200 bg-green-50 text-green-700"
-                    }`}
+                    className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border ${kutuRenk}`}
                   >
                     <KutuIkon size={24} />
                   </div>
@@ -482,9 +507,16 @@ export default function HaritaBolumu({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${bilgi.rozet}`}>
-                      <KutuIkon size={11} /> {bilgi.kisa}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${rozetRenk}`}>
+                        <KutuIkon size={11} /> {bilgi.kisa}
+                      </span>
+                      {seciliIhbar.created_at && (
+                        <span className="text-[11px] font-medium text-slate-500">
+                          {zamanOnce(seciliIhbar.created_at, Date.now())}
+                        </span>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={ihbarSwipe.dismiss}
@@ -503,7 +535,7 @@ export default function HaritaBolumu({
                     const ilkSatir = satirIdx !== -1 ? ham.slice(0, satirIdx).trim() : "";
                     const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70 && !gordumBilgisiMi(ham);
                     return (
-                      <p className="mt-1 min-w-0 w-full line-clamp-4 whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600">
+                      <p className="mt-1 min-w-0 w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600">
                         {baslikVar ? (
                           <>
                             <span className="font-semibold text-[#1B4332]">{ilkSatir}</span>
@@ -523,9 +555,9 @@ export default function HaritaBolumu({
                 {seciliIhbar.paylasilan_iletisim && (
                   <a
                     href={`tel:${seciliIhbar.paylasilan_iletisim}`}
-                    className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2.5 py-2.5 text-[11px] font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs"
+                    className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[13px] font-bold leading-none text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-sm"
                   >
-                    <Phone size={13} className="shrink-0" /> Ara
+                    <Phone size={14} className="shrink-0" /> Ara
                   </a>
                 )}
                 {onIlanaGit && (
@@ -536,18 +568,18 @@ export default function HaritaBolumu({
                       ihbarKapat();
                       onIlanaGit(hedef);
                     }}
-                    className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2.5 py-2.5 text-[11px] font-bold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:text-xs"
+                    className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2 text-[13px] font-bold leading-none text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:text-sm"
                   >
-                    <Eye size={13} className="shrink-0" /> İlana Git
+                    <Eye size={14} className="shrink-0" /> İlana Git
                   </button>
                 )}
                 <a
                   href={yolTarifi(seciliIhbar.enlem!, seciliIhbar.boylam!)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2.5 py-2.5 text-[11px] font-bold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:text-xs"
+                  className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2 text-[13px] font-bold leading-none text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:text-sm"
                 >
-                  <Navigation size={13} className="shrink-0" /> Yol Tarifi
+                  <Navigation size={14} className="shrink-0" /> Yol Tarifi
                 </a>
               </div>
             </div>
@@ -555,6 +587,11 @@ export default function HaritaBolumu({
           document.body
         );
       })()}
+      <LightboxModal
+        url={buyukGorsel?.url ?? null}
+        alt={buyukGorsel?.alt}
+        onKapat={() => setBuyukGorsel(null)}
+      />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Plus } from "lucide-react";
 import type { BuyukGorsel, GordumHedef, KayipBulunanTuru } from "@/lib/types";
 import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
@@ -36,6 +37,8 @@ export interface KayipBulunanSekmesiProps {
   onBuyukGorsel: (g: BuyukGorsel) => void;
   onKonumuGor: (ihbarId: string) => void;
   onGordumAc: (hedef: GordumHedef) => void;
+  vurgulananIlanId?: string | null;
+  onVurguTemizle?: () => void;
 }
 
 export default function KayipBulunanSekmesi({
@@ -51,7 +54,26 @@ export default function KayipBulunanSekmesi({
   onBuyukGorsel,
   onKonumuGor,
   onGordumAc,
+  vurgulananIlanId = null,
+  onVurguTemizle,
 }: KayipBulunanSekmesiProps) {
+  const sonKaydirilanIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!vurgulananIlanId) {
+      sonKaydirilanIdRef.current = null;
+      return;
+    }
+    if (sonKaydirilanIdRef.current === vurgulananIlanId) return;
+    const raf = requestAnimationFrame(() => {
+      const el = document.getElementById(`kayip-ilan-${vurgulananIlanId}`);
+      if (el) {
+        sonKaydirilanIdRef.current = vurgulananIlanId;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [vurgulananIlanId, kayipListesi]);
   return (
     <div className="mt-4">
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -128,6 +150,8 @@ export default function KayipBulunanSekmesi({
               onBuyukGorsel={onBuyukGorsel}
               onKonumuGor={onKonumuGor}
               onGordumAc={onGordumAc}
+              vurgulu={Boolean(vurgulananIlanId && item.ihbarId === vurgulananIlanId)}
+              onVurguTemizle={onVurguTemizle}
             />
           ))}
         </div>

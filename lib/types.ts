@@ -63,11 +63,11 @@ export interface OnayliIhbar {
 }
 
 export const IHBAR_TURU_BILGI: Record<IhbarTuru, { etiket: string; kisa: string; rozet: string; serit: string; kayipMi?: boolean }> = {
-  genel: { etiket: "MAHALLE SORUNU", kisa: "MAHALLE SORUNU", rozet: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-white/10 dark:text-stone-200 dark:border-white/10", serit: "border-l-slate-500" },
-  kayip_hayvan: { etiket: "KAYIP HAYVAN", kisa: "KAYIP HAYVAN", rozet: "bg-red-100 text-red-700 border-red-200", serit: "border-l-acil", kayipMi: true },
-  kayip_esya: { etiket: "KAYIP EŞYA", kisa: "KAYIP EŞYA", rozet: "bg-red-100 text-red-700 border-red-200", serit: "border-l-acil", kayipMi: true },
-  bulunan_hayvan: { etiket: "BULUNAN HAYVAN", kisa: "BULUNAN HAYVAN", rozet: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/60", serit: "border-l-green-600", kayipMi: false },
-  bulunan_esya: { etiket: "BULUNAN EŞYA", kisa: "BULUNAN EŞYA", rozet: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800/60", serit: "border-l-green-600", kayipMi: false },
+  genel: { etiket: "MAHALLE SORUNU", kisa: "MAHALLE SORUNU", rozet: "bg-[#EA580C]/10 text-[#EA580C] border-[#EA580C]/30 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-800/60", serit: "border-l-[#EA580C]" },
+  kayip_hayvan: { etiket: "KAYIP HAYVAN", kisa: "KAYIP HAYVAN", rozet: "bg-[#DC2626]/10 text-[#DC2626] border-[#DC2626]/30 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60", serit: "border-l-[#DC2626]", kayipMi: true },
+  kayip_esya: { etiket: "KAYIP EŞYA", kisa: "KAYIP EŞYA", rozet: "bg-[#7C3AED]/10 text-[#7C3AED] border-[#7C3AED]/30 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800/60", serit: "border-l-[#7C3AED]", kayipMi: true },
+  bulunan_hayvan: { etiket: "BULUNAN HAYVAN", kisa: "BULUNAN HAYVAN", rozet: "bg-[#10B981]/10 text-[#10B981] border-[#10B981]/30 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60", serit: "border-l-[#10B981]", kayipMi: false },
+  bulunan_esya: { etiket: "BULUNAN EŞYA", kisa: "BULUNAN EŞYA", rozet: "bg-[#2563EB]/10 text-[#2563EB] border-[#2563EB]/30 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800/60", serit: "border-l-[#2563EB]", kayipMi: false },
 };
 
 export const KAYIP_BULUNAN_TURLERI: KayipBulunanTuru[] = [

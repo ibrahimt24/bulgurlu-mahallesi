@@ -291,12 +291,36 @@ export default function HaritaCanvas({
     }
 
     for (const i of ihbarPinleri) {
-      if (i.enlem == null || i.boylam == null) continue;
+      if (
+        typeof i.enlem !== "number" ||
+        typeof i.boylam !== "number" ||
+        !Number.isFinite(i.enlem) ||
+        !Number.isFinite(i.boylam)
+      ) {
+        continue;
+      }
       const tur: IhbarTuru | undefined = i.tur;
-      const kayipMi = tur === "kayip_hayvan" || tur === "kayip_esya" || tur === "genel";
       const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
-      const renk = kayipMi ? "#EA580C" : "#10b981";
-      const golge = kayipMi ? "rgba(234,88,12,0.42)" : "rgba(16,185,129,0.42)";
+      const renk =
+        tur === "kayip_hayvan"
+          ? "#DC2626"
+          : tur === "kayip_esya"
+            ? "#7C3AED"
+            : tur === "bulunan_esya"
+              ? "#2563EB"
+              : tur === "genel"
+                ? "#EA580C"
+                : "#10b981";
+      const golge =
+        tur === "kayip_hayvan"
+          ? "rgba(220,38,38,0.42)"
+          : tur === "kayip_esya"
+            ? "rgba(124,58,237,0.42)"
+            : tur === "bulunan_esya"
+              ? "rgba(37,99,235,0.42)"
+              : tur === "genel"
+                ? "rgba(234,88,12,0.42)"
+                : "rgba(16,185,129,0.42)";
       const beyazPatiSvg =
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" aria-hidden="true"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="20" cy="14" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>';
       const ikon = esyaMi ? "📦" : beyazPatiSvg;
