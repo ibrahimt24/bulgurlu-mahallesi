@@ -41,9 +41,6 @@ function yatayKaydirilabilirMi(el: EventTarget | null): boolean {
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
     if (node.hasAttribute("data-no-swipe")) return true;
     if (node.classList.contains("maplibregl-map")) return true;
-    if (node.classList.contains("overflow-x-auto") || node.classList.contains("overflow-x-scroll")) {
-      return true;
-    }
     const style = window.getComputedStyle(node);
     if ((style.overflowX === "auto" || style.overflowX === "scroll") && node.scrollWidth > node.clientWidth) {
       return true;
@@ -682,7 +679,7 @@ export default function PortalClient({
       return;
     }
     const touch = e.touches[0];
-    if (touch.clientX <= 20 || touch.clientX >= window.innerWidth - 20) {
+    if (touch.clientX <= 16 || touch.clientX >= window.innerWidth - 16) {
       touchStartRef.current = null;
       return;
     }
@@ -700,7 +697,7 @@ export default function PortalClient({
     const touch = e.changedTouches[0];
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
 
     const mevcutIdx = SEKME_SIRASI.indexOf(sekme);
     if (mevcutIdx === -1) return;
@@ -721,11 +718,14 @@ export default function PortalClient({
       <main
         onTouchStart={onMainTouchStart}
         onTouchEnd={onMainTouchEnd}
+        onTouchCancel={() => {
+          touchStartRef.current = null;
+        }}
         style={sekme === "harita" ? { height: `calc(100dvh - ${haritaHeaderH}px)` } : undefined}
         className={
           sekme === "harita"
-            ? "flex flex-col overflow-hidden px-3 pb-[calc(104px+env(safe-area-inset-bottom))]"
-            : "px-4 pb-28"
+            ? "flex flex-col overflow-hidden px-3 pb-[calc(104px+env(safe-area-inset-bottom))] touch-pan-y"
+            : "min-h-[calc(100dvh-140px)] px-4 pb-28 touch-pan-y"
         }
       >
         <div

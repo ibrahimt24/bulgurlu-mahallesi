@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
+import { gorselSikistir } from "@/lib/gorselSikistir";
+import { storageGorselSil } from "@/lib/storageSil";
 import { gorselYukle, useListe } from "@/hooks/useAdminListe";
 import { ESNAF_ETIKET, type Esnaf } from "@/lib/types";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
@@ -25,7 +27,7 @@ export default function EsnafYonetimi() {
     setMesgul(true);
     setMesaj("");
     try {
-      const yuklenenUrl = dosya ? await gorselYukle("sponsor-gorselleri", dosya) : (f.gorsel_url.trim() || null);
+      const yuklenenUrl = dosya ? await gorselYukle("sponsor-gorselleri", await gorselSikistir(dosya, 1080, 0.82)) : (f.gorsel_url.trim() || null);
       const veri = {
         isletme_adi: f.isletme_adi,
         kategori: f.kategori,
@@ -77,7 +79,14 @@ export default function EsnafYonetimi() {
   };
 
   const degistir = async (id: string, aktif_mi: boolean) => { await createClient().from("esnaf_rehberi").update({ aktif_mi }).eq("id", id); yenile(); };
-  const sil = async (id: string) => { if (confirm("Silinsin mi?")) { await createClient().from("esnaf_rehberi").delete().eq("id", id); yenile(); } };
+  const sil = async (id: string) => {
+    if (confirm("Silinsin mi?")) {
+      const kayit = liste.find((x) => x.id === id);
+      await createClient().from("esnaf_rehberi").delete().eq("id", id);
+      await storageGorselSil("sponsor-gorselleri", kayit?.gorsel_url);
+      yenile();
+    }
+  };
 
   return (
     <>

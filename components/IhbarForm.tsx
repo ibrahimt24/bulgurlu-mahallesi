@@ -6,6 +6,7 @@ import { Camera, ChevronDown, ChevronUp, Image as ImageIcon, LocateFixed, MapPin
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, KAYIP_BULUNAN_TURLERI, type IhbarTuru } from "@/lib/types";
 import { telefonMaskele } from "@/lib/formYardimci";
+import { gorselSikistir } from "@/lib/gorselSikistir";
 import FormOnayModal from "@/components/FormOnayModal";
 import KarakterSayaci from "@/components/KarakterSayaci";
 
@@ -124,9 +125,12 @@ export default function IhbarForm({
       let gorsel_url: string | null = null;
 
       if (dosya) {
-        const uzanti = dosya.name.split(".").pop() || "jpg";
+        const sikisik = await gorselSikistir(dosya, 1080, 0.82);
+        const uzanti = sikisik.name.split(".").pop() || "webp";
         const yol = `${crypto.randomUUID()}.${uzanti}`;
-        const { error } = await supabase.storage.from("ihbar-gorselleri").upload(yol, dosya);
+        const { error } = await supabase.storage
+          .from("ihbar-gorselleri")
+          .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
         if (error) {
           setDurum("hata");
           setMesaj("Fotoğraf yüklenemedi.");

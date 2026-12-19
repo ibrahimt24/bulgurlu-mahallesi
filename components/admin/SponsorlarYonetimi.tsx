@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { gorselSikistir } from "@/lib/gorselSikistir";
+import { storageGorselSil } from "@/lib/storageSil";
 import { gorselYukle, useListe } from "@/hooks/useAdminListe";
 import { bugunIstanbul, type Sponsor } from "@/lib/types";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
@@ -20,7 +22,7 @@ export default function SponsorlarYonetimi() {
     if (!dosya) return setMesaj("Afiş görseli zorunlu.");
     if (aktifSayi >= 5 && f.bitis_tarihi >= bugun) return setMesaj("Aynı anda en fazla 5 adet aktif firma tanıtım kartı yayında olabilir.");
     try {
-      const gorsel_url = await gorselYukle("sponsor-gorselleri", dosya);
+      const gorsel_url = await gorselYukle("sponsor-gorselleri", await gorselSikistir(dosya, 1080, 0.82));
       const { error } = await createClient().from("sponsor_tanitimlar").insert({ ...f, kisa_etiket: f.kisa_etiket || null, gorsel_url });
       if (error) throw error;
       setMesaj("Eklendi.");
@@ -34,7 +36,14 @@ export default function SponsorlarYonetimi() {
     setMesaj(error ? error.message : "");
     yenile();
   };
-  const sil = async (id: string) => { if (confirm("Silinsin mi?")) { await createClient().from("sponsor_tanitimlar").delete().eq("id", id); yenile(); } };
+  const sil = async (id: string) => {
+    if (confirm("Silinsin mi?")) {
+      const kayit = liste.find((x) => x.id === id);
+      await createClient().from("sponsor_tanitimlar").delete().eq("id", id);
+      await storageGorselSil("sponsor-gorselleri", kayit?.gorsel_url);
+      yenile();
+    }
+  };
 
   return (
     <>

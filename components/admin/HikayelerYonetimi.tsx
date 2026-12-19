@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Clock, Edit3, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
+import { storageGorselSil } from "@/lib/storageSil";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
@@ -116,7 +117,9 @@ export default function HikayelerYonetimi() {
 
   const sil = async (id: string) => {
     if (!confirm("Hikaye silinsin mi?")) return;
+    const kayit = liste.find((x) => x.id === id);
     await createClient().from("mahalle_hikayeleri").delete().eq("id", id);
+    await storageGorselSil("hikaye-gorselleri", kayit?.gorsel_url);
     yenile();
   };
 

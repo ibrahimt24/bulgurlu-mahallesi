@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { Bell, Edit3, MapPin, Pin, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { gorselSikistir } from "@/lib/gorselSikistir";
+import { storageGorselSil } from "@/lib/storageSil";
 import { gorselYukle, useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import { KATEGORI_ETIKET, type Duyuru } from "@/lib/types";
@@ -65,7 +67,7 @@ export default function DuyurularYonetimi() {
     try {
       const pushGonderilecek = push;
       if (duzenlenenId) {
-        const yeniGorsel = dosya ? await gorselYukle("duyuru-gorselleri", dosya) : undefined;
+        const yeniGorsel = dosya ? await gorselYukle("duyuru-gorselleri", await gorselSikistir(dosya, 1080, 0.82)) : undefined;
         const guncel: Record<string, unknown> = {
           baslik: f.baslik,
           aciklama: f.aciklama,
@@ -86,7 +88,7 @@ export default function DuyurularYonetimi() {
         } else setMesaj("Duyuru güncellendi.");
         yenile();
       } else {
-        const gorsel_url = dosya ? await gorselYukle("duyuru-gorselleri", dosya) : null;
+        const gorsel_url = dosya ? await gorselYukle("duyuru-gorselleri", await gorselSikistir(dosya, 1080, 0.82)) : null;
         const { data, error } = await createClient().from("duyurular").insert({
           baslik: f.baslik, aciklama: f.aciklama, kategori: f.kategori,
           kurum_adi: f.kurum_adi || null, etkilenen_sokaklar: f.etkilenen_sokaklar || null,
@@ -125,7 +127,14 @@ export default function DuyurularYonetimi() {
     setMesaj(!mevcutSabit ? "Duyuru en üste sabitlendi." : "Sabitleme kaldırıldı.");
     yenile();
   };
-  const sil = async (id: string) => { if (confirm("Silinsin mi?")) { await createClient().from("duyurular").delete().eq("id", id); yenile(); } };
+  const sil = async (id: string) => {
+    if (confirm("Silinsin mi?")) {
+      const kayit = liste.find((x) => x.id === id);
+      await createClient().from("duyurular").delete().eq("id", id);
+      await storageGorselSil("duyuru-gorselleri", kayit?.gorsel_url);
+      yenile();
+    }
+  };
 
   return (
     <>

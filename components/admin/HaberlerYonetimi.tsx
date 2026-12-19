@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Edit3, Newspaper, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
+import { storageGorselSil } from "@/lib/storageSil";
 import { gorselYukle, useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import type { HaberKategorisi, NeighborhoodNews } from "@/lib/types";
@@ -85,7 +86,9 @@ export default function HaberlerYonetimi() {
 
   const sil = async (id: string) => {
     if (!confirm("Bu haber silinsin mi?")) return;
+    const kayit = liste.find((x) => x.id === id);
     await createClient().from("neighborhood_news").delete().eq("id", id);
+    await storageGorselSil("duyuru-gorselleri", kayit?.image_url);
     if (duzenleId === id) sifirla();
     yenile();
   };
