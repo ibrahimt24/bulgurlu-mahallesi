@@ -569,11 +569,10 @@ export default function PortalClient({
 
   const gorunenAkis = akis.filter((o) => {
     if (o.isPinned && akisFiltre !== "tumu") return false;
-    const cozuldu = "cozuldu" in o && Boolean(o.cozuldu);
-    if (akisFiltre === "cozulenler") return cozuldu;
     if (akisFiltre === "kayip_hayvan") return o.ihbarTur === "kayip_hayvan" || o.ihbarTur === "bulunan_hayvan";
     if (akisFiltre === "bulunan_esya") return o.ihbarTur === "bulunan_esya" || o.ihbarTur === "kayip_esya";
-    if (akisFiltre === "sorun") return o.kaynak === "duyuru" || !kayipBulunanMi(o.ihbarTur);
+    if (akisFiltre === "trafik") return o.ihbarTur === "kaza" || o.ihbarTur === "trafik";
+    if (akisFiltre === "etkinlik") return o.ihbarTur === "etkinlik";
     return true;
   });
 
