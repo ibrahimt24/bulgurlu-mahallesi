@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MapPin, Plus, TriangleAlert, X, ExternalLink, RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
-import { duzeltmeTalebiMi, gordumBilgisiMi, ihbarSuresiDolduMu, ilanGordumNotlariBul, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarSuresiDolduMu, ilanGordumNotlariBul, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import DragHandle from "@/components/DragHandle";
 import {
   bugunIstanbul, esnafSponsorAktifMi,
@@ -543,7 +543,8 @@ export default function PortalClient({
         ihbarTur: (i.tur ?? "genel") as IhbarTuru,
         baslik: i.sokak_adi,
         aciklama: i.aciklama,
-        gorsel: i.gorsel_url,
+        gorsel: gorselleriGetir(i)[0] ?? null,
+        gorselUrls: gorselleriGetir(i),
         gorselDurumu: i.gorsel_durumu,
         bitisZamani: i.bitis_zamani ?? null,
         zaman: i.created_at,
@@ -586,7 +587,8 @@ export default function PortalClient({
         tur: i.tur as KayipBulunanTuru,
         konum: i.sokak_adi,
         aciklama: i.aciklama,
-        gorsel: i.gorsel_url,
+        gorsel: gorselleriGetir(i)[0] ?? null,
+        gorselUrls: gorselleriGetir(i),
         gorselDurumu: i.gorsel_durumu,
         bitisZamani: i.bitis_zamani ?? null,
         zaman: i.created_at,
@@ -1128,6 +1130,7 @@ export default function PortalClient({
       {/* Fotoğraf Tam Ekran / Lightbox Modalı */}
       <LightboxModal
         url={buyukGorsel?.url ?? null}
+        urls={buyukGorsel?.urls}
         alt={buyukGorsel?.baslik}
         onKapat={() => setBuyukGorsel(null)}
       />

@@ -18,3 +18,15 @@ export async function storageGorselSil(bucket: string, url?: string | null): Pro
     // Veritabanı silme işlemini asla engellemesin
   }
 }
+
+/** Verilen URL listesindeki tüm benzersiz Supabase Storage dosyalarını siler. */
+export async function storageGorselleriSil(
+  bucket: string,
+  urller: (string | null | undefined)[]
+): Promise<void> {
+  const benzersiz = Array.from(
+    new Set(urller.filter((u): u is string => typeof u === "string" && u.trim().length > 0))
+  );
+  if (benzersiz.length === 0) return;
+  await Promise.all(benzersiz.map((u) => storageGorselSil(bucket, u)));
+}

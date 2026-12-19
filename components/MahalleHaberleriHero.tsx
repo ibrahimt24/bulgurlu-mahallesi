@@ -155,10 +155,23 @@ export default function MahalleHaberleriHero({
     <section aria-label="Mahalle Haberleri" className="mt-3.5">
       <div
         ref={kaydirRef}
-        onTouchStart={(e) => isaretBaslat(e.touches[0]?.clientX ?? 0)}
-        onTouchMove={(e) => isaretHareket(e.touches[0]?.clientX ?? 0)}
-        onTouchEnd={isaretBitir}
-        onTouchCancel={isaretBitir}
+        data-no-swipe="true"
+        onTouchStart={(e) => {
+          e.stopPropagation();
+          isaretBaslat(e.touches[0]?.clientX ?? 0);
+        }}
+        onTouchMove={(e) => {
+          e.stopPropagation();
+          isaretHareket(e.touches[0]?.clientX ?? 0);
+        }}
+        onTouchEnd={(e) => {
+          e.stopPropagation();
+          isaretBitir();
+        }}
+        onTouchCancel={(e) => {
+          e.stopPropagation();
+          isaretBitir();
+        }}
         onPointerDown={(e) => {
           if (e.pointerType !== "touch") isaretBaslat(e.clientX);
         }}

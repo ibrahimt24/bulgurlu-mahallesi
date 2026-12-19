@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { duzeltmeTalebiMi, gordumBilgisiMi, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi } from "@/lib/ihbarYardimci";
-import { storageGorselSil } from "@/lib/storageSil";
+import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { storageGorselleriSil } from "@/lib/storageSil";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
 import LightboxModal from "@/components/LightboxModal";
 import IhbarDuzenleModal from "./IhbarDuzenleModal";
@@ -42,9 +42,11 @@ export function IhbarKarti({
         minute: "2-digit",
       })
     : null;
-  const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
+  const [selectedImageIdx, setSelectedImageIdx] = useState<number | null>(null);
   const [gorselHata, setGorselHata] = useState(false);
-  const gorselUrl = i.gorsel_url || yedekGorselUrl || null;
+  const kayitGorselleri = gorselleriGetir(i);
+  const tumGorseller = kayitGorselleri.length > 0 ? kayitGorselleri : yedekGorselUrl ? [yedekGorselUrl] : [];
+  const gorselUrl = tumGorseller[0] ?? null;
 
   useEffect(() => {
     setGorselHata(false);
@@ -83,25 +85,48 @@ export function IhbarKarti({
             : "border-slate-200/80 bg-white"
       }`}
     >
-      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gumus">
-        {gorselUrl && !gorselHata ? (
-          <button
-            type="button"
-            onClick={() => setSelectedImageUrl(gorselUrl)}
-            aria-label="Fotoğrafı büyüt"
-            className="group block h-full w-full cursor-pointer overflow-hidden rounded-xl focus:outline-none"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={gorselUrl}
-              alt=""
-              onError={() => setGorselHata(true)}
-              className="h-full w-full object-cover transition duration-150 group-hover:scale-[1.03] group-hover:opacity-90"
-            />
-          </button>
-        ) : (
-          <div className={`flex h-full w-full items-center justify-center rounded-xl ${yedekStil}`}>
-            <YedekIkon size={22} />
+      <div className="flex w-16 shrink-0 flex-col gap-1.5">
+        <div className="h-16 w-16 overflow-hidden rounded-xl bg-gumus">
+          {gorselUrl && !gorselHata ? (
+            <button
+              type="button"
+              onClick={() => setSelectedImageIdx(0)}
+              aria-label="Fotoğrafı büyüt"
+              className="group relative block h-full w-full cursor-pointer overflow-hidden rounded-xl focus:outline-none"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={gorselUrl}
+                alt=""
+                onError={() => setGorselHata(true)}
+                className="h-full w-full object-cover transition duration-150 group-hover:scale-[1.03] group-hover:opacity-90"
+              />
+              {tumGorseller.length > 1 && (
+                <span className="pointer-events-none absolute left-1 top-1 rounded-full bg-black/65 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">
+                  +{tumGorseller.length - 1}
+                </span>
+              )}
+            </button>
+          ) : (
+            <div className={`flex h-full w-full items-center justify-center rounded-xl ${yedekStil}`}>
+              <YedekIkon size={22} />
+            </div>
+          )}
+        </div>
+        {tumGorseller.length > 1 && (
+          <div className="flex gap-1">
+            {tumGorseller.slice(1).map((ekUrl, ekIdx) => (
+              <button
+                key={ekUrl}
+                type="button"
+                onClick={() => setSelectedImageIdx(ekIdx + 1)}
+                aria-label={`Fotoğraf ${ekIdx + 2}`}
+                className="h-7 w-7 overflow-hidden rounded-md border border-slate-200 bg-gumus"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={ekUrl} alt="" className="h-full w-full object-cover" />
+              </button>
+            ))}
           </div>
         )}
       </div>
@@ -268,9 +293,11 @@ export function IhbarKarti({
     </div>
 
     <LightboxModal
-      url={selectedImageUrl}
+      url={selectedImageIdx !== null ? tumGorseller[selectedImageIdx] ?? null : null}
+      urls={selectedImageIdx !== null ? tumGorseller : null}
+      baslangicIdx={selectedImageIdx ?? 0}
       alt="İhbar fotoğrafı"
-      onKapat={() => setSelectedImageUrl(null)}
+      onKapat={() => setSelectedImageIdx(null)}
       yeniSekmedeAc
     />
     </>
@@ -357,15 +384,24 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
     yukle();
   };
   const gorselReddet = async (kayit: Ihbar) => {
-    await createClient().from("ihbarlar").update({ gorsel_durumu: "reddedildi", gorsel_url: null }).eq("id", kayit.id);
-    await storageGorselSil("ihbar-gorselleri", kayit.gorsel_url);
+    const db = createClient();
+    const { error } = await db
+      .from("ihbarlar")
+      .update({ gorsel_durumu: "reddedildi", gorsel_url: null, gorsel_urls: null })
+      .eq("id", kayit.id);
+    if (error && (error.code === "PGRST204" || error.message?.includes("gorsel_urls"))) {
+      await db.from("ihbarlar").update({ gorsel_durumu: "reddedildi", gorsel_url: null }).eq("id", kayit.id);
+    }
+    await storageGorselleriSil("ihbar-gorselleri", gorselleriGetir(kayit));
     yukle();
   };
   const sil = async (id: string) => {
     if (confirm("Silinsin mi?")) {
       const kayit = bekleyen.find((x) => x.id === id);
       await createClient().from("ihbarlar").delete().eq("id", id);
-      await storageGorselSil("ihbar-gorselleri", kayit?.gorsel_url);
+      if (kayit) {
+        await storageGorselleriSil("ihbar-gorselleri", gorselleriGetir(kayit));
+      }
       yukle();
     }
   };

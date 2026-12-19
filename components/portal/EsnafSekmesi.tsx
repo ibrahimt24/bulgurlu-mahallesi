@@ -156,7 +156,7 @@ export default function EsnafSekmesi({
               <div className="mt-3 flex gap-2" onClick={(e) => e.stopPropagation()}>
                 <a href={`tel:${x.telefon}`} className={`${PORTAL_PILL} flex-1 whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80`}><Phone size={13} className="shrink-0" /> Ara</a>
                 {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} flex-1 whitespace-nowrap bg-[#1B4332] text-white`}><MessageCircle size={13} className="shrink-0" /> WhatsApp</a>}
-                {x.adres && <a href={haritaAra(`${x.isletme_adi} ${x.adres}`)} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} flex-1 whitespace-nowrap border border-stone-200 bg-stone-100/80 text-stone-700 hover:bg-stone-200/70`}><MapPin size={13} className="shrink-0" /> Harita</a>}
+                {x.adres && <a href={haritaAra(`${x.isletme_adi} ${x.adres}`)} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}><MapPin size={13} className="shrink-0" /> Harita</a>}
               </div>
             </div>
           );

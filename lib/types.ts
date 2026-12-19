@@ -49,6 +49,7 @@ export interface Ihbar {
   sokak_adi: string;
   aciklama: string;
   gorsel_url: string | null;
+  gorsel_urls?: string[] | null;
   gorsel_durumu?: GorselDurumu;
   bitis_zamani?: string | null;
   cihaz_id: string;
@@ -68,9 +69,11 @@ export interface OnayliIhbar {
   sokak_adi: string;
   aciklama: string;
   gorsel_url: string | null;
+  gorsel_urls?: string[] | null;
   gorsel_durumu?: GorselDurumu;
   bitis_zamani?: string | null;
   tur?: IhbarTuru;
+  gonderen_ad?: string | null;
   paylasilan_iletisim?: string | null;
   cozuldu?: boolean;
   enlem?: number | null;
@@ -338,6 +341,7 @@ export interface GordumHedef {
 
 export interface BuyukGorsel {
   url: string;
+  urls?: string[] | null;
   baslik: string;
   rozet: string;
   rozetStil: string;

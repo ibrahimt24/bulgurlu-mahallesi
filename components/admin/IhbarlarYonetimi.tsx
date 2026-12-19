@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { anaIlanGorseliBul } from "@/lib/ihbarYardimci";
-import { storageGorselSil } from "@/lib/storageSil";
+import { anaIlanGorseliBul, gorselleriGetir } from "@/lib/ihbarYardimci";
+import { storageGorselleriSil } from "@/lib/storageSil";
 import { useListe } from "@/hooks/useAdminListe";
 import type { Ihbar } from "@/lib/types";
 import { IhbarKarti } from "./AdminOzet";
@@ -38,15 +38,24 @@ export default function IhbarlarYonetimi() {
     yenile();
   };
   const gorselReddet = async (kayit: Ihbar) => {
-    await createClient().from("ihbarlar").update({ gorsel_durumu: "reddedildi", gorsel_url: null }).eq("id", kayit.id);
-    await storageGorselSil("ihbar-gorselleri", kayit.gorsel_url);
+    const db = createClient();
+    const { error } = await db
+      .from("ihbarlar")
+      .update({ gorsel_durumu: "reddedildi", gorsel_url: null, gorsel_urls: null })
+      .eq("id", kayit.id);
+    if (error && (error.code === "PGRST204" || error.message?.includes("gorsel_urls"))) {
+      await db.from("ihbarlar").update({ gorsel_durumu: "reddedildi", gorsel_url: null }).eq("id", kayit.id);
+    }
+    await storageGorselleriSil("ihbar-gorselleri", gorselleriGetir(kayit));
     yenile();
   };
   const sil = async (id: string) => {
     if (confirm("Silinsin mi?")) {
       const kayit = liste.find((x) => x.id === id);
       await createClient().from("ihbarlar").delete().eq("id", id);
-      await storageGorselSil("ihbar-gorselleri", kayit?.gorsel_url);
+      if (kayit) {
+        await storageGorselleriSil("ihbar-gorselleri", gorselleriGetir(kayit));
+      }
       yenile();
     }
   };

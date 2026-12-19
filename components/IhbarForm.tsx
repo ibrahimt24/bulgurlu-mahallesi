@@ -94,8 +94,9 @@ export default function IhbarForm({
     dogrudanYayin: boolean;
     gorselBekliyor: boolean;
   }>({ dogrudanYayin: false, gorselBekliyor: false });
-  const [dosya, setDosya] = useState<File | null>(null);
-  const [onizleme, setOnizleme] = useState<string | null>(null);
+  const [dosyalar, setDosyalar] = useState<File[]>([]);
+  const [onizlemeler, setOnizlemeler] = useState<string[]>([]);
+  const [gorselUyari, setGorselUyari] = useState("");
   const [haritaAcik, setHaritaAcik] = useState(false);
   const [enlem, setEnlem] = useState<number | null>(varsayilanEnlem ?? null);
   const [boylam, setBoylam] = useState<number | null>(varsayilanBoylam ?? null);
@@ -124,39 +125,79 @@ export default function IhbarForm({
   }, [varsayilanEnlem, varsayilanBoylam]);
 
   useEffect(() => {
-    if (!dosya) {
-      setOnizleme(null);
+    if (dosyalar.length === 0) {
+      setOnizlemeler([]);
       return;
     }
-    const url = URL.createObjectURL(dosya);
-    setOnizleme(url);
-    return () => URL.revokeObjectURL(url);
-  }, [dosya]);
+    const urller: string[] = [];
+    for (const f of dosyalar) {
+      try {
+        urller.push(URL.createObjectURL(f));
+      } catch (err) {
+        console.error("Önizleme URL oluşturulamadı:", err);
+        setGorselUyari("Seçilen fotoğraflardan biri önizlenemedi.");
+      }
+    }
+    setOnizlemeler(urller);
+    return () => {
+      urller.forEach((u) => {
+        try {
+          URL.revokeObjectURL(u);
+        } catch {
+          // yoksay
+        }
+      });
+    };
+  }, [dosyalar]);
 
-  const dosyaSec = (f: File | null) => {
-    if (kameraRef.current) kameraRef.current.value = "";
-    if (galeriRef.current) galeriRef.current.value = "";
-    if (!f) {
-      setDosya(null);
+  const dosyalarSec = (secilenler: File[]) => {
+    if (secilenler.length === 0) return;
+
+    const gecerli: File[] = [];
+    let uyari = "";
+    for (const f of secilenler) {
+      const gorselMi =
+        f.type.startsWith("image/") ||
+        /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i.test(f.name);
+      if (!gorselMi) {
+        uyari = "Lütfen yalnızca geçerli fotoğraf dosyaları seçin (JPG, PNG, WEBP, HEIC).";
+        continue;
+      }
+      if (f.size > 10 * 1024 * 1024) {
+        uyari = "Her fotoğraf boyutu en fazla 10 MB olabilir.";
+        continue;
+      }
+      gecerli.push(f);
+    }
+
+    if (gecerli.length === 0) {
+      if (uyari) {
+        setGorselUyari(uyari);
+        setDurum("hata");
+        setMesaj(uyari);
+      }
       return;
     }
-    if (!f.type.startsWith("image/")) {
-      setDosya(null);
-      setDurum("hata");
-      setMesaj("Lütfen yalnızca geçerli bir fotoğraf dosyası seçin.");
-      return;
-    }
-    if (f.size > 10 * 1024 * 1024) {
-      setDosya(null);
-      setDurum("hata");
-      setMesaj("Fotoğraf boyutu en fazla 10 MB olabilir.");
-      return;
-    }
+
     if (durum === "hata") {
       setDurum("bos");
       setMesaj("");
     }
-    setDosya(f);
+
+    setDosyalar((prev) => {
+      const toplam = prev.length + gecerli.length;
+      if (toplam > 3) {
+        setGorselUyari("En fazla 3 fotoğraf ekleyebilirsiniz; ilk 3 fotoğraf seçildi.");
+      } else {
+        setGorselUyari(uyari);
+      }
+      return [...prev, ...gecerli].slice(0, 3);
+    });
+  };
+
+  const dosyaKaldir = (idx: number) => {
+    setGorselUyari("");
+    setDosyalar((prev) => prev.filter((_, i) => i !== idx));
   };
 
   const konumumuAl = () => {
@@ -231,10 +272,10 @@ export default function IhbarForm({
     setMesaj("");
     try {
       const supabase = createClient();
-      let gorsel_url: string | null = null;
+      const yuklenenUrller: string[] = [];
 
-      if (dosya) {
-        const sikisik = await gorselSikistir(dosya, 1080, 0.82);
+      for (const f of dosyalar.slice(0, 3)) {
+        const sikisik = await gorselSikistir(f, 1080, 0.82);
         const uzanti = sikisik.name.split(".").pop() || "webp";
         const yol = `${crypto.randomUUID()}.${uzanti}`;
         const { error } = await supabase.storage
@@ -246,9 +287,12 @@ export default function IhbarForm({
           setMesaj("Fotoğraf yüklenemedi.");
           return;
         }
-        gorsel_url = supabase.storage.from("ihbar-gorselleri").getPublicUrl(yol).data.publicUrl;
+        yuklenenUrller.push(
+          supabase.storage.from("ihbar-gorselleri").getPublicUrl(yol).data.publicUrl
+        );
       }
 
+      const gorsel_url = yuklenenUrller[0] ?? null;
       const gorsel_durumu: GorselDurumu = !gorsel_url
         ? "yok"
         : dogrudanYayin
@@ -259,7 +303,7 @@ export default function IhbarForm({
         ? `${baslik.trim()}\n${aciklama.trim()}`
         : aciklama.trim();
 
-      const { error } = await supabase.from("ihbarlar").insert({
+      const temelKayit: Record<string, unknown> = {
         tur,
         gonderen_ad: ad || null,
         gonderen_iletisim: iletisim.trim() || null,
@@ -273,7 +317,16 @@ export default function IhbarForm({
         boylam,
         cihaz_id: cihazId(),
         durum: dogrudanYayin ? "onaylandi" : "bekliyor",
-      });
+      };
+
+      const gorselUrlsDeger = yuklenenUrller.length > 0 ? yuklenenUrller : null;
+      let { error } = await supabase
+        .from("ihbarlar")
+        .insert({ ...temelKayit, gorsel_urls: gorselUrlsDeger });
+
+      if (error && (error.code === "PGRST204" || error.message?.includes("gorsel_urls"))) {
+        ({ error } = await supabase.from("ihbarlar").insert(temelKayit));
+      }
 
       if (error) {
         console.error("İhbar gönderim hatası:", error);
@@ -302,7 +355,8 @@ export default function IhbarForm({
       setBoylam(null);
       setHaritaAcik(false);
       setKonumHata("");
-      dosyaSec(null);
+      setDosyalar([]);
+      setGorselUyari("");
     } finally {
       gonderiliyorRef.current = false;
     }
@@ -531,45 +585,68 @@ export default function IhbarForm({
           type="file"
           accept="image/*"
           capture="environment"
+          multiple
           className="hidden"
-          onChange={(e) => dosyaSec(e.target.files?.[0] ?? null)}
+          onChange={(e) => {
+            const secilenler = Array.from(e.target.files ?? []);
+            e.target.value = "";
+            dosyalarSec(secilenler);
+          }}
         />
         <input
           ref={galeriRef}
           type="file"
           accept="image/*"
+          multiple
           className="hidden"
-          onChange={(e) => dosyaSec(e.target.files?.[0] ?? null)}
+          onChange={(e) => {
+            const secilenler = Array.from(e.target.files ?? []);
+            e.target.value = "";
+            dosyalarSec(secilenler);
+          }}
         />
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
+            disabled={dosyalar.length >= 3}
             onClick={() => kameraRef.current?.click()}
-            className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
+            className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Camera size={15} className="text-[#EA580C]" /> Kamera ile Çek
           </button>
           <button
             type="button"
+            disabled={dosyalar.length >= 3}
             onClick={() => galeriRef.current?.click()}
-            className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95"
+            className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ImageIcon size={15} className="text-[#1B4332]" /> Galeriden Seç
           </button>
         </div>
+        <div className="mt-1.5 flex items-center justify-between text-xs text-slate-500 dark:text-stone-400">
+          <span>En fazla 3 fotoğraf ekleyebilirsiniz.</span>
+          <span className="tabular-nums font-medium">{dosyalar.length} / 3</span>
+        </div>
+        {gorselUyari && (
+          <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-400">{gorselUyari}</p>
+        )}
 
-        {onizleme && (
-          <div className="relative mt-2.5 overflow-hidden rounded-xl border border-slate-200 bg-gumus">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={onizleme} alt="Seçilen fotoğraf önizlemesi" className="max-h-48 w-full object-cover" />
-            <button
-              type="button"
-              onClick={() => dosyaSec(null)}
-              aria-label="Fotoğrafı kaldır"
-              className="absolute right-2 top-2 rounded-full bg-lacivert/80 p-1.5 text-white shadow"
-            >
-              <X size={14} />
-            </button>
+        {onizlemeler.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {onizlemeler.map((url, idx) => (
+              <div key={url} className="relative h-20 w-20 overflow-hidden rounded-xl border border-slate-200 bg-gumus">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={url} alt={`Seçilen fotoğraf ${idx + 1}`} className="h-full w-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => dosyaKaldir(idx)}
+                  aria-label="Fotoğrafı kaldır"
+                  className="absolute right-1 top-1 rounded-full bg-lacivert/85 p-1 text-white shadow"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            ))}
           </div>
         )}
       </div>

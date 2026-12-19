@@ -4,6 +4,20 @@ import { zamanOnce } from "@/lib/tarihYardimci";
 export const GORDUM_ON_EK = "[GÖRÜLDÜ / BİLGİ]";
 export const DUZELTME_ON_EK = "[DÜZELTME / HATA]";
 
+/** Kaydın çoklu (gorsel_urls) veya tekli (gorsel_url) görsel URL'lerini tekilleştirilmiş dizi olarak döndürür. */
+export function gorselleriGetir(
+  item?: { gorsel_url?: string | null; gorsel_urls?: string[] | null } | null
+): string[] {
+  if (!item) return [];
+  if (Array.isArray(item.gorsel_urls) && item.gorsel_urls.length > 0) {
+    const temiz = item.gorsel_urls
+      .filter((u): u is string => typeof u === "string" && u.trim().length > 0)
+      .map((u) => u.trim());
+    if (temiz.length > 0) return Array.from(new Set(temiz));
+  }
+  return item.gorsel_url && item.gorsel_url.trim() ? [item.gorsel_url.trim()] : [];
+}
+
 export interface TemizGordumNotu {
   id: string;
   gonderen: string;

@@ -1,42 +1,100 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ExternalLink, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import { useScrollLock } from "@/lib/scrollLock";
 
 export default function LightboxModal({
   url,
+  urls,
+  baslangicIdx = 0,
   alt = "Görsel önizleme",
   onKapat,
   yeniSekmedeAc = false,
 }: {
   url: string | null;
+  urls?: string[] | null;
+  baslangicIdx?: number;
   alt?: string;
   onKapat: () => void;
   yeniSekmedeAc?: boolean;
 }) {
-  useScrollLock(Boolean(url));
+  const gorseller =
+    urls && urls.length > 0 ? urls : url ? [url] : [];
+  const acik = gorseller.length > 0;
+  useScrollLock(acik);
+
+  const [idx, setIdx] = useState(baslangicIdx);
+  const touchBasRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    if (!url) return;
+    setIdx(Math.min(Math.max(0, baslangicIdx), Math.max(0, gorseller.length - 1)));
+  }, [url, urls, baslangicIdx, gorseller.length]);
+
+  useEffect(() => {
+    if (!acik) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onKapat();
+      else if (e.key === "ArrowLeft" && gorseller.length > 1) {
+        setIdx((i) => (i > 0 ? i - 1 : gorseller.length - 1));
+      } else if (e.key === "ArrowRight" && gorseller.length > 1) {
+        setIdx((i) => (i < gorseller.length - 1 ? i + 1 : 0));
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [url, onKapat]);
+  }, [acik, gorseller.length, onKapat]);
 
-  if (!url || typeof document === "undefined") return null;
+  if (!acik || typeof document === "undefined") return null;
+
+  const guvenliIdx = Math.min(idx, gorseller.length - 1);
+  const aktifUrl = gorseller[guvenliIdx];
+  const coklu = gorseller.length > 1;
+  const onceki = () => setIdx((i) => (i > 0 ? i - 1 : gorseller.length - 1));
+  const sonraki = () => setIdx((i) => (i < gorseller.length - 1 ? i + 1 : 0));
 
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Fotoğraf önizleme"
+      data-no-swipe="true"
       className="fixed inset-0 z-[9998] flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
       onClick={onKapat}
+      onTouchStart={(e) => {
+        e.stopPropagation();
+        const t = e.touches[0];
+        touchBasRef.current = t ? { x: t.clientX, y: t.clientY } : null;
+      }}
+      onTouchMove={(e) => {
+        e.stopPropagation();
+      }}
+      onTouchEnd={(e) => {
+        e.stopPropagation();
+        const bas = touchBasRef.current;
+        touchBasRef.current = null;
+        if (!bas || !coklu) return;
+        const t = e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - bas.x;
+        const dy = t.clientY - bas.y;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0) sonraki();
+          else onceki();
+        }
+      }}
+      onTouchCancel={(e) => {
+        e.stopPropagation();
+        touchBasRef.current = null;
+      }}
     >
+      {coklu && (
+        <span className="absolute left-4 top-5 z-10 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur">
+          {guvenliIdx + 1} / {gorseller.length}
+        </span>
+      )}
+
       <button
         type="button"
         onClick={onKapat}
@@ -46,16 +104,43 @@ export default function LightboxModal({
         <X size={22} />
       </button>
 
+      {coklu && (
+        <>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onceki();
+            }}
+            aria-label="Önceki fotoğraf"
+            className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
+          >
+            <ChevronLeft size={22} />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              sonraki();
+            }}
+            aria-label="Sonraki fotoğraf"
+            className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
+          >
+            <ChevronRight size={22} />
+          </button>
+        </>
+      )}
+
       <div className="flex max-w-full flex-col items-center" onClick={(e) => e.stopPropagation()}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={url}
+          src={aktifUrl}
           alt={alt}
           className="max-h-[85dvh] max-w-full rounded-lg object-contain shadow-2xl"
         />
         {yeniSekmedeAc && (
           <a
-            href={url}
+            href={aktifUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"

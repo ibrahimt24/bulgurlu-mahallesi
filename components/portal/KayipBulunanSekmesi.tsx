@@ -15,6 +15,7 @@ export interface KayipIlanOgesi {
   konum: string;
   aciklama: string;
   gorsel: string | null;
+  gorselUrls?: string[];
   gorselDurumu?: GorselDurumu;
   bitisZamani?: string | null;
   zaman: string;
@@ -154,6 +155,7 @@ export default function KayipBulunanSekmesi({
               konum={item.konum}
               aciklama={item.aciklama}
               gorsel={item.gorsel}
+              gorselUrls={item.gorselUrls}
               gorselDurumu={item.gorselDurumu}
               bitisZamani={item.bitisZamani}
               zaman={item.zaman}

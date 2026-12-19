@@ -7,7 +7,7 @@ import { AlertTriangle, BadgeCheck, Calendar, Car, Clock, Eye, ImageIcon, MapPin
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
-import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul } from "@/lib/ihbarYardimci";
+import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul } from "@/lib/ihbarYardimci";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
@@ -86,7 +86,7 @@ export default function HaritaBolumu({
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
   const [sonOdakIhbar, setSonOdakIhbar] = useState<OnayliIhbar | null>(null);
   const [kirikPinGorsel, setKirikPinGorsel] = useState<Record<string, boolean>>({});
-  const [buyukGorsel, setBuyukGorsel] = useState<{ url: string; alt: string } | null>(null);
+  const [buyukGorsel, setBuyukGorsel] = useState<{ url: string; urls?: string[]; alt: string } | null>(null);
   const [secilenNokta, setSecilenNokta] = useState<{
     enlem: number;
     boylam: number;
@@ -449,7 +449,7 @@ export default function HaritaBolumu({
                       <Phone size={16} className="shrink-0" /> Ara
                     </a>
                   )}
-                  <a href={yolTarifi(secili.enlem, secili.boylam)} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 py-3 text-sm font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95">
+                  <a href={yolTarifi(secili.enlem, secili.boylam)} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98]">
                     <Navigation size={16} className="shrink-0" /> Yol Tarifi Al
                   </a>
                 </div>
@@ -518,7 +518,7 @@ export default function HaritaBolumu({
                   href={yolTarifi(seciliOnemli.lat, seciliOnemli.lng)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 py-2.5 text-xs font-bold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95"
+                  className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-2.5 text-xs font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98]"
                 >
                   <Navigation size={14} className="shrink-0" /> Yol Tarifi Al
                 </a>
@@ -567,8 +567,10 @@ export default function HaritaBolumu({
         const kalanSure = ihbarKalanSureMetni(seciliIhbar.bitis_zamani);
         const gorselDurum = seciliIhbar.gorsel_durumu;
         const gorselBekliyor = gorselDurum === "bekliyor";
+        const ihbarGorselleri = gorselleriGetir(seciliIhbar);
+        const kapakGorsel = ihbarGorselleri[0] ?? null;
         const gorselGoster = Boolean(
-          seciliIhbar.gorsel_url &&
+          kapakGorsel &&
             !kirikPinGorsel[`i-${seciliIhbar.id}`] &&
             !gorselBekliyor &&
             gorselDurum !== "reddedildi" &&
@@ -602,21 +604,30 @@ export default function HaritaBolumu({
                     aria-label="Fotoğrafı büyüt"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setBuyukGorsel({ url: seciliIhbar.gorsel_url!, alt: seciliIhbar.sokak_adi });
+                      setBuyukGorsel({
+                        url: kapakGorsel!,
+                        urls: ihbarGorselleri,
+                        alt: seciliIhbar.sokak_adi,
+                      });
                     }}
-                    className="h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-200 transition active:scale-95"
+                    className="relative h-16 w-16 shrink-0 self-start cursor-pointer overflow-hidden rounded-xl border border-slate-200 transition active:scale-95"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={seciliIhbar.gorsel_url!}
+                      src={kapakGorsel!}
                       alt={seciliIhbar.sokak_adi}
                       onError={() => setKirikPinGorsel((prev) => ({ ...prev, [`i-${seciliIhbar.id}`]: true }))}
                       className="h-full w-full object-cover"
                     />
+                    {ihbarGorselleri.length > 1 && (
+                      <span className="pointer-events-none absolute left-1 top-1 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white backdrop-blur-[2px]">
+                        +{ihbarGorselleri.length - 1}
+                      </span>
+                    )}
                   </button>
                 ) : yedekKutuGoster ? (
                   <div
-                    className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border ${kutuRenk}`}
+                    className={`flex h-16 w-16 shrink-0 self-start items-center justify-center rounded-xl border ${kutuRenk}`}
                   >
                     <KutuIkon size={24} />
                   </div>
@@ -661,20 +672,30 @@ export default function HaritaBolumu({
                     const satirIdx = ham.indexOf("\n");
                     const ilkSatir = satirIdx !== -1 ? ham.slice(0, satirIdx).trim() : "";
                     const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70 && !gordumBilgisiMi(ham);
+                    const kalanAciklama = baslikVar ? ham.slice(satirIdx + 1).trim() : seciliIhbar.aciklama;
                     return (
-                      <p className="mt-1 min-w-0 w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600">
-                        {baslikVar ? (
-                          <>
-                            <span className="font-semibold text-[#1B4332]">{ilkSatir}</span>
-                            {"\n"}
-                            {ham.slice(satirIdx + 1).trim()}
-                          </>
-                        ) : (
-                          seciliIhbar.aciklama
+                      <>
+                        {baslikVar && (
+                          <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-[#1B4332]">
+                            {ilkSatir}
+                          </p>
                         )}
-                      </p>
+                        {kalanAciklama && (
+                          <p className="mt-1 min-w-0 w-full line-clamp-3 whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm font-normal leading-relaxed text-slate-600">
+                            {kalanAciklama}
+                          </p>
+                        )}
+                      </>
                     );
                   })()}
+                  {seciliIhbar.gonderen_ad?.trim() && (
+                    <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1 text-[13px] font-medium leading-snug text-slate-500">
+                      <span className="min-w-0 break-words">Gönderen: {seciliIhbar.gonderen_ad.trim()}</span>
+                      {seciliIhbar.is_admin === true && (
+                        <BadgeCheck className="h-4 w-4 shrink-0 text-[#EA580C]" aria-label="Onaylı yönetici" />
+                      )}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -727,7 +748,7 @@ export default function HaritaBolumu({
                       ihbarKapat();
                       onIlanaGit(hedef);
                     }}
-                    className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2 text-[13px] font-bold leading-none text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:text-sm"
+                    className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm"
                   >
                     <Eye size={14} className="shrink-0" /> İlana Git
                   </button>
@@ -736,7 +757,7 @@ export default function HaritaBolumu({
                   href={yolTarifi(seciliIhbar.enlem!, seciliIhbar.boylam!)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2 text-[13px] font-bold leading-none text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:text-sm"
+                  className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm"
                 >
                   <Navigation size={14} className="shrink-0" /> Yol Tarifi
                 </a>
@@ -763,6 +784,7 @@ export default function HaritaBolumu({
       })()}
       <LightboxModal
         url={buyukGorsel?.url ?? null}
+        urls={buyukGorsel?.urls}
         alt={buyukGorsel?.alt}
         onKapat={() => setBuyukGorsel(null)}
       />

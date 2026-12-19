@@ -37,6 +37,7 @@ export type AkisOgesi =
       baslik: string;
       aciklama: string;
       gorsel: string | null;
+      gorselUrls?: string[];
       zaman: string;
       link: string | null;
       yer: string | null;
@@ -50,6 +51,7 @@ export type AkisOgesi =
       baslik: string;
       aciklama: string;
       gorsel: string | null;
+      gorselUrls?: string[];
       zaman: string;
       link: string | null;
       yer: string | null;
@@ -189,7 +191,7 @@ export default function AnaSayfaSekmesi({
                 return (
                   <article
                     key={o.key}
-                    className="flex items-center gap-3 rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]"
+                    className="flex items-start gap-3 rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]"
                   >
                     {o.gorsel && !kirikGorseller[o.key] && (
                       <button
@@ -205,7 +207,7 @@ export default function AnaSayfaSekmesi({
                           });
                         }}
                         aria-label="Fotoğrafı büyüt"
-                        className="group relative h-[84px] w-[84px] shrink-0 cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-[#FAF8F5] transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10"
+                        className="group relative h-[84px] w-[84px] shrink-0 self-start cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-[#FAF8F5] transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -274,6 +276,7 @@ export default function AnaSayfaSekmesi({
                   konum={o.baslik}
                   aciklama={o.aciklama}
                   gorsel={o.gorsel ?? null}
+                  gorselUrls={o.gorselUrls}
                   gorselDurumu={o.gorselDurumu}
                   bitisZamani={o.bitisZamani}
                   zaman={o.zaman}
@@ -347,14 +350,14 @@ export default function AnaSayfaSekmesi({
                   href={aktifEczane.harita_url || haritaAra(`${aktifEczane.eczane_adi} ${aktifEczane.adres}`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2 text-[11px] font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
                 >
                   <Navigation size={12} className="shrink-0" /> Yol Tarifi
                 </a>
                 <button
                   type="button"
                   onClick={() => onEczaneHaritadaGor(aktifEczane.id)}
-                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 px-2 text-[11px] font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
                 >
                   <MapPin size={12} className="shrink-0" /> Haritada Gör
                 </button>

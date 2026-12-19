@@ -17,6 +17,7 @@ export default function BildirimIlanKarti({
   konum,
   aciklama,
   gorsel,
+  gorselUrls,
   gorselDurumu,
   bitisZamani = null,
   zaman,
@@ -44,6 +45,7 @@ export default function BildirimIlanKarti({
   konum: string;
   aciklama: string;
   gorsel: string | null;
+  gorselUrls?: string[];
   gorselDurumu?: GorselDurumu;
   bitisZamani?: string | null;
   zaman: string;
@@ -91,8 +93,11 @@ export default function BildirimIlanKarti({
   const notToggleVar = gorulduNotlari.length > 1 || (gorulduNotlari[0]?.metin.length ?? 0) > 90;
   const kalanSure = ihbarKalanSureMetni(bitisZamani, guncelMs);
   const gorselBekliyor = gorselDurumu === "bekliyor";
+  const tumGorseller =
+    gorselUrls && gorselUrls.length > 0 ? gorselUrls : gorsel ? [gorsel] : [];
+  const kapakGorsel = tumGorseller[0] ?? null;
   const gorselGoster = Boolean(
-    gorsel &&
+    kapakGorsel &&
       !kirikGorsel &&
       !gorselBekliyor &&
       gorselDurumu !== "reddedildi" &&
@@ -127,7 +132,8 @@ export default function BildirimIlanKarti({
               e.stopPropagation();
               if (vurgulu) onVurguTemizle?.();
               onBuyukGorsel({
-                url: gorsel!,
+                url: kapakGorsel!,
+                urls: tumGorseller,
                 baslik: konum,
                 rozet: cozuldu
                   ? `${kb ? bilgi.kisa : bilgi.etiket} · ${cozulenDurumEtiketi(tur)}`
@@ -141,23 +147,28 @@ export default function BildirimIlanKarti({
               });
             }}
             aria-label="Fotoğrafı büyüt"
-            className="group relative h-[84px] w-[84px] shrink-0 cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-[#FAF8F5] transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10"
+            className="group relative h-[84px] w-[84px] shrink-0 self-start cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-[#FAF8F5] transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={gorsel!}
+              src={kapakGorsel!}
               alt={konum}
               loading="lazy"
               onError={onGorselHata}
               className="block h-full w-full object-cover object-center"
             />
+            {tumGorseller.length > 1 && (
+              <span className="pointer-events-none absolute left-1 top-1 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white backdrop-blur-[2px]">
+                +{tumGorseller.length - 1}
+              </span>
+            )}
             <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
               <ZoomIn size={11} />
             </span>
           </button>
         ) : (
           yedekKutuGoster && (
-            <div className="flex h-[84px] w-[84px] shrink-0 items-center justify-center rounded-xl border border-stone-200/80 bg-[#FAF8F5] text-[#1B4332] sm:h-24 sm:w-24 dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
+            <div className="flex h-[84px] w-[84px] shrink-0 self-start items-center justify-center rounded-xl border border-stone-200/80 bg-[#FAF8F5] text-[#1B4332] sm:h-24 sm:w-24 dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
               <TurIkon size={24} />
             </div>
           )
@@ -281,7 +292,7 @@ export default function BildirimIlanKarti({
               href={link}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${PILL} ${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} border border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]`}
+              className={`${PILL} ${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} border border-[#d5d0c8] bg-white text-[#1B4332] shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
             >
               <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
             </a>
@@ -290,7 +301,7 @@ export default function BildirimIlanKarti({
             <button
               type="button"
               onClick={() => onKonumuGor(ihbarId)}
-              className={`${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 text-[11px] font-semibold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
+              className={`${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
             >
               <MapPin className="h-3.5 w-3.5 shrink-0" /> Konumu Gör
             </button>

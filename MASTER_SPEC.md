@@ -91,3 +91,20 @@ CREATE TABLE public.sponsor_tanitimlar (
   sira_no INT NOT NULL DEFAULT 1,
   aktif_mi BOOLEAN DEFAULT TRUE,
   tiklanma_sayisi INT
+);
+```
+
+---
+
+## 3. DOKUNULMAZLIKLAR & KİLİTLİ UI KURALLARI
+
+Aşağıdaki UI, davranış ve veri kuralları kullanıcı kararıyla **kilitlenmiştir**; açık bir talep olmadıkça değiştirilemez:
+
+- **Harita Bilgi Satırı:** Harita üstündeki `"Bildirim yapmak için haritada bir noktaya dokunun."` bilgi satırı (`<p>`, turuncu yumuşak ton, tıklanamaz) korunur.
+- **Harita Üstü Kontroller:** Şeffaf + `backdrop-blur-sm` stilindeki **Nöbetçi Eczane** ve **Mahalleye Odaklan** butonları ile sağ alttaki yarı saydam beyaz arka planlı, tam opak turuncu (`#EA580C`) ikonlu konum/hizalama butonu (`z-[1100]`) korunur.
+- **Harita Alt Bildirim Kartı (`seciliIhbar`):** Mevcut **"İlana Git"** ve **"Yol Tarifi"** butonları, konumları ve stilleri korunarak açıklama metninin hemen altında `Gönderen: {ad}` satırı gösterilir (boşsa gizlenir; `telefon_paylas` açık değilse telefon gösterilmez).
+- **Bildirim Formu Placeholder ve Kuralları:** Kategori bazlı başlık ve açıklama placeholder metinleri (sonunda `*` olmadan; *Bulgurlu Metro*, *Mimoza Parkı*, *Libadiye Cad. yönü*, *Dostluk Parkı*) ile mevcut zorunlu alan ve süre/spam kuralları korunur.
+- **Ana Ekran Hero Haberler Slider:** Üst sekme swipe geçişiyle çakışmayı önleyen `data-no-swipe="true"` ve `e.stopPropagation()` touch davranışı korunur.
+- **Ana Ekran Bildirim Kartları Fotoğraf Hizalaması:** Tüm bildirim ve duyuru kartlarında "Devamını Oku / Daralt" açılıp kapandığında küçük fotoğrafın yukarı-aşağı oynamasını önleyen `items-start` ve `self-start shrink-0` hizalaması korunur.
+- **Veritabanı, Storage ve Bildirim Altyapısı:** Supabase şeması, RLS politikaları, Storage silme mantığı (`lib/storageSil.ts`) ve OneSignal bildirim akışına izinsiz dokunulmaz.
+- **Admin Onay Rozeti (`BadgeCheck`):** Yönetici onay rozeti girilen gönderen adına göre değil, yalnızca veritabanındaki `is_admin` (`boolean`) alanına göre gönderen adının hemen yanında ek yazı etiketi olmadan turuncu `BadgeCheck` ikonu olarak gösterilir.

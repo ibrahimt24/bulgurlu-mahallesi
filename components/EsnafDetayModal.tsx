@@ -144,7 +144,7 @@ export default function EsnafDetayModal({
                 href={haritaAra(`${esnaf.isletme_adi} ${esnaf.adres}`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 py-3 text-sm font-bold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:col-span-2"
+                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2"
               >
                 <MapPin size={16} className="shrink-0" /> Haritada Gör
               </a>
@@ -156,7 +156,7 @@ export default function EsnafDetayModal({
                     onKapat();
                     onHaritaGit();
                   }}
-                  className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-stone-200 bg-stone-100/80 py-3 text-sm font-bold text-stone-700 transition-all duration-200 hover:bg-stone-200/70 active:scale-95 sm:col-span-2"
+                  className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2"
                 >
                   <MapPin size={16} className="shrink-0" /> Haritada Gör
                 </button>
