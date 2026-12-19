@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, type LucideIcon } from "lucide-react";
+import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, MessageSquare, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
@@ -67,7 +67,7 @@ export function IhbarKarti({
             ? Package
             : hayvanMi
               ? PawPrint
-              : Megaphone;
+              : MessageSquare;
   const yedekStil = kayipMi
     ? "border border-red-200 bg-red-50 text-acil"
     : bulunanMi

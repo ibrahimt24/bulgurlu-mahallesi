@@ -2,15 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
+import { gorselSikistir } from "@/lib/gorselSikistir";
+import { gorselleriGetir } from "@/lib/ihbarYardimci";
+import { storageGorselleriSil } from "@/lib/storageSil";
 import { useScrollLock } from "@/lib/scrollLock";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import { IHBAR_TURU_BILGI, type Ihbar, type IhbarTuru } from "@/lib/types";
 
 const girdi =
   "w-full rounded-lg border border-gumus-koyu bg-white px-3 py-2 text-sm text-lacivert outline-none focus:border-vurgu";
+
+type DuzenGorselOgesi =
+  | { id: string; tip: "mevcut"; url: string }
+  | { id: string; tip: "yeni"; file: File; previewUrl: string };
 
 export default function IhbarDuzenleModal({
   ihbar,
@@ -32,14 +39,44 @@ export default function IhbarDuzenleModal({
     gonderen_ad: "",
     gonderen_iletisim: "",
     telefon_paylas: false,
+    is_admin: false,
   });
+  const resmiAdMi = (ad: string) => ad.trim().toLocaleLowerCase("tr-TR") === "bulgurlu mahallesi";
   const [kaydediliyor, setKaydediliyor] = useState(false);
   const [hata, setHata] = useState("");
+  const [gorselOgeleri, setGorselOgeleri] = useState<DuzenGorselOgesi[]>([]);
   const backdropMouseDownRef = useRef(false);
+  const dosyaInputRef = useRef<HTMLInputElement>(null);
+  const olusturulanUrllerRef = useRef<string[]>([]);
+
+  const previewUrlleriTemizle = () => {
+    for (const u of olusturulanUrllerRef.current) {
+      try {
+        URL.revokeObjectURL(u);
+      } catch {
+        // yoksay
+      }
+    }
+    olusturulanUrllerRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => {
+      previewUrlleriTemizle();
+    };
+  }, []);
 
   useEffect(() => {
     if (!ihbar) return;
     setHata("");
+    previewUrlleriTemizle();
+    setGorselOgeleri(
+      gorselleriGetir(ihbar).map((url, idx) => ({
+        id: `mevcut-${idx}-${url}`,
+        tip: "mevcut",
+        url,
+      }))
+    );
     const hamAciklama = ihbar.aciklama ?? "";
     const satirIdx = hamAciklama.indexOf("\n");
     const ilkSatir = satirIdx !== -1 ? hamAciklama.slice(0, satirIdx).trim() : "";
@@ -52,14 +89,91 @@ export default function IhbarDuzenleModal({
       gonderen_ad: ihbar.gonderen_ad ?? "",
       gonderen_iletisim: ihbar.gonderen_iletisim ? telefonMaskele(ihbar.gonderen_iletisim) : "",
       telefon_paylas: Boolean(ihbar.telefon_paylas),
+      is_admin: Boolean(ihbar.is_admin) || resmiAdMi(ihbar.gonderen_ad ?? ""),
     });
   }, [ihbar]);
 
   if (!ihbar) return null;
 
+  const toplamGorsel = gorselOgeleri.length;
+
+  const yeniDosyalarEkle = (secilenler: File[]) => {
+    if (secilenler.length === 0) return;
+    const kalanKontenjan = Math.max(0, 3 - gorselOgeleri.length);
+    if (kalanKontenjan === 0) return;
+
+    const gecerli: DuzenGorselOgesi[] = [];
+    for (const f of secilenler) {
+      const gorselMi =
+        f.type.startsWith("image/") ||
+        /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i.test(f.name);
+      if (!gorselMi) {
+        setHata("Lütfen yalnızca geçerli fotoğraf dosyaları seçin.");
+        continue;
+      }
+      if (f.size > 10 * 1024 * 1024) {
+        setHata("Her fotoğraf boyutu en fazla 10 MB olabilir.");
+        continue;
+      }
+      try {
+        const previewUrl = URL.createObjectURL(f);
+        olusturulanUrllerRef.current.push(previewUrl);
+        gecerli.push({
+          id: `yeni-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          tip: "yeni",
+          file: f,
+          previewUrl,
+        });
+      } catch (err) {
+        console.error("Önizleme URL oluşturulamadı:", err);
+      }
+    }
+
+    if (gecerli.length === 0) return;
+    if (gecerli.length > kalanKontenjan) {
+      setHata("En fazla 3 fotoğraf ekleyebilirsiniz; ilk sığanlar eklendi.");
+    } else {
+      setHata("");
+    }
+    setGorselOgeleri((prev) => [...prev, ...gecerli].slice(0, 3));
+  };
+
+  const gorselKaldir = (idx: number) => {
+    setGorselOgeleri((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const kapakYap = (idx: number) => {
+    if (idx <= 0 || idx >= gorselOgeleri.length) return;
+    setGorselOgeleri((prev) => [prev[idx], ...prev.filter((_, i) => i !== idx)]);
+  };
+
   const duzenlemeKaydet = async (onayla: boolean) => {
     setKaydediliyor(true);
     setHata("");
+    const supabase = createClient();
+    const sonUrls: string[] = [];
+
+    for (const oge of gorselOgeleri.slice(0, 3)) {
+      if (oge.tip === "mevcut") {
+        sonUrls.push(oge.url);
+        continue;
+      }
+      const sikisik = await gorselSikistir(oge.file, 1080, 0.82);
+      const uzanti = sikisik.name.split(".").pop() || "webp";
+      const yol = `${crypto.randomUUID()}.${uzanti}`;
+      const { error: yukleHata } = await supabase.storage
+        .from("ihbar-gorselleri")
+        .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
+      if (yukleHata) {
+        setKaydediliyor(false);
+        setHata("Fotoğraf yüklenemedi: " + yukleHata.message);
+        return;
+      }
+      sonUrls.push(
+        supabase.storage.from("ihbar-gorselleri").getPublicUrl(yol).data.publicUrl
+      );
+    }
+
     const tamAciklama = form.baslik.trim()
       ? `${form.baslik.trim()}\n${form.aciklama.trim()}`
       : form.aciklama.trim();
@@ -70,16 +184,29 @@ export default function IhbarDuzenleModal({
       gonderen_ad: form.gonderen_ad.trim() || null,
       gonderen_iletisim: form.gonderen_iletisim.trim() || null,
       telefon_paylas: form.telefon_paylas,
+      is_admin: form.is_admin || resmiAdMi(form.gonderen_ad),
+      gorsel_url: sonUrls[0] ?? null,
+      gorsel_urls: sonUrls,
     };
     if (onayla) {
       guncelle.durum = "onaylandi";
     }
-    const { error } = await createClient().from("ihbarlar").update(guncelle).eq("id", ihbar.id);
+    let { error } = await supabase.from("ihbarlar").update(guncelle).eq("id", ihbar.id);
+    if (error && (error.code === "PGRST204" || error.message?.includes("gorsel_urls"))) {
+      const { gorsel_urls: _atla, ...yedekGuncelle } = guncelle;
+      void _atla;
+      ({ error } = await supabase.from("ihbarlar").update(yedekGuncelle).eq("id", ihbar.id));
+    }
     setKaydediliyor(false);
     if (error) {
       setHata(error.message);
       return;
     }
+
+    const eskiUrls = gorselleriGetir(ihbar);
+    const silinecekler = eskiUrls.filter((u) => !sonUrls.includes(u));
+    await storageGorselleriSil("ihbar-gorselleri", silinecekler);
+
     onKapat();
     onKaydedildi();
     router.refresh();
@@ -175,7 +302,14 @@ export default function IhbarDuzenleModal({
               maxLength={40}
               placeholder="Adınız (opsiyonel)"
               value={form.gonderen_ad}
-              onChange={(e) => setForm({ ...form, gonderen_ad: e.target.value })}
+              onChange={(e) => {
+                const yeniAd = e.target.value;
+                setForm((prev) => ({
+                  ...prev,
+                  gonderen_ad: yeniAd,
+                  is_admin: resmiAdMi(yeniAd) ? true : prev.is_admin,
+                }));
+              }}
             />
             <KarakterSayaci uzunluk={form.gonderen_ad.length} sinir={40} />
           </div>
@@ -202,6 +336,96 @@ export default function IhbarDuzenleModal({
             />
             İlanda telefon görünsün mü?
           </label>
+
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-lacivert">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-[#EA580C]"
+              checked={form.is_admin}
+              onChange={(e) => setForm({ ...form, is_admin: e.target.checked })}
+            />
+            Resmi / Yönetici İlanı (Onay rozeti göster)
+          </label>
+
+          {/* Fotoğraflar Bölümü (Maks. 3) */}
+          <div className="rounded-xl border border-slate-200/80 bg-gumus/40 p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-600">Fotoğraflar</span>
+              <span className="text-xs font-medium tabular-nums text-slate-500">{toplamGorsel} / 3</span>
+            </div>
+
+            {toplamGorsel > 0 && (
+              <div className="mb-3 flex flex-wrap gap-3">
+                {gorselOgeleri.map((oge, idx) => {
+                  const src = oge.tip === "mevcut" ? oge.url : oge.previewUrl;
+                  return (
+                    <div key={oge.id} className="flex flex-col items-center gap-1.5">
+                      <div
+                        className={`relative h-20 w-20 overflow-hidden rounded-xl border border-slate-200 bg-white ${
+                          idx === 0 ? "ring-2 ring-[#f97316]" : ""
+                        }`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={src}
+                          alt={`Fotoğraf ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          disabled={kaydediliyor}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            gorselKaldir(idx);
+                          }}
+                          aria-label="Fotoğrafı kaldır"
+                          className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-lacivert/85 text-white shadow transition hover:bg-lacivert"
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
+                      {idx === 0 ? (
+                        <span className="rounded-md bg-[#f97316]/15 px-2 py-0.5 text-[11px] font-semibold text-[#c2410c]">
+                          Kapak
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={kaydediliyor}
+                          onClick={() => kapakYap(idx)}
+                          className="rounded-md border border-[#d5d0c8] bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 transition hover:bg-stone-50 active:scale-95 disabled:opacity-50"
+                        >
+                          Kapak Yap
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <input
+              ref={dosyaInputRef}
+              type="file"
+              accept="image/*,.heic,.heif,.webp"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                const secilenler = Array.from(e.target.files ?? []);
+                e.target.value = "";
+                yeniDosyalarEkle(secilenler);
+              }}
+            />
+            <button
+              type="button"
+              disabled={toplamGorsel >= 3 || kaydediliyor}
+              onClick={() => dosyaInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-lacivert shadow-xs transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <ImagePlus size={14} /> + Fotoğraf Ekle
+            </button>
+            <p className="mt-1.5 text-xs text-slate-500">En fazla 3 fotoğraf ekleyebilirsiniz.</p>
+          </div>
 
           {hata && <p className="text-xs font-semibold text-acil">{hata}</p>}
 

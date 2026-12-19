@@ -2,16 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
-import type { BuyukGorsel, GordumHedef, GorselDurumu, KayipBulunanTuru } from "@/lib/types";
+import type { BuyukGorsel, GordumHedef, GorselDurumu, IhbarTuru } from "@/lib/types";
 import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
 import { PORTAL_KART } from "./portalStiller";
 
-export type KayipFiltre = "tumu" | "hayvan" | "esya" | "trafik" | "etkinlik";
+export type KayipFiltre = "tumu" | "hayvan" | "esya" | "trafik" | "etkinlik" | "genel";
 
 export interface KayipIlanOgesi {
   key: string;
   ihbarId: string | null;
-  tur: KayipBulunanTuru;
+  tur: IhbarTuru;
   konum: string;
   aciklama: string;
   gorsel: string | null;
@@ -104,6 +104,7 @@ export default function KayipBulunanSekmesi({
           ["esya", "Kayıp / Bulunan Eşya"],
           ["trafik", "Kaza / Trafik"],
           ["etkinlik", "Etkinlik"],
+          ["genel", "Genel / Diğer"],
         ] as const).map(([k, ad]) => {
           const aktif = kayipFiltre === k;
           const stil =
@@ -123,9 +124,13 @@ export default function KayipBulunanSekmesi({
                     ? aktif
                       ? "border border-[#D97706] bg-[#D97706] text-white"
                       : "border border-amber-300 bg-amber-50/80 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300"
-                    : aktif
-                      ? "border border-[#0D9488] bg-[#0D9488] text-white"
-                      : "border border-teal-300 bg-teal-50/80 text-teal-800 dark:border-teal-800/60 dark:bg-teal-950/50 dark:text-teal-300";
+                    : k === "etkinlik"
+                      ? aktif
+                        ? "border border-[#0D9488] bg-[#0D9488] text-white"
+                        : "border border-teal-300 bg-teal-50/80 text-teal-800 dark:border-teal-800/60 dark:bg-teal-950/50 dark:text-teal-300"
+                      : aktif
+                        ? "border border-[#475569] bg-[#475569] text-white"
+                        : "border border-slate-300 bg-slate-100/80 text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200";
           return (
             <button
               key={k}

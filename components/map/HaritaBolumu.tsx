@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { AlertTriangle, BadgeCheck, Calendar, Car, Clock, Eye, ImageIcon, MapPin, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Calendar, Car, Clock, Eye, ImageIcon, MapPin, MessageSquare, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
@@ -12,7 +12,7 @@ import { zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
   HARITA_KATEGORI, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, yolTarifi,
-  type HaritaNoktasi, type ImportantPlace, type KayipBulunanTuru, type NobetciEczane, type OnayliIhbar,
+  type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
 } from "@/lib/types";
 
 const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
@@ -73,7 +73,7 @@ export default function HaritaBolumu({
   yenileAnahtari?: number;
   tamEkran?: boolean;
   onHizliIlanBaslat?: (veri: {
-    tur: KayipBulunanTuru;
+    tur: IhbarTuru;
     enlem: number;
     boylam: number;
     sokakAdi: string;
@@ -542,9 +542,11 @@ export default function HaritaBolumu({
               ? AlertTriangle
               : tur === "etkinlik"
                 ? Calendar
-                : esyaMi
-                  ? Package
-                  : PawPrint;
+                : tur === "genel"
+                  ? MessageSquare
+                  : esyaMi
+                    ? Package
+                    : PawPrint;
         const rozetRenk = bilgi.rozet;
         const kutuRenk =
           tur === "kayip_hayvan"
@@ -560,7 +562,7 @@ export default function HaritaBolumu({
                     : tur === "etkinlik"
                       ? "border-[#0D9488]/30 bg-[#0D9488]/10 text-[#0D9488]"
                       : tur === "genel"
-                        ? "border-[#EA580C]/30 bg-[#EA580C]/10 text-[#EA580C]"
+                        ? "border-slate-300 bg-slate-100 text-slate-600"
                         : "border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]";
 
         const gorulduNotlari = ilanGordumNotlariBul(seciliIhbar, ihbarlar);
@@ -596,7 +598,6 @@ export default function HaritaBolumu({
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={ihbarSwipe.handleClick} className="sm:hidden" />
-              <div className="max-h-[45vh] overflow-y-auto overscroll-contain">
               <div className="flex items-start gap-3">
                 {gorselGoster ? (
                   <button
@@ -681,7 +682,7 @@ export default function HaritaBolumu({
                           </p>
                         )}
                         {kalanAciklama && (
-                          <p className="mt-1 min-w-0 w-full line-clamp-3 whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm font-normal leading-relaxed text-slate-600">
+                          <p className="mt-1 min-w-0 w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm font-normal leading-relaxed text-slate-600">
                             {kalanAciklama}
                           </p>
                         )}
@@ -729,7 +730,6 @@ export default function HaritaBolumu({
                   </div>
                 </div>
               )}
-              </div>
 
               <div className="mt-4 flex items-center gap-2">
                 {seciliIhbar.paylasilan_iletisim && (
@@ -846,11 +846,12 @@ export default function HaritaBolumu({
                 </button>
               ))}
             </div>
-            <div className="mt-2 grid grid-cols-3 gap-1.5">
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
               {([
                 { tur: "kaza", etiket: "Kaza", renk: "bg-[#E11D48] hover:bg-[#be123c]" },
                 { tur: "trafik", etiket: "Trafik / Yol", renk: "bg-[#D97706] hover:bg-[#b45309]" },
                 { tur: "etkinlik", etiket: "Etkinlik", renk: "bg-[#0D9488] hover:bg-[#0f766e]" },
+                { tur: "genel", etiket: "Genel / Diğer", renk: "bg-[#475569] hover:bg-[#334155]" },
               ] as const).map((b) => (
                 <button
                   key={b.tur}

@@ -25,7 +25,7 @@ import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
 import UzunMetin from "@/components/portal/UzunMetin";
 import { PORTAL_KAT_STIL, PORTAL_PILL } from "./portalStiller";
 
-export type AkisFiltre = "tumu" | "kayip_hayvan" | "bulunan_esya" | "trafik" | "etkinlik";
+export type AkisFiltre = "tumu" | "kayip_hayvan" | "bulunan_esya" | "trafik" | "etkinlik" | "genel";
 
 export type AkisOgesi =
   | {
@@ -160,6 +160,7 @@ export default function AnaSayfaSekmesi({
             ["bulunan_esya", "Kayıp / Bulunan Eşya"],
             ["trafik", "Kaza / Trafik"],
             ["etkinlik", "Etkinlik"],
+            ["genel", "Genel / Diğer"],
           ] as const
         ).map(([k, ad]) => (
           <button

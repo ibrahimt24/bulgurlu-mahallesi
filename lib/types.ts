@@ -84,7 +84,7 @@ export interface OnayliIhbar {
 }
 
 export const IHBAR_TURU_BILGI: Record<IhbarTuru, { etiket: string; kisa: string; rozet: string; serit: string; kayipMi?: boolean }> = {
-  genel: { etiket: "MAHALLE SORUNU", kisa: "MAHALLE SORUNU", rozet: "bg-[#EA580C]/10 text-[#EA580C] border-[#EA580C]/30 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-800/60", serit: "border-l-[#EA580C]" },
+  genel: { etiket: "GENEL / DİĞER", kisa: "GENEL / DİĞER", rozet: "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800/70 dark:text-slate-200 dark:border-slate-700", serit: "border-l-[#475569]" },
   kayip_hayvan: { etiket: "KAYIP HAYVAN", kisa: "KAYIP HAYVAN", rozet: "bg-[#DC2626]/10 text-[#DC2626] border-[#DC2626]/30 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60", serit: "border-l-[#DC2626]", kayipMi: true },
   kayip_esya: { etiket: "KAYIP EŞYA", kisa: "KAYIP EŞYA", rozet: "bg-[#7C3AED]/10 text-[#7C3AED] border-[#7C3AED]/30 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800/60", serit: "border-l-[#7C3AED]", kayipMi: true },
   bulunan_hayvan: { etiket: "BULUNAN HAYVAN", kisa: "BULUNAN HAYVAN", rozet: "bg-[#10B981]/10 text-[#10B981] border-[#10B981]/30 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60", serit: "border-l-[#10B981]", kayipMi: false },

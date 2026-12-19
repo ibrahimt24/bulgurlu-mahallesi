@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, BadgeCheck, Calendar, Camera, Car, CheckCircle2, Clock, Eye, ImageIcon, MapPin, Megaphone, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Calendar, Camera, Car, CheckCircle2, Clock, Eye, ImageIcon, MapPin, MessageSquare, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import { bildirimZamanMetni, cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, kayipBulunanMi, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
@@ -82,7 +82,7 @@ export default function BildirimIlanKarti({
             ? Package
             : kb
               ? PawPrint
-              : Megaphone;
+              : MessageSquare;
   const konumButonVar = Boolean(!cozuldu && ihbarId && enlem != null && boylam != null);
   const sagButonVar = Boolean(!cozuldu && (telefon || (kb && ihbarId)));
   const cokluButon = [Boolean(link), konumButonVar, sagButonVar].filter(Boolean).length > 1;

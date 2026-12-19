@@ -20,7 +20,7 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
 });
 
 const BASLIK_PLACEHOLDER: Record<IhbarTuru, string> = {
-  genel: "Örn: Sokak lambası yanmıyor, kaldırım bozuk",
+  genel: "Örn: Sokak lambası arızası, su patlağı, yol çukuru...",
   kayip_hayvan: "Örn: Bulgurlu Cad. civarında kayıp tekir kedi",
   bulunan_hayvan: "Örn: Bulgurlu Metro çıkışı bulunan köpek",
   kayip_esya: "Örn: Karlıdere Cad. civarında kayıp anahtarlık",
@@ -31,7 +31,7 @@ const BASLIK_PLACEHOLDER: Record<IhbarTuru, string> = {
 };
 
 const ACIKLAMA_PLACEHOLDER: Record<IhbarTuru, string> = {
-  genel: "Neler oluyor?",
+  genel: "Konum, sorun veya paylaşmak istediğiniz diğer detayları yazın...",
   kayip_hayvan: "Türü, rengi, tasması, son görüldüğü yer ve iletişim notu...",
   bulunan_hayvan: "Bulunduğu nokta, genel durumu, güvende mi ve iletişim notu...",
   kayip_esya: "Eşyanın özellikleri, nerede düşmüş olabileceği ve iletişim notu...",
@@ -82,7 +82,7 @@ export default function IhbarForm({
   const [ad, setAd] = useState("");
   const [iletisim, setIletisim] = useState("");
   const [telefonPaylas, setTelefonPaylas] = useState(false);
-  const [sokak, setSokak] = useState(varsayilanSokak ?? "");
+  const [sokak, setSokak] = useState((varsayilanSokak ?? "").slice(0, 70));
   const [baslik, setBaslik] = useState("");
   const [aciklama, setAciklama] = useState("");
   const [kazaSureDk, setKazaSureDk] = useState<30 | 60>(60);
@@ -108,6 +108,41 @@ export default function IhbarForm({
   const kameraRef = useRef<HTMLInputElement>(null);
   const galeriRef = useRef<HTMLInputElement>(null);
   const gonderiliyorRef = useRef(false);
+  const adresIstekRef = useRef(0);
+
+  const adresiGetirVeYaz = (lat: number, lng: number) => {
+    const istekNo = adresIstekRef.current + 1;
+    adresIstekRef.current = istekNo;
+    fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=tr`
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (adresIstekRef.current !== istekNo) return;
+        const addr = data?.address;
+        if (!addr) return;
+        const sokakParca = addr.road || addr.pedestrian || addr.street || addr.neighbourhood || "";
+        const mahalleParca = addr.suburb || addr.quarter || addr.neighbourhood || "";
+        const ilceParca = addr.town || addr.city_district || addr.district || addr.county || addr.city || "";
+        const parcalar: string[] = [];
+        for (const p of [sokakParca, mahalleParca, ilceParca]) {
+          const temiz = typeof p === "string" ? p.trim() : "";
+          if (
+            temiz &&
+            !parcalar.some((x) => x.toLocaleLowerCase("tr-TR") === temiz.toLocaleLowerCase("tr-TR"))
+          ) {
+            parcalar.push(temiz);
+          }
+        }
+        const adres = parcalar.join(", ").slice(0, 70).replace(/,\s*$/, "").trim();
+        if (adres) {
+          setSokak(adres);
+        }
+      })
+      .catch(() => {
+        // Adres alınamazsa kullanıcı elle yazabilir
+      });
+  };
 
   useEffect(() => {
     setTur(varsayilanTur);
@@ -115,7 +150,7 @@ export default function IhbarForm({
 
   useEffect(() => {
     if (varsayilanSokak !== undefined) {
-      setSokak(varsayilanSokak);
+      setSokak(varsayilanSokak.slice(0, 70));
     }
   }, [varsayilanSokak]);
 
@@ -210,9 +245,12 @@ export default function IhbarForm({
     setHaritaAcik(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setEnlem(Number(pos.coords.latitude.toFixed(6)));
-        setBoylam(Number(pos.coords.longitude.toFixed(6)));
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        setEnlem(lat);
+        setBoylam(lng);
         setKonumAliniyor(false);
+        adresiGetirVeYaz(lat, lng);
       },
       () => {
         setKonumAliniyor(false);
@@ -363,7 +401,7 @@ export default function IhbarForm({
   };
 
   const secenekler: IhbarTuru[] = sadeceKayipBulunan
-    ? KAYIP_BULUNAN_TURLERI
+    ? [...KAYIP_BULUNAN_TURLERI, "genel"]
     : ["genel", ...KAYIP_BULUNAN_TURLERI];
 
   const girdi = "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2 text-sm text-[#1B4332] outline-none focus:border-[#EA580C]";
@@ -397,8 +435,8 @@ export default function IhbarForm({
                           ? "border-[#D97706] bg-[#D97706] text-white shadow-sm"
                           : t === "etkinlik"
                             ? "border-[#0D9488] bg-[#0D9488] text-white shadow-sm"
-                            : "border-lacivert bg-lacivert text-white shadow-sm";
-            const tamSatir = t === "genel" || t === "etkinlik";
+                            : "border-[#475569] bg-[#475569] text-white shadow-sm";
+            const tamSatir = t === "etkinlik" && !sadeceKayipBulunan;
             return (
               <button
                 key={t}
@@ -408,7 +446,7 @@ export default function IhbarForm({
                   secili ? aktifStil : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]"
                 }`}
               >
-                {t === "genel" ? "MAHALLE SORUNU" : bilgi.etiket}
+                {bilgi.etiket}
               </button>
             );
           })}
@@ -531,7 +569,7 @@ export default function IhbarForm({
       <div>
         <input
           className={girdi}
-          placeholder="Sokak / Konum adı *"
+          placeholder="Adres (haritadan seçince otomatik dolar)"
           maxLength={70}
           required
           value={sokak}
@@ -539,6 +577,67 @@ export default function IhbarForm({
         />
         <KarakterSayaci uzunluk={sokak.length} sinir={70} />
       </div>
+
+      {/* İsteğe Bağlı Harita Pin Seçici */}
+      <div className="rounded-xl border border-slate-200/80 bg-gumus/60 p-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setHaritaAcik((v) => !v)}
+            className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs font-bold text-lacivert"
+          >
+            <MapPin size={14} className="shrink-0 text-vurgu" />
+            <span className="whitespace-normal text-left text-xs leading-tight sm:text-sm">Haritada Nokta İşaretle (İsteğe Bağlı)</span>
+            {enlem != null && boylam != null && (
+              <span className="h-2 w-2 shrink-0 rounded-full bg-green-600" title="Konum seçildi" />
+            )}
+            {haritaAcik ? <ChevronUp size={14} className="shrink-0 text-slate-400" /> : <ChevronDown size={14} className="shrink-0 text-slate-400" />}
+          </button>
+          <button
+            type="button"
+            onClick={konumumuAl}
+            disabled={konumAliniyor}
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100 active:scale-95 disabled:opacity-60 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/60"
+          >
+            <LocateFixed size={12} /> {konumAliniyor ? "Alınıyor…" : "Konumumu Al"}
+          </button>
+        </div>
+
+        {haritaAcik && (
+          <div className="mt-2.5 space-y-2">
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-900">
+              Güvenliğiniz için ev/daire numarası yerine ilanın ilgili olduğu sokak veya cadde noktasını işaretleyiniz.
+            </p>
+            <MapPicker
+              enlem={enlem}
+              boylam={boylam}
+              yukseklik="h-48"
+              onSec={(la, lo) => {
+                const lat = Number(la.toFixed(6));
+                const lng = Number(lo.toFixed(6));
+                setEnlem(lat);
+                setBoylam(lng);
+                setKonumHata("");
+                adresiGetirVeYaz(lat, lng);
+              }}
+            />
+            {enlem != null && boylam != null && (
+              <div className="flex items-center justify-between text-[11px] text-slate-600">
+                <span>Seçilen konum: {enlem.toFixed(5)}, {boylam.toFixed(5)}</span>
+                <button
+                  type="button"
+                  onClick={() => { setEnlem(null); setBoylam(null); }}
+                  className="inline-flex items-center gap-1 font-semibold text-acil"
+                >
+                  <Trash2 size={12} /> Konumu Kaldır
+                </button>
+              </div>
+            )}
+            {konumHata && <p className="text-[11px] font-medium text-acil">{konumHata}</p>}
+          </div>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div>
           <input
@@ -647,63 +746,6 @@ export default function IhbarForm({
                 </button>
               </div>
             ))}
-          </div>
-        )}
-      </div>
-
-      {/* İsteğe Bağlı Harita Pin Seçici */}
-      <div className="rounded-xl border border-slate-200/80 bg-gumus/60 p-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setHaritaAcik((v) => !v)}
-            className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs font-bold text-lacivert"
-          >
-            <MapPin size={14} className="shrink-0 text-vurgu" />
-            <span className="whitespace-normal text-left text-xs leading-tight sm:text-sm">Haritada Nokta İşaretle (İsteğe Bağlı)</span>
-            {enlem != null && boylam != null && (
-              <span className="h-2 w-2 shrink-0 rounded-full bg-green-600" title="Konum seçildi" />
-            )}
-            {haritaAcik ? <ChevronUp size={14} className="shrink-0 text-slate-400" /> : <ChevronDown size={14} className="shrink-0 text-slate-400" />}
-          </button>
-          <button
-            type="button"
-            onClick={konumumuAl}
-            disabled={konumAliniyor}
-            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100 active:scale-95 disabled:opacity-60 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/60"
-          >
-            <LocateFixed size={12} /> {konumAliniyor ? "Alınıyor…" : "Konumumu Al"}
-          </button>
-        </div>
-
-        {haritaAcik && (
-          <div className="mt-2.5 space-y-2">
-            <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-900">
-              Güvenliğiniz için ev/daire numarası yerine ilanın ilgili olduğu sokak veya cadde noktasını işaretleyiniz.
-            </p>
-            <MapPicker
-              enlem={enlem}
-              boylam={boylam}
-              yukseklik="h-48"
-              onSec={(la, lo) => {
-                setEnlem(Number(la.toFixed(6)));
-                setBoylam(Number(lo.toFixed(6)));
-                setKonumHata("");
-              }}
-            />
-            {enlem != null && boylam != null && (
-              <div className="flex items-center justify-between text-[11px] text-slate-600">
-                <span>Seçilen konum: {enlem.toFixed(5)}, {boylam.toFixed(5)}</span>
-                <button
-                  type="button"
-                  onClick={() => { setEnlem(null); setBoylam(null); }}
-                  className="inline-flex items-center gap-1 font-semibold text-acil"
-                >
-                  <Trash2 size={12} /> Konumu Kaldır
-                </button>
-              </div>
-            )}
-            {konumHata && <p className="text-[11px] font-medium text-acil">{konumHata}</p>}
           </div>
         )}
       </div>

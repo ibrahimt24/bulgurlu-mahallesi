@@ -383,7 +383,7 @@ export default function PortalClient({
   const [odakIlanId, setOdakIlanId] = useState<string | null>(null);
   const [vurgulananIlanId, setVurgulananIlanId] = useState<string | null>(null);
   const [hizliIlanOnDoldur, setHizliIlanOnDoldur] = useState<{
-    tur: KayipBulunanTuru;
+    tur: IhbarTuru;
     enlem: number;
     boylam: number;
     sokakAdi: string;
@@ -574,17 +574,18 @@ export default function PortalClient({
     if (akisFiltre === "bulunan_esya") return o.ihbarTur === "bulunan_esya" || o.ihbarTur === "kayip_esya";
     if (akisFiltre === "trafik") return o.ihbarTur === "kaza" || o.ihbarTur === "trafik";
     if (akisFiltre === "etkinlik") return o.ihbarTur === "etkinlik";
+    if (akisFiltre === "genel") return o.ihbarTur === "genel";
     return true;
   });
 
   // Bildirimler sekmesi: onaylı bildirimler + kayip_ilan duyuruları
   const kayipListesi: KayipIlanOgesi[] = [
     ...aktifIhbarlar
-      .filter((i) => kayipBulunanMi(i.tur) && !gordumBilgisiMi(i.aciklama) && !duzeltmeTalebiMi(i.aciklama))
+      .filter((i) => (kayipBulunanMi(i.tur) || !i.tur || i.tur === "genel") && !gordumBilgisiMi(i.aciklama) && !duzeltmeTalebiMi(i.aciklama))
       .map((i) => ({
         key: `kb-${i.id}`,
         ihbarId: i.id as string | null,
-        tur: i.tur as KayipBulunanTuru,
+        tur: (i.tur ?? "genel") as IhbarTuru,
         konum: i.sokak_adi,
         aciklama: i.aciklama,
         gorsel: gorselleriGetir(i)[0] ?? null,
@@ -624,6 +625,7 @@ export default function PortalClient({
       if (kayipFiltre === "esya") return item.tur === "kayip_esya" || item.tur === "bulunan_esya";
       if (kayipFiltre === "trafik") return item.tur === "kaza" || item.tur === "trafik";
       if (kayipFiltre === "etkinlik") return item.tur === "etkinlik";
+      if (kayipFiltre === "genel") return item.tur === "genel";
       return true;
     });
 
