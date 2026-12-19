@@ -26,6 +26,13 @@ import EsnafSekmesi from "@/components/portal/EsnafSekmesi";
 import DuyurularSekmesi from "@/components/portal/DuyurularSekmesi";
 
 const SEKME_SIRASI: PortalSekme[] = ["ana", "harita", "kayip", "esnaf", "duyurular"];
+const LAST_SEEN_DUYURU_KEY = "bulgurlu_last_seen_duyuru_id";
+
+function rozetTemizle() {
+  if (typeof navigator !== "undefined" && "clearAppBadge" in navigator) {
+    (navigator as Navigator & { clearAppBadge: () => Promise<void> }).clearAppBadge().catch(() => {});
+  }
+}
 
 function yatayKaydirilabilirMi(el: EventTarget | null): boolean {
   let node = el instanceof HTMLElement ? el : null;
@@ -168,12 +175,18 @@ export default function PortalClient({
     setOdakDuyuruId(id);
     if (odakDuyuruTimerRef.current) clearTimeout(odakDuyuruTimerRef.current);
     odakDuyuruTimerRef.current = setTimeout(() => {
+      try {
+        localStorage.setItem(LAST_SEEN_DUYURU_KEY, id);
+      } catch {
+        // Yoksay
+      }
       setOdakDuyuruId(null);
       odakDuyuruTimerRef.current = null;
     }, 2800);
   };
 
   useEffect(() => {
+    rozetTemizle();
     return () => {
       if (odakDuyuruTimerRef.current) clearTimeout(odakDuyuruTimerRef.current);
     };
@@ -225,12 +238,21 @@ export default function PortalClient({
     const onDuyurularaGit = () => {
       setDuyuruFiltre("tumu");
       setSekme("duyurular");
+      rozetTemizle();
       const enGuncel = canliDuyurular
         .slice()
         .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))[0];
-      if (enGuncel?.id) {
+      let sonGorulenId: string | null = null;
+      try {
+        sonGorulenId = localStorage.getItem(LAST_SEEN_DUYURU_KEY);
+      } catch {
+        sonGorulenId = null;
+      }
+      if (enGuncel?.id && enGuncel.id !== sonGorulenId) {
         setBekleyenDuyuruOdakId(enGuncel.id);
       } else {
+        setOdakDuyuruId(null);
+        setBekleyenDuyuruOdakId(null);
         setTimeout(() => {
           duyurularBolumRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 80);
@@ -242,13 +264,20 @@ export default function PortalClient({
 
   useEffect(() => {
     if (sekme !== "duyurular") return;
+    rozetTemizle();
+    const enGuncel = canliDuyurular
+      .slice()
+      .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))[0];
     try {
       localStorage.setItem("bulgurlu_last_seen_notification_at", new Date().toISOString());
+      if (enGuncel?.id) {
+        localStorage.setItem(LAST_SEEN_DUYURU_KEY, enGuncel.id);
+      }
     } catch {
       // Yoksay
     }
     window.dispatchEvent(new CustomEvent("bulgurlu:duyurular-goruldu"));
-  }, [sekme]);
+  }, [sekme, canliDuyurular]);
 
   const [akisFiltre, setAkisFiltre] = useState<AkisFiltre>("tumu");
   const [acikAkisKartlar, setAcikAkisKartlar] = useState<Record<string, boolean>>({});
@@ -273,6 +302,24 @@ export default function PortalClient({
   }, []);
 
   const duyuruOkunduIsaretle = (id: string) => {
+    rozetTemizle();
+    const enGuncel = canliDuyurular
+      .slice()
+      .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))[0];
+    try {
+      localStorage.setItem(LAST_SEEN_DUYURU_KEY, enGuncel?.id || id);
+      localStorage.setItem("bulgurlu_last_seen_notification_at", new Date().toISOString());
+    } catch {
+      // Yoksay
+    }
+    if (odakDuyuruId === id) {
+      setOdakDuyuruId(null);
+      if (odakDuyuruTimerRef.current) {
+        clearTimeout(odakDuyuruTimerRef.current);
+        odakDuyuruTimerRef.current = null;
+      }
+    }
+    window.dispatchEvent(new CustomEvent("bulgurlu:duyurular-goruldu"));
     setOkunanDuyurular((prev) => {
       if (prev.includes(id)) return prev;
       const guncel = [...prev, id];
