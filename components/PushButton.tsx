@@ -251,11 +251,9 @@ export default function PushButton({ sonDuyuruTarihi = null }: { sonDuyuruTarihi
       className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-transform active:scale-95 hover:bg-white/20"
     >
       {durum === "acik" ? <BellRing size={17} /> : durum === "engelli" ? <BellOff size={17} /> : <Bell size={17} />}
-      {hasUnreadNotifications ? (
+      {hasUnreadNotifications && (
         <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 animate-pulse rounded-full bg-red-500 ring-2 ring-[#1e3d32]" />
-      ) : durum === "acik" ? (
-        <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full border border-lacivert bg-green-400" />
-      ) : null}
+      )}
     </button>
   );
 }
