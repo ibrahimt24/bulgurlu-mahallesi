@@ -25,6 +25,27 @@ import KayipBulunanSekmesi, { type KayipFiltre, type KayipIlanOgesi } from "@/co
 import EsnafSekmesi from "@/components/portal/EsnafSekmesi";
 import DuyurularSekmesi from "@/components/portal/DuyurularSekmesi";
 
+const SEKME_SIRASI: PortalSekme[] = ["ana", "harita", "kayip", "esnaf", "duyurular"];
+
+function yatayKaydirilabilirMi(el: EventTarget | null): boolean {
+  let node = el instanceof HTMLElement ? el : null;
+  while (node && node !== document.body) {
+    const tag = node.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+    if (node.hasAttribute("data-no-swipe")) return true;
+    if (node.classList.contains("maplibregl-map")) return true;
+    if (node.classList.contains("overflow-x-auto") || node.classList.contains("overflow-x-scroll")) {
+      return true;
+    }
+    const style = window.getComputedStyle(node);
+    if ((style.overflowX === "auto" || style.overflowX === "scroll") && node.scrollWidth > node.clientWidth) {
+      return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+
 function getCihazId(): string {
   if (typeof window === "undefined") return "";
   let id = localStorage.getItem("cihaz_id");
@@ -525,9 +546,65 @@ export default function PortalClient({
   const kartAcikDegistir = (key: string, acik: boolean) =>
     setAcikAkisKartlar((prev) => ({ ...prev, [key]: acik }));
 
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const onMainTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    if (e.touches.length !== 1) {
+      touchStartRef.current = null;
+      return;
+    }
+    if (
+      seciliAcilDuyuru ||
+      modalMod ||
+      gordumHedef ||
+      buyukGorsel ||
+      seciliEsnaf ||
+      aktifHikayeIdx !== null ||
+      hikayeEkleAcik
+    ) {
+      touchStartRef.current = null;
+      return;
+    }
+    const touch = e.touches[0];
+    if (touch.clientX <= 20 || touch.clientX >= window.innerWidth - 20) {
+      touchStartRef.current = null;
+      return;
+    }
+    if (yatayKaydirilabilirMi(e.target)) {
+      touchStartRef.current = null;
+      return;
+    }
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const onMainTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || e.changedTouches.length !== 1) return;
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+
+    const mevcutIdx = SEKME_SIRASI.indexOf(sekme);
+    if (mevcutIdx === -1) return;
+    const hedefIdx = dx < 0 ? mevcutIdx + 1 : mevcutIdx - 1;
+    if (hedefIdx < 0 || hedefIdx >= SEKME_SIRASI.length) return;
+
+    const yeniSekme = SEKME_SIRASI[hedefIdx];
+    if (yeniSekme !== "harita") {
+      setOdakIlanId(null);
+      setOdakEczaneId(null);
+    }
+    setSekme(yeniSekme);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <>
       <main
+        onTouchStart={onMainTouchStart}
+        onTouchEnd={onMainTouchEnd}
         style={sekme === "harita" ? { height: `calc(100dvh - ${haritaHeaderH}px)` } : undefined}
         className={
           sekme === "harita"

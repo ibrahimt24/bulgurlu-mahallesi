@@ -6,6 +6,17 @@ body {
   background: #FAF8F5;
   color: #1B4332;
   -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+[contenteditable="true"],
+.select-text {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 html.dark body {
