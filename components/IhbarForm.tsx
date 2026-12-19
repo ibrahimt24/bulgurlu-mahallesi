@@ -21,13 +21,24 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
 
 const BASLIK_PLACEHOLDER: Record<IhbarTuru, string> = {
   genel: "Örn: Sokak lambası yanmıyor, kaldırım bozuk",
-  kayip_hayvan: "Örn: Tekir kedi kayıp",
-  bulunan_hayvan: "Örn: Yavru köpek bulundu",
-  kayip_esya: "Örn: Siyah deri cüzdan kayıp",
-  bulunan_esya: "Örn: Siyah anahtarlık bulundu",
+  kayip_hayvan: "Örn: Bulgurlu Cad. civarında kayıp tekir kedi",
+  bulunan_hayvan: "Örn: Bulgurlu Metro çıkışı bulunan köpek",
+  kayip_esya: "Örn: Karlıdere Cad. civarında kayıp anahtarlık",
+  bulunan_esya: "Örn: Mimoza Parkı bankta bulunan cüzdan",
   kaza: "Örn: Bulgurlu Cad. kavşağında maddi hasarlı kaza",
-  trafik: "Örn: Söğütlüçayır yönü yol çalışması / yoğunluk",
-  etkinlik: "Örn: Cumartesi parkta mahalle buluşması",
+  trafik: "Örn: Libadiye Cad. yönü yol çalışması / yoğunluk",
+  etkinlik: "Örn: Dostluk Parkı'nda hafta sonu kermesi",
+};
+
+const ACIKLAMA_PLACEHOLDER: Record<IhbarTuru, string> = {
+  genel: "Neler oluyor?",
+  kayip_hayvan: "Türü, rengi, tasması, son görüldüğü yer ve iletişim notu...",
+  bulunan_hayvan: "Bulunduğu nokta, genel durumu, güvende mi ve iletişim notu...",
+  kayip_esya: "Eşyanın özellikleri, nerede düşmüş olabileceği ve iletişim notu...",
+  bulunan_esya: "Eşyanın genel tanımı (detay vermeden), teslim/iletişim notu...",
+  kaza: "Hangi yön kapalı, yaralanma/ambulans durumu, sürücülere uyarı...",
+  trafik: "Çalışmanın kapsamı, kapalı şerit veya alternatif güzergah notu...",
+  etkinlik: "Tarih, saat, katılım şartları ve kısa etkinlik bilgisi...",
 };
 
 const CANLI_SPAM_SURESI_MS = 15 * 60_000;
@@ -454,7 +465,7 @@ export default function IhbarForm({
       <div>
         <textarea
           className={girdi}
-          placeholder={sadeceKayipBulunan || tur !== "genel" ? "Özellikler, görüldüğü yer, iletişim notu… *" : "Neler oluyor? *"}
+          placeholder={ACIKLAMA_PLACEHOLDER[tur]}
           maxLength={400}
           required
           rows={3}
