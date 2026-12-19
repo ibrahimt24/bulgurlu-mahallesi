@@ -9,8 +9,8 @@ import SwUpdateBanner from "@/components/SwUpdateBanner";
 import UpdatePrompt from "@/components/UpdatePrompt";
 
 export const metadata: Metadata = {
-  title: "Bulgurlu Mahallesi",
-  description: "Bulgurlu Mahallesi İletişim & Dayanışma Portalı",
+  title: "Bulgurlu Mobil",
+  description: "Bulgurlu Mahallesi Mobil Uygulaması",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Bulgurlu", statusBarStyle: "black-translucent" },
   icons: { icon: "/app-icon.png", apple: "/app-icon.png" },
