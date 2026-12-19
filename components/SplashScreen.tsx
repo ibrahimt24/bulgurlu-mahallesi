@@ -174,10 +174,7 @@ export default function SplashScreen() {
           />
         </div>
 
-        <h1 className="mt-5 text-xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
-          Bulgurlu Mahallesi
-        </h1>
-        <p className="mt-1 text-xs font-medium tracking-wide text-white/85 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
+        <p className="mt-4 text-xs font-medium tracking-wide text-white/85 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
           Bulgurlu Mahallesi Mobil Uygulaması
         </p>
 
