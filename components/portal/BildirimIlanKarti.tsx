@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, Eye, ImageIcon, MapPin, Megaphone, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Calendar, Camera, Car, CheckCircle2, Clock, Eye, ImageIcon, MapPin, Megaphone, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import { bildirimZamanMetni, cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, kayipBulunanMi, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
@@ -235,7 +235,12 @@ export default function BildirimIlanKarti({
               className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-900 dark:text-amber-200"
             >
               <div className="mb-0.5 flex items-center justify-between gap-2">
-                <span className="font-semibold">{not.gonderen}</span>
+                <span className="inline-flex min-w-0 items-center gap-1 font-semibold">
+                  <span className="truncate">{not.gonderen}</span>
+                  {not.is_admin === true && (
+                    <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" aria-label="Onaylı yönetici" />
+                  )}
+                </span>
                 <span className="shrink-0 text-[10px] opacity-75">
                   {zamanOnce(not.created_at, guncelMs)}
                 </span>

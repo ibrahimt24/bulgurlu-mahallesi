@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { AlertTriangle, Calendar, Car, Clock, Eye, ImageIcon, MapPin, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Calendar, Car, Clock, Eye, ImageIcon, MapPin, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
@@ -690,7 +690,12 @@ export default function HaritaBolumu({
                         className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-xs text-slate-700"
                       >
                         <div className="mb-0.5 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#1B4332]">{not.gonderen}</span>
+                          <span className="inline-flex min-w-0 items-center gap-1 font-semibold text-[#1B4332]">
+                            <span className="truncate">{not.gonderen}</span>
+                            {not.is_admin === true && (
+                              <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" aria-label="Onaylı yönetici" />
+                            )}
+                          </span>
                           <span className="shrink-0 text-[10px] font-medium text-slate-500">
                             {zamanOnce(not.created_at, Date.now())}
                           </span>

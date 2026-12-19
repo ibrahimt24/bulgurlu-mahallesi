@@ -58,6 +58,7 @@ export interface Ihbar {
   enlem?: number | null;
   boylam?: number | null;
   ana_ihbar_id?: string | null;
+  is_admin?: boolean;
   durum: "bekliyor" | "onaylandi" | "reddedildi";
   created_at: string;
 }
@@ -75,6 +76,7 @@ export interface OnayliIhbar {
   enlem?: number | null;
   boylam?: number | null;
   ana_ihbar_id?: string | null;
+  is_admin?: boolean;
   created_at: string;
 }
 

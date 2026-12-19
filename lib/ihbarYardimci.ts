@@ -9,6 +9,7 @@ export interface TemizGordumNotu {
   gonderen: string;
   metin: string;
   created_at: string;
+  is_admin?: boolean;
 }
 
 /** Kaydın "[GÖRÜLDÜ / BİLGİ]" yanıtı olup olmadığını kontrol eder. */
@@ -44,6 +45,7 @@ export function ilanGordumNotlariBul<
     tur?: IhbarTuru | null;
     created_at: string;
     ana_ihbar_id?: string | null;
+    is_admin?: boolean;
   },
 >(anaIlan: T, liste: T[]): TemizGordumNotu[] {
   const hedefTur = anaIlan.tur ?? "genel";
@@ -59,7 +61,7 @@ export function ilanGordumNotlariBul<
     })
     .map((x) => {
       const { gonderen, metin } = gordumNotuAyristir(x.aciklama);
-      return { id: x.id, gonderen, metin, created_at: x.created_at };
+      return { id: x.id, gonderen, metin, created_at: x.created_at, is_admin: Boolean(x.is_admin) };
     })
     .filter((n) => n.metin.length > 0)
     .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, Calendar, type LucideIcon } from "lucide-react";
+import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { duzeltmeTalebiMi, gordumBilgisiMi, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import { storageGorselSil } from "@/lib/storageSil";
@@ -178,7 +178,14 @@ export function IhbarKarti({
         })()}
         <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">
           <span>Gönderen:</span>
-          {i.gonderen_ad && <span className="min-w-0 break-words [overflow-wrap:anywhere]">{i.gonderen_ad}</span>}
+          {i.gonderen_ad && (
+            <span className="inline-flex min-w-0 items-center gap-1 break-words [overflow-wrap:anywhere]">
+              <span>{i.gonderen_ad}</span>
+              {i.is_admin === true && (
+                <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" aria-label="Onaylı yönetici" />
+              )}
+            </span>
+          )}
           {i.gonderen_iletisim && <span className="shrink-0 whitespace-nowrap font-medium text-slate-700">{i.gonderen_iletisim}</span>}
           {!i.gonderen_ad && !i.gonderen_iletisim && <span>Anonim</span>}
           {i.telefon_paylas && <span className="shrink-0 whitespace-nowrap">(İlanda açık)</span>}
