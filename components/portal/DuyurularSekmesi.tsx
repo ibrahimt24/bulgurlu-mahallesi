@@ -20,6 +20,7 @@ export interface DuyurularSekmesiProps {
   guncelMs: number;
   kirikGorseller: Record<string, boolean>;
   onGorselHata: (key: string) => void;
+  odakDuyuruId?: string | null;
 }
 
 const STRIP_DISMISS_KEY = "bulgurlu_push_strip_dismissed_at";
@@ -35,6 +36,7 @@ export default function DuyurularSekmesi({
   guncelMs,
   kirikGorseller,
   onGorselHata,
+  odakDuyuruId = null,
 }: DuyurularSekmesiProps) {
   const [buyukGorsel, setBuyukGorsel] = useState<{ url: string; alt: string } | null>(null);
   const [seritGorunur, setSeritGorunur] = useState(false);
@@ -240,12 +242,13 @@ export default function DuyurularSekmesi({
           return (
             <article
               key={d.id}
+              id={`duyuru-${d.id}`}
               onClick={() => onDuyuruOkunduIsaretle(d.id)}
-              className={`rounded-3xl border p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] ${
+              className={`rounded-3xl border p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-all ${
                 sabitMi
                   ? "border-[#1B4332]/35 bg-[#FAF8F5]/80 dark:border-emerald-500/40 dark:bg-[#1B4332]/25"
                   : "border-[#EAE5DC] bg-white dark:border-white/10 dark:bg-[#16221C]"
-              } ${acilMi && !isRead ? "cursor-pointer animate-nefes" : ""}`}
+              } ${odakDuyuruId === d.id ? "ring-2 ring-amber-400" : ""} ${acilMi && !isRead ? "cursor-pointer animate-nefes" : ""}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 {!sabitMi && (
