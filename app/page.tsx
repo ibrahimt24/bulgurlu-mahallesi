@@ -208,7 +208,7 @@ export default async function Home() {
           <div className="flex h-12 w-12 shrink-0 items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/icons/logo-header.png"
+              src="/icons/logo-header.webp"
               alt="Bulgurlu Mahallesi"
               className="h-full w-full object-contain"
             />

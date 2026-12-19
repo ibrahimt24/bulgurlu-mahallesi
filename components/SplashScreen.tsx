@@ -165,7 +165,7 @@ export default function SplashScreen() {
         <div className="flex h-24 w-24 items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/icons/logo-header.png"
+            src="/icons/logo-header.webp"
             alt="Bulgurlu Mahallesi"
             loading="eager"
             decoding="sync"

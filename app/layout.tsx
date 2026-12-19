@@ -22,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="tr" suppressHydrationWarning>
       <head>
+        <link rel="preload" as="image" href="/icons/logo-header.webp" />
         <link rel="preload" as="image" href="/splash/01_yagmurlu_cadde.webp" />
         <script
           dangerouslySetInnerHTML={{

@@ -1,8 +1,8 @@
 // OneSignal push + çevrimdışı önbellek için tek service worker.
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE = "bulgurlu-v4";
-const OFFLINE_URLS = ["/", "/manifest.webmanifest", "/icons/icon.svg"];
+const CACHE = "bulgurlu-v5";
+const OFFLINE_URLS = ["/", "/manifest.webmanifest", "/icons/icon.svg", "/icons/logo-header.webp"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
