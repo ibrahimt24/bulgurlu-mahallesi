@@ -14,6 +14,7 @@ const SPLASH_GORSELLER = [
 ] as const;
 
 const INDEX_KEY = "bulgurlu_splash_index";
+const NEXT_INDEX_KEY = "bulgurlu_next_splash_index";
 const SESSION_KEY = "bulgurlu_splash_seen";
 const GOSTERIM_SURESI_MS = 2200;
 const EMNIYET_SURESI_MS = 4000;
@@ -66,12 +67,22 @@ export default function SplashScreen() {
 
     let seciliIdx = 0;
     try {
-      const ham = localStorage.getItem(INDEX_KEY);
-      const onceki = ham !== null ? Number.parseInt(ham, 10) : -1;
-      const adaylar = SPLASH_GORSELLER.map((_, i) => i).filter(
-        (i) => !Number.isFinite(onceki) || onceki < 0 || i !== onceki || SPLASH_GORSELLER.length <= 1
-      );
-      seciliIdx = adaylar[Math.floor(Math.random() * adaylar.length)] ?? 0;
+      const kayitliSonraki = localStorage.getItem(NEXT_INDEX_KEY);
+      const parsedSonraki = kayitliSonraki !== null ? Number.parseInt(kayitliSonraki, 10) : NaN;
+      if (
+        Number.isFinite(parsedSonraki) &&
+        parsedSonraki >= 0 &&
+        parsedSonraki < SPLASH_GORSELLER.length
+      ) {
+        seciliIdx = parsedSonraki;
+      } else {
+        const ham = localStorage.getItem(INDEX_KEY);
+        const onceki = ham !== null ? Number.parseInt(ham, 10) : -1;
+        const adaylar = SPLASH_GORSELLER.map((_, i) => i).filter(
+          (i) => !Number.isFinite(onceki) || onceki < 0 || i !== onceki || SPLASH_GORSELLER.length <= 1
+        );
+        seciliIdx = adaylar[Math.floor(Math.random() * adaylar.length)] ?? 0;
+      }
       localStorage.setItem(INDEX_KEY, String(seciliIdx));
     } catch {
       seciliIdx = Math.floor(Math.random() * SPLASH_GORSELLER.length);
@@ -79,8 +90,23 @@ export default function SplashScreen() {
 
     setGorselSrc(SPLASH_GORSELLER[seciliIdx]);
 
+    const preloadTimer = setTimeout(() => {
+      try {
+        const adaylar = SPLASH_GORSELLER.map((_, i) => i).filter(
+          (i) => i !== seciliIdx || SPLASH_GORSELLER.length <= 1
+        );
+        const sonrakiIdx = adaylar[Math.floor(Math.random() * adaylar.length)] ?? 0;
+        localStorage.setItem(NEXT_INDEX_KEY, String(sonrakiIdx));
+        const img = new Image();
+        img.src = SPLASH_GORSELLER[sonrakiIdx];
+      } catch {
+        // yoksay
+      }
+    }, 400);
+
     emniyetTimerRef.current = setTimeout(kapat, EMNIYET_SURESI_MS);
     return () => {
+      clearTimeout(preloadTimer);
       if (emniyetTimerRef.current) clearTimeout(emniyetTimerRef.current);
       if (otoTimerRef.current) clearTimeout(otoTimerRef.current);
       if (kaldirTimerRef.current) clearTimeout(kaldirTimerRef.current);
