@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
-import { GORDUM_ON_EK } from "@/lib/ihbarYardimci";
+import { DUZELTME_ON_EK, GORDUM_ON_EK } from "@/lib/ihbarYardimci";
 import type { GordumHedef } from "@/lib/types";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import FormOnayModal from "@/components/FormOnayModal";
@@ -51,9 +51,12 @@ export default function GordumForm({
     setHata("");
 
     try {
+      const duzeltmeMi =
+        hedef.tur === "kaza" || hedef.tur === "trafik" || hedef.tur === "etkinlik";
+      const onEk = duzeltmeMi ? DUZELTME_ON_EK : GORDUM_ON_EK;
       const adEtiket = adSoyad.trim() ? `[Gönderen: ${adSoyad.trim()}] ` : "";
       const ozetKisa = hedef.ozet.trim().slice(0, 80);
-      const tamAciklama = `${GORDUM_ON_EK} ${adEtiket}${mesaj.trim()}${ozetKisa ? ` (İlan: ${ozetKisa})` : ""}`;
+      const tamAciklama = `${onEk} ${adEtiket}${mesaj.trim()}${ozetKisa ? ` (İlan: ${ozetKisa})` : ""}`;
 
       const anaIlanId = hedef.key.startsWith("kb-") ? hedef.key.slice(3) : null;
       const temelKayit: Record<string, unknown> = {
@@ -92,12 +95,16 @@ export default function GordumForm({
 
   const girdi = "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2 text-sm text-[#1B4332] outline-none focus:border-[#EA580C]";
 
+  const duzeltmeMi =
+    hedef.tur === "kaza" || hedef.tur === "trafik" || hedef.tur === "etkinlik";
   const placeholderMetni =
     hedef.tur === "bulunan_hayvan"
       ? "Ayırt edici özellik, isim veya tasma bilgisi yazın... *"
       : hedef.tur === "bulunan_esya"
         ? "Eşyanın size ait olduğunu gösteren detayları yazın... *"
-        : "Nerede, ne zaman gördünüz? Kısa bilgi yazın... *";
+        : duzeltmeMi
+          ? "Düzeltme notu yazın (ör. Saat 19:00 yerine 20:00 olacak veya iptal)... *"
+          : "Nerede, ne zaman gördünüz? Kısa bilgi yazın... *";
 
   return (
     <>
@@ -147,8 +154,12 @@ export default function GordumForm({
       </form>
       <FormOnayModal
         acik={durum === "tamam"}
-        baslik="Bilginiz İletildi"
-        aciklama="Bilginiz yöneticiye iletildi. Desteğiniz için teşekkürler!"
+        baslik={duzeltmeMi ? "Düzeltme Talebiniz İletildi" : "Bilginiz İletildi"}
+        aciklama={
+          duzeltmeMi
+            ? "Düzeltme notunuz yöneticiye iletildi. İncelendikten sonra güncellenecektir."
+            : "Bilginiz yöneticiye iletildi. Desteğiniz için teşekkürler!"
+        }
         onKapat={() => {
           setDurum("bos");
           onBasariliKapat?.();

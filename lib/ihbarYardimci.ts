@@ -2,6 +2,7 @@ import { KAYIP_BULUNAN_TURLERI, type IhbarTuru, type KayipBulunanTuru } from "@/
 import { zamanOnce } from "@/lib/tarihYardimci";
 
 export const GORDUM_ON_EK = "[GÖRÜLDÜ / BİLGİ]";
+export const DUZELTME_ON_EK = "[DÜZELTME / HATA]";
 
 export interface TemizGordumNotu {
   id: string;
@@ -13,6 +14,11 @@ export interface TemizGordumNotu {
 /** Kaydın "[GÖRÜLDÜ / BİLGİ]" yanıtı olup olmadığını kontrol eder. */
 export function gordumBilgisiMi(aciklama?: string | null): boolean {
   return (aciklama?.trim() ?? "").startsWith(GORDUM_ON_EK);
+}
+
+/** Kaydın "[DÜZELTME / HATA]" talebi olup olmadığını kontrol eder. */
+export function duzeltmeTalebiMi(aciklama?: string | null): boolean {
+  return (aciklama?.trim() ?? "").startsWith(DUZELTME_ON_EK);
 }
 
 /** "[GÖRÜLDÜ / BİLGİ] [Gönderen: ...] <metin> (İlan: ...)" metnini temizler. */
@@ -93,7 +99,7 @@ export function kayipBulunanMi(tur?: IhbarTuru): tur is KayipBulunanTuru {
 export function gordumButonEtiketi(tur?: IhbarTuru): string {
   if (tur === "bulunan_esya") return "Bana Ait / Haber Ver";
   if (tur === "bulunan_hayvan") return "Benim / Sahibi Benim";
-  if (tur === "kaza" || tur === "trafik" || tur === "etkinlik") return "Bilgi / Not Ekle";
+  if (tur === "kaza" || tur === "trafik" || tur === "etkinlik") return "Hata / Düzeltme Bildir";
   return "Gördüm / Haber Ver";
 }
 
@@ -101,7 +107,7 @@ export function gordumButonEtiketi(tur?: IhbarTuru): string {
 export function gordumModalBasligi(tur?: KayipBulunanTuru): string {
   if (tur === "bulunan_esya") return "Bana Ait / Haber Ver";
   if (tur === "bulunan_hayvan") return "Benim / Sahibi Benim";
-  if (tur === "kaza" || tur === "trafik" || tur === "etkinlik") return "Bilgi / Not Ekle";
+  if (tur === "kaza" || tur === "trafik" || tur === "etkinlik") return "Hata / Düzeltme Bildir";
   return "Görüldü / Bilgi Ver";
 }
 

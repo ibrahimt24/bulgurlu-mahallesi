@@ -7,7 +7,7 @@ import { AlertTriangle, Calendar, Car, Clock, Eye, ImageIcon, MapPin, Navigation
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
-import { bildirimZamanMetni, gordumBilgisiMi, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul } from "@/lib/ihbarYardimci";
+import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul } from "@/lib/ihbarYardimci";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
@@ -50,6 +50,7 @@ export default function HaritaBolumu({
   nobetciEczaneler = [],
   ihbarlar = [],
   onIlanaGit,
+  onDuzeltmeBildir,
   odakIlanId = null,
   odakEczaneId = null,
   onOdakTemizle,
@@ -64,6 +65,7 @@ export default function HaritaBolumu({
   nobetciEczaneler?: NobetciEczane[];
   ihbarlar?: OnayliIhbar[];
   onIlanaGit?: (i: OnayliIhbar) => void;
+  onDuzeltmeBildir?: (i: OnayliIhbar) => void;
   odakIlanId?: string | null;
   odakEczaneId?: string | null;
   onOdakTemizle?: () => void;
@@ -150,7 +152,8 @@ export default function HaritaBolumu({
         !ihbarSuresiDolduMu(i.bitis_zamani) &&
         Number.isFinite(i.enlem) &&
         Number.isFinite(i.boylam) &&
-        !gordumBilgisiMi(i.aciklama)
+        !gordumBilgisiMi(i.aciklama) &&
+        !duzeltmeTalebiMi(i.aciklama)
     );
 
     const koordinatSayac = new Map<string, number>();
@@ -720,6 +723,21 @@ export default function HaritaBolumu({
                   <Navigation size={14} className="shrink-0" /> Yol Tarifi
                 </a>
               </div>
+              {onDuzeltmeBildir && (tur === "kaza" || tur === "trafik" || tur === "etkinlik") && (
+                <div className="mt-2.5 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const hedef = seciliIhbar;
+                      ihbarKapat();
+                      onDuzeltmeBildir(hedef);
+                    }}
+                    className="text-[11px] font-medium text-slate-500 underline underline-offset-2 transition hover:text-slate-700"
+                  >
+                    Hata / Düzeltme Bildir
+                  </button>
+                </div>
+              )}
             </div>
           </div>,
           document.body

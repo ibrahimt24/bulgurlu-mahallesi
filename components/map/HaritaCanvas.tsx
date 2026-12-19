@@ -21,17 +21,24 @@ function rozetElemaniOlustur(
   golge: string,
   ikon: string,
   onTikla: () => void,
-  boyutPx = 34
+  boyutPx = 34,
+  nabiz = false
 ): HTMLDivElement {
   // Dış kapsayıcıya ASLA transition / transform / scale / animate verme (MapLibre koordinat motoru yönetir)
   const dis = document.createElement("div");
   dis.style.cssText = `width:${boyutPx}px;height:${boyutPx}px;cursor:pointer;`;
 
+  if (nabiz) {
+    const halka = document.createElement("span");
+    halka.className = "kaza-pin-pulse";
+    dis.appendChild(halka);
+  }
+
   const ic = document.createElement("button");
   ic.type = "button";
   const fontPx = boyutPx <= 28 ? 12 : 15;
   const kenarPx = boyutPx <= 28 ? 2 : 2.5;
-  ic.style.cssText = `width:100%;height:100%;border-radius:9999px;background:${renk};border:${kenarPx}px solid #FAF8F5;box-shadow:0 3px 10px ${golge};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform 0.15s ease;`;
+  ic.style.cssText = `position:relative;width:100%;height:100%;border-radius:9999px;background:${renk};border:${kenarPx}px solid #FAF8F5;box-shadow:0 3px 10px ${golge};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform 0.15s ease;`;
   ic.innerHTML = `<span style="font-size:${fontPx}px;font-weight:700;line-height:1;color:#fff">${ikon}</span>`;
   ic.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -375,7 +382,7 @@ export default function HaritaCanvas({
               : esyaMi
                 ? "📦"
                 : beyazPatiSvg;
-      const el = rozetElemaniOlustur(renk, golge, ikon, () => onIhbarSecRef.current?.(i), 36);
+      const el = rozetElemaniOlustur(renk, golge, ikon, () => onIhbarSecRef.current?.(i), 36, tur === "kaza");
       const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([i.boylam, i.enlem]).addTo(map);
       const w = m.getElement();
       if (w) w.style.zIndex = "650";

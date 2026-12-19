@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MapPin, Plus, TriangleAlert, X, ExternalLink, RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
-import { gordumBilgisiMi, ihbarSuresiDolduMu, ilanGordumNotlariBul, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { duzeltmeTalebiMi, gordumBilgisiMi, ihbarSuresiDolduMu, ilanGordumNotlariBul, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import DragHandle from "@/components/DragHandle";
 import {
   bugunIstanbul, esnafSponsorAktifMi,
@@ -534,7 +534,7 @@ export default function PortalClient({
       yer: d.etkilenen_sokaklar,
     })),
     ...aktifIhbarlar
-      .filter((i) => !gordumBilgisiMi(i.aciklama))
+      .filter((i) => !gordumBilgisiMi(i.aciklama) && !duzeltmeTalebiMi(i.aciklama))
       .map((i) => ({
         key: `i-${i.id}`,
         kaynak: "ihbar" as const,
@@ -580,7 +580,7 @@ export default function PortalClient({
   // Bildirimler sekmesi: onaylı bildirimler + kayip_ilan duyuruları
   const kayipListesi: KayipIlanOgesi[] = [
     ...aktifIhbarlar
-      .filter((i) => kayipBulunanMi(i.tur) && !gordumBilgisiMi(i.aciklama))
+      .filter((i) => kayipBulunanMi(i.tur) && !gordumBilgisiMi(i.aciklama) && !duzeltmeTalebiMi(i.aciklama))
       .map((i) => ({
         key: `kb-${i.id}`,
         ihbarId: i.id as string | null,
@@ -836,6 +836,16 @@ export default function PortalClient({
                 onOdakTemizle={() => {
                   setOdakIlanId(null);
                   setOdakEczaneId(null);
+                }}
+                onDuzeltmeBildir={(i) => {
+                  if (i.tur === "kaza" || i.tur === "trafik" || i.tur === "etkinlik") {
+                    setGordumHedef({
+                      key: `kb-${i.id}`,
+                      konum: i.sokak_adi,
+                      tur: i.tur,
+                      ozet: i.aciklama,
+                    });
+                  }
                 }}
                 onIlanaGit={(i) => {
                   setOdakIlanId(null);

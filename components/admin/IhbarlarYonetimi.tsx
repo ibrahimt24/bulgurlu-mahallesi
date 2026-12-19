@@ -54,19 +54,24 @@ export default function IhbarlarYonetimi() {
   return (
     <>
       {liste.length === 0 && <p className="text-sm text-slate-500">İhbar yok.</p>}
-      {liste.map((i) => (
-        <IhbarKarti
-          key={i.id}
-          i={i}
-          onDurum={durum}
-          onCozuldu={cozulduDegistir}
-          onGorselOnayla={gorselOnayla}
-          onGorselReddet={gorselReddet}
-          onDuzenle={setDuzenlenen}
-          onSil={sil}
-          yedekGorselUrl={anaIlanGorseliBul(i, liste)}
-        />
-      ))}
+      {liste.map((i) => {
+        const asilKayit = i.ana_ihbar_id ? liste.find((x) => x.id === i.ana_ihbar_id) : undefined;
+        return (
+          <IhbarKarti
+            key={i.id}
+            i={i}
+            onDurum={durum}
+            onCozuldu={cozulduDegistir}
+            onGorselOnayla={gorselOnayla}
+            onGorselReddet={gorselReddet}
+            onDuzenle={setDuzenlenen}
+            onAsilDuzenle={asilKayit ? () => setDuzenlenen(asilKayit) : undefined}
+            onAsilSil={asilKayit ? () => sil(asilKayit.id) : undefined}
+            onSil={sil}
+            yedekGorselUrl={anaIlanGorseliBul(i, liste)}
+          />
+        );
+      })}
 
       <IhbarDuzenleModal
         ihbar={duzenlenen}

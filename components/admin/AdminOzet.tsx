@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, Calendar, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { gordumBilgisiMi, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { duzeltmeTalebiMi, gordumBilgisiMi, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import { storageGorselSil } from "@/lib/storageSil";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
 import LightboxModal from "@/components/LightboxModal";
@@ -11,7 +11,7 @@ import IhbarDuzenleModal from "./IhbarDuzenleModal";
 
 /** Kompakt ihbar kartı: solda foto önizleme, sağda yeşil ONAYLA / kırmızı REDDET ve çözüldü butonu. */
 export function IhbarKarti({
-  i, onDurum, onSil, onCozuldu, onDuzenle, onGorselOnayla, onGorselReddet, yedekGorselUrl,
+  i, onDurum, onSil, onCozuldu, onDuzenle, onGorselOnayla, onGorselReddet, onAsilDuzenle, onAsilSil, yedekGorselUrl,
 }: {
   i: Ihbar;
   onDurum: (id: string, d: Ihbar["durum"]) => void;
@@ -20,12 +20,15 @@ export function IhbarKarti({
   onDuzenle?: (i: Ihbar) => void;
   onGorselOnayla?: (id: string) => void;
   onGorselReddet?: (i: Ihbar) => void;
+  onAsilDuzenle?: () => void;
+  onAsilSil?: () => void;
   yedekGorselUrl?: string | null;
 }) {
   const rozet =
     i.durum === "onaylandi" ? "bg-green-100 text-green-700" : i.durum === "reddedildi" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700";
   const tur = i.tur ?? "genel";
   const turBilgi = IHBAR_TURU_BILGI[tur] ?? IHBAR_TURU_BILGI.genel;
+  const duzeltmeMi = duzeltmeTalebiMi(i.aciklama);
   const cozuldu = Boolean(i.cozuldu);
   const gorselBekliyor = i.gorsel_durumu === "bekliyor";
   const gorselReddedildi = i.gorsel_durumu === "reddedildi";
@@ -109,7 +112,11 @@ export function IhbarKarti({
               <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${turBilgi.rozet}`}>
                 {turBilgi.etiket}
               </span>
-              {gordumBilgisiMi(i.aciklama) ? (
+              {duzeltmeMi ? (
+                <span className="inline-block rounded-full border border-orange-300 bg-orange-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-orange-900">
+                  Düzeltme / Hata Talebi · Haritada yok
+                </span>
+              ) : gordumBilgisiMi(i.aciklama) ? (
                 <span className="inline-block rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
                   [GÖRÜLDÜ / BİLGİ] · Haritada yok
                 </span>
@@ -154,7 +161,7 @@ export function IhbarKarti({
           const ham = i.aciklama?.trim() ?? "";
           const satirIdx = ham.indexOf("\n");
           const ilkSatir = satirIdx !== -1 ? ham.slice(0, satirIdx).trim() : "";
-          const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70 && !gordumBilgisiMi(ham);
+          const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70 && !gordumBilgisiMi(ham) && !duzeltmeMi;
           return (
             <p className="mt-0.5 min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs text-slate-600">
               {baslikVar ? (
@@ -177,6 +184,24 @@ export function IhbarKarti({
           {i.telefon_paylas && <span className="shrink-0 whitespace-nowrap">(İlanda açık)</span>}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
+          {duzeltmeMi && onAsilDuzenle && (
+            <button
+              type="button"
+              onClick={onAsilDuzenle}
+              className="inline-flex items-center gap-1 rounded-md bg-[#1B4332] px-2.5 py-1 text-[11px] font-bold text-white active:scale-95"
+            >
+              <Edit3 size={12} /> Asıl Kaydı Düzenle
+            </button>
+          )}
+          {duzeltmeMi && onAsilSil && (
+            <button
+              type="button"
+              onClick={onAsilSil}
+              className="inline-flex items-center gap-1 rounded-md border border-red-300 bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-700 active:scale-95"
+            >
+              Asıl Kaydı Sil
+            </button>
+          )}
           {gorselBekliyor && onGorselOnayla && (
             <button
               type="button"
@@ -214,7 +239,10 @@ export function IhbarKarti({
                 onClick={() => onCozuldu(i.id, true)}
                 className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-white active:scale-95"
               >
-                <CheckCircle2 size={12} /> Bulundu / Çözüldü İşaretle
+                <CheckCircle2 size={12} />{" "}
+                {tur === "kaza" || tur === "trafik" || tur === "etkinlik"
+                  ? "Çözüldü İşaretle"
+                  : "Bulundu / Çözüldü İşaretle"}
               </button>
             )
           )}
