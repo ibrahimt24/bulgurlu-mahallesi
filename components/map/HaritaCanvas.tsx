@@ -537,13 +537,13 @@ export default function HaritaCanvas({
         tamEkran ? "min-h-0 w-full flex-1" : "h-[420px] min-h-[420px]"
       }`}
     >
-      <div ref={kapsayiciRef} className={tamEkran ? "h-full w-full" : "h-full min-h-[420px] w-full"} />
+      <div ref={kapsayiciRef} className={tamEkran ? "relative z-0 h-full w-full" : "relative z-0 h-full min-h-[420px] w-full"} />
 
       {nobetciButonGoster && nobetciEczaneler.length > 0 && (
         <button
           type="button"
           onClick={nobetciyeOdaklan}
-          className="absolute left-3 top-3 z-[500] flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-red-500/75 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-transform active:scale-95 hover:bg-red-500/85"
+          className="absolute left-3 top-3 z-[1100] flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-red-500/75 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-transform active:scale-95 hover:bg-red-500/85"
         >
           <span className="h-2 w-2 animate-pulse rounded-full bg-red-100" />
           <span>Nöbetçi Eczane</span>
@@ -560,7 +560,7 @@ export default function HaritaCanvas({
           onMerkezeDon?.();
           mapRef.current?.flyTo({ center: HARITA_MERKEZ_LNGLAT, zoom: BULGURLU_MERKEZ.zoom, duration: 700 });
         }}
-        className="absolute right-3 top-3 z-[500] flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-[#1B4332]/65 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-[#1B4332]/80"
+        className="absolute right-3 top-3 z-[1100] flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-[#1B4332]/65 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-[#1B4332]/80"
       >
         <Crosshair size={13} /> Mahalleye Odaklan
       </button>
@@ -570,7 +570,7 @@ export default function HaritaCanvas({
         disabled={konumAliniyor}
         aria-label="Konumuma odaklan"
         title="Konumum"
-        className="absolute bottom-11 right-3 z-[500] flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white/85 text-[#1B4332] shadow-md backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-white dark:border-white/20 dark:bg-[#1a1d20]/80 dark:text-white dark:hover:bg-[#1a1d20] disabled:opacity-70"
+        className="absolute bottom-11 right-3 z-[1100] flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white/85 text-[#1B4332] shadow-md backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-white dark:border-white/20 dark:bg-[#1a1d20]/80 dark:text-white dark:hover:bg-[#1a1d20] disabled:opacity-70"
       >
         <LocateFixed size={16} className={konumAliniyor ? "animate-pulse text-[#EA580C]" : ""} />
       </button>
