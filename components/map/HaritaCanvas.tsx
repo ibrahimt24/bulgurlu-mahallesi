@@ -570,9 +570,9 @@ export default function HaritaCanvas({
         disabled={konumAliniyor}
         aria-label="Konumuma odaklan"
         title="Konumum"
-        className="absolute bottom-11 right-3 z-[1100] flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white/85 text-[#1B4332] shadow-md backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-white dark:border-white/20 dark:bg-[#1a1d20]/80 dark:text-white dark:hover:bg-[#1a1d20] disabled:opacity-70"
+        className="absolute bottom-11 right-3 z-[1100] flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white/80 text-[#EA580C] shadow-md backdrop-blur-sm transition-transform duration-200 active:scale-95 hover:bg-white dark:border-white/20 dark:bg-[#1a1d20]/80 dark:text-[#EA580C] dark:hover:bg-[#1a1d20]"
       >
-        <LocateFixed size={16} className={konumAliniyor ? "animate-pulse text-[#EA580C]" : ""} />
+        <LocateFixed size={16} className={konumAliniyor ? "animate-pulse" : ""} />
       </button>
 
       {konumUyari && (
