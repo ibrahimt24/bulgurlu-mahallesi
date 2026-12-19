@@ -323,6 +323,10 @@ export default function HaritaBolumu({
         })}
       </div>
 
+      <p className="mb-1.5 shrink-0 text-center text-xs font-medium text-[#EA580C]/85 dark:text-orange-400">
+        Bildirim yapmak için haritada bir noktaya dokunun.
+      </p>
+
       <HaritaCanvas
         noktalar={gorunenNoktalar}
         onSec={(n) => {

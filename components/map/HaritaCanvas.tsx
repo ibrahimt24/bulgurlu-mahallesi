@@ -95,7 +95,7 @@ function secimPinElemaniOlustur(): HTMLDivElement {
   dis.style.cssText = "width:28px;height:28px;pointer-events:none;";
   const ic = document.createElement("div");
   ic.style.cssText =
-    "width:100%;height:100%;border-radius:9999px;background:#1B4332;border:3px solid #FAF8F5;box-shadow:0 0 0 5px rgba(27,67,50,0.22),0 4px 12px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;";
+    "width:100%;height:100%;border-radius:9999px;background:#EA580C;border:3px solid #FAF8F5;box-shadow:0 0 0 5px rgba(234,88,12,0.25),0 4px 12px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;";
   ic.innerHTML = `<span style="width:8px;height:8px;border-radius:9999px;background:#FAF8F5;display:block"></span>`;
   dis.appendChild(ic);
   return dis;
@@ -543,7 +543,7 @@ export default function HaritaCanvas({
         <button
           type="button"
           onClick={nobetciyeOdaklan}
-          className="absolute left-3 top-3 z-[1100] flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-red-500/75 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-transform active:scale-95 hover:bg-red-500/85"
+          className="absolute left-3 top-3 z-[1100] flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-red-600/80 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-sm transition-transform active:scale-95 hover:bg-red-600/90"
         >
           <span className="h-2 w-2 animate-pulse rounded-full bg-red-100" />
           <span>Nöbetçi Eczane</span>
@@ -560,7 +560,7 @@ export default function HaritaCanvas({
           onMerkezeDon?.();
           mapRef.current?.flyTo({ center: HARITA_MERKEZ_LNGLAT, zoom: BULGURLU_MERKEZ.zoom, duration: 700 });
         }}
-        className="absolute right-3 top-3 z-[1100] flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-[#1B4332]/65 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-transform duration-200 active:scale-95 hover:bg-[#1B4332]/80"
+        className="absolute right-3 top-3 z-[1100] flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-[#1B4332]/80 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-sm transition-transform duration-200 active:scale-95 hover:bg-[#1B4332]/90"
       >
         <Crosshair size={13} /> Mahalleye Odaklan
       </button>
