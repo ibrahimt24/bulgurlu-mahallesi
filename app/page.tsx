@@ -9,6 +9,7 @@ import {
 import PushButton from "@/components/PushButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import CanliSaat from "@/components/CanliSaat";
+import HeaderGreeting from "@/components/HeaderGreeting";
 import PortalClient from "@/components/PortalClient";
 
 export const dynamic = "force-dynamic";
@@ -204,16 +205,18 @@ export default async function Home() {
       {/* Kompakt Mobil Üst Bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-2.5 rounded-b-3xl bg-[#1B4332] px-4 py-3 text-white shadow-[0_6px_24px_rgba(27,67,50,0.22)]">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl ring-2 ring-[#FAF8F5]/20 shadow-md">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/app-icon.png"
+              src="/icons/logo-header.png"
               alt="Bulgurlu Mahallesi"
-              className="h-full w-full scale-125 object-cover"
+              className="h-full w-full object-contain"
             />
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
-            <h1 className="truncate text-[15px] font-bold leading-tight">Bulgurlu Mahallesi</h1>
+            <h1 className="truncate text-[15px] font-bold leading-tight">
+              <HeaderGreeting />
+            </h1>
             <div
               suppressHydrationWarning
               className="mt-1 inline-flex h-6 w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium leading-none tracking-tight text-[#FAF8F5]/85"

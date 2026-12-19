@@ -162,15 +162,15 @@ export default function SplashScreen() {
       />
 
       <div className="relative z-10 flex flex-col items-center text-center">
-        <div className="h-24 w-24 overflow-hidden rounded-3xl shadow-[0_12px_36px_rgba(0,0,0,0.35)] ring-2 ring-white/25">
+        <div className="flex h-24 w-24 items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/icons/icon-192.png"
+            src="/icons/logo-header.png"
             alt="Bulgurlu Mahallesi"
             loading="eager"
             decoding="sync"
             fetchPriority="high"
-            className="h-full w-full scale-125 object-cover"
+            className="h-full w-full object-contain"
           />
         </div>
 
