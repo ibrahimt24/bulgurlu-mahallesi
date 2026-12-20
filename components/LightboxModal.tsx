@@ -29,7 +29,52 @@ export default function LightboxModal({
   const [idx, setIdx] = useState(baslangicIdx);
   const [surukleX, setSurukleX] = useState(0);
   const [surukleniyor, setSurukleniyor] = useState(false);
+  const [kapaniyor, setKapaniyor] = useState(false);
+  const [gorunenGorseller, setGorunenGorseller] = useState<string[]>(gorseller);
   const touchBasRef = useRef<{ x: number; y: number } | null>(null);
+  const kapanisTimerRef = useRef<number | null>(null);
+  const gorsellerKey = gorseller.join("\n");
+
+  useEffect(() => {
+    return () => {
+      if (kapanisTimerRef.current !== null) {
+        window.clearTimeout(kapanisTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (acik) {
+      if (kapanisTimerRef.current !== null) {
+        window.clearTimeout(kapanisTimerRef.current);
+        kapanisTimerRef.current = null;
+      }
+      setKapaniyor(false);
+      setGorunenGorseller(gorseller);
+    } else if (gorunenGorseller.length > 0 && !kapaniyor) {
+      setKapaniyor(true);
+      kapanisTimerRef.current = window.setTimeout(() => {
+        kapanisTimerRef.current = null;
+        setKapaniyor(false);
+        setGorunenGorseller([]);
+      }, 350);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [acik, gorsellerKey]);
+
+  const kapatBaslat = () => {
+    if (kapaniyor) return;
+    if (kapanisTimerRef.current !== null) {
+      window.clearTimeout(kapanisTimerRef.current);
+    }
+    setKapaniyor(true);
+    kapanisTimerRef.current = window.setTimeout(() => {
+      kapanisTimerRef.current = null;
+      setKapaniyor(false);
+      setGorunenGorseller([]);
+      onKapat();
+    }, 350);
+  };
 
   useEffect(() => {
     setIdx(Math.min(Math.max(0, baslangicIdx), Math.max(0, gorseller.length - 1)));
@@ -48,7 +93,7 @@ export default function LightboxModal({
   useEffect(() => {
     if (!acik) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onKapat();
+      if (e.key === "Escape") kapatBaslat();
       else if (e.key === "ArrowLeft" && gorseller.length > 1) {
         setIdx((i) => (i > 0 ? i - 1 : gorseller.length - 1));
       } else if (e.key === "ArrowRight" && gorseller.length > 1) {
@@ -57,15 +102,17 @@ export default function LightboxModal({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [acik, gorseller.length, onKapat]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [acik, gorseller.length, onKapat, kapaniyor]);
 
-  if (!acik || typeof document === "undefined") return null;
+  const aktifGorseller = acik ? gorseller : gorunenGorseller;
+  if (aktifGorseller.length === 0 || typeof document === "undefined") return null;
 
-  const guvenliIdx = Math.min(idx, gorseller.length - 1);
-  const aktifUrl = gorseller[guvenliIdx];
-  const coklu = gorseller.length > 1;
-  const onceki = () => setIdx((i) => (i > 0 ? i - 1 : gorseller.length - 1));
-  const sonraki = () => setIdx((i) => (i < gorseller.length - 1 ? i + 1 : 0));
+  const guvenliIdx = Math.min(idx, aktifGorseller.length - 1);
+  const aktifUrl = aktifGorseller[guvenliIdx];
+  const coklu = aktifGorseller.length > 1;
+  const onceki = () => setIdx((i) => (i > 0 ? i - 1 : aktifGorseller.length - 1));
+  const sonraki = () => setIdx((i) => (i < aktifGorseller.length - 1 ? i + 1 : 0));
 
   return createPortal(
     <div
@@ -73,8 +120,9 @@ export default function LightboxModal({
       aria-modal="true"
       aria-label="Fotoğraf önizleme"
       data-no-swipe="true"
+      data-closing={kapaniyor ? "true" : undefined}
       className="fixed inset-0 z-[9998] flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
-      onClick={onKapat}
+      onClick={kapatBaslat}
       onTouchStart={(e) => {
         e.stopPropagation();
         const t = e.touches[0];
@@ -118,13 +166,13 @@ export default function LightboxModal({
     >
       {coklu && (
         <span className="absolute left-4 top-5 z-10 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur">
-          {guvenliIdx + 1} / {gorseller.length}
+          {guvenliIdx + 1} / {aktifGorseller.length}
         </span>
       )}
 
       <button
         type="button"
-        onClick={onKapat}
+        onClick={kapatBaslat}
         aria-label="Fotoğrafı kapat"
         className="absolute right-4 top-4 z-10 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/15 p-2.5 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
       >
@@ -172,12 +220,12 @@ export default function LightboxModal({
             willChange: "transform",
           }}
         >
-          {gorseller.map((gorselUrl, i) => (
+          {aktifGorseller.map((gorselUrl, i) => (
             <div key={`${gorselUrl}-${i}`} className="flex w-full shrink-0 items-center justify-center px-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={gorselUrl}
-                alt={coklu ? `${alt} (${i + 1}/${gorseller.length})` : alt}
+                alt={coklu ? `${alt} (${i + 1}/${aktifGorseller.length})` : alt}
                 loading="eager"
                 decoding="async"
                 draggable={false}
