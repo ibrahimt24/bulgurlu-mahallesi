@@ -90,16 +90,18 @@ export default function IosInstallBanner() {
       className="pointer-events-none fixed inset-x-0 bottom-[calc(74px+env(safe-area-inset-bottom))] z-40 flex justify-center px-3 sm:bottom-4"
     >
       <div
-        className={`pointer-events-auto relative flex w-full max-w-md items-start gap-2.5 rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]/95 p-3.5 pr-9 text-[#1B4332] shadow-xl backdrop-blur-md transition-all duration-300 ease-out dark:border-white/15 dark:bg-[#16221C]/95 dark:text-[#FAF8F5] ${
+        className={`pointer-events-auto relative flex w-full max-w-md items-start gap-2.5 rounded-2xl border border-[#EAE5DC] bg-white p-3.5 pr-9 text-[#1B4332] shadow-lg transition-all duration-300 ease-out dark:border-white/15 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:shadow-[0_14px_36px_rgba(0,0,0,0.55)] ${
           isVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
         }`}
       >
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1B4332]/10 text-[#1B4332] dark:bg-white/10 dark:text-[#FAF8F5]">
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1B4332]/10 text-[#1B4332] motion-safe:animate-[pulse_2.8s_ease-in-out_infinite] dark:bg-white/10 dark:text-[#FAF8F5]">
           <Share size={16} />
         </span>
 
         <p className="text-xs font-medium leading-relaxed text-[#1B4332] dark:text-stone-200">
-          Bulgurlu Mahallesi&apos;ni uygulama gibi kullanmak için alt kısımdaki Paylaş simgesine dokunup Ana Ekrana Ekle&apos;yi seçin.
+          Bulgurlu Mahallesi&apos;ni uygulama gibi kullanmak için alt kısımdaki{" "}
+          <span className="font-semibold">Paylaş</span> simgesine dokunup{" "}
+          <span className="font-semibold">Ana Ekrana Ekle</span>&apos;yi seçin.
         </p>
 
         <button
