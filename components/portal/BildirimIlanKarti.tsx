@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AlertTriangle, BadgeCheck, Calendar, Camera, Car, CheckCircle2, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
+import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { bildirimZamanMetni, cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, kayipBulunanMi, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import UzunMetin from "@/components/portal/UzunMetin";
@@ -306,21 +307,24 @@ export default function BildirimIlanKarti({
       {(!cozuldu || link) && (link || waUrl || konumButonVar || sagButonVar) && (
         waUrl && cokluButon ? (
           <div className="mt-3 flex w-full flex-col gap-2">
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-4 text-xs font-semibold text-emerald-800 transition-all duration-200 hover:bg-emerald-100 active:scale-95 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
-            >
-              <MessageCircle className="h-3.5 w-3.5 shrink-0" /> WhatsApp&apos;tan Yaz
-            </a>
+            {guvenliDisUrl(waUrl) && (
+              <a
+                href={guvenliDisUrl(waUrl)!}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => disBaglantiTikla(e, waUrl)}
+                className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-4 text-xs font-semibold text-emerald-800 transition-all duration-200 hover:bg-emerald-100 active:scale-95 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+              >
+                <MessageCircle className="h-3.5 w-3.5 shrink-0" /> WhatsApp&apos;tan Yaz
+              </a>
+            )}
             <div className="flex w-full items-center gap-2">
-              {link && (
+              {link && guvenliDisUrl(link) && (
                 <a
-                  href={link}
+                  href={guvenliDisUrl(link)!}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={(e) => disBaglantiTikla(e, link)}
                   className={`${PILL} shrink-0 px-3 border border-[#d5d0c8] bg-white text-[#1B4332] shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
                 >
                   <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
@@ -336,9 +340,10 @@ export default function BildirimIlanKarti({
                 </button>
               )}
               {!cozuldu && (
-                gosterilecekTelefon ? (
+                gosterilecekTelefon && guvenliDisUrl(`tel:${gosterilecekTelefon}`) ? (
                   <a
-                    href={`tel:${gosterilecekTelefon}`}
+                    href={guvenliDisUrl(`tel:${gosterilecekTelefon}`)!}
+                    onClick={(e) => disBaglantiTikla(e, `tel:${gosterilecekTelefon}`)}
                     className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300"
                   >
                     <Phone className="h-3.5 w-3.5 shrink-0" /> <span className="truncate whitespace-nowrap">Ara</span>
@@ -368,22 +373,23 @@ export default function BildirimIlanKarti({
           </div>
         ) : (
           <div className={cokluButon ? "mt-3 flex w-full flex-wrap items-center gap-2" : "mt-3 flex w-full justify-end"}>
-            {link && (
+            {link && guvenliDisUrl(link) && (
               <a
-                href={link}
+                href={guvenliDisUrl(link)!}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => disBaglantiTikla(e, link)}
                 className={`${PILL} ${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} border border-[#d5d0c8] bg-white text-[#1B4332] shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
               >
                 <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
               </a>
             )}
-            {waUrl && (
+            {waUrl && guvenliDisUrl(waUrl) && (
               <a
-                href={waUrl}
+                href={guvenliDisUrl(waUrl)!}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e) => disBaglantiTikla(e, waUrl)}
                 className="ml-auto inline-flex h-10 w-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-5 text-[11px] font-semibold text-emerald-800 transition-all duration-200 hover:bg-emerald-100 active:scale-95 sm:text-xs dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
               >
                 <MessageCircle className="h-3.5 w-3.5 shrink-0" /> WhatsApp&apos;tan Yaz
@@ -399,9 +405,10 @@ export default function BildirimIlanKarti({
               </button>
             )}
             {!cozuldu && (
-              gosterilecekTelefon ? (
+              gosterilecekTelefon && guvenliDisUrl(`tel:${gosterilecekTelefon}`) ? (
                 <a
-                  href={`tel:${gosterilecekTelefon}`}
+                  href={guvenliDisUrl(`tel:${gosterilecekTelefon}`)!}
+                  onClick={(e) => disBaglantiTikla(e, `tel:${gosterilecekTelefon}`)}
                   className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300`}
                 >
                   <Phone className="h-3.5 w-3.5 shrink-0" /> <span className="truncate whitespace-nowrap">Ara</span>

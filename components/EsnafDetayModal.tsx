@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, MapPin, MessageCircle, Phone, Sparkles, Tag, X, ZoomIn } from "lucide-react";
 import { esnafTiklaSay } from "@/lib/esnaf";
+import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { ESNAF_ETIKET, esnafSponsorAktifMi, haritaAra, instagramUrlOlustur, utmEkle, waLink, type DetayEsnaf } from "@/lib/types";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
@@ -155,22 +156,32 @@ export default function EsnafDetayModal({
               </button>
             )}
 
-            {esnaf.telefon && (
-              <a
-                href={`tel:${esnaf.telefon}`}
-                onClick={() => esnafTiklaSay(esnaf.id)}
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-orange-400/35 dark:bg-orange-500/15 dark:text-orange-200 dark:hover:bg-orange-500/25"
-              >
-                <Phone size={16} className="shrink-0" /> Hemen Ara
-              </a>
-            )}
+            {esnaf.telefon && (() => {
+              const telHref = guvenliDisUrl(`tel:${esnaf.telefon}`);
+              if (!telHref) return null;
+              return (
+                <a
+                  href={telHref}
+                  onClick={(e) => {
+                    esnafTiklaSay(esnaf.id);
+                    disBaglantiTikla(e, telHref);
+                  }}
+                  className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-orange-400/35 dark:bg-orange-500/15 dark:text-orange-200 dark:hover:bg-orange-500/25"
+                >
+                  <Phone size={16} className="shrink-0" /> Hemen Ara
+                </a>
+              );
+            })()}
 
-            {ig && (
+            {ig && guvenliDisUrl(ig) && (
               <a
-                href={ig}
+                href={guvenliDisUrl(ig)!}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => esnafTiklaSay(esnaf.id)}
+                onClick={(e) => {
+                  esnafTiklaSay(esnaf.id);
+                  disBaglantiTikla(e, ig);
+                }}
                 className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
@@ -182,12 +193,15 @@ export default function EsnafDetayModal({
               </a>
             )}
 
-            {haritaHref ? (
+            {haritaHref && guvenliDisUrl(haritaHref) ? (
               <a
-                href={haritaHref}
+                href={guvenliDisUrl(haritaHref)!}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => esnafTiklaSay(esnaf.id)}
+                onClick={(e) => {
+                  esnafTiklaSay(esnaf.id);
+                  disBaglantiTikla(e, haritaHref);
+                }}
                 className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2 dark:border-slate-500/60 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-slate-800/70"
               >
                 <MapPin size={16} className="shrink-0" /> Haritada konumu gör

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type RefObject } from "react";
 import { Bell, Camera, MapPin, Pin, X } from "lucide-react";
 import { zamanOnce } from "@/lib/tarihYardimci";
+import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { KATEGORI_ETIKET, type Duyuru, type DuyuruKategori } from "@/lib/types";
 import PushStatusBar from "@/components/PushStatusBar";
 import GeriBildirimKart from "@/components/GeriBildirimKart";
@@ -317,8 +318,14 @@ export default function DuyurularSekmesi({
                   />
                 </button>
               )}
-              {d.instagram_url && (
-                <a href={d.instagram_url} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} mt-2.5 bg-[#1B4332] text-white`}>
+              {d.instagram_url && guvenliDisUrl(d.instagram_url) && (
+                <a
+                  href={guvenliDisUrl(d.instagram_url)!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => disBaglantiTikla(e, d.instagram_url)}
+                  className={`${PORTAL_PILL} mt-2.5 bg-[#1B4332] text-white`}
+                >
                   <Camera size={12} /> Instagram’da Gör
                 </a>
               )}

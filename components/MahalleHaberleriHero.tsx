@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, Calendar, ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
+import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import DragHandle from "@/components/DragHandle";
 import type { NeighborhoodNews } from "@/lib/types";
 
@@ -11,9 +12,7 @@ function gecerliManuelDisBaglanti(haber: NeighborhoodNews): string | null {
   if (haber.id.startsWith("uskudar-") || haber.category === "ÜSKÜDAR BLD.") {
     return null;
   }
-  const link = haber.external_link?.trim();
-  if (!link || !/^https?:\/\//i.test(link)) return null;
-  return link;
+  return guvenliDisUrl(haber.external_link);
 }
 
 export default function MahalleHaberleriHero({
@@ -266,7 +265,7 @@ export default function MahalleHaberleriHero({
                   href={disBaglanti}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => disBaglantiTikla(e, disBaglanti)}
                   className="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-black/75"
                 >
                   Bağlantıya Git <ExternalLink size={10} />
@@ -458,6 +457,7 @@ export default function MahalleHaberleriHero({
                         href={disBaglanti}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={(e) => disBaglantiTikla(e, disBaglanti)}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4332] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#143326] dark:bg-emerald-700 dark:hover:bg-emerald-600"
                       >
                         Bağlantıya Git <ExternalLink size={14} />

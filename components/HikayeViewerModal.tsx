@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Clock, ExternalLink, MapPin, MessageCircle, Phone, X } from "lucide-react";
 import { kalanSureMetni, utmEkle, waLink, type MahalleHikayesi } from "@/lib/types";
+import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { useScrollLock } from "@/lib/scrollLock";
 
 const HIKAYE_SURESI_MS = 5000;
@@ -287,13 +288,13 @@ export default function HikayeViewerModal({
           </button>
         </div>
 
-        {konumTemiz && (
+        {konumTemiz && guvenliDisUrl(konumHref) && (
           <div className="mt-2 flex">
             <a
-              href={konumHref}
+              href={guvenliDisUrl(konumHref)!}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => disBaglantiTikla(e, konumHref)}
               className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-medium text-white shadow-sm backdrop-blur-md transition hover:bg-white/25 active:scale-95"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-orange-400" />
@@ -338,31 +339,36 @@ export default function HikayeViewerModal({
             </div>
           )}
           <div className="flex flex-wrap gap-2">
-            {aktif.telefon && (
+            {aktif.telefon && guvenliDisUrl(`tel:${aktif.telefon}`) && (
               <a
-                href={`tel:${aktif.telefon}`}
+                href={guvenliDisUrl(`tel:${aktif.telefon}`)!}
+                onClick={(e) => disBaglantiTikla(e, `tel:${aktif.telefon}`)}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#EA580C] px-3 py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
               >
                 <Phone size={14} /> Hemen Ara
               </a>
             )}
-            {wa && (
+            {wa && guvenliDisUrl(`${wa}?text=${waMesaj}`) && (
               <a
-                href={`${wa}?text=${waMesaj}`}
+                href={guvenliDisUrl(`${wa}?text=${waMesaj}`)!}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => disBaglantiTikla(e, `${wa}?text=${waMesaj}`)}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-[#1B4332] px-3 py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
               >
                 <MessageCircle size={14} /> WhatsApp
               </a>
             )}
             {aktif.link_url && (() => {
-              const instagramMi = /instagram\.com|instagr\.am/i.test(aktif.link_url);
+              const linkHedef = guvenliDisUrl(utmEkle(aktif.link_url));
+              if (!linkHedef) return null;
+              const instagramMi = /instagram\.com|instagr\.am/i.test(linkHedef);
               return (
                 <a
-                  href={utmEkle(aktif.link_url)}
+                  href={linkHedef}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={(e) => disBaglantiTikla(e, linkHedef)}
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-3 py-2.5 text-xs font-bold text-[#1B4332] transition-transform duration-200 active:scale-95"
                 >
                   {instagramMi ? (

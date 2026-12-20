@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, ChevronRight, MapPin, Navigation, Phone, Pill, Pin, ZoomIn } from "lucide-react";
 import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
+import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import {
   haritaAra,
@@ -273,8 +274,14 @@ export default function AnaSayfaSekmesi({
                         onDegistir={(v) => onAcikAkisKartDegistir(o.key, v)}
                       />
                       {o.yer && <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500 dark:text-stone-300"><MapPin size={11} />{o.yer}</p>}
-                      {o.link && (
-                        <a href={o.link} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} mt-2 bg-[#1B4332] text-white`}>
+                      {o.link && guvenliDisUrl(o.link) && (
+                        <a
+                          href={guvenliDisUrl(o.link)!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => disBaglantiTikla(e, o.link)}
+                          className={`${PORTAL_PILL} mt-2 bg-[#1B4332] text-white`}
+                        >
                           <Camera size={12} /> Detay
                         </a>
                       )}
@@ -381,22 +388,33 @@ export default function AnaSayfaSekmesi({
                 <p className="mt-2 text-xs text-slate-500 dark:text-stone-300">Bugün için kayıt yok.</p>
               )}
             </div>
-            {aktifEczane && (
+            {aktifEczane && (() => {
+              const eczaneTel = guvenliDisUrl(`tel:${aktifEczane.telefon}`);
+              const eczaneHarita = guvenliDisUrl(
+                aktifEczane.harita_url || haritaAra(`${aktifEczane.eczane_adi} ${aktifEczane.adres}`)
+              );
+              return (
               <div className="mt-3 flex items-center gap-1.5">
-                <a
-                  href={`tel:${aktifEczane.telefon}`}
-                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:px-2.5 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300"
-                >
-                  <Phone size={12} className="shrink-0" /> Ara
-                </a>
-                <a
-                  href={aktifEczane.harita_url || haritaAra(`${aktifEczane.eczane_adi} ${aktifEczane.adres}`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
-                >
-                  <Navigation size={12} className="shrink-0" /> Yol Tarifi
-                </a>
+                {eczaneTel && (
+                  <a
+                    href={eczaneTel}
+                    onClick={(e) => disBaglantiTikla(e, eczaneTel)}
+                    className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:px-2.5 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300"
+                  >
+                    <Phone size={12} className="shrink-0" /> Ara
+                  </a>
+                )}
+                {eczaneHarita && (
+                  <a
+                    href={eczaneHarita}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => disBaglantiTikla(e, eczaneHarita)}
+                    className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
+                  >
+                    <Navigation size={12} className="shrink-0" /> Yol Tarifi
+                  </a>
+                )}
                 <button
                   type="button"
                   onClick={() => onEczaneHaritadaGor(aktifEczane.id)}
@@ -405,7 +423,8 @@ export default function AnaSayfaSekmesi({
                   <MapPin size={12} className="shrink-0" /> Haritada Gör
                 </button>
               </div>
-            )}
+              );
+            })()}
           </div>
         </div>
       </div>

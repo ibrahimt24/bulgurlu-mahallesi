@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import {
   ArrowUpDown,
   Car,
@@ -323,10 +324,43 @@ export default function EsnafSekmesi({
               {x.aciklama && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-600 dark:text-stone-300">{x.aciklama}</p>}
               {x.adres && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-stone-500 dark:text-stone-400">Adres: {x.adres}</p>}
               <div className="mt-3 flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
-                <a href={`tel:${x.telefon}`} onClick={() => esnafTiklaSay(x.id)} className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80 dark:border-orange-400/35 dark:bg-orange-500/15 dark:text-orange-200 dark:hover:bg-orange-500/25`}><Phone size={13} className="shrink-0" /> Ara</a>
-                {wa && <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => esnafTiklaSay(x.id)} className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15`}><MessageCircle size={13} className="shrink-0" /> WhatsApp</a>}
-                {ig && (
-                  <a href={ig} target="_blank" rel="noopener noreferrer" onClick={() => esnafTiklaSay(x.id)} className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15`}>
+                {guvenliDisUrl(`tel:${x.telefon}`) && (
+                  <a
+                    href={guvenliDisUrl(`tel:${x.telefon}`)!}
+                    onClick={(e) => {
+                      esnafTiklaSay(x.id);
+                      disBaglantiTikla(e, `tel:${x.telefon}`);
+                    }}
+                    className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80 dark:border-orange-400/35 dark:bg-orange-500/15 dark:text-orange-200 dark:hover:bg-orange-500/25`}
+                  >
+                    <Phone size={13} className="shrink-0" /> Ara
+                  </a>
+                )}
+                {wa && guvenliDisUrl(wa) && (
+                  <a
+                    href={guvenliDisUrl(wa)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      esnafTiklaSay(x.id);
+                      disBaglantiTikla(e, wa);
+                    }}
+                    className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15`}
+                  >
+                    <MessageCircle size={13} className="shrink-0" /> WhatsApp
+                  </a>
+                )}
+                {ig && guvenliDisUrl(ig) && (
+                  <a
+                    href={guvenliDisUrl(ig)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      esnafTiklaSay(x.id);
+                      disBaglantiTikla(e, ig);
+                    }}
+                    className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15`}
+                  >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                       <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
                       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
@@ -335,7 +369,20 @@ export default function EsnafSekmesi({
                     Instagram
                   </a>
                 )}
-                {haritaHref && <a href={haritaHref} target="_blank" rel="noopener noreferrer" onClick={() => esnafTiklaSay(x.id)} className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}><MapPin size={13} className="shrink-0" /> Haritada konumu gör</a>}
+                {haritaHref && guvenliDisUrl(haritaHref) && (
+                  <a
+                    href={guvenliDisUrl(haritaHref)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      esnafTiklaSay(x.id);
+                      disBaglantiTikla(e, haritaHref);
+                    }}
+                    className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
+                  >
+                    <MapPin size={13} className="shrink-0" /> Haritada konumu gör
+                  </a>
+                )}
               </div>
             </div>
           );

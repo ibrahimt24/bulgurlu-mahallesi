@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
+import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { useScrollLock } from "@/lib/scrollLock";
 
 export default function LightboxModal({
@@ -138,11 +139,12 @@ export default function LightboxModal({
           alt={alt}
           className="max-h-[85dvh] max-w-full rounded-lg object-contain shadow-2xl"
         />
-        {yeniSekmedeAc && (
+        {yeniSekmedeAc && guvenliDisUrl(aktifUrl) && (
           <a
-            href={aktifUrl}
+            href={guvenliDisUrl(aktifUrl)!}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(e) => disBaglantiTikla(e, aktifUrl)}
             className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
           >
             <ExternalLink size={13} /> Yeni sekmede aç

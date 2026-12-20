@@ -2,6 +2,7 @@
 
 import { Camera, ChevronRight, MessageCircle, Star, Store } from "lucide-react";
 import { esnafTiklaSay } from "@/lib/esnaf";
+import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { instagramUrlOlustur, waLink, type Esnaf } from "@/lib/types";
 
 export default function SponsorKarti({
@@ -11,12 +12,8 @@ export default function SponsorKarti({
   s: Esnaf;
   onIncele?: () => void;
 }) {
-  const tikla = (hedef: string) => {
-    esnafTiklaSay(s.id);
-    window.open(hedef, "_blank", "noopener,noreferrer");
-  };
-  const wa = waLink(s.whatsapp_no || s.telefon);
-  const ig = instagramUrlOlustur(s.instagram_url);
+  const wa = guvenliDisUrl(waLink(s.whatsapp_no || s.telefon));
+  const ig = guvenliDisUrl(instagramUrlOlustur(s.instagram_url));
   const extra = s as Esnaf & { ad?: string | null; firma_adi?: string | null; indirim_metni?: string | null; kisa_etiket?: string | null };
   const baslik = (s.isletme_adi || extra.ad || extra.firma_adi || "").trim();
   const kampanyaMetni = (s.kampanya_metni || extra.indirim_metni || extra.kisa_etiket || "").trim();
@@ -76,22 +73,32 @@ export default function SponsorKarti({
             onClick={(e) => e.stopPropagation()}
           >
             {wa && (
-              <button
-                type="button"
-                onClick={() => tikla(wa)}
+              <a
+                href={wa}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  esnafTiklaSay(s.id);
+                  disBaglantiTikla(e, wa);
+                }}
                 className="inline-flex items-center gap-1 rounded-full border border-amber-400/80 bg-gradient-to-b from-amber-100 via-amber-200/90 to-amber-300/95 px-3 py-1 text-[11px] font-semibold text-amber-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_3px_rgba(180,83,9,0.2)] transition-all duration-150 ease-out hover:scale-[1.03] hover:from-amber-200/90 hover:via-amber-300/90 hover:to-amber-400/85 active:scale-[0.95] dark:border-amber-400/60 dark:bg-gradient-to-b dark:from-amber-400/30 dark:via-amber-500/25 dark:to-amber-600/30 dark:text-amber-100 dark:shadow-[inset_0_1px_0_rgba(255,235,170,0.25),0_1px_4px_rgba(0,0,0,0.35)] dark:hover:from-amber-400/40 dark:hover:via-amber-500/35 dark:hover:to-amber-600/40"
               >
                 <MessageCircle size={11} className="text-amber-900 dark:text-amber-300" /> WhatsApp
-              </button>
+              </a>
             )}
             {ig && (
-              <button
-                type="button"
-                onClick={() => tikla(ig)}
+              <a
+                href={ig}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  esnafTiklaSay(s.id);
+                  disBaglantiTikla(e, ig);
+                }}
                 className="inline-flex items-center gap-1 rounded-full border border-amber-400/80 bg-gradient-to-b from-amber-100 via-amber-200/90 to-amber-300/95 px-3 py-1 text-[11px] font-semibold text-amber-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_3px_rgba(180,83,9,0.2)] transition-all duration-150 ease-out hover:scale-[1.03] hover:from-amber-200/90 hover:via-amber-300/90 hover:to-amber-400/85 active:scale-[0.95] dark:border-amber-400/60 dark:bg-gradient-to-b dark:from-amber-400/30 dark:via-amber-500/25 dark:to-amber-600/30 dark:text-amber-100 dark:shadow-[inset_0_1px_0_rgba(255,235,170,0.25),0_1px_4px_rgba(0,0,0,0.35)] dark:hover:from-amber-400/40 dark:hover:via-amber-500/35 dark:hover:to-amber-600/40"
               >
                 <Camera size={11} className="text-amber-900 dark:text-amber-300" /> Instagram
-              </button>
+              </a>
             )}
           </div>
         )}
