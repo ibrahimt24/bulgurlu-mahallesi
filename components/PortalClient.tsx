@@ -433,7 +433,6 @@ export default function PortalClient({
   useEffect(() => {
     if (modalMod === null) {
       setHizliIlanOnDoldur(null);
-      setHaritaSecimSifirla((n) => n + 1);
     }
   }, [modalMod]);
   const [odakEczaneId, setOdakEczaneId] = useState<string | null>(null);
@@ -1202,10 +1201,16 @@ export default function PortalClient({
 
       {/* Alt Çekmece / Modal (Genel Bildirim veya Kayıp & Bulunan İlanı) */}
       {modalMod && (
-        <div style={formModalSwipe.backdropStyle} className="pointer-events-auto fixed inset-0 z-[3000] flex items-end justify-center overscroll-none bg-black/50" onClick={formModalSwipe.dismiss}>
+        <div className="pointer-events-auto fixed inset-0 z-[3000] flex items-end justify-center overscroll-none">
+          <div
+            aria-hidden="true"
+            style={formModalSwipe.backdropStyle}
+            className="fixed inset-0 bg-black/50"
+            onClick={formModalSwipe.dismiss}
+          />
           <div
             {...formModalSwipe.sheetProps}
-            className="max-h-[92vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[#FAF8F5] p-4 pb-8 shadow-2xl"
+            className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[#FAF8F5] p-4 pb-8 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <DragHandle onClick={formModalSwipe.handleClick} />
@@ -1235,7 +1240,10 @@ export default function PortalClient({
               varsayilanSokak={hizliIlanOnDoldur?.sokakAdi}
               varsayilanEnlem={hizliIlanOnDoldur?.enlem ?? null}
               varsayilanBoylam={hizliIlanOnDoldur?.boylam ?? null}
-              onKayitBasarili={canliIhbarlariTazele}
+              onKayitBasarili={() => {
+                setHaritaSecimSifirla((n) => n + 1);
+                canliIhbarlariTazele();
+              }}
               onBasariliKapat={formModalSwipe.dismiss}
             />
           </div>

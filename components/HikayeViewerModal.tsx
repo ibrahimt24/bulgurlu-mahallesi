@@ -34,14 +34,23 @@ export default function HikayeViewerModal({
   const [ilerleme, setIlerleme] = useState(0); // 0..1 arası
   const [duraklatildi, setDuraklatildi] = useState(false);
   const [suruklemeX, setSuruklemeX] = useState(0);
+  const [surukleniyor, setSurukleniyor] = useState(false);
+  const [cikisYon, setCikisYon] = useState<"left" | "right" | null>(null);
 
   const gecenRef = useRef(0);
   const basimZamaniRef = useRef(0);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
+  const cikisTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const poppedRef = useRef(false);
   const onKapatRef = useRef(onKapat);
   onKapatRef.current = onKapat;
+
+  useEffect(() => {
+    return () => {
+      if (cikisTimerRef.current) clearTimeout(cikisTimerRef.current);
+    };
+  }, []);
 
   const aktif = hikayeler[idx];
 
@@ -144,6 +153,7 @@ export default function HikayeViewerModal({
   // Mobil dokunma (Swipe Right / Swipe Left + Tap + Basılı Tutma)
   const onTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     e.stopPropagation();
+    if (cikisYon) return;
     const t = e.touches[0];
     if (!t) return;
     touchStartXRef.current = t.clientX;
@@ -154,39 +164,61 @@ export default function HikayeViewerModal({
 
   const onTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
     e.stopPropagation();
+    if (cikisYon) return;
     const t = e.touches[0];
     if (!t || touchStartXRef.current == null || touchStartYRef.current == null) return;
     const dx = t.clientX - touchStartXRef.current;
     const dy = t.clientY - touchStartYRef.current;
     if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
-      setSuruklemeX(Math.max(-160, Math.min(160, dx)));
+      setSurukleniyor(true);
+      setSuruklemeX(dx);
     }
   };
 
   const onTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
     e.stopPropagation();
     setDuraklatildi(false);
+    setSurukleniyor(false);
+    if (cikisYon) return;
     const startX = touchStartXRef.current;
     const endX = e.changedTouches[0]?.clientX ?? startX;
     touchStartXRef.current = null;
     touchStartYRef.current = null;
-    setSuruklemeX(0);
 
-    if (startX == null || endX == null) return;
+    if (startX == null || endX == null) {
+      setSuruklemeX(0);
+      return;
+    }
     const dx = endX - startX;
 
-    // Sağa kaydırma (Swipe Right > 50px)
+    // Sağa kaydırma (Swipe Right > 60px)
     if (dx > SWIPE_ESIK_PX) {
-      if (idx > 0) onceki();
-      else onKapatRef.current();
+      setCikisYon("right");
+      if (cikisTimerRef.current) clearTimeout(cikisTimerRef.current);
+      cikisTimerRef.current = setTimeout(() => {
+        cikisTimerRef.current = null;
+        setCikisYon(null);
+        setSuruklemeX(0);
+        if (idx > 0) onceki();
+        else onKapatRef.current();
+      }, 260);
       return;
     }
 
-    // Sola kaydırma (Swipe Left > 50px)
+    // Sola kaydırma (Swipe Left > 60px)
     if (-dx > SWIPE_ESIK_PX) {
-      sonraki();
+      setCikisYon("left");
+      if (cikisTimerRef.current) clearTimeout(cikisTimerRef.current);
+      cikisTimerRef.current = setTimeout(() => {
+        cikisTimerRef.current = null;
+        setCikisYon(null);
+        setSuruklemeX(0);
+        sonraki();
+      }, 260);
       return;
     }
+
+    setSuruklemeX(0);
 
     // Hızlı dokunuş (< 250ms ve belirgin kaydırma yoksa)
     const basiliSure = Date.now() - basimZamaniRef.current;
@@ -202,6 +234,7 @@ export default function HikayeViewerModal({
     e.stopPropagation();
     touchStartXRef.current = null;
     touchStartYRef.current = null;
+    setSurukleniyor(false);
     setSuruklemeX(0);
     setDuraklatildi(false);
   };
@@ -319,14 +352,20 @@ export default function HikayeViewerModal({
         )}
       </div>
 
-      {/* Orta Kısım: Dikey Afiş / Fotoğraf (Kaydırma & Opaklık Geçişi) */}
+      {/* Orta Kısım: Dikey Afiş / Fotoğraf (Tam Genişlikte Kaydırma & Çıkış Geçişi) */}
       <div
-        className={`relative flex flex-1 items-center justify-center px-3 py-2 ${
-          suruklemeX === 0 ? "transition-[transform,opacity] duration-200 ease-out" : "transition-none"
-        }`}
+        className="relative flex w-full flex-1 items-center justify-center px-3 py-2"
         style={{
-          transform: `translateX(${suruklemeX}px)`,
-          opacity: Math.max(0.5, 1 - Math.abs(suruklemeX) / 320),
+          transform:
+            cikisYon === "right"
+              ? "translateX(100%)"
+              : cikisYon === "left"
+                ? "translateX(-100%)"
+                : `translateX(${suruklemeX}px)`,
+          opacity: cikisYon ? 0 : Math.max(0.55, 1 - Math.abs(suruklemeX) / 420),
+          transition: surukleniyor
+            ? "none"
+            : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}

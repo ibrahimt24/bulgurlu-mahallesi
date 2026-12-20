@@ -29,10 +29,16 @@ export default function IhbarFab() {
       </div>
 
       {acik && (
-        <div style={swipe.backdropStyle} className="fixed inset-0 z-[3000] flex items-end justify-center bg-black/50" onClick={swipe.dismiss}>
+        <div className="fixed inset-0 z-[3000] flex items-end justify-center">
+          <div
+            aria-hidden="true"
+            style={swipe.backdropStyle}
+            className="fixed inset-0 bg-black/50"
+            onClick={swipe.dismiss}
+          />
           <div
             {...swipe.sheetProps}
-            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-gumus p-4 pb-8 shadow-2xl"
+            className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-gumus p-4 pb-8 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <DragHandle onClick={swipe.handleClick} />
