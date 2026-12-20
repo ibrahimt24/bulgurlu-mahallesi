@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { createPortal } from "react-dom";
-import { Camera, Image as ImageIcon, Send, X } from "lucide-react";
+import { Camera, Image as ImageIcon, LocateFixed, MapPin, Send, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import { telefonMaskele } from "@/lib/formYardimci";
@@ -10,6 +11,15 @@ import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import FormOnayModal from "@/components/FormOnayModal";
 import KarakterSayaci from "@/components/KarakterSayaci";
+
+const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-48 items-center justify-center rounded-xl bg-[#FAF8F5] text-xs text-slate-500 dark:bg-white/5 dark:text-stone-300">
+      Harita yükleniyor…
+    </div>
+  ),
+});
 
 /**
  * "+ Hikaye Ekle" modalı.
@@ -24,6 +34,11 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
   const [whatsappNo, setWhatsappNo] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [konum, setKonum] = useState("");
+  const [enlem, setEnlem] = useState<number | null>(null);
+  const [boylam, setBoylam] = useState<number | null>(null);
+  const [haritaAcik, setHaritaAcik] = useState(false);
+  const [konumAliniyor, setKonumAliniyor] = useState(false);
+  const [konumHata, setKonumHata] = useState("");
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState<string | null>(null);
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
@@ -46,6 +61,35 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
     setDosya(f);
     if (kameraRef.current) kameraRef.current.value = "";
     if (galeriRef.current) galeriRef.current.value = "";
+  };
+
+  const konumumuAl = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setKonumHata("Tarayıcınız konum özelliğini desteklemiyor.");
+      return;
+    }
+    setKonumAliniyor(true);
+    setKonumHata("");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        setEnlem(lat);
+        setBoylam(lng);
+        setKonum(`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`);
+        setHaritaAcik(false);
+        setKonumAliniyor(false);
+      },
+      (err) => {
+        setKonumAliniyor(false);
+        setKonumHata(
+          err.code === 1
+            ? "Konum izni reddedildi. Lütfen tarayıcı izinlerini kontrol edin."
+            : "Konum alınamadı, lütfen tekrar deneyin veya haritadan seçin."
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
   };
 
   const gonder = async (e: React.FormEvent) => {
@@ -111,6 +155,10 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
       setWhatsappNo("");
       setLinkUrl("");
       setKonum("");
+      setEnlem(null);
+      setBoylam(null);
+      setHaritaAcik(false);
+      setKonumHata("");
       dosyaSec(null);
     } catch (err) {
       console.error("[HikayeEkle] Beklenmeyen hata:", err instanceof Error ? err.message : err, err);
@@ -125,14 +173,16 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div
-      style={swipe.backdropStyle}
-      className="pointer-events-auto fixed inset-0 z-[99999] flex touch-none items-end justify-center overscroll-none bg-black/60 backdrop-blur-sm sm:items-center"
-      onClick={(e) => {
-        e.stopPropagation();
-        swipe.dismiss();
-      }}
-    >
+    <>
+      {durum !== "tamam" && (
+        <div
+          style={swipe.backdropStyle}
+          className="pointer-events-auto fixed inset-0 z-[99990] flex touch-none items-end justify-center overscroll-none bg-black/60 backdrop-blur-sm sm:items-center"
+          onClick={(e) => {
+            e.stopPropagation();
+            swipe.dismiss();
+          }}
+        >
       <div
         {...swipe.sheetProps}
         role="dialog"
@@ -161,7 +211,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
           <div>
             <input
               className={girdi}
-              placeholder="Başlık / İşletme Adı * (örn. Mâhi Atölye)"
+              placeholder="Başlık / İşletme Adı * (örn. Kafe, Etkinlik, Duyuru)"
               maxLength={70}
               required
               value={baslik}
@@ -260,13 +310,61 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
           />
-          <input
-            className={girdi}
-            placeholder="Konum / Adres veya Google Maps Linki (opsiyonel)"
-            maxLength={150}
-            value={konum}
-            onChange={(e) => setKonum(e.target.value)}
-          />
+          <div className="space-y-2">
+            <input
+              className={girdi}
+              placeholder="Adres veya Maps linki (opsiyonel)"
+              maxLength={150}
+              value={konum}
+              onChange={(e) => setKonum(e.target.value)}
+            />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={konumumuAl}
+                disabled={konumAliniyor}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 disabled:opacity-60 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              >
+                <LocateFixed size={14} className="shrink-0 text-[#EA580C]" />
+                {konumAliniyor ? "Alınıyor..." : "Konumumu Al"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setKonumHata("");
+                  setHaritaAcik((v) => !v);
+                }}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              >
+                <MapPin size={14} className="shrink-0 text-[#1B4332] dark:text-emerald-400" />
+                Haritadan Seç
+              </button>
+            </div>
+            {konumHata && (
+              <p className="text-[11px] font-medium text-acil">{konumHata}</p>
+            )}
+            {haritaAcik && (
+              <div className="space-y-1.5 rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] p-2 dark:border-white/10 dark:bg-[#16221C]">
+                <p className="px-1 text-[11px] text-slate-500 dark:text-stone-300">
+                  Haritada konumu işaretlemek için bir noktaya dokunun.
+                </p>
+                <MapPicker
+                  enlem={enlem}
+                  boylam={boylam}
+                  yukseklik="h-48"
+                  onSec={(la, lo) => {
+                    const lat = Number(la.toFixed(6));
+                    const lng = Number(lo.toFixed(6));
+                    setEnlem(lat);
+                    setBoylam(lng);
+                    setKonum(`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`);
+                    setKonumHata("");
+                    setHaritaAcik(false);
+                  }}
+                />
+              </div>
+            )}
+          </div>
 
           <button
             type="submit"
@@ -278,7 +376,9 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
 
           {durum === "hata" && <p className="text-xs font-medium text-acil">{mesaj}</p>}
         </form>
-      </div>
+        </div>
+        </div>
+      )}
       <FormOnayModal
         acik={durum === "tamam"}
         baslik="Hikayeniz Onaya Gönderildi"
@@ -288,7 +388,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
           swipe.dismiss();
         }}
       />
-    </div>,
+    </>,
     document.body
   );
 }
