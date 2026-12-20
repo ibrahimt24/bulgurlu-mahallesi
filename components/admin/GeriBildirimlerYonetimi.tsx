@@ -42,7 +42,7 @@ export default function GeriBildirimlerYonetimi({ onDegisim }: { onDegisim?: () 
             Şikayet &amp; Öneriler
           </h2>
           {bekleyenSayisi > 0 && (
-            <span className="inline-flex items-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">
+            <span className="inline-flex items-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white">
               {bekleyenSayisi} yeni
             </span>
           )}
@@ -74,7 +74,7 @@ export default function GeriBildirimlerYonetimi({ onDegisim }: { onDegisim?: () 
                   {sikayetMi ? "Şikayet" : "Öneri"}
                 </span>
                 {cozulduMu && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-700">
                     <CheckCircle2 size={11} /> İncelendi / Çözüldü
                   </span>
                 )}

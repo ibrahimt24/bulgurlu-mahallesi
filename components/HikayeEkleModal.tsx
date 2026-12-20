@@ -23,6 +23,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
   const [telefon, setTelefon] = useState("");
   const [whatsappNo, setWhatsappNo] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
+  const [konum, setKonum] = useState("");
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState<string | null>(null);
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
@@ -91,6 +92,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
         telefon: telefon.trim() || null,
         whatsapp_no: whatsappNo.trim() || null,
         link_url: linkUrl.trim() || null,
+        konum: konum.trim() || null,
         onayli: false,
       });
 
@@ -108,6 +110,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
       setTelefon("");
       setWhatsappNo("");
       setLinkUrl("");
+      setKonum("");
       dosyaSec(null);
     } catch (err) {
       console.error("[HikayeEkle] Beklenmeyen hata:", err instanceof Error ? err.message : err, err);
@@ -256,6 +259,13 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
             placeholder="Instagram / Web Linki (opsiyonel)"
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
+          />
+          <input
+            className={girdi}
+            placeholder="Konum / Adres veya Google Maps Linki (opsiyonel)"
+            maxLength={150}
+            value={konum}
+            onChange={(e) => setKonum(e.target.value)}
           />
 
           <button

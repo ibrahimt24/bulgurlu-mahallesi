@@ -143,7 +143,7 @@ export default function EsnafYonetimi() {
               <div className="flex flex-wrap items-center gap-1.5">
                 <p className="font-semibold text-lacivert">{x.isletme_adi}</p>
                 {x.sponsorlu && (
-                  <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-extrabold uppercase text-vurgu">
+                  <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-vurgu">
                     SPONSORLU{x.sponsor_bitis ? ` · ${x.sponsor_bitis}` : ""}
                   </span>
                 )}
@@ -154,7 +154,7 @@ export default function EsnafYonetimi() {
                 <span>· #{x.sira_no}</span>
               </p>
             </div>
-            <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-lacivert">
+            <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-lacivert">
               Yönlendirme: {x.tiklanma_sayaci ?? 0} tıklanma
             </span>
           </div>

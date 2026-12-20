@@ -311,7 +311,7 @@ export default function AnaSayfaSekmesi({
           Bugün Bulgurlu
         </h2>
         <div className="grid grid-cols-1">
-          <div className="flex w-full min-w-0 flex-col justify-between rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
+          <div className="flex w-full min-w-0 flex-col justify-between rounded-3xl border border-red-200/60 bg-[#FEF2F2]/80 p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-red-900/40 dark:bg-[#16221C]">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-acil">
@@ -321,7 +321,7 @@ export default function AnaSayfaSekmesi({
                   <button
                     type="button"
                     onClick={onSonrakiEczane}
-                    className="inline-flex items-center gap-0.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-0.5 text-[11px] font-bold text-[#1B4332] transition-transform duration-200 active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-[#FAF8F5]"
+                    className="inline-flex items-center gap-0.5 rounded-full border border-red-200/50 bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-[#1B4332] transition-transform duration-200 active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-[#FAF8F5]"
                     title="Sonraki nöbetçi eczane"
                   >
                     {eczaneIdx + 1}/{canliEczaneler.length}

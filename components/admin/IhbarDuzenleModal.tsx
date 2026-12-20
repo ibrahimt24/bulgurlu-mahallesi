@@ -15,6 +15,14 @@ import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type Ihbar, type IhbarTuru } 
 const girdi =
   "w-full rounded-lg border border-gumus-koyu bg-white px-3 py-2 text-sm text-lacivert outline-none focus:border-vurgu";
 
+function whatsappMaskele(deger: string): string {
+  const rakam = deger.replace(/\D/g, "");
+  if (rakam.startsWith("905") && rakam.length >= 12) {
+    return telefonMaskele(`0${rakam.slice(2, 12)}`);
+  }
+  return telefonMaskele(deger);
+}
+
 type DuzenGorselOgesi =
   | { id: string; tip: "mevcut"; url: string }
   | { id: string; tip: "yeni"; file: File; previewUrl: string };
@@ -89,7 +97,7 @@ export default function IhbarDuzenleModal({
       aciklama: baslikVar ? hamAciklama.slice(satirIdx + 1) : hamAciklama,
       gonderen_ad: ihbar.gonderen_ad ?? "",
       gonderen_iletisim: ihbar.gonderen_iletisim ? telefonMaskele(ihbar.gonderen_iletisim) : "",
-      whatsapp_tel: ihbar.whatsapp_tel ? telefonMaskele(ihbar.whatsapp_tel) : "",
+      whatsapp_tel: ihbar.whatsapp_tel ? whatsappMaskele(ihbar.whatsapp_tel) : "",
       telefon_paylas: Boolean(ihbar.telefon_paylas),
       is_admin: Boolean(ihbar.is_admin) || resmiAdMi(ihbar.gonderen_ad ?? ""),
     });
@@ -350,7 +358,7 @@ export default function IhbarDuzenleModal({
                 maxLength={16}
                 placeholder="05XX XXX XX XX"
                 value={form.whatsapp_tel}
-                onChange={(e) => setForm({ ...form, whatsapp_tel: telefonMaskele(e.target.value) })}
+                onChange={(e) => setForm({ ...form, whatsapp_tel: whatsappMaskele(e.target.value) })}
               />
             </div>
           )}

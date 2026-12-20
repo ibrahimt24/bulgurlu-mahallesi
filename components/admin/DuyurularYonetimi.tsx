@@ -215,7 +215,7 @@ export default function DuyurularYonetimi() {
               {KATEGORI_ETIKET[d.kategori]}
             </span>
             {d.is_pinned && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#1B4332]/25 bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4332]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#1B4332]/25 bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#1B4332]">
                 <Pin size={10} /> Sabitlendi
               </span>
             )}

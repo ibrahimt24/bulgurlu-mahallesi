@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AlertTriangle, BadgeCheck, Calendar, Camera, Car, CheckCircle2, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
-import { zamanOnce } from "@/lib/tarihYardimci";
+import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { bildirimZamanMetni, cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, kayipBulunanMi, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import UzunMetin from "@/components/portal/UzunMetin";
@@ -210,7 +210,10 @@ export default function BildirimIlanKarti({
                 )}
               </div>
             )}
-            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
+            <span
+              title={tamTarihSaat(zaman)}
+              className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300"
+            >
               {bildirimZamanMetni(zaman, guncelMs, tur)}
             </span>
           </div>
@@ -300,66 +303,131 @@ export default function BildirimIlanKarti({
         </p>
       )}
       {(!cozuldu || link) && (link || waUrl || konumButonVar || sagButonVar) && (
-        <div className={cokluButon ? "mt-3 flex w-full flex-wrap items-center gap-2" : "mt-3 flex w-full justify-end"}>
-          {link && (
-            <a
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${PILL} ${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} border border-[#d5d0c8] bg-white text-[#1B4332] shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
-            >
-              <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
-            </a>
-          )}
-          {waUrl && (
+        waUrl && cokluButon ? (
+          <div className="mt-3 flex w-full flex-col gap-2">
             <a
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className={`${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 text-[11px] font-semibold text-emerald-800 transition-all duration-200 hover:bg-emerald-100 active:scale-95 sm:text-xs dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300`}
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-4 text-xs font-semibold text-emerald-800 transition-all duration-200 hover:bg-emerald-100 active:scale-95 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
             >
               <MessageCircle className="h-3.5 w-3.5 shrink-0" /> WhatsApp&apos;tan Yaz
             </a>
-          )}
-          {konumButonVar && ihbarId && (
-            <button
-              type="button"
-              onClick={() => onKonumuGor(ihbarId)}
-              className={`${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
-            >
-              <MapPin className="h-3.5 w-3.5 shrink-0" /> Konumu Gör
-            </button>
-          )}
-          {!cozuldu && (
-            telefon ? (
-              <a
-                href={`tel:${telefon}`}
-                className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300`}
-              >
-                <Phone className="h-3.5 w-3.5 shrink-0" /> Ara
-              </a>
-            ) : (
-              kb &&
-              ihbarId && (
+            <div className="flex w-full items-center gap-2">
+              {link && (
+                <a
+                  href={link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${PILL} shrink-0 px-3 border border-[#d5d0c8] bg-white text-[#1B4332] shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
+                >
+                  <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
+                </a>
+              )}
+              {konumButonVar && ihbarId && (
                 <button
                   type="button"
-                  onClick={() =>
-                    onGordumAc({
-                      key: itemKey.startsWith("kb-") ? itemKey : `kb-${ihbarId}`,
-                      konum,
-                      tur: tur as KayipBulunanTuru,
-                      ozet: aciklama,
-                    })
-                  }
-                  className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-sky-300 bg-sky-100 text-[13px] font-semibold leading-none text-sky-800 transition-all duration-200 hover:bg-sky-200/80 active:scale-95 sm:text-sm dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300`}
+                  onClick={() => onKonumuGor(ihbarId)}
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-3 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
                 >
-                  <Eye className="h-4 w-4 shrink-0" /> {gordumButonEtiketi(tur)}
+                  <MapPin className="h-3.5 w-3.5 shrink-0" /> Konumu Gör
                 </button>
+              )}
+              {!cozuldu && (
+                telefon ? (
+                  <a
+                    href={`tel:${telefon}`}
+                    className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300"
+                  >
+                    <Phone className="h-3.5 w-3.5 shrink-0" /> <span className="truncate whitespace-nowrap">Ara</span>
+                  </a>
+                ) : (
+                  kb &&
+                  ihbarId && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onGordumAc({
+                          key: itemKey.startsWith("kb-") ? itemKey : `kb-${ihbarId}`,
+                          konum,
+                          tur: tur as KayipBulunanTuru,
+                          ozet: aciklama,
+                        })
+                      }
+                      className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-sky-300 bg-sky-100 px-3 text-[12px] font-semibold leading-none text-sky-800 transition-all duration-200 hover:bg-sky-200/80 active:scale-95 sm:text-sm dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300"
+                    >
+                      <Eye className="h-4 w-4 shrink-0" />
+                      <span className="truncate whitespace-nowrap">{gordumButonEtiketi(tur)}</span>
+                    </button>
+                  )
+                )
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className={cokluButon ? "mt-3 flex w-full flex-wrap items-center gap-2" : "mt-3 flex w-full justify-end"}>
+            {link && (
+              <a
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${PILL} ${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} border border-[#d5d0c8] bg-white text-[#1B4332] shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
+              >
+                <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
+              </a>
+            )}
+            {waUrl && (
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="ml-auto inline-flex h-10 w-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-5 text-[11px] font-semibold text-emerald-800 transition-all duration-200 hover:bg-emerald-100 active:scale-95 sm:text-xs dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+              >
+                <MessageCircle className="h-3.5 w-3.5 shrink-0" /> WhatsApp&apos;tan Yaz
+              </a>
+            )}
+            {konumButonVar && ihbarId && (
+              <button
+                type="button"
+                onClick={() => onKonumuGor(ihbarId)}
+                className={`${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
+              >
+                <MapPin className="h-3.5 w-3.5 shrink-0" /> Konumu Gör
+              </button>
+            )}
+            {!cozuldu && (
+              telefon ? (
+                <a
+                  href={`tel:${telefon}`}
+                  className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300`}
+                >
+                  <Phone className="h-3.5 w-3.5 shrink-0" /> <span className="truncate whitespace-nowrap">Ara</span>
+                </a>
+              ) : (
+                kb &&
+                ihbarId && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onGordumAc({
+                        key: itemKey.startsWith("kb-") ? itemKey : `kb-${ihbarId}`,
+                        konum,
+                        tur: tur as KayipBulunanTuru,
+                        ozet: aciklama,
+                      })
+                    }
+                    className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-sky-300 bg-sky-100 text-[13px] font-semibold leading-none text-sky-800 transition-all duration-200 hover:bg-sky-200/80 active:scale-95 sm:text-sm dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300`}
+                  >
+                    <Eye className="h-4 w-4 shrink-0" />
+                    <span className="truncate whitespace-nowrap">{gordumButonEtiketi(tur)}</span>
+                  </button>
+                )
               )
-            )
-          )}
-        </div>
+            )}
+          </div>
+        )
       )}
     </article>
   );

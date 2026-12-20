@@ -207,11 +207,11 @@ export default function GuncellemelerYonetimi() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-full bg-lacivert px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    <span className="rounded-full bg-lacivert px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-white">
                       {u.version}
                     </span>
                     {u.is_active && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-800">
                         <CheckCircle2 size={10} /> AKTİF
                       </span>
                     )}

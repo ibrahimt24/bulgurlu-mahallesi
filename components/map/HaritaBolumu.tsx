@@ -8,7 +8,7 @@ import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
 import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
-import { zamanOnce } from "@/lib/tarihYardimci";
+import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
   HARITA_KATEGORI, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, WHATSAPP_IZINLI_TURLER, yolTarifi,
@@ -655,7 +655,10 @@ export default function HaritaBolumu({
                         <KutuIkon size={11} /> {bilgi.kisa}
                       </span>
                       {seciliIhbar.created_at && (
-                        <span className="text-[11px] font-medium text-slate-500">
+                        <span
+                          title={tamTarihSaat(seciliIhbar.created_at)}
+                          className="shrink-0 whitespace-nowrap text-[11px] font-medium text-slate-500"
+                        >
                           {bildirimZamanMetni(seciliIhbar.created_at, Date.now(), tur)}
                         </span>
                       )}
@@ -674,9 +677,12 @@ export default function HaritaBolumu({
                       <X size={16} />
                     </button>
                   </div>
-                  <h3 className="mt-1 flex min-w-0 w-full items-center gap-1 break-words [overflow-wrap:anywhere] text-sm font-semibold text-lacivert">
-                    <MapPin size={13} className="shrink-0 text-vurgu" /> <span className="min-w-0 break-words">{seciliIhbar.sokak_adi}</span>
-                  </h3>
+                  <div className="mt-1.5">
+                    <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#e5e0d8] bg-[#f4f1ec] px-2 py-0.5 text-[12px] font-medium text-[#475569]">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-vurgu" />
+                      <span className="min-w-0 break-words [overflow-wrap:anywhere]">{seciliIhbar.sokak_adi}</span>
+                    </span>
+                  </div>
                   {gorselBekliyor && (
                     <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/80 px-2.5 py-1 text-[11px] font-medium text-amber-800">
                       <ImageIcon size={12} className="shrink-0" /> Fotoğraf yükleniyor...
@@ -691,7 +697,7 @@ export default function HaritaBolumu({
                     return (
                       <>
                         {baslikVar && (
-                          <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-[#1B4332]">
+                          <p className="mt-1.5 min-w-0 w-full break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-[#1B4332]">
                             {ilkSatir}
                           </p>
                         )}

@@ -243,11 +243,11 @@ export default function OnemliNoktalarYonetimi() {
             <div key={p.id} className={`${ADMIN_KART} flex items-start justify-between gap-2`}>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${b.rozet}`}>
+                  <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide ${b.rozet}`}>
                     {b.etiket}
                   </span>
                   {!p.is_active && (
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-500">
                       Pasif
                     </span>
                   )}

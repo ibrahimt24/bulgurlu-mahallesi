@@ -245,6 +245,7 @@ export interface MahalleHikayesi {
   telefon: string | null;
   whatsapp_no: string | null;
   link_url: string | null;
+  konum?: string | null;
   onayli: boolean;
   yayin_bitis: string | null;
   created_at: string;

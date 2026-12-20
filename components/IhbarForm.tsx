@@ -44,7 +44,7 @@ const ACIKLAMA_PLACEHOLDER: Record<IhbarTuru, string> = {
   sahiplendirme: "Yaşı, cinsiyeti, sağlık/aşı durumu, uyumu ve iletişim notu...",
 };
 
-const CANLI_SPAM_SURESI_MS = 15 * 60_000;
+const CANLI_SPAM_SURESI_MS = 5 * 60_000;
 
 function yerelTarihSaatFormatla(d: Date): string {
   const yil = d.getFullYear();
@@ -91,6 +91,7 @@ export default function IhbarForm({
   const [aciklama, setAciklama] = useState("");
   const [kazaSureDk, setKazaSureDk] = useState<30 | 60>(60);
   const [trafikSureDk, setTrafikSureDk] = useState<60 | 120 | 240 | 720 | 1440>(120);
+  const [genelSureSaat, setGenelSureSaat] = useState<6 | 24 | 72 | 168 | null>(24);
   const [etkinlikBitis, setEtkinlikBitis] = useState<string>(() =>
     yerelTarihSaatFormatla(new Date(Date.now() + 24 * 60 * 60_000))
   );
@@ -283,11 +284,16 @@ export default function IhbarForm({
     }
 
     if (dogrudanYayin) {
-      const sonCanli = Number(localStorage.getItem("son_canli_bildirim") || 0);
+      const canliAnahtar = tur === "kaza" ? "son_canli_bildirim_kaza" : "son_canli_bildirim_trafik";
+      const sonCanli = Number(localStorage.getItem(canliAnahtar) || 0);
       if (simdi - sonCanli < CANLI_SPAM_SURESI_MS) {
         const kalanDk = Math.max(1, Math.ceil((CANLI_SPAM_SURESI_MS - (simdi - sonCanli)) / 60_000));
         setDurum("hata");
-        setMesaj(`Kaza ve trafik bildirimleri 15 dakikada en fazla 1 kez gönderilebilir. Lütfen ${kalanDk} dk sonra tekrar deneyin.`);
+        setMesaj(
+          tur === "kaza"
+            ? `Kaza bildirimleri 5 dakikada en fazla 1 kez gönderilebilir. Lütfen ${kalanDk} dk sonra tekrar deneyin.`
+            : `Trafik bildirimleri 5 dakikada en fazla 1 kez gönderilebilir. Lütfen ${kalanDk} dk sonra tekrar deneyin.`
+        );
         return;
       }
     } else {
@@ -318,6 +324,11 @@ export default function IhbarForm({
         return;
       }
       bitis_zamani = new Date(secilenMs).toISOString();
+    } else if (tur === "genel") {
+      bitis_zamani =
+        genelSureSaat === null
+          ? null
+          : new Date(simdi + genelSureSaat * 60 * 60_000).toISOString();
     }
 
     gonderiliyorRef.current = true;
@@ -389,7 +400,8 @@ export default function IhbarForm({
         return;
       }
       if (dogrudanYayin) {
-        localStorage.setItem("son_canli_bildirim", String(Date.now()));
+        const canliAnahtar = tur === "kaza" ? "son_canli_bildirim_kaza" : "son_canli_bildirim_trafik";
+        localStorage.setItem(canliAnahtar, String(Date.now()));
       } else {
         localStorage.setItem("son_ihbar", String(Date.now()));
       }
@@ -564,6 +576,38 @@ export default function IhbarForm({
             onChange={(e) => setEtkinlikBitis(e.target.value)}
             className={girdi}
           />
+        </div>
+      )}
+
+      {tur === "genel" && (
+        <div className="rounded-2xl border border-[#475569]/25 bg-[#475569]/5 p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#475569]">
+              <Clock size={13} /> Haritada Kalış Süresi
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {([
+              [6, "6s"],
+              [24, "24s"],
+              [72, "3g"],
+              [168, "7g"],
+              [null, "Süresiz"],
+            ] as const).map(([saat, etiket]) => (
+              <button
+                key={etiket}
+                type="button"
+                onClick={() => setGenelSureSaat(saat)}
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-[13px] font-semibold leading-none transition active:scale-95 sm:px-3.5 ${
+                  genelSureSaat === saat
+                    ? "border-[#475569] bg-[#475569] text-white shadow-sm"
+                    : "border-[#EAE5DC] bg-white text-[#1B4332]"
+                }`}
+              >
+                {etiket}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

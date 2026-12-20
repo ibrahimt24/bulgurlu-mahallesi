@@ -134,6 +134,11 @@ export default function HikayeViewerModal({
   const waMesaj = encodeURIComponent(
     `Merhaba, Bulgurlu Mahallesi hikayeniz ("${aktif.baslik}") üzerinden ulaşıyorum.`
   );
+  const konumTemiz = aktif.konum?.trim() || "";
+  const konumLinkMi = /^https?:\/\//i.test(konumTemiz);
+  const konumHref = konumLinkMi
+    ? konumTemiz
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(konumTemiz)}`;
 
   // Mobil dokunma (Swipe Right / Swipe Left + Tap + Basılı Tutma)
   const onTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -281,6 +286,23 @@ export default function HikayeViewerModal({
             <X size={20} />
           </button>
         </div>
+
+        {konumTemiz && (
+          <div className="mt-2 flex">
+            <a
+              href={konumHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex max-w-full items-center gap-1 rounded-full bg-black/35 px-2.5 py-1 text-xs text-white/95 backdrop-blur-sm transition hover:bg-black/50 active:scale-95"
+            >
+              <span aria-hidden="true" className="shrink-0">📍</span>
+              <span className={konumLinkMi ? "whitespace-nowrap" : "max-w-[220px] truncate"}>
+                {konumLinkMi ? "Haritada Aç" : konumTemiz}
+              </span>
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Orta Kısım: Dikey Afiş / Fotoğraf (Kaydırma & Opaklık Geçişi) */}
