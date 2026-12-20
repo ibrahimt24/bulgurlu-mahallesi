@@ -347,7 +347,7 @@ export default function HikayeViewerModal({
         }}
       >
       {/* Üst Kısım: Segmentli İlerleme Çubukları + Başlık + Kapat */}
-      <div className="relative z-20 mx-auto w-full max-w-lg px-3 pt-3" {...olayDurdur}>
+      <div className="relative z-20 mx-auto w-full max-w-lg shrink-0 px-3 pt-3" {...olayDurdur}>
         <div className="flex gap-1">
           {hikayeler.map((h, i) => {
             const genislik = i < idx ? 100 : i === idx ? Math.round(ilerleme * 100) : 0;
@@ -419,7 +419,7 @@ export default function HikayeViewerModal({
 
       {/* Orta Kısım: Dikey Afiş / Fotoğraf (Tam Genişlikte Kaydırma & Çıkış Geçişi) */}
       <div
-        className="relative flex w-full flex-1 items-center justify-center px-3 py-2"
+        className="relative flex min-h-0 w-full flex-1 items-center justify-center px-3 py-2"
         style={{
           transform:
             cikisYon === "right"
@@ -439,7 +439,7 @@ export default function HikayeViewerModal({
           src={aktif.gorsel_url}
           alt={aktif.baslik}
           draggable={false}
-          className="animate-fade-slide-up pointer-events-none max-h-[76dvh] max-w-full select-none rounded-xl object-contain"
+          className="animate-fade-slide-up pointer-events-none max-h-full max-w-full select-none rounded-xl object-contain"
           style={{
             WebkitTouchCallout: "none",
             WebkitUserSelect: "none",
@@ -452,7 +452,7 @@ export default function HikayeViewerModal({
       {/* Alt Aksiyon Çubuğu */}
       {(aktif.aciklama || aktif.telefon || wa || aktif.link_url) && (
         <div
-          className="relative z-20 mx-auto w-full max-w-lg border-t border-white/10 bg-slate-950/90 px-4 pb-6 pt-3 backdrop-blur"
+          className="relative z-20 mx-auto w-full max-w-lg shrink-0 border-t border-white/10 bg-slate-950/90 px-4 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 backdrop-blur"
           {...olayDurdur}
         >
           {aktif.aciklama && (
