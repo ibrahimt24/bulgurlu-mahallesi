@@ -11,6 +11,7 @@ import {
   PawPrint,
   Recycle,
   Shield,
+  Shirt,
   ShoppingCart,
   SquareParking,
   TrainFront,
@@ -35,6 +36,7 @@ export type HaritaKategori =
   | "banka_atm"
   | "polis_guvenlik"
   | "geri_donusum"
+  | "giysi_tekstil_kumbarasi"
   | "veteriner"
   | "diger"
   | "park_spor"
@@ -182,6 +184,14 @@ export const HARITA_KATEGORI: Record<HaritaKategori, HaritaKategoriBilgi> = {
     ikon: "♻️",
     svg: svgWrap('<path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>'),
   },
+  giysi_tekstil_kumbarasi: {
+    kod: "giysi_tekstil_kumbarasi",
+    etiket: "Giysi Tekstil Kumbarası",
+    renk: "#0891B2",
+    rozetSinif: "bg-cyan-100 text-cyan-900 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-200 dark:border-cyan-700/50",
+    ikon: "👕",
+    svg: svgWrap('<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>'),
+  },
   veteriner: {
     kod: "veteriner",
     etiket: "Veteriner",
@@ -297,6 +307,8 @@ export function HaritaKategoriIkon({
       return <Shield size={size} className={className} />;
     case "geri_donusum":
       return <Recycle size={size} className={className} />;
+    case "giysi_tekstil_kumbarasi":
+      return <Shirt size={size} className={className} />;
     case "veteriner":
       return <PawPrint size={size} className={className} />;
     default:
