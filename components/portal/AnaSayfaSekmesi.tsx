@@ -25,7 +25,7 @@ import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
 import UzunMetin from "@/components/portal/UzunMetin";
 import { PORTAL_KAT_STIL, PORTAL_PILL } from "./portalStiller";
 
-export type AkisFiltre = "tumu" | "kayip_hayvan" | "bulunan_esya" | "trafik" | "etkinlik" | "genel";
+export type AkisFiltre = "tumu" | "kayip_hayvan" | "bulunan_esya" | "sahiplendirme" | "trafik" | "etkinlik" | "genel";
 
 export type AkisOgesi =
   | {
@@ -60,6 +60,7 @@ export type AkisOgesi =
       enlem: number | null;
       boylam: number | null;
       telefon: string | null;
+      whatsappTel?: string | null;
       gorselDurumu?: GorselDurumu;
       bitisZamani?: string | null;
       sonGorulme: string | null;
@@ -158,6 +159,7 @@ export default function AnaSayfaSekmesi({
             ["tumu", "Tümü"],
             ["kayip_hayvan", "Kayıp / Bulunan Hayvan"],
             ["bulunan_esya", "Kayıp / Bulunan Eşya"],
+            ["sahiplendirme", "Sahiplendirme"],
             ["trafik", "Kaza / Trafik"],
             ["etkinlik", "Etkinlik"],
             ["genel", "Genel / Diğer"],
@@ -232,7 +234,7 @@ export default function AnaSayfaSekmesi({
                         )}
                         <div className={`flex items-center gap-1.5 ${o.isPinned ? "w-full" : "shrink-0"}`}>
                           {o.isPinned && (
-                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#1B4332]/25 bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4332] dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-300">
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#1B4332]/25 bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#1B4332] dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-300">
                               <Pin size={10} /> Sabitlendi
                             </span>
                           )}
@@ -282,6 +284,7 @@ export default function AnaSayfaSekmesi({
                   bitisZamani={o.bitisZamani}
                   zaman={o.zaman}
                   telefon={o.telefon}
+                  whatsappTel={o.whatsappTel}
                   cozuldu={Boolean(o.cozuldu)}
                   enlem={o.enlem}
                   boylam={o.boylam}

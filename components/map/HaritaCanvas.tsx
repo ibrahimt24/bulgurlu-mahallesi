@@ -351,9 +351,11 @@ export default function HaritaCanvas({
                   ? "#D97706"
                   : tur === "etkinlik"
                     ? "#0D9488"
-                    : tur === "genel"
-                      ? "#475569"
-                      : "#10b981";
+                    : tur === "sahiplendirme"
+                      ? "#DB2777"
+                      : tur === "genel"
+                        ? "#475569"
+                        : "#10b981";
       const golge =
         tur === "kayip_hayvan"
           ? "rgba(220,38,38,0.42)"
@@ -367,11 +369,17 @@ export default function HaritaCanvas({
                   ? "rgba(217,119,6,0.42)"
                   : tur === "etkinlik"
                     ? "rgba(13,148,136,0.42)"
-                    : tur === "genel"
-                      ? "rgba(71,85,105,0.42)"
-                      : "rgba(16,185,129,0.42)";
+                    : tur === "sahiplendirme"
+                      ? "rgba(219,39,119,0.42)"
+                      : tur === "genel"
+                        ? "rgba(71,85,105,0.42)"
+                        : "rgba(16,185,129,0.42)";
       const beyazPatiSvg =
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" aria-hidden="true"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="20" cy="14" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>';
+      const beyazInfoSvg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+      const beyazKalpSvg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#FFFFFF" stroke="none" style="display:block" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
       const ikon =
         tur === "kaza"
           ? "🚗"
@@ -379,11 +387,13 @@ export default function HaritaCanvas({
             ? "🚧"
             : tur === "etkinlik"
               ? "📅"
-              : tur === "genel"
-                ? "💬"
-                : esyaMi
-                  ? "📦"
-                  : beyazPatiSvg;
+              : tur === "sahiplendirme"
+                ? beyazKalpSvg
+                : tur === "genel"
+                  ? beyazInfoSvg
+                  : esyaMi
+                    ? "📦"
+                    : beyazPatiSvg;
       const el = rozetElemaniOlustur(renk, golge, ikon, () => onIhbarSecRef.current?.(i), 36, tur === "kaza");
       const m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([i.boylam, i.enlem]).addTo(map);
       const w = m.getElement();

@@ -185,3 +185,29 @@ export function bildirimZamanMetni(createdAt: string, simdiMs: number, tur?: Ihb
   });
   return `${saat} · ${goreceli}`;
 }
+
+/** Cep telefonu numarasını temizleyip 905xxxxxxxxx formatına çevirir; geçersizse null döndürür. */
+export function whatsappNumaraTemizle(tel?: string | null): string | null {
+  const rakam = (tel ?? "").replace(/\D/g, "");
+  if (rakam.length === 11 && rakam.startsWith("05")) {
+    return `90${rakam.slice(1)}`;
+  }
+  if (rakam.length === 10 && rakam.startsWith("5")) {
+    return `90${rakam}`;
+  }
+  if (rakam.length === 12 && rakam.startsWith("905")) {
+    return rakam;
+  }
+  return null;
+}
+
+/** Geçerli numara ve opsiyonel başlıkla hazır WhatsApp sohbet bağlantısı üretir. */
+export function whatsappUrlOlustur(tel?: string | null, baslik?: string | null): string | null {
+  const temiz = whatsappNumaraTemizle(tel);
+  if (!temiz) return null;
+  const temizBaslik = baslik?.trim();
+  const mesaj = temizBaslik
+    ? `Bulgurlu Mahallesi uygulamasındaki "${temizBaslik}" ilanınız için yazıyorum.`
+    : "Bulgurlu Mahallesi uygulamasındaki ilanınız için yazıyorum.";
+  return `https://wa.me/${temiz}?text=${encodeURIComponent(mesaj)}`;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, MessageSquare, type LucideIcon } from "lucide-react";
+import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, Heart, MessageSquare, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
@@ -63,11 +63,13 @@ export function IhbarKarti({
         ? AlertTriangle
         : tur === "etkinlik"
           ? Calendar
-          : esyaMi
-            ? Package
-            : hayvanMi
-              ? PawPrint
-              : MessageSquare;
+          : tur === "sahiplendirme"
+            ? Heart
+            : esyaMi
+              ? Package
+              : hayvanMi
+                ? PawPrint
+                : MessageSquare;
   const yedekStil = kayipMi
     ? "border border-red-200 bg-red-50 text-acil"
     : bulunanMi
@@ -134,29 +136,29 @@ export function IhbarKarti({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1">
-              <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${turBilgi.rozet}`}>
+              <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${turBilgi.rozet}`}>
                 {turBilgi.etiket}
               </span>
               {duzeltmeMi ? (
-                <span className="inline-block rounded-full border border-orange-300 bg-orange-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-orange-900">
+                <span className="inline-block rounded-full border border-orange-300 bg-orange-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-orange-900">
                   Düzeltme / Hata Talebi · Haritada yok
                 </span>
               ) : gordumBilgisiMi(i.aciklama) ? (
-                <span className="inline-block rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                <span className="inline-block rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-amber-800">
                   [GÖRÜLDÜ / BİLGİ] · Haritada yok
                 </span>
               ) : (i.enlem == null || i.boylam == null) ? (
-                <span className="inline-block rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+                <span className="inline-block rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-500">
                   Haritada yok
                 </span>
               ) : null}
               {cozuldu && (
-                <span className="inline-flex items-center gap-0.5 rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-green-800">
+                <span className="inline-flex items-center gap-0.5 rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-green-800">
                   <CheckCircle2 size={10} /> {bulunanMi ? "SAHİBİ BULUNMUŞTUR" : kayipMi ? "BULUNDU" : "ÇÖZÜLDÜ"}
                 </span>
               )}
               {gorselBekliyor && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-900">
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900">
                   <ImageIcon size={10} /> Fotoğraf Onay Bekliyor
                 </span>
               )}
@@ -180,7 +182,7 @@ export function IhbarKarti({
             </div>
             <p className="mt-0.5 min-w-0 w-full break-words [overflow-wrap:anywhere] text-sm font-bold text-lacivert">{i.sokak_adi}</p>
           </div>
-          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${rozet}`}>{i.durum}</span>
+          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${rozet}`}>{i.durum}</span>
         </div>
         {(() => {
           const ham = i.aciklama?.trim() ?? "";

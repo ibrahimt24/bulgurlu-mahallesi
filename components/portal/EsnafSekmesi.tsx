@@ -80,7 +80,7 @@ export default function EsnafSekmesi({
                       onError={() => onGorselHata(`es-${x.id}`)}
                       className="h-full w-full object-cover"
                     />
-                    <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white shadow">
+                    <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white shadow">
                       <Sparkles size={10} /> Sponsorlu
                     </span>
                   </div>
@@ -89,13 +89,13 @@ export default function EsnafSekmesi({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       {!x.gorsel_url && (
-                        <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white">
+                        <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
                           <Sparkles size={10} /> Sponsorlu
                         </span>
                       )}
                       <p className="truncate text-base font-bold text-[#1B4332]">{x.isletme_adi}</p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#EA580C]">
+                    <span className="shrink-0 rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#EA580C]">
                       {ESNAF_ETIKET[x.kategori]}
                     </span>
                   </div>
@@ -147,7 +147,7 @@ export default function EsnafSekmesi({
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] font-bold text-[#1B4332]">{x.isletme_adi}</p>
-                <span className="shrink-0 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-600">
+                <span className="shrink-0 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
                   {ESNAF_ETIKET[x.kategori]}
                 </span>
               </div>

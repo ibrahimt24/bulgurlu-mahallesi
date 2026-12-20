@@ -39,13 +39,15 @@ export type IhbarTuru =
   | "bulunan_esya"
   | "kaza"
   | "trafik"
-  | "etkinlik";
+  | "etkinlik"
+  | "sahiplendirme";
 export type KayipBulunanTuru = Exclude<IhbarTuru, "genel">;
 
 export interface Ihbar {
   id: string;
   gonderen_ad: string | null;
   gonderen_iletisim: string | null;
+  whatsapp_tel?: string | null;
   sokak_adi: string;
   aciklama: string;
   gorsel_url: string | null;
@@ -75,6 +77,7 @@ export interface OnayliIhbar {
   tur?: IhbarTuru;
   gonderen_ad?: string | null;
   paylasilan_iletisim?: string | null;
+  whatsapp_tel?: string | null;
   cozuldu?: boolean;
   enlem?: number | null;
   boylam?: number | null;
@@ -92,6 +95,7 @@ export const IHBAR_TURU_BILGI: Record<IhbarTuru, { etiket: string; kisa: string;
   kaza: { etiket: "KAZA", kisa: "KAZA", rozet: "bg-[#E11D48]/10 text-[#E11D48] border-[#E11D48]/30 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60", serit: "border-l-[#E11D48]" },
   trafik: { etiket: "TRAFİK / YOL ÇALIŞMASI", kisa: "TRAFİK / YOL", rozet: "bg-[#D97706]/10 text-[#D97706] border-[#D97706]/30 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60", serit: "border-l-[#D97706]" },
   etkinlik: { etiket: "MAHALLE ETKİNLİĞİ", kisa: "ETKİNLİK", rozet: "bg-[#0D9488]/10 text-[#0D9488] border-[#0D9488]/30 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800/60", serit: "border-l-[#0D9488]" },
+  sahiplendirme: { etiket: "SAHİPLENDİRME", kisa: "SAHİPLENDİRME", rozet: "bg-[#DB2777]/10 text-[#DB2777] border-[#DB2777]/30 dark:bg-pink-950/50 dark:text-pink-300 dark:border-pink-800/60", serit: "border-l-[#DB2777]" },
 };
 
 export const KAYIP_BULUNAN_TURLERI: KayipBulunanTuru[] = [
@@ -99,9 +103,18 @@ export const KAYIP_BULUNAN_TURLERI: KayipBulunanTuru[] = [
   "bulunan_hayvan",
   "kayip_esya",
   "bulunan_esya",
+  "sahiplendirme",
   "kaza",
   "trafik",
   "etkinlik",
+];
+
+export const WHATSAPP_IZINLI_TURLER: IhbarTuru[] = [
+  "sahiplendirme",
+  "kayip_hayvan",
+  "bulunan_hayvan",
+  "kayip_esya",
+  "bulunan_esya",
 ];
 
 export interface Esnaf {

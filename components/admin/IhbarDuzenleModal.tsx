@@ -6,11 +6,11 @@ import { ImagePlus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
-import { gorselleriGetir } from "@/lib/ihbarYardimci";
+import { gorselleriGetir, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useScrollLock } from "@/lib/scrollLock";
 import KarakterSayaci from "@/components/KarakterSayaci";
-import { IHBAR_TURU_BILGI, type Ihbar, type IhbarTuru } from "@/lib/types";
+import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type Ihbar, type IhbarTuru } from "@/lib/types";
 
 const girdi =
   "w-full rounded-lg border border-gumus-koyu bg-white px-3 py-2 text-sm text-lacivert outline-none focus:border-vurgu";
@@ -38,6 +38,7 @@ export default function IhbarDuzenleModal({
     aciklama: "",
     gonderen_ad: "",
     gonderen_iletisim: "",
+    whatsapp_tel: "",
     telefon_paylas: false,
     is_admin: false,
   });
@@ -88,6 +89,7 @@ export default function IhbarDuzenleModal({
       aciklama: baslikVar ? hamAciklama.slice(satirIdx + 1) : hamAciklama,
       gonderen_ad: ihbar.gonderen_ad ?? "",
       gonderen_iletisim: ihbar.gonderen_iletisim ? telefonMaskele(ihbar.gonderen_iletisim) : "",
+      whatsapp_tel: ihbar.whatsapp_tel ? telefonMaskele(ihbar.whatsapp_tel) : "",
       telefon_paylas: Boolean(ihbar.telefon_paylas),
       is_admin: Boolean(ihbar.is_admin) || resmiAdMi(ihbar.gonderen_ad ?? ""),
     });
@@ -148,6 +150,16 @@ export default function IhbarDuzenleModal({
   };
 
   const duzenlemeKaydet = async (onayla: boolean) => {
+    const whatsappIzinli = WHATSAPP_IZINLI_TURLER.includes(form.tur);
+    let temizWhatsappTel: string | null = null;
+    if (whatsappIzinli && form.whatsapp_tel.trim()) {
+      temizWhatsappTel = whatsappNumaraTemizle(form.whatsapp_tel);
+      if (!temizWhatsappTel) {
+        setHata("Lütfen geçerli bir cep telefonu numarası girin (05XX...).");
+        return;
+      }
+    }
+
     setKaydediliyor(true);
     setHata("");
     const supabase = createClient();
@@ -183,6 +195,7 @@ export default function IhbarDuzenleModal({
       aciklama: tamAciklama,
       gonderen_ad: form.gonderen_ad.trim() || null,
       gonderen_iletisim: form.gonderen_iletisim.trim() || null,
+      whatsapp_tel: whatsappIzinli ? temizWhatsappTel : null,
       telefon_paylas: form.telefon_paylas,
       is_admin: form.is_admin || resmiAdMi(form.gonderen_ad),
       gorsel_url: sonUrls[0] ?? null,
@@ -326,6 +339,21 @@ export default function IhbarDuzenleModal({
               onChange={(e) => setForm({ ...form, gonderen_iletisim: telefonMaskele(e.target.value) })}
             />
           </div>
+
+          {WHATSAPP_IZINLI_TURLER.includes(form.tur) && (
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">WhatsApp Numarası (opsiyonel)</label>
+              <input
+                className={girdi}
+                type="tel"
+                inputMode="tel"
+                maxLength={16}
+                placeholder="05XX XXX XX XX"
+                value={form.whatsapp_tel}
+                onChange={(e) => setForm({ ...form, whatsapp_tel: telefonMaskele(e.target.value) })}
+              />
+            </div>
+          )}
 
           <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-lacivert">
             <input

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, BadgeCheck, Calendar, Camera, Car, CheckCircle2, Clock, Eye, ImageIcon, MapPin, MessageSquare, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Calendar, Camera, Car, CheckCircle2, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
 import { zamanOnce } from "@/lib/tarihYardimci";
-import { bildirimZamanMetni, cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, kayipBulunanMi, type TemizGordumNotu } from "@/lib/ihbarYardimci";
-import { IHBAR_TURU_BILGI, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
+import { bildirimZamanMetni, cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, kayipBulunanMi, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
+import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import UzunMetin from "@/components/portal/UzunMetin";
 
 const PILL = "inline-flex items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-transform duration-200 active:scale-95";
@@ -22,6 +22,7 @@ export default function BildirimIlanKarti({
   bitisZamani = null,
   zaman,
   telefon,
+  whatsappTel = null,
   link = null,
   cozuldu,
   enlem,
@@ -50,6 +51,7 @@ export default function BildirimIlanKarti({
   bitisZamani?: string | null;
   zaman: string;
   telefon: string | null;
+  whatsappTel?: string | null;
   link?: string | null;
   cozuldu: boolean;
   enlem: number | null;
@@ -78,16 +80,28 @@ export default function BildirimIlanKarti({
         ? AlertTriangle
         : tur === "etkinlik"
           ? Calendar
-          : esyaMi
-            ? Package
-            : kb
-              ? PawPrint
-              : MessageSquare;
-  const konumButonVar = Boolean(!cozuldu && ihbarId && enlem != null && boylam != null);
-  const sagButonVar = Boolean(!cozuldu && (telefon || (kb && ihbarId)));
-  const cokluButon = [Boolean(link), konumButonVar, sagButonVar].filter(Boolean).length > 1;
+          : tur === "sahiplendirme"
+            ? Heart
+            : esyaMi
+              ? Package
+              : kb
+                ? PawPrint
+                : MessageSquare;
   const aciklamaTemiz = aciklama.trim();
   const gosterAciklama = aciklamaTemiz.length > 0 && aciklamaTemiz !== konum.trim();
+  const satirIdxKart = aciklamaTemiz.indexOf("\n");
+  const ilkSatirKart = satirIdxKart !== -1 ? aciklamaTemiz.slice(0, satirIdxKart).trim() : "";
+  const ilanBaslik =
+    satirIdxKart !== -1 && ilkSatirKart.length > 0 && ilkSatirKart.length <= 70
+      ? ilkSatirKart
+      : konum;
+  const waUrl =
+    !cozuldu && WHATSAPP_IZINLI_TURLER.includes(tur)
+      ? whatsappUrlOlustur(whatsappTel, ilanBaslik)
+      : null;
+  const konumButonVar = Boolean(!cozuldu && ihbarId && enlem != null && boylam != null);
+  const sagButonVar = Boolean(!cozuldu && (telefon || (kb && ihbarId)));
+  const cokluButon = [Boolean(link), Boolean(waUrl), konumButonVar, sagButonVar].filter(Boolean).length > 1;
   const [notlarAcik, setNotlarAcik] = useState(false);
   const gosterilecekNotlar = notlarAcik ? gorulduNotlari : gorulduNotlari.slice(0, 1);
   const notToggleVar = gorulduNotlari.length > 1 || (gorulduNotlari[0]?.metin.length ?? 0) > 90;
@@ -285,8 +299,8 @@ export default function BildirimIlanKarti({
           <span className="font-bold">Son Görülme Notu:</span> {sonGorulme}
         </p>
       )}
-      {(!cozuldu || link) && (link || konumButonVar || sagButonVar) && (
-        <div className={cokluButon ? "mt-3 flex w-full items-center gap-2" : "mt-3 flex w-full justify-end"}>
+      {(!cozuldu || link) && (link || waUrl || konumButonVar || sagButonVar) && (
+        <div className={cokluButon ? "mt-3 flex w-full flex-wrap items-center gap-2" : "mt-3 flex w-full justify-end"}>
           {link && (
             <a
               href={link}
@@ -295,6 +309,17 @@ export default function BildirimIlanKarti({
               className={`${PILL} ${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} border border-[#d5d0c8] bg-white text-[#1B4332] shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
             >
               <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
+            </a>
+          )}
+          {waUrl && (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className={`${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 text-[11px] font-semibold text-emerald-800 transition-all duration-200 hover:bg-emerald-100 active:scale-95 sm:text-xs dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300`}
+            >
+              <MessageCircle className="h-3.5 w-3.5 shrink-0" /> WhatsApp&apos;tan Yaz
             </a>
           )}
           {konumButonVar && ihbarId && (

@@ -6,7 +6,7 @@ import type { BuyukGorsel, GordumHedef, GorselDurumu, IhbarTuru } from "@/lib/ty
 import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
 import { PORTAL_KART } from "./portalStiller";
 
-export type KayipFiltre = "tumu" | "hayvan" | "esya" | "trafik" | "etkinlik" | "genel";
+export type KayipFiltre = "tumu" | "hayvan" | "esya" | "sahiplendirme" | "trafik" | "etkinlik" | "genel";
 
 export interface KayipIlanOgesi {
   key: string;
@@ -21,6 +21,7 @@ export interface KayipIlanOgesi {
   zaman: string;
   link: string | null;
   telefon: string | null;
+  whatsappTel?: string | null;
   cozuldu: boolean;
   enlem: number | null;
   boylam: number | null;
@@ -97,11 +98,15 @@ export default function KayipBulunanSekmesi({
         <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Bildirimler</h2>
       </div>
 
-      <div className="mb-3 flex w-full flex-wrap items-center justify-center gap-1.5">
+      <div
+        data-no-swipe="true"
+        className="mb-3 flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {([
           ["tumu", "Tümü"],
           ["hayvan", "Kayıp / Bulunan Hayvan"],
           ["esya", "Kayıp / Bulunan Eşya"],
+          ["sahiplendirme", "Sahiplendirme"],
           ["trafik", "Kaza / Trafik"],
           ["etkinlik", "Etkinlik"],
           ["genel", "Genel / Diğer"],
@@ -120,23 +125,27 @@ export default function KayipBulunanSekmesi({
                   ? aktif
                     ? "border border-emerald-600 bg-emerald-600 text-white"
                     : "border border-emerald-200 bg-emerald-50/80 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
-                  : k === "trafik"
+                  : k === "sahiplendirme"
                     ? aktif
-                      ? "border border-[#D97706] bg-[#D97706] text-white"
-                      : "border border-amber-300 bg-amber-50/80 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300"
-                    : k === "etkinlik"
+                      ? "border border-[#DB2777] bg-[#DB2777] text-white"
+                      : "border border-pink-200 bg-pink-50/80 text-pink-700 dark:border-pink-800/60 dark:bg-pink-950/50 dark:text-pink-300"
+                    : k === "trafik"
                       ? aktif
-                        ? "border border-[#0D9488] bg-[#0D9488] text-white"
-                        : "border border-teal-300 bg-teal-50/80 text-teal-800 dark:border-teal-800/60 dark:bg-teal-950/50 dark:text-teal-300"
-                      : aktif
-                        ? "border border-[#475569] bg-[#475569] text-white"
-                        : "border border-slate-300 bg-slate-100/80 text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200";
+                        ? "border border-[#D97706] bg-[#D97706] text-white"
+                        : "border border-amber-300 bg-amber-50/80 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300"
+                      : k === "etkinlik"
+                        ? aktif
+                          ? "border border-[#0D9488] bg-[#0D9488] text-white"
+                          : "border border-teal-300 bg-teal-50/80 text-teal-800 dark:border-teal-800/60 dark:bg-teal-950/50 dark:text-teal-300"
+                        : aktif
+                          ? "border border-[#475569] bg-[#475569] text-white"
+                          : "border border-slate-300 bg-slate-100/80 text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200";
           return (
             <button
               key={k}
               type="button"
               onClick={() => onKayipFiltreDegistir(k)}
-              className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all duration-200 active:scale-95 sm:px-3 sm:text-xs ${stil}`}
+              className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all duration-200 active:scale-95 sm:px-3 sm:text-xs ${stil}`}
             >
               {ad}
             </button>
@@ -165,6 +174,7 @@ export default function KayipBulunanSekmesi({
               bitisZamani={item.bitisZamani}
               zaman={item.zaman}
               telefon={item.telefon}
+              whatsappTel={item.whatsappTel}
               link={item.link}
               cozuldu={item.cozuldu}
               enlem={item.enlem}

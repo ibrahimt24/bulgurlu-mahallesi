@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Camera, ChevronDown, ChevronUp, Clock, Image as ImageIcon, LocateFixed, MapPin, Send, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { IHBAR_TURU_BILGI, KAYIP_BULUNAN_TURLERI, type GorselDurumu, type IhbarTuru } from "@/lib/types";
+import { IHBAR_TURU_BILGI, KAYIP_BULUNAN_TURLERI, WHATSAPP_IZINLI_TURLER, type GorselDurumu, type IhbarTuru } from "@/lib/types";
 import { telefonMaskele } from "@/lib/formYardimci";
+import { whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import FormOnayModal from "@/components/FormOnayModal";
 import KarakterSayaci from "@/components/KarakterSayaci";
@@ -28,6 +29,7 @@ const BASLIK_PLACEHOLDER: Record<IhbarTuru, string> = {
   kaza: "Örn: Bulgurlu Cad. kavşağında maddi hasarlı kaza",
   trafik: "Örn: Libadiye Cad. yönü yol çalışması / yoğunluk",
   etkinlik: "Örn: Dostluk Parkı'nda hafta sonu kermesi",
+  sahiplendirme: "Örn: 3 aylık tekir kedi, aşıları tam, ücretsiz yuva arıyoruz...",
 };
 
 const ACIKLAMA_PLACEHOLDER: Record<IhbarTuru, string> = {
@@ -39,6 +41,7 @@ const ACIKLAMA_PLACEHOLDER: Record<IhbarTuru, string> = {
   kaza: "Hangi yön kapalı, yaralanma/ambulans durumu, sürücülere uyarı...",
   trafik: "Çalışmanın kapsamı, kapalı şerit veya alternatif güzergah notu...",
   etkinlik: "Tarih, saat, katılım şartları ve kısa etkinlik bilgisi...",
+  sahiplendirme: "Yaşı, cinsiyeti, sağlık/aşı durumu, uyumu ve iletişim notu...",
 };
 
 const CANLI_SPAM_SURESI_MS = 15 * 60_000;
@@ -81,6 +84,7 @@ export default function IhbarForm({
   const [tur, setTur] = useState<IhbarTuru>(varsayilanTur);
   const [ad, setAd] = useState("");
   const [iletisim, setIletisim] = useState("");
+  const [whatsappTel, setWhatsappTel] = useState("");
   const [telefonPaylas, setTelefonPaylas] = useState(false);
   const [sokak, setSokak] = useState((varsayilanSokak ?? "").slice(0, 70));
   const [baslik, setBaslik] = useState("");
@@ -266,6 +270,17 @@ export default function IhbarForm({
 
     const dogrudanYayin = tur === "kaza" || tur === "trafik";
     const simdi = Date.now();
+    const whatsappIzinli = WHATSAPP_IZINLI_TURLER.includes(tur);
+    let temizWhatsappTel: string | null = null;
+
+    if (whatsappIzinli && whatsappTel.trim()) {
+      temizWhatsappTel = whatsappNumaraTemizle(whatsappTel);
+      if (!temizWhatsappTel) {
+        setDurum("hata");
+        setMesaj("Lütfen geçerli bir cep telefonu numarası girin (05XX...).");
+        return;
+      }
+    }
 
     if (dogrudanYayin) {
       const sonCanli = Number(localStorage.getItem("son_canli_bildirim") || 0);
@@ -346,6 +361,7 @@ export default function IhbarForm({
         gonderen_ad: ad || null,
         gonderen_iletisim: iletisim.trim() || null,
         telefon_paylas: telefonPaylas && Boolean(iletisim.trim()),
+        whatsapp_tel: whatsappIzinli ? temizWhatsappTel : null,
         sokak_adi: sokak,
         aciklama: tamAciklama,
         gorsel_url,
@@ -385,6 +401,7 @@ export default function IhbarForm({
       setDurum("tamam");
       setAd("");
       setIletisim("");
+      setWhatsappTel("");
       setTelefonPaylas(false);
       setSokak("");
       setBaslik("");
@@ -435,7 +452,9 @@ export default function IhbarForm({
                           ? "border-[#D97706] bg-[#D97706] text-white shadow-sm"
                           : t === "etkinlik"
                             ? "border-[#0D9488] bg-[#0D9488] text-white shadow-sm"
-                            : "border-[#475569] bg-[#475569] text-white shadow-sm";
+                            : t === "sahiplendirme"
+                              ? "border-[#DB2777] bg-[#DB2777] text-white shadow-sm"
+                              : "border-[#475569] bg-[#475569] text-white shadow-sm";
             const tamSatir = t === "etkinlik" && !sadeceKayipBulunan;
             return (
               <button
@@ -451,6 +470,11 @@ export default function IhbarForm({
             );
           })}
         </div>
+        {tur === "sahiplendirme" && (
+          <p className="mt-1.5 text-xs font-medium text-[#DB2777]">
+            Yalnızca ücretsiz sahiplendirme ilanları kabul edilir.
+          </p>
+        )}
       </div>
 
       {/* Süreli Bildirim Seçenekleri: Kaza / Trafik / Etkinlik */}
@@ -460,7 +484,7 @@ export default function IhbarForm({
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E11D48]">
               <Clock size={13} /> Haritada Kalış Süresi (Maks. 1 Saat)
             </span>
-            <span className="rounded-full bg-[#E11D48]/15 px-2 py-0.5 text-[10px] font-bold text-[#E11D48]">
+            <span className="rounded-full bg-[#E11D48]/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#E11D48]">
               Anında Yayınlanır
             </span>
           </div>
@@ -492,7 +516,7 @@ export default function IhbarForm({
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D97706]">
               <Clock size={13} /> Haritada Kalış Süresi
             </span>
-            <span className="rounded-full bg-[#D97706]/15 px-2 py-0.5 text-[10px] font-bold text-[#D97706]">
+            <span className="rounded-full bg-[#D97706]/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#D97706]">
               Anında Yayınlanır
             </span>
           </div>
@@ -527,7 +551,7 @@ export default function IhbarForm({
             <label className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0D9488]">
               <Clock size={13} /> Etkinlik Bitiş Tarihi &amp; Saati (En fazla 2 gün)
             </label>
-            <span className="rounded-full bg-[#0D9488]/15 px-2 py-0.5 text-[10px] font-bold text-[#0D9488]">
+            <span className="rounded-full bg-[#0D9488]/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#0D9488]">
               Yönetici Onaylı
             </span>
           </div>
@@ -659,6 +683,23 @@ export default function IhbarForm({
           onChange={(e) => setIletisim(telefonMaskele(e.target.value))}
         />
       </div>
+
+      {WHATSAPP_IZINLI_TURLER.includes(tur) && (
+        <div>
+          <input
+            type="tel"
+            inputMode="tel"
+            maxLength={16}
+            className={girdi}
+            placeholder="WhatsApp Numarası (opsiyonel · 05XX XXX XX XX)"
+            value={whatsappTel}
+            onChange={(e) => setWhatsappTel(telefonMaskele(e.target.value))}
+          />
+          <p className="mt-1 px-1 text-[11px] text-slate-500">
+            Girerseniz ilan kartında numaranız açık görünmeden &apos;WhatsApp&apos;tan Yaz&apos; butonu eklenir.
+          </p>
+        </div>
+      )}
 
       {/* KVKK Açık Rıza — İletişim Paylaşımı */}
       <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-200/80 bg-gumus/70 px-3 py-2 text-xs text-slate-700">

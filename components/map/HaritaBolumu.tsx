@@ -3,15 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { AlertTriangle, BadgeCheck, Calendar, Car, Clock, Eye, ImageIcon, MapPin, MessageSquare, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Calendar, Car, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
-import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul } from "@/lib/ihbarYardimci";
+import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
-  HARITA_KATEGORI, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, yolTarifi,
+  HARITA_KATEGORI, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, WHATSAPP_IZINLI_TURLER, yolTarifi,
   type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
 } from "@/lib/types";
 
@@ -429,7 +429,7 @@ export default function HaritaBolumu({
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="inline-block rounded-full px-2.5 py-1 text-xs font-semibold text-white" style={{ background: k.renk }}>
+                    <span className="inline-block rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide text-white" style={{ background: k.renk }}>
                       {k.ikon} {k.etiket}
                     </span>
                     <h3 className="mt-2 text-xl font-semibold text-lacivert">{secili.ad}</h3>
@@ -475,12 +475,12 @@ export default function HaritaBolumu({
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   {nobetciMi ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
                       BUGÜN NÖBETÇİ ECZANE
                     </span>
                   ) : (
-                    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${bilgi.rozet}`}>
+                    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${bilgi.rozet}`}>
                       {bilgi.etiket}
                     </span>
                   )}
@@ -542,11 +542,13 @@ export default function HaritaBolumu({
               ? AlertTriangle
               : tur === "etkinlik"
                 ? Calendar
-                : tur === "genel"
-                  ? MessageSquare
-                  : esyaMi
-                    ? Package
-                    : PawPrint;
+                : tur === "sahiplendirme"
+                  ? Heart
+                  : tur === "genel"
+                    ? MessageSquare
+                    : esyaMi
+                      ? Package
+                      : PawPrint;
         const rozetRenk = bilgi.rozet;
         const kutuRenk =
           tur === "kayip_hayvan"
@@ -561,11 +563,23 @@ export default function HaritaBolumu({
                     ? "border-[#D97706]/30 bg-[#D97706]/10 text-[#D97706]"
                     : tur === "etkinlik"
                       ? "border-[#0D9488]/30 bg-[#0D9488]/10 text-[#0D9488]"
-                      : tur === "genel"
-                        ? "border-slate-300 bg-slate-100 text-slate-600"
-                        : "border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]";
+                      : tur === "sahiplendirme"
+                        ? "border-[#DB2777]/30 bg-[#DB2777]/10 text-[#DB2777]"
+                        : tur === "genel"
+                          ? "border-slate-300 bg-slate-100 text-slate-600"
+                          : "border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]";
 
         const gorulduNotlari = ilanGordumNotlariBul(seciliIhbar, ihbarlar);
+        const hamSecili = (seciliIhbar.aciklama ?? "").trim();
+        const satirIdxSecili = hamSecili.indexOf("\n");
+        const ilkSatirSecili = satirIdxSecili !== -1 ? hamSecili.slice(0, satirIdxSecili).trim() : "";
+        const seciliBaslik =
+          satirIdxSecili !== -1 && ilkSatirSecili.length > 0 && ilkSatirSecili.length <= 70 && !gordumBilgisiMi(hamSecili)
+            ? ilkSatirSecili
+            : seciliIhbar.sokak_adi;
+        const waUrl = WHATSAPP_IZINLI_TURLER.includes(tur)
+          ? whatsappUrlOlustur(seciliIhbar.whatsapp_tel, seciliBaslik)
+          : null;
         const kalanSure = ihbarKalanSureMetni(seciliIhbar.bitis_zamani);
         const gorselDurum = seciliIhbar.gorsel_durumu;
         const gorselBekliyor = gorselDurum === "bekliyor";
@@ -637,7 +651,7 @@ export default function HaritaBolumu({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${rozetRenk}`}>
+                      <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${rozetRenk}`}>
                         <KutuIkon size={11} /> {bilgi.kisa}
                       </span>
                       {seciliIhbar.created_at && (
@@ -762,6 +776,16 @@ export default function HaritaBolumu({
                   <Navigation size={14} className="shrink-0" /> Yol Tarifi
                 </a>
               </div>
+              {waUrl && (
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 flex h-[38px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-[13px] font-bold leading-none text-emerald-800 shadow-sm transition-all duration-200 hover:bg-emerald-100 active:scale-[0.98] sm:text-sm"
+                >
+                  <MessageCircle size={15} className="shrink-0" /> WhatsApp&apos;tan Yaz
+                </a>
+              )}
               {onDuzeltmeBildir && (tur === "kaza" || tur === "trafik" || tur === "etkinlik") && (
                 <div className="mt-2.5 flex justify-center">
                   <button
@@ -851,6 +875,7 @@ export default function HaritaBolumu({
                 { tur: "kaza", etiket: "Kaza", renk: "bg-[#E11D48] hover:bg-[#be123c]" },
                 { tur: "trafik", etiket: "Trafik / Yol", renk: "bg-[#D97706] hover:bg-[#b45309]" },
                 { tur: "etkinlik", etiket: "Etkinlik", renk: "bg-[#0D9488] hover:bg-[#0f766e]" },
+                { tur: "sahiplendirme", etiket: "Sahiplendirme", renk: "bg-[#DB2777] hover:bg-[#be185d]" },
                 { tur: "genel", etiket: "Genel / Diğer", renk: "bg-[#475569] hover:bg-[#334155]" },
               ] as const).map((b) => (
                 <button

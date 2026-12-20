@@ -555,6 +555,7 @@ export default function PortalClient({
         enlem: i.enlem ?? null,
         boylam: i.boylam ?? null,
         telefon: i.paylasilan_iletisim ?? null,
+        whatsappTel: i.whatsapp_tel ?? null,
         sonGorulme: null as string | null,
         gorulduNotlari: ilanGordumNotlariBul(i, gorulduKaynak),
       })),
@@ -572,6 +573,7 @@ export default function PortalClient({
     if (o.isPinned && akisFiltre !== "tumu") return false;
     if (akisFiltre === "kayip_hayvan") return o.ihbarTur === "kayip_hayvan" || o.ihbarTur === "bulunan_hayvan";
     if (akisFiltre === "bulunan_esya") return o.ihbarTur === "bulunan_esya" || o.ihbarTur === "kayip_esya";
+    if (akisFiltre === "sahiplendirme") return o.ihbarTur === "sahiplendirme";
     if (akisFiltre === "trafik") return o.ihbarTur === "kaza" || o.ihbarTur === "trafik";
     if (akisFiltre === "etkinlik") return o.ihbarTur === "etkinlik";
     if (akisFiltre === "genel") return o.ihbarTur === "genel";
@@ -595,6 +597,7 @@ export default function PortalClient({
         zaman: i.created_at,
         link: null as string | null,
         telefon: i.paylasilan_iletisim ?? null,
+        whatsappTel: i.whatsapp_tel ?? null,
         cozuldu: Boolean(i.cozuldu),
         enlem: i.enlem ?? null,
         boylam: i.boylam ?? null,
@@ -623,6 +626,7 @@ export default function PortalClient({
     .filter((item) => {
       if (kayipFiltre === "hayvan") return item.tur === "kayip_hayvan" || item.tur === "bulunan_hayvan";
       if (kayipFiltre === "esya") return item.tur === "kayip_esya" || item.tur === "bulunan_esya";
+      if (kayipFiltre === "sahiplendirme") return item.tur === "sahiplendirme";
       if (kayipFiltre === "trafik") return item.tur === "kaza" || item.tur === "trafik";
       if (kayipFiltre === "etkinlik") return item.tur === "etkinlik";
       if (kayipFiltre === "genel") return item.tur === "genel";
@@ -979,7 +983,7 @@ export default function PortalClient({
               <DragHandle onClick={acilModalSwipe.handleClick} className="sm:hidden" />
               <div className="flex items-start justify-between gap-2 pt-1 sm:pt-3">
                 <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-red-700">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-red-700">
                     <TriangleAlert size={12} /> Acil Duyuru{seciliAcilDuyuru.kurum_adi ? ` · ${seciliAcilDuyuru.kurum_adi}` : ""}
                   </span>
                   <p className="mt-1.5 text-[11px] text-slate-500 dark:text-stone-400">

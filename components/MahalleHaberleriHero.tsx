@@ -336,7 +336,7 @@ export default function MahalleHaberleriHero({
                           />
                         ))}
                       </div>
-                      <span className="shrink-0 rounded-full bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-bold text-[#1B4332] dark:bg-white/10 dark:text-stone-200">
+                      <span className="shrink-0 rounded-full bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#1B4332] dark:bg-white/10 dark:text-stone-200">
                         {aktifHaberIdx + 1} / {haberler.length}
                       </span>
                     </div>

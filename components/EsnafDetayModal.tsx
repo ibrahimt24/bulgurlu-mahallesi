@@ -71,11 +71,11 @@ export default function EsnafDetayModal({
 
         <div className={`p-5 ${esnaf.gorsel_url ? "" : "pt-1"}`}>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-1 text-[11px] font-bold uppercase text-[#1B4332]">
+            <span className="rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#1B4332]">
               {ESNAF_ETIKET[esnaf.kategori]}
             </span>
             {sponsorAktif && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-1 text-[11px] font-extrabold uppercase text-white">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
                 <Sparkles size={11} /> Öne Çıkan · Sponsorlu
               </span>
             )}
