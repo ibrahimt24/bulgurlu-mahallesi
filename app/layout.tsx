@@ -3,6 +3,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 import SplashScreen from "@/components/SplashScreen";
 import PwaInstallBar from "@/components/PwaInstallBar";
+import IosInstallBanner from "@/components/IosInstallBanner";
 import WhatsNewModal from "@/components/WhatsNewModal";
 import PushPromptSheet from "@/components/PushPromptSheet";
 import SwUpdateBanner from "@/components/SwUpdateBanner";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PwaInstallBar />
         </div>
         {children}
+        <IosInstallBanner />
         <SwUpdateBanner />
         <UpdatePrompt />
       </body>
