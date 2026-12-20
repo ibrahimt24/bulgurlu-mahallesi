@@ -830,49 +830,69 @@ export default function HaritaBolumu({
                 </div>
               )}
 
-              <div className="mt-4 flex items-center gap-2">
-                {seciliIhbar.paylasilan_iletisim &&
-                  seciliIhbar.tur !== "kaza" &&
-                  seciliIhbar.tur !== "trafik" && (
-                  <a
-                    href={`tel:${seciliIhbar.paylasilan_iletisim}`}
-                    className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[13px] font-bold leading-none text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-sm dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30"
-                  >
-                    <Phone size={14} className="shrink-0" /> Ara
-                  </a>
-                )}
-                {onIlanaGit && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const hedef = seciliIhbar;
-                      ihbarKapat();
-                      onIlanaGit(hedef);
-                    }}
-                    className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10"
-                  >
-                    <Eye size={14} className="shrink-0" /> Detayı Gör
-                  </button>
-                )}
-                <a
-                  href={yolTarifi(seciliIhbar.enlem!, seciliIhbar.boylam!)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10"
-                >
-                  <Navigation size={14} className="shrink-0" /> Yol Tarifi
-                </a>
-              </div>
-              {waUrl && (
-                <a
-                  href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 flex h-[38px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-[13px] font-bold leading-none text-emerald-800 shadow-sm transition-all duration-200 hover:bg-emerald-100 active:scale-[0.98] sm:text-sm"
-                >
-                  <MessageCircle size={15} className="shrink-0" /> WhatsApp&apos;tan Yaz
-                </a>
-              )}
+              {(() => {
+                const araVar = Boolean(
+                  seciliIhbar.paylasilan_iletisim &&
+                    seciliIhbar.tur !== "kaza" &&
+                    seciliIhbar.tur !== "trafik"
+                );
+                return (
+                  <div className="mt-4 flex w-full flex-col gap-2">
+                    <div className="grid w-full grid-cols-2 gap-2">
+                      {onIlanaGit && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const hedef = seciliIhbar;
+                            ihbarKapat();
+                            onIlanaGit(hedef);
+                          }}
+                          className="flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10"
+                        >
+                          <Eye size={14} className="shrink-0" /> Detayı Gör
+                        </button>
+                      )}
+                      <a
+                        href={yolTarifi(seciliIhbar.enlem!, seciliIhbar.boylam!)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`${
+                          onIlanaGit ? "" : "col-span-2 "
+                        }flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10`}
+                      >
+                        <Navigation size={14} className="shrink-0" /> Yol Tarifi
+                      </a>
+                    </div>
+                    {(waUrl || araVar) && (
+                      <div className="grid w-full grid-cols-2 gap-2">
+                        {waUrl && (
+                          <a
+                            href={waUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`${
+                              araVar ? "" : "col-span-2 "
+                            }flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-[13px] font-bold leading-none text-emerald-800 shadow-sm transition-all duration-200 hover:bg-emerald-100 active:scale-[0.98] sm:text-sm`}
+                          >
+                            <MessageCircle size={15} className="shrink-0" />
+                            <span>{araVar ? "WhatsApp" : "WhatsApp'tan Yaz"}</span>
+                          </a>
+                        )}
+                        {araVar && (
+                          <a
+                            href={`tel:${seciliIhbar.paylasilan_iletisim}`}
+                            className={`${
+                              waUrl ? "" : "col-span-2 "
+                            }flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[13px] font-bold leading-none text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-sm dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30`}
+                          >
+                            <Phone size={14} className="shrink-0" /> Ara
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
               {onDuzeltmeBildir && (tur === "kaza" || tur === "trafik" || tur === "etkinlik") && (
                 <div className="mt-2.5 flex justify-center">
                   <button
