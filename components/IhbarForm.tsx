@@ -65,7 +65,7 @@ function cihazId(): string {
 }
 
 export default function IhbarForm({
-  varsayilanTur = "genel",
+  varsayilanTur = null,
   sadeceKayipBulunan = false,
   varsayilanSokak,
   varsayilanEnlem = null,
@@ -73,7 +73,7 @@ export default function IhbarForm({
   onBasariliKapat,
   onKayitBasarili,
 }: {
-  varsayilanTur?: IhbarTuru;
+  varsayilanTur?: IhbarTuru | null;
   sadeceKayipBulunan?: boolean;
   varsayilanSokak?: string;
   varsayilanEnlem?: number | null;
@@ -81,7 +81,7 @@ export default function IhbarForm({
   onBasariliKapat?: () => void;
   onKayitBasarili?: () => void;
 }) {
-  const [tur, setTur] = useState<IhbarTuru>(varsayilanTur);
+  const [tur, setTur] = useState<IhbarTuru | null>(varsayilanTur);
   const [ad, setAd] = useState("");
   const [iletisim, setIletisim] = useState("");
   const [whatsappTel, setWhatsappTel] = useState("");
@@ -89,9 +89,11 @@ export default function IhbarForm({
   const [sokak, setSokak] = useState((varsayilanSokak ?? "").slice(0, 70));
   const [baslik, setBaslik] = useState("");
   const [aciklama, setAciklama] = useState("");
-  const [kazaSureDk, setKazaSureDk] = useState<30 | 60>(60);
-  const [trafikSureDk, setTrafikSureDk] = useState<60 | 120 | 240 | 720 | 1440>(120);
-  const [genelSureSaat, setGenelSureSaat] = useState<1 | 3 | 6 | 24 | 72 | 168 | null>(24);
+  const [kazaSureDk, setKazaSureDk] = useState<30 | 60 | null>(sadeceKayipBulunan ? 60 : null);
+  const [trafikSureDk, setTrafikSureDk] = useState<60 | 120 | 240 | 720 | 1440 | null>(sadeceKayipBulunan ? 120 : null);
+  const [genelSureSaat, setGenelSureSaat] = useState<1 | 3 | 6 | 24 | 72 | 168 | null | undefined>(
+    sadeceKayipBulunan ? 24 : undefined
+  );
   const [etkinlikBitis, setEtkinlikBitis] = useState<string>(() =>
     yerelTarihSaatFormatla(new Date(Date.now() + 24 * 60 * 60_000))
   );
@@ -269,6 +271,12 @@ export default function IhbarForm({
     e.preventDefault();
     if (gonderiliyorRef.current) return;
 
+    if (!tur) {
+      setDurum("hata");
+      setMesaj("Lütfen bir bildirim türü (kategori) seçin.");
+      return;
+    }
+
     const dogrudanYayin = tur === "kaza" || tur === "trafik";
     const simdi = Date.now();
     const whatsappIzinli = WHATSAPP_IZINLI_TURLER.includes(tur);
@@ -307,8 +315,18 @@ export default function IhbarForm({
 
     let bitis_zamani: string | null = null;
     if (tur === "kaza") {
+      if (kazaSureDk === null) {
+        setDurum("hata");
+        setMesaj("Lütfen haritada kalış süresini seçin.");
+        return;
+      }
       bitis_zamani = new Date(simdi + kazaSureDk * 60_000).toISOString();
     } else if (tur === "trafik") {
+      if (trafikSureDk === null) {
+        setDurum("hata");
+        setMesaj("Lütfen haritada kalış süresini seçin.");
+        return;
+      }
       bitis_zamani = new Date(simdi + trafikSureDk * 60_000).toISOString();
     } else if (tur === "etkinlik") {
       const secilenMs = new Date(etkinlikBitis).getTime();
@@ -325,6 +343,11 @@ export default function IhbarForm({
       }
       bitis_zamani = new Date(secilenMs).toISOString();
     } else if (tur === "genel") {
+      if (genelSureSaat === undefined) {
+        setDurum("hata");
+        setMesaj("Lütfen haritada kalış süresini seçin.");
+        return;
+      }
       bitis_zamani =
         genelSureSaat === null
           ? null
@@ -632,7 +655,7 @@ export default function IhbarForm({
       <div>
         <input
           className={`${girdi} font-semibold placeholder:font-normal`}
-          placeholder={BASLIK_PLACEHOLDER[tur]}
+          placeholder={BASLIK_PLACEHOLDER[tur ?? "genel"]}
           maxLength={70}
           required
           value={baslik}
@@ -643,7 +666,7 @@ export default function IhbarForm({
       <div>
         <textarea
           className={girdi}
-          placeholder={ACIKLAMA_PLACEHOLDER[tur]}
+          placeholder={ACIKLAMA_PLACEHOLDER[tur ?? "genel"]}
           maxLength={400}
           required
           rows={3}
@@ -748,7 +771,7 @@ export default function IhbarForm({
         )}
       </div>
 
-      {WHATSAPP_IZINLI_TURLER.includes(tur) && (
+      {tur !== null && WHATSAPP_IZINLI_TURLER.includes(tur) && (
         <div>
           <input
             type="tel"

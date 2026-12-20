@@ -1230,7 +1230,7 @@ export default function PortalClient({
               </button>
             </div>
             <IhbarForm
-              varsayilanTur={hizliIlanOnDoldur?.tur ?? (modalMod === "kayip" ? "kayip_hayvan" : "genel")}
+              varsayilanTur={hizliIlanOnDoldur?.tur ?? (modalMod === "kayip" ? "kayip_hayvan" : null)}
               sadeceKayipBulunan={modalMod === "kayip"}
               varsayilanSokak={hizliIlanOnDoldur?.sokakAdi}
               varsayilanEnlem={hizliIlanOnDoldur?.enlem ?? null}
