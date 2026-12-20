@@ -10,6 +10,11 @@ import type { AppUpdate } from "@/lib/types";
 
 const STORAGE_KEY = "bulgurlu_seen_version";
 const PENDING_CHANGELOG_KEY = "bulgurlu_pending_changelog";
+const PENDING_UPDATE_KEY = "bulgurlu_pending_update";
+
+function gorulduAnahtari(u: Pick<AppUpdate, "id" | "version">): string {
+  return `${u.id}:${u.version}`;
+}
 
 export default function WhatsNewModal() {
   const pathname = usePathname();
@@ -19,8 +24,9 @@ export default function WhatsNewModal() {
   const kapat = useCallback(() => {
     try {
       window.localStorage.removeItem(PENDING_CHANGELOG_KEY);
-      if (guncelleme?.version) {
-        window.localStorage.setItem(STORAGE_KEY, guncelleme.version);
+      window.localStorage.removeItem(PENDING_UPDATE_KEY);
+      if (guncelleme?.id && guncelleme?.version) {
+        window.localStorage.setItem(STORAGE_KEY, gorulduAnahtari(guncelleme));
       }
     } catch {
       // yoksay
@@ -30,40 +36,81 @@ export default function WhatsNewModal() {
 
   const swipe = useSwipeToDismiss(kapat, Boolean(guncelleme));
 
+  const kontrolEt = useCallback(async () => {
+    if (typeof window === "undefined" || adminSayfasi) return;
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !supabaseKey) return;
+
+    try {
+      const res = await fetch(
+        `${supabaseUrl}/rest/v1/app_updates?select=id,version,title,features,is_active,created_at&is_active=eq.true&order=created_at.desc&limit=1`,
+        {
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
+          },
+          cache: "no-store",
+        }
+      );
+      if (!res.ok) return;
+
+      const rows = (await res.json()) as AppUpdate[];
+      const aktif = Array.isArray(rows) ? rows[0] : undefined;
+      if (!aktif?.id || !aktif?.version) {
+        setGuncelleme(null);
+        return;
+      }
+
+      let gorulen: string | null = null;
+      try {
+        gorulen = window.localStorage.getItem(STORAGE_KEY);
+      } catch {
+        gorulen = null;
+      }
+
+      if (gorulen === gorulduAnahtari(aktif)) {
+        setGuncelleme(null);
+        return;
+      }
+
+      const maddeler = Array.isArray(aktif.features)
+        ? aktif.features.map((m) => String(m).trim()).filter(Boolean)
+        : [];
+
+      setGuncelleme({
+        ...aktif,
+        features: maddeler,
+      });
+    } catch {
+      // Ağ hatasında sessizce geç
+    }
+  }, [adminSayfasi]);
+
   useEffect(() => {
     if (typeof window === "undefined" || adminSayfasi) return;
 
     try {
-      const ham = window.localStorage.getItem(PENDING_CHANGELOG_KEY);
-      if (!ham) return;
-      const parsed = JSON.parse(ham) as AppUpdate;
-      if (!parsed?.version) {
-        window.localStorage.removeItem(PENDING_CHANGELOG_KEY);
-        return;
-      }
-
-      const gorulen = window.localStorage.getItem(STORAGE_KEY);
-      if (gorulen === parsed.version) {
-        window.localStorage.removeItem(PENDING_CHANGELOG_KEY);
-        return;
-      }
-
-      const maddeler = Array.isArray(parsed.features)
-        ? parsed.features.map((m) => String(m).trim()).filter(Boolean)
-        : [];
-
-      setGuncelleme({
-        ...parsed,
-        features: maddeler,
-      });
+      window.localStorage.removeItem(PENDING_CHANGELOG_KEY);
+      window.localStorage.removeItem(PENDING_UPDATE_KEY);
     } catch {
-      try {
-        window.localStorage.removeItem(PENDING_CHANGELOG_KEY);
-      } catch {
-        // yoksay
-      }
+      // yoksay
     }
-  }, [adminSayfasi]);
+
+    kontrolEt();
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        kontrolEt();
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [adminSayfasi, kontrolEt]);
 
   if (adminSayfasi || !guncelleme || typeof document === "undefined") return null;
 
