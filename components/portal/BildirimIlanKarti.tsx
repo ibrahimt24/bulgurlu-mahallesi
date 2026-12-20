@@ -313,8 +313,16 @@ export default function BildirimIlanKarti({
         </p>
       )}
       {(!cozuldu || link) && (link || waUrl || konumButonVar || sagButonVar) && (() => {
-        const telefonVar = Boolean(!cozuldu && gosterilecekTelefon && guvenliDisUrl(`tel:${gosterilecekTelefon}`));
+        const telefonHedef = !cozuldu && gosterilecekTelefon ? guvenliDisUrl(`tel:${gosterilecekTelefon}`) : null;
+        const waHedef = !cozuldu && waUrl ? guvenliDisUrl(waUrl) : null;
+        const detayHedef = link ? guvenliDisUrl(link) : null;
+        const konumVar = Boolean(konumButonVar && ihbarId);
         const gordumButonVar = Boolean(!cozuldu && kb && ihbarId);
+
+        if (!detayHedef && !waHedef && !telefonHedef && !konumVar && !gordumButonVar) {
+          return null;
+        }
+
         const gordumAc = () =>
           onGordumAc({
             key: itemKey.startsWith("kb-") ? itemKey : `kb-${ihbarId}`,
@@ -322,116 +330,73 @@ export default function BildirimIlanKarti({
             tur: tur as KayipBulunanTuru,
             ozet: aciklama,
           });
-        const gordumButon = (sinif: string) => (
-          <button
-            type="button"
-            onClick={gordumAc}
-            className={`${sinif} inline-flex h-10 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-sky-300 bg-sky-100 text-[12px] font-semibold leading-none text-sky-800 transition-all duration-200 hover:bg-sky-200/80 active:scale-95 sm:text-sm dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300`}
-          >
-            <Eye className="h-4 w-4 shrink-0" />
-            <span className="truncate whitespace-nowrap">{gordumButonEtiketi(tur)}</span>
-          </button>
-        );
 
-        if (waUrl && cokluButon) {
-          return (
-            <div className="mt-3 flex w-full flex-col gap-2">
-              {guvenliDisUrl(waUrl) && (
-                <a
-                  href={guvenliDisUrl(waUrl)!}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => disBaglantiTikla(e, waUrl)}
-                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-4 text-xs font-semibold text-emerald-800 transition-all duration-200 hover:bg-emerald-100 active:scale-95 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
-                >
-                  <MessageCircle className="h-3.5 w-3.5 shrink-0" /> WhatsApp&apos;tan Yaz
-                </a>
-              )}
-              <div className="flex w-full items-center gap-2">
-                {link && guvenliDisUrl(link) && (
+        return (
+          <div className="mt-3 flex w-full flex-col gap-2">
+            {gordumButonVar && (
+              <button
+                type="button"
+                onClick={gordumAc}
+                className="inline-flex h-10 w-full items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-sky-300 bg-sky-100 px-4 text-[13px] font-semibold leading-none text-sky-800 transition-all duration-200 hover:bg-sky-200/80 active:scale-95 sm:text-sm dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300"
+              >
+                <Eye className="h-4 w-4 shrink-0" />
+                <span className="truncate whitespace-nowrap">{gordumButonEtiketi(tur)}</span>
+              </button>
+            )}
+
+            {(telefonHedef || waHedef) && (
+              <div className={telefonHedef && waHedef ? "grid w-full grid-cols-2 gap-2" : "flex w-full"}>
+                {telefonHedef && (
                   <a
-                    href={guvenliDisUrl(link)!}
+                    href={telefonHedef}
+                    onClick={(e) => disBaglantiTikla(e, telefonHedef)}
+                    className="inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 text-xs font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300"
+                  >
+                    <Phone className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate whitespace-nowrap">Ara</span>
+                  </a>
+                )}
+                {waHedef && (
+                  <a
+                    href={waHedef}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={(e) => disBaglantiTikla(e, link)}
-                    className={`${PILL} shrink-0 px-3 border border-[#d5d0c8] bg-white text-[#1B4332] shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
+                    onClick={(e) => disBaglantiTikla(e, waHedef)}
+                    className="inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 transition-all duration-200 hover:bg-emerald-100 active:scale-95 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate whitespace-nowrap">
+                      {telefonHedef ? "WhatsApp" : "WhatsApp'tan Yaz"}
+                    </span>
+                  </a>
+                )}
+              </div>
+            )}
+
+            {(detayHedef || konumVar) && (
+              <div className={detayHedef && konumVar ? "flex w-full items-center gap-2" : "flex w-full"}>
+                {detayHedef && (
+                  <a
+                    href={detayHedef}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => disBaglantiTikla(e, detayHedef)}
+                    className={`${PILL} ${konumVar ? "shrink-0 px-3.5" : "w-full px-4"} h-10 border border-[#d5d0c8] bg-white text-[#1B4332] shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
                   >
                     <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
                   </a>
                 )}
-                {konumButonVar && ihbarId && (
+                {konumVar && ihbarId && (
                   <button
                     type="button"
                     onClick={() => onKonumuGor(ihbarId)}
-                    className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-3 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
+                    className="inline-flex h-10 w-full min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-3 text-xs font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
                   >
                     <MapPin className="h-3.5 w-3.5 shrink-0" /> Konumu Gör
                   </button>
                 )}
-                {telefonVar ? (
-                  <a
-                    href={guvenliDisUrl(`tel:${gosterilecekTelefon}`)!}
-                    onClick={(e) => disBaglantiTikla(e, `tel:${gosterilecekTelefon}`)}
-                    className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300"
-                  >
-                    <Phone className="h-3.5 w-3.5 shrink-0" /> <span className="truncate whitespace-nowrap">Ara</span>
-                  </a>
-                ) : (
-                  gordumButonVar && gordumButon("min-w-0 flex-1 px-3")
-                )}
               </div>
-              {telefonVar && gordumButonVar && gordumButon("w-full px-4")}
-            </div>
-          );
-        }
-
-        return (
-          <div className="mt-3 flex w-full flex-col gap-2">
-            <div className={cokluButon ? "flex w-full flex-wrap items-center gap-2" : "flex w-full justify-end"}>
-              {link && guvenliDisUrl(link) && (
-                <a
-                  href={guvenliDisUrl(link)!}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => disBaglantiTikla(e, link)}
-                  className={`${PILL} ${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} border border-[#d5d0c8] bg-white text-[#1B4332] shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
-                >
-                  <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
-                </a>
-              )}
-              {waUrl && guvenliDisUrl(waUrl) && (
-                <a
-                  href={guvenliDisUrl(waUrl)!}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => disBaglantiTikla(e, waUrl)}
-                  className="ml-auto inline-flex h-10 w-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-5 text-[11px] font-semibold text-emerald-800 transition-all duration-200 hover:bg-emerald-100 active:scale-95 sm:text-xs dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
-                >
-                  <MessageCircle className="h-3.5 w-3.5 shrink-0" /> WhatsApp&apos;tan Yaz
-                </a>
-              )}
-              {konumButonVar && ihbarId && (
-                <button
-                  type="button"
-                  onClick={() => onKonumuGor(ihbarId)}
-                  className={`${cokluButon ? "shrink-0 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
-                >
-                  <MapPin className="h-3.5 w-3.5 shrink-0" /> Konumu Gör
-                </button>
-              )}
-              {telefonVar ? (
-                <a
-                  href={guvenliDisUrl(`tel:${gosterilecekTelefon}`)!}
-                  onClick={(e) => disBaglantiTikla(e, `tel:${gosterilecekTelefon}`)}
-                  className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300`}
-                >
-                  <Phone className="h-3.5 w-3.5 shrink-0" /> <span className="truncate whitespace-nowrap">Ara</span>
-                </a>
-              ) : (
-                gordumButonVar && gordumButon(cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5")
-              )}
-            </div>
-            {telefonVar && gordumButonVar && gordumButon("w-full px-4")}
+            )}
           </div>
         );
       })()}
