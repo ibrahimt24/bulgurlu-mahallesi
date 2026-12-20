@@ -11,7 +11,7 @@ import IhbarDuzenleModal from "./IhbarDuzenleModal";
 
 /** Kompakt ihbar kartı: solda foto önizleme, sağda yeşil ONAYLA / kırmızı REDDET ve çözüldü butonu. */
 export function IhbarKarti({
-  i, onDurum, onSil, onCozuldu, onDuzenle, onGorselOnayla, onGorselReddet, onAsilDuzenle, onAsilSil, yedekGorselUrl, secili, onSecimDegistir,
+  i, onDurum, onSil, onCozuldu, onDuzenle, onGorselOnayla, onGorselReddet, onAsilDuzenle, onAsilSil, yedekGorselUrl, secili, onSecimDegistir, tazeUyari, onKartDokun,
 }: {
   i: Ihbar;
   onDurum: (id: string, d: Ihbar["durum"]) => void;
@@ -25,6 +25,8 @@ export function IhbarKarti({
   yedekGorselUrl?: string | null;
   secili?: boolean;
   onSecimDegistir?: () => void;
+  tazeUyari?: boolean;
+  onKartDokun?: () => void;
 }) {
   const rozet =
     i.durum === "onaylandi" ? "bg-green-100 text-green-700" : i.durum === "reddedildi" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700";
@@ -81,12 +83,15 @@ export function IhbarKarti({
   return (
     <>
     <div
-      className={`flex gap-3 rounded-2xl border p-3 shadow-sm ${
-        gorselBekliyor
-          ? "border-amber-400 bg-amber-50/30 ring-1 ring-amber-300/60"
-          : cozuldu || suresiDoldu
-            ? "border-slate-200/80 bg-slate-50 opacity-80"
-            : "border-slate-200/80 bg-white"
+      onClick={onKartDokun}
+      className={`flex gap-3 rounded-2xl border p-3 shadow-sm transition-colors ${
+        tazeUyari
+          ? "animate-bekleyen-red border-red-400 bg-red-50/40"
+          : gorselBekliyor
+            ? "border-amber-400 bg-amber-50/30 ring-1 ring-amber-300/60"
+            : cozuldu || suresiDoldu
+              ? "border-slate-200/80 bg-slate-50 opacity-80"
+              : "border-slate-200/80 bg-white"
       }`}
     >
       <div className="flex w-16 shrink-0 flex-col gap-1.5">
@@ -319,9 +324,15 @@ export function IhbarKarti({
 
 function Istatistik({ deger, etiket, vurgu }: { deger: number | string; etiket: string; vurgu?: boolean }) {
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white px-2 py-3 text-center shadow-sm">
+    <div
+      className={`rounded-2xl border px-2 py-3 text-center shadow-sm transition-colors ${
+        vurgu
+          ? "animate-bekleyen-red border-red-400 bg-red-50/40"
+          : "border-slate-200/80 bg-white"
+      }`}
+    >
       <p className="text-[11px] font-medium text-slate-500">{etiket}</p>
-      <p className={`text-2xl font-extrabold ${vurgu ? "text-vurgu" : "text-lacivert"}`}>{deger}</p>
+      <p className={`text-2xl font-extrabold ${vurgu ? "text-red-600" : "text-lacivert"}`}>{deger}</p>
     </div>
   );
 }
@@ -334,6 +345,7 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
   const [bekleyen, setBekleyen] = useState<Ihbar[]>([]);
   const [aktifler, setAktifler] = useState<Duyuru[]>([]);
   const [anlikAktif, setAnlikAktif] = useState(0);
+  const [gorulenIhbarIdler, setGorulenIhbarIdler] = useState<string[]>([]);
   const [duzenlenen, setDuzenlenen] = useState<Ihbar | null>(null);
   const [yedekGorseller, setYedekGorseller] = useState<Record<string, string>>({});
 
@@ -529,6 +541,10 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
                 onGorselReddet={gorselReddet}
                 onSil={sil}
                 yedekGorselUrl={yedekGorselUrl}
+                tazeUyari={!gorulenIhbarIdler.includes(i.id)}
+                onKartDokun={() =>
+                  setGorulenIhbarIdler((prev) => (prev.includes(i.id) ? prev : [...prev, i.id]))
+                }
               />
             );
           })}
