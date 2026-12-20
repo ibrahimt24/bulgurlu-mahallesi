@@ -228,10 +228,21 @@ export interface HaritaNoktasi {
   instagram_url?: string | null;
   aciklama: string | null;
   gorsel_url: string | null;
+  fotograflar?: string[] | null;
   enlem: number;
   boylam: number;
   aktif_mi: boolean;
   created_at: string;
+}
+
+export function haritaNoktaFotograflari(
+  n: Pick<HaritaNoktasi, "fotograflar" | "gorsel_url">
+): string[] {
+  const dizi = Array.isArray(n.fotograflar)
+    ? n.fotograflar.filter((u): u is string => typeof u === "string" && u.trim().length > 0)
+    : [];
+  if (dizi.length > 0) return dizi.slice(0, 3);
+  return n.gorsel_url?.trim() ? [n.gorsel_url.trim()] : [];
 }
 
 export const BULGURLU_MERKEZ = { lat: 41.0155, lng: 29.0765, zoom: 15 };

@@ -2,17 +2,30 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Edit3, Trash2 } from "lucide-react";
+import { Edit3, ImagePlus, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { gorselSikistir } from "@/lib/gorselSikistir";
+import { storageGorselleriSil } from "@/lib/storageSil";
 import { tersGeocodeAdresGetir } from "@/lib/esnaf";
 import { telefonMaskele } from "@/lib/formYardimci";
-import { useListe } from "@/hooks/useAdminListe";
-import { BULGURLU_MERKEZ, HARITA_KATEGORI_LISTESI, haritaKategoriBilgi, type HaritaKategori, type HaritaNoktasi } from "@/lib/types";
+import { gorselYukle, useListe } from "@/hooks/useAdminListe";
+import {
+  BULGURLU_MERKEZ,
+  HARITA_KATEGORI_LISTESI,
+  haritaKategoriBilgi,
+  haritaNoktaFotograflari,
+  type HaritaKategori,
+  type HaritaNoktasi,
+} from "@/lib/types";
 import { HaritaKategoriIkon } from "@/lib/haritaKategorileri";
 import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
 type HaritaNoktaFiltre = "tumu" | "aktif" | "pasif" | HaritaKategori;
+type GorselOgesi =
+  | { id: string; tip: "mevcut"; url: string }
+  | { id: string; tip: "yeni"; file: File; preview: string };
+
 const HARITA_FILTRELER: { kod: HaritaNoktaFiltre; etiket: string }[] = [
   { kod: "tumu", etiket: "Tümü" },
   { kod: "aktif", etiket: "Aktif" },
@@ -41,6 +54,8 @@ export default function HaritaNoktalariYonetimi() {
   const [adresYukleniyor, setAdresYukleniyor] = useState(false);
   const [duzenlenenId, setDuzenlenenId] = useState<string | null>(null);
   const [mesgul, setMesgul] = useState(false);
+  const [gorselOgeleri, setGorselOgeleri] = useState<GorselOgesi[]>([]);
+  const dosyaInputRef = useRef<HTMLInputElement>(null);
   const adresIstekRef = useRef<AbortController | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -49,6 +64,46 @@ export default function HaritaNoktalariYonetimi() {
       adresIstekRef.current?.abort();
     };
   }, []);
+
+  const gorselleriTemizle = (ogeler: GorselOgesi[]) => {
+    for (const o of ogeler) {
+      if (o.tip === "yeni") URL.revokeObjectURL(o.preview);
+    }
+  };
+
+  const yeniDosyalarEkle = (dosyalar: File[]) => {
+    if (!dosyalar.length) return;
+    setGorselOgeleri((prev) => {
+      const kalan = Math.max(0, 3 - prev.length);
+      if (kalan <= 0) {
+        setMesaj("En fazla 3 fotoğraf ekleyebilirsiniz.");
+        return prev;
+      }
+      if (dosyalar.length > kalan) {
+        setMesaj(`En fazla 3 fotoğraf ekleyebilirsiniz (${kalan} adet eklendi).`);
+      }
+      const eklenecek = dosyalar.slice(0, kalan).map((file) => ({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        tip: "yeni" as const,
+        file,
+        preview: URL.createObjectURL(file),
+      }));
+      return [...prev, ...eklenecek];
+    });
+  };
+
+  const gorselKaldir = (idx: number) => {
+    setGorselOgeleri((prev) => {
+      const hedef = prev[idx];
+      if (hedef?.tip === "yeni") URL.revokeObjectURL(hedef.preview);
+      return prev.filter((_, i) => i !== idx);
+    });
+  };
+
+  const kapakYap = (idx: number) => {
+    if (idx <= 0 || idx >= gorselOgeleri.length) return;
+    setGorselOgeleri((prev) => [prev[idx], ...prev.filter((_, i) => i !== idx)]);
+  };
 
   useEffect(() => {
     setGorunenAdet(5);
@@ -92,8 +147,12 @@ export default function HaritaNoktalariYonetimi() {
     if (!confirm(`Seçili ${adet} harita noktası silinecek. Onaylıyor musunuz?`)) return;
     setTopluSiliniyor(true);
     try {
+      const silinecekGorseller = liste
+        .filter((n) => seciliIdler.includes(n.id))
+        .flatMap((n) => haritaNoktaFotograflari(n));
       const { error } = await createClient().from("harita_noktalari").delete().in("id", seciliIdler);
       if (error) throw error;
+      await storageGorselleriSil("duyuru-gorselleri", silinecekGorseller);
       setSeciliIdler([]);
       setMesaj(`${adet} harita noktası silindi.`);
       yenile();
@@ -112,6 +171,10 @@ export default function HaritaNoktalariYonetimi() {
     setAdresYukleniyor(false);
     setDuzenlenenId(null);
     setF(bos);
+    setGorselOgeleri((prev) => {
+      gorselleriTemizle(prev);
+      return [];
+    });
   };
 
   const duzenleAc = (n: HaritaNoktasi) => {
@@ -128,6 +191,14 @@ export default function HaritaNoktalariYonetimi() {
       enlem: String(n.enlem),
       boylam: String(n.boylam),
     });
+    setGorselOgeleri((prev) => {
+      gorselleriTemizle(prev);
+      return haritaNoktaFotograflari(n).map((url, idx) => ({
+        id: `mevcut-${n.id}-${idx}`,
+        tip: "mevcut" as const,
+        url,
+      }));
+    });
     setMesaj("");
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -137,9 +208,23 @@ export default function HaritaNoktalariYonetimi() {
     if (enlem == null || boylam == null || Number.isNaN(enlem) || Number.isNaN(boylam)) {
       return setMesaj("Haritaya tıklayarak veya elle geçerli enlem/boylam girin.");
     }
+    if (gorselOgeleri.length > 3) {
+      return setMesaj("En fazla 3 fotoğraf ekleyebilirsiniz.");
+    }
     setMesgul(true);
     setMesaj("");
     try {
+      const sonUrls: string[] = [];
+      for (const oge of gorselOgeleri.slice(0, 3)) {
+        if (oge.tip === "mevcut") {
+          sonUrls.push(oge.url);
+        } else {
+          const sikisik = await gorselSikistir(oge.file, 1080, 0.82);
+          const url = await gorselYukle("duyuru-gorselleri", sikisik);
+          sonUrls.push(url);
+        }
+      }
+
       const db = createClient();
       const veri = {
         ad: f.ad.trim(),
@@ -150,12 +235,19 @@ export default function HaritaNoktalariYonetimi() {
         aciklama: f.aciklama || null,
         enlem,
         boylam,
+        gorsel_url: sonUrls[0] ?? null,
+        fotograflar: sonUrls,
       };
       if (duzenlenenId) {
+        const oncekiKayit = liste.find((x) => x.id === duzenlenenId);
         const { error } = await db.from("harita_noktalari").update(veri).eq("id", duzenlenenId);
         if (error) {
           setMesaj(error.message);
         } else {
+          if (oncekiKayit) {
+            const kaldirilanlar = haritaNoktaFotograflari(oncekiKayit).filter((u) => !sonUrls.includes(u));
+            await storageGorselleriSil("duyuru-gorselleri", kaldirilanlar);
+          }
           setMesaj("Pin güncellendi.");
           formuSifirla();
           await yenile();
@@ -175,6 +267,8 @@ export default function HaritaNoktalariYonetimi() {
           await yenile();
         }
       }
+    } catch (err: any) {
+      setMesaj(err?.message ?? "Fotoğraf yüklenirken hata oluştu.");
     } finally {
       setMesgul(false);
     }
@@ -187,7 +281,11 @@ export default function HaritaNoktalariYonetimi() {
 
   const sil = async (id: string) => {
     if (confirm("Pin silinsin mi?")) {
+      const kayit = liste.find((x) => x.id === id);
       await createClient().from("harita_noktalari").delete().eq("id", id);
+      if (kayit) {
+        await storageGorselleriSil("duyuru-gorselleri", haritaNoktaFotograflari(kayit));
+      }
       if (duzenlenenId === id) formuSifirla();
       await yenile();
     }
@@ -243,6 +341,75 @@ export default function HaritaNoktalariYonetimi() {
           )}
         </div>
         <textarea className={ADMIN_GIRDI} placeholder="Açıklama" rows={2} value={f.aciklama} onChange={(e) => setF({ ...f, aciklama: e.target.value })} />
+        <div className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-600">Fotoğraflar (isteğe bağlı, en fazla 3)</span>
+            <span className="text-[11px] font-medium text-slate-500">{gorselOgeleri.length}/3</span>
+          </div>
+          {gorselOgeleri.length > 0 && (
+            <div className="flex flex-wrap gap-3">
+              {gorselOgeleri.map((oge, idx) => {
+                const src = oge.tip === "mevcut" ? oge.url : oge.preview;
+                return (
+                  <div key={oge.id} className="flex flex-col items-center gap-1.5">
+                    <div
+                      className={`relative h-20 w-20 overflow-hidden rounded-xl border border-slate-200 bg-white ${
+                        idx === 0 ? "ring-2 ring-[#f97316]" : ""
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt={`Fotoğraf ${idx + 1}`} className="h-full w-full object-cover" />
+                      <button
+                        type="button"
+                        disabled={mesgul}
+                        onClick={() => gorselKaldir(idx)}
+                        aria-label="Fotoğrafı kaldır"
+                        className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-lacivert/85 text-white shadow transition hover:bg-lacivert"
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                    {idx === 0 ? (
+                      <span className="rounded-md bg-[#f97316]/15 px-2 py-0.5 text-[11px] font-semibold text-[#c2410c]">
+                        Kapak
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={mesgul}
+                        onClick={() => kapakYap(idx)}
+                        className="rounded-md border border-[#d5d0c8] bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 transition hover:bg-stone-50 active:scale-95 disabled:opacity-50"
+                      >
+                        Kapak Yap
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <input
+            ref={dosyaInputRef}
+            type="file"
+            accept="image/*,.heic,.heif,.webp"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              const secilenler = Array.from(e.target.files ?? []);
+              e.target.value = "";
+              yeniDosyalarEkle(secilenler);
+            }}
+          />
+          <button
+            type="button"
+            disabled={gorselOgeleri.length >= 3 || mesgul}
+            onClick={() => dosyaInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-lacivert transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <ImagePlus size={14} />
+            {gorselOgeleri.length >= 3 ? "En fazla 3 fotoğraf eklendi" : "Fotoğraf Ekle"}
+          </button>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <button disabled={mesgul} className={ADMIN_BTN}>
             {mesgul ? "Kaydediliyor…" : duzenlenenId ? "Güncelle" : "Pin Ekle"}

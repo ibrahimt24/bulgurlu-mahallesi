@@ -11,7 +11,7 @@ import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir,
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
-  BULGURLU_MERKEZ, haritaKategoriBilgi, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, WHATSAPP_IZINLI_TURLER, yolTarifi,
+  BULGURLU_MERKEZ, haritaKategoriBilgi, haritaNoktaFotograflari, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, WHATSAPP_IZINLI_TURLER, yolTarifi,
   type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
 } from "@/lib/types";
 import { HaritaKategoriIkon } from "@/lib/haritaKategorileri";
@@ -487,6 +487,9 @@ export default function HaritaBolumu({
       {/* Sabit Mahalle Noktası Detay Modalı */}
       {secili && typeof document !== "undefined" && (() => {
         const k = haritaKategoriBilgi(secili.kategori);
+        const fotolar = haritaNoktaFotograflari(secili);
+        const kapakFoto = fotolar[0] ?? null;
+        const fotoGoster = Boolean(kapakFoto && !kirikPinGorsel[`n-${secili.id}`]);
         return createPortal(
           <div style={seciliSwipe.backdropStyle} className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 sm:z-[99990] sm:items-center" onClick={seciliSwipe.dismiss}>
             <div
@@ -495,32 +498,62 @@ export default function HaritaBolumu({
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={seciliSwipe.handleClick} className="sm:hidden" />
-              {secili.gorsel_url && !kirikPinGorsel[`n-${secili.id}`] && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={secili.gorsel_url}
-                  alt={secili.ad}
-                  onError={() => setKirikPinGorsel((prev) => ({ ...prev, [`n-${secili.id}`]: true }))}
-                  className="h-44 w-full object-cover"
-                />
-              )}
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide text-white" style={{ background: k.renk }}>
-                      <HaritaKategoriIkon kategori={secili.kategori} size={13} />
-                      {k.etiket}
-                    </span>
-                    <h3 className="mt-2 text-xl font-semibold text-lacivert dark:text-[#FAF8F5]">{secili.ad}</h3>
-                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide text-white" style={{ background: k.renk }}>
+                    <HaritaKategoriIkon kategori={secili.kategori} size={13} />
+                    {k.etiket}
+                  </span>
                   <button onClick={seciliSwipe.dismiss} aria-label="Kapat" className="rounded-full bg-gumus p-2 text-lacivert dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/15"><X size={18} /></button>
                 </div>
 
-                <div className="mt-3 space-y-2 text-sm text-slate-700 dark:text-stone-300">
-                  {secili.calisma_saatleri && <p className="flex gap-2"><Clock size={16} className="mt-0.5 shrink-0 text-vurgu" />{secili.calisma_saatleri}</p>}
-                  {secili.adres && <p className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-vurgu" />{secili.adres}</p>}
-                  {secili.aciklama && <p className="whitespace-pre-line text-slate-600 dark:text-stone-300">{secili.aciklama}</p>}
-                </div>
+                {fotoGoster ? (
+                  <div className="mt-3 flex items-start gap-3">
+                    <button
+                      type="button"
+                      aria-label="Fotoğrafı büyüt"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setBuyukGorsel({
+                          url: kapakFoto!,
+                          urls: fotolar,
+                          alt: secili.ad,
+                        });
+                      }}
+                      className="relative h-[72px] w-[72px] shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-200 transition active:scale-95 dark:border-white/10"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={kapakFoto!}
+                        alt={secili.ad}
+                        onError={() => setKirikPinGorsel((prev) => ({ ...prev, [`n-${secili.id}`]: true }))}
+                        className="h-full w-full object-cover"
+                      />
+                      {fotolar.length > 1 && (
+                        <span className="pointer-events-none absolute left-1 top-1 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white backdrop-blur-[2px]">
+                          +{fotolar.length - 1}
+                        </span>
+                      )}
+                    </button>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-lg font-semibold leading-snug text-lacivert dark:text-[#FAF8F5]">{secili.ad}</h3>
+                      <div className="mt-2 space-y-1.5 text-sm text-slate-700 dark:text-stone-300">
+                        {secili.calisma_saatleri && <p className="flex gap-2"><Clock size={16} className="mt-0.5 shrink-0 text-vurgu" /><span>{secili.calisma_saatleri}</span></p>}
+                        {secili.adres && <p className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-vurgu" /><span>{secili.adres}</span></p>}
+                        {secili.aciklama && <p className="whitespace-pre-line text-slate-600 dark:text-stone-300">{secili.aciklama}</p>}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <h3 className="mt-2 text-xl font-semibold text-lacivert dark:text-[#FAF8F5]">{secili.ad}</h3>
+                    <div className="mt-3 space-y-2 text-sm text-slate-700 dark:text-stone-300">
+                      {secili.calisma_saatleri && <p className="flex gap-2"><Clock size={16} className="mt-0.5 shrink-0 text-vurgu" />{secili.calisma_saatleri}</p>}
+                      {secili.adres && <p className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-vurgu" />{secili.adres}</p>}
+                      {secili.aciklama && <p className="whitespace-pre-line text-slate-600 dark:text-stone-300">{secili.aciklama}</p>}
+                    </div>
+                  </>
+                )}
 
                 <div className="mt-5 flex gap-2">
                   {secili.telefon && (
