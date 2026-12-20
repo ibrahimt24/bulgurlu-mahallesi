@@ -27,7 +27,6 @@ export default function LightboxModal({
   useScrollLock(acik);
 
   const [idx, setIdx] = useState(baslangicIdx);
-  const [surukleX, setSurukleX] = useState(0);
   const [surukleniyor, setSurukleniyor] = useState(false);
   const [kapaniyor, setKapaniyor] = useState(false);
   const [gorunenGorseller, setGorunenGorseller] = useState<string[]>(gorseller);
@@ -36,6 +35,9 @@ export default function LightboxModal({
   const touchBasRef = useRef<{ x: number; y: number } | null>(null);
   const kapanisTimerRef = useRef<number | null>(null);
   const imgContainerRef = useRef<HTMLDivElement | null>(null);
+  const seritRef = useRef<HTMLDivElement | null>(null);
+  const surukleXRef = useRef(0);
+  const swipeRafRef = useRef<number | null>(null);
   const scaleRef = useRef(1);
   const panRef = useRef({ x: 0, y: 0 });
   const pinchBasRef = useRef<{ dist: number; startScale: number } | null>(null);
@@ -67,6 +69,9 @@ export default function LightboxModal({
     return () => {
       if (kapanisTimerRef.current !== null) {
         window.clearTimeout(kapanisTimerRef.current);
+      }
+      if (swipeRafRef.current !== null) {
+        cancelAnimationFrame(swipeRafRef.current);
       }
     };
   }, []);
@@ -108,7 +113,7 @@ export default function LightboxModal({
 
   useEffect(() => {
     setIdx(Math.min(Math.max(0, baslangicIdx), Math.max(0, gorseller.length - 1)));
-    setSurukleX(0);
+    surukleXRef.current = 0;
     setSurukleniyor(false);
     zoomSifirla();
   }, [url, urls, baslangicIdx, gorseller.length]);
@@ -156,7 +161,7 @@ export default function LightboxModal({
       aria-label="Fotoğraf önizleme"
       data-no-swipe="true"
       data-closing={kapaniyor ? "true" : undefined}
-      className="fixed inset-0 z-[100000] flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100000] flex flex-col items-center justify-center bg-black/95 p-4 backdrop-blur-sm"
       onClick={(e) => kapatBaslat(e)}
       onTouchStart={(e) => {
         e.stopPropagation();
@@ -167,8 +172,8 @@ export default function LightboxModal({
           pinchBasRef.current = { dist: Math.max(1, dist), startScale: scaleRef.current };
           touchBasRef.current = null;
           panBasRef.current = null;
+          surukleXRef.current = 0;
           setSurukleniyor(false);
-          setSurukleX(0);
           return;
         }
         const t = e.touches[0];
@@ -223,12 +228,24 @@ export default function LightboxModal({
         const dx = t.clientX - bas.x;
         const dy = t.clientY - bas.y;
         if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-          setSurukleniyor(true);
-          setSurukleX(dx);
+          if (!surukleniyor) setSurukleniyor(true);
+          surukleXRef.current = dx;
+          if (swipeRafRef.current !== null) cancelAnimationFrame(swipeRafRef.current);
+          swipeRafRef.current = requestAnimationFrame(() => {
+            swipeRafRef.current = null;
+            if (seritRef.current) {
+              seritRef.current.style.transition = "none";
+              seritRef.current.style.transform = `translate3d(calc(-${guvenliIdx * 100}% + ${surukleXRef.current}px), 0, 0)`;
+            }
+          });
         }
       }}
       onTouchEnd={(e) => {
         e.stopPropagation();
+        if (swipeRafRef.current !== null) {
+          cancelAnimationFrame(swipeRafRef.current);
+          swipeRafRef.current = null;
+        }
         if (pinchBasRef.current) {
           if (e.touches.length < 2) {
             pinchBasRef.current = null;
@@ -255,17 +272,32 @@ export default function LightboxModal({
         const bas = touchBasRef.current;
         touchBasRef.current = null;
         const wasSwiping = surukleniyor;
+        surukleXRef.current = 0;
         setSurukleniyor(false);
-        setSurukleX(0);
         if (!bas) return;
         const t = e.changedTouches[0];
         if (!t) return;
         const dx = t.clientX - bas.x;
         const dy = t.clientY - bas.y;
         if (coklu && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-          if (dx < 0) sonraki();
-          else onceki();
+          const hedefIdx =
+            dx < 0
+              ? guvenliIdx < aktifGorseller.length - 1
+                ? guvenliIdx + 1
+                : 0
+              : guvenliIdx > 0
+                ? guvenliIdx - 1
+                : aktifGorseller.length - 1;
+          if (seritRef.current) {
+            seritRef.current.style.transition = "";
+            seritRef.current.style.transform = `translate3d(-${hedefIdx * 100}%, 0, 0)`;
+          }
+          setIdx(hedefIdx);
           return;
+        }
+        if (seritRef.current) {
+          seritRef.current.style.transition = "";
+          seritRef.current.style.transform = `translate3d(-${guvenliIdx * 100}%, 0, 0)`;
         }
         if (!wasSwiping && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
           const simdi = Date.now();
@@ -285,11 +317,19 @@ export default function LightboxModal({
       }}
       onTouchCancel={(e) => {
         e.stopPropagation();
+        if (swipeRafRef.current !== null) {
+          cancelAnimationFrame(swipeRafRef.current);
+          swipeRafRef.current = null;
+        }
         touchBasRef.current = null;
         pinchBasRef.current = null;
         panBasRef.current = null;
+        surukleXRef.current = 0;
         setSurukleniyor(false);
-        setSurukleX(0);
+        if (seritRef.current) {
+          seritRef.current.style.transition = "";
+          seritRef.current.style.transform = `translate3d(-${guvenliIdx * 100}%, 0, 0)`;
+        }
       }}
     >
       {coklu && (
@@ -361,16 +401,16 @@ export default function LightboxModal({
         }}
       >
         <div
-          className={`flex w-full items-center ${
+          ref={seritRef}
+          className={`flex w-full items-center will-change-transform ${
             surukleniyor ? "transition-none" : "transition-transform duration-300 ease-out"
           }`}
           style={{
-            transform: `translateX(calc(-${guvenliIdx * 100}% + ${surukleX}px))`,
-            willChange: "transform",
+            transform: `translate3d(-${guvenliIdx * 100}%, 0, 0)`,
           }}
         >
           {aktifGorseller.map((gorselUrl, i) => (
-            <div key={`${gorselUrl}-${i}`} className="flex w-full shrink-0 items-center justify-center px-1">
+            <div key={`${gorselUrl}-${i}`} className="flex w-full shrink-0 items-center justify-center bg-transparent">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={gorselUrl}
@@ -379,7 +419,7 @@ export default function LightboxModal({
                 decoding="async"
                 draggable={false}
                 style={
-                  i === guvenliIdx
+                  i === guvenliIdx && (scale !== 1 || pan.x !== 0 || pan.y !== 0 || pinchBasRef.current || panBasRef.current)
                     ? {
                         transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
                         transition: pinchBasRef.current || panBasRef.current ? "none" : "transform 180ms ease-out",
@@ -387,7 +427,7 @@ export default function LightboxModal({
                       }
                     : undefined
                 }
-                className="max-h-[85vh] max-w-[90vw] select-none rounded-lg object-contain shadow-2xl"
+                className="max-h-[85vh] max-w-[90vw] select-none rounded-lg bg-transparent object-contain"
               />
             </div>
           ))}
