@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Download, MapPin, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -37,6 +37,7 @@ export default function OnemliNoktalarYonetimi() {
   const [gorunenSayi, setGorunenSayi] = useState(5);
   const [seciliIdler, setSeciliIdler] = useState<string[]>([]);
   const [topluSiliniyor, setTopluSiliniyor] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const filtrelenmisListe = useMemo(() => {
     const q = arama.trim().toLocaleLowerCase("tr");
@@ -181,6 +182,9 @@ export default function OnemliNoktalarYonetimi() {
       lng: String(p.lng),
     });
     setMesaj("");
+    requestAnimationFrame(() => {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   return (
@@ -203,7 +207,7 @@ export default function OnemliNoktalarYonetimi() {
         {mesaj && <p className="text-xs font-semibold text-lacivert">{mesaj}</p>}
       </div>
 
-      <form onSubmit={kaydet} className={`${ADMIN_KART} space-y-2`}>
+      <form ref={formRef} onSubmit={kaydet} className={`${ADMIN_KART} scroll-mt-4 space-y-2`}>
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-1.5 font-bold text-lacivert">
             <MapPin size={15} className="text-vurgu" />
