@@ -35,7 +35,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
     if (enabled) {
       openTimerRef.current = setTimeout(() => {
         setOpenSettled(true);
-      }, 500);
+      }, 700);
     }
 
     return () => {
@@ -54,7 +54,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
     closeTimerRef.current = setTimeout(() => {
       closeTimerRef.current = null;
       onClose();
-    }, 550);
+    }, 750);
   }, [closing, onClose]);
 
   const onTouchStart = useCallback(
@@ -155,7 +155,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
   const sheetStyle: React.CSSProperties = closing
     ? ({
         '--start-y': `${dragY}px`,
-        animation: 'sheetDismiss 550ms cubic-bezier(0.4, 0, 0.2, 1) both',
+        animation: 'sheetDismiss 750ms cubic-bezier(0.4, 0, 0.2, 1) both',
         opacity: 1,
         willChange: 'transform',
         backfaceVisibility: 'hidden',
@@ -163,7 +163,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
       } as React.CSSProperties)
     : isOpening
       ? {
-          animation: 'sheetOpen 500ms cubic-bezier(0.22, 1, 0.36, 1) both',
+          animation: 'sheetOpen 700ms cubic-bezier(0.22, 1, 0.36, 1) both',
           opacity: 1,
           willChange: 'transform',
           backfaceVisibility: 'hidden',
@@ -181,12 +181,12 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
   const backdropStyle: React.CSSProperties = closing
     ? ({
         '--start-opacity': Math.max(0.45, 1 - dragY / 560),
-        animation: 'backdropDismiss 550ms cubic-bezier(0.4, 0, 0.2, 1) both',
+        animation: 'backdropDismiss 750ms cubic-bezier(0.4, 0, 0.2, 1) both',
         pointerEvents: 'none',
       } as React.CSSProperties)
     : isOpening
       ? {
-          animation: 'backdropOpen 500ms ease-out both',
+          animation: 'backdropOpen 700ms ease-out both',
         }
       : {
           opacity: Math.max(0.45, 1 - dragY / 560),
