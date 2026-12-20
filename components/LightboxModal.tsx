@@ -31,9 +31,37 @@ export default function LightboxModal({
   const [surukleniyor, setSurukleniyor] = useState(false);
   const [kapaniyor, setKapaniyor] = useState(false);
   const [gorunenGorseller, setGorunenGorseller] = useState<string[]>(gorseller);
+  const [scale, setScale] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
   const touchBasRef = useRef<{ x: number; y: number } | null>(null);
   const kapanisTimerRef = useRef<number | null>(null);
+  const imgContainerRef = useRef<HTMLDivElement | null>(null);
+  const scaleRef = useRef(1);
+  const panRef = useRef({ x: 0, y: 0 });
+  const pinchBasRef = useRef<{ dist: number; startScale: number } | null>(null);
+  const panBasRef = useRef<{ x: number; y: number; startPanX: number; startPanY: number; moved: boolean } | null>(null);
+  const sonDokunRef = useRef(0);
   const gorsellerKey = gorseller.join("\n");
+
+  const sinirliPan = (nx: number, ny: number, s: number) => {
+    if (s <= 1) return { x: 0, y: 0 };
+    const rect = imgContainerRef.current?.getBoundingClientRect();
+    const maxX = ((rect?.width ?? window.innerWidth) * (s - 1)) / 2;
+    const maxY = ((rect?.height ?? window.innerHeight) * (s - 1)) / 2;
+    return {
+      x: Math.max(-maxX, Math.min(maxX, nx)),
+      y: Math.max(-maxY, Math.min(maxY, ny)),
+    };
+  };
+
+  const zoomSifirla = () => {
+    scaleRef.current = 1;
+    panRef.current = { x: 0, y: 0 };
+    pinchBasRef.current = null;
+    panBasRef.current = null;
+    setScale(1);
+    setPan({ x: 0, y: 0 });
+  };
 
   useEffect(() => {
     return () => {
@@ -62,7 +90,8 @@ export default function LightboxModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [acik, gorsellerKey]);
 
-  const kapatBaslat = () => {
+  const kapatBaslat = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
     if (kapaniyor) return;
     if (kapanisTimerRef.current !== null) {
       window.clearTimeout(kapanisTimerRef.current);
@@ -72,6 +101,7 @@ export default function LightboxModal({
       kapanisTimerRef.current = null;
       setKapaniyor(false);
       setGorunenGorseller([]);
+      zoomSifirla();
       onKapat();
     }, 350);
   };
@@ -80,7 +110,12 @@ export default function LightboxModal({
     setIdx(Math.min(Math.max(0, baslangicIdx), Math.max(0, gorseller.length - 1)));
     setSurukleX(0);
     setSurukleniyor(false);
+    zoomSifirla();
   }, [url, urls, baslangicIdx, gorseller.length]);
+
+  useEffect(() => {
+    zoomSifirla();
+  }, [idx]);
 
   useEffect(() => {
     if (!acik || gorseller.length <= 1) return;
@@ -121,19 +156,70 @@ export default function LightboxModal({
       aria-label="Fotoğraf önizleme"
       data-no-swipe="true"
       data-closing={kapaniyor ? "true" : undefined}
-      className="fixed inset-0 z-[9998] flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
-      onClick={kapatBaslat}
+      className="fixed inset-0 z-[100000] flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+      onClick={(e) => kapatBaslat(e)}
       onTouchStart={(e) => {
         e.stopPropagation();
+        if (e.touches.length === 2) {
+          const t1 = e.touches[0];
+          const t2 = e.touches[1];
+          const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+          pinchBasRef.current = { dist: Math.max(1, dist), startScale: scaleRef.current };
+          touchBasRef.current = null;
+          panBasRef.current = null;
+          setSurukleniyor(false);
+          setSurukleX(0);
+          return;
+        }
         const t = e.touches[0];
-        touchBasRef.current = t ? { x: t.clientX, y: t.clientY } : null;
+        if (!t) return;
+        if (scaleRef.current > 1) {
+          panBasRef.current = {
+            x: t.clientX,
+            y: t.clientY,
+            startPanX: panRef.current.x,
+            startPanY: panRef.current.y,
+            moved: false,
+          };
+          touchBasRef.current = null;
+        } else {
+          touchBasRef.current = { x: t.clientX, y: t.clientY };
+          panBasRef.current = null;
+        }
       }}
       onTouchMove={(e) => {
         e.stopPropagation();
-        const bas = touchBasRef.current;
-        if (!bas || !coklu) return;
+        if (e.touches.length === 2 && pinchBasRef.current) {
+          const t1 = e.touches[0];
+          const t2 = e.touches[1];
+          const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+          const yeniScale = Math.max(1, Math.min(4, pinchBasRef.current.startScale * (dist / pinchBasRef.current.dist)));
+          scaleRef.current = yeniScale;
+          setScale(yeniScale);
+          const sinirli = sinirliPan(panRef.current.x, panRef.current.y, yeniScale);
+          panRef.current = sinirli;
+          setPan(sinirli);
+          return;
+        }
         const t = e.touches[0];
         if (!t) return;
+        if (scaleRef.current > 1 && panBasRef.current) {
+          const dx = t.clientX - panBasRef.current.x;
+          const dy = t.clientY - panBasRef.current.y;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+            panBasRef.current.moved = true;
+          }
+          const sinirli = sinirliPan(
+            panBasRef.current.startPanX + dx,
+            panBasRef.current.startPanY + dy,
+            scaleRef.current
+          );
+          panRef.current = sinirli;
+          setPan(sinirli);
+          return;
+        }
+        const bas = touchBasRef.current;
+        if (!bas || !coklu) return;
         const dx = t.clientX - bas.x;
         const dy = t.clientY - bas.y;
         if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
@@ -143,23 +229,65 @@ export default function LightboxModal({
       }}
       onTouchEnd={(e) => {
         e.stopPropagation();
+        if (pinchBasRef.current) {
+          if (e.touches.length < 2) {
+            pinchBasRef.current = null;
+            if (scaleRef.current <= 1.04) {
+              zoomSifirla();
+            }
+          }
+          return;
+        }
+        if (panBasRef.current) {
+          const moved = panBasRef.current.moved;
+          panBasRef.current = null;
+          if (!moved && e.changedTouches.length === 1) {
+            const simdi = Date.now();
+            if (simdi - sonDokunRef.current < 280) {
+              sonDokunRef.current = 0;
+              zoomSifirla();
+            } else {
+              sonDokunRef.current = simdi;
+            }
+          }
+          return;
+        }
         const bas = touchBasRef.current;
         touchBasRef.current = null;
+        const wasSwiping = surukleniyor;
         setSurukleniyor(false);
         setSurukleX(0);
-        if (!bas || !coklu) return;
+        if (!bas) return;
         const t = e.changedTouches[0];
         if (!t) return;
         const dx = t.clientX - bas.x;
         const dy = t.clientY - bas.y;
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (coklu && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
           if (dx < 0) sonraki();
           else onceki();
+          return;
+        }
+        if (!wasSwiping && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+          const simdi = Date.now();
+          if (simdi - sonDokunRef.current < 280) {
+            sonDokunRef.current = 0;
+            const yeni = scaleRef.current > 1 ? 1 : 2.5;
+            scaleRef.current = yeni;
+            setScale(yeni);
+            if (yeni === 1) {
+              panRef.current = { x: 0, y: 0 };
+              setPan({ x: 0, y: 0 });
+            }
+          } else {
+            sonDokunRef.current = simdi;
+          }
         }
       }}
       onTouchCancel={(e) => {
         e.stopPropagation();
         touchBasRef.current = null;
+        pinchBasRef.current = null;
+        panBasRef.current = null;
         setSurukleniyor(false);
         setSurukleX(0);
       }}
@@ -172,7 +300,7 @@ export default function LightboxModal({
 
       <button
         type="button"
-        onClick={kapatBaslat}
+        onClick={(e) => kapatBaslat(e)}
         aria-label="Fotoğrafı kapat"
         className="absolute right-4 top-4 z-10 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/15 p-2.5 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
       >
@@ -208,8 +336,29 @@ export default function LightboxModal({
 
       {/* DOKUNULMAZ (MASTER_SPEC): LightboxModal yumusak foto gecisi ve swipe animasyonu. */}
       <div
-        className="flex w-full max-w-full flex-col items-center overflow-hidden touch-pan-y"
+        ref={imgContainerRef}
+        className="flex w-full max-w-full flex-col items-center overflow-hidden touch-none"
         onClick={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          const yeni = scaleRef.current > 1 ? 1 : 2.5;
+          scaleRef.current = yeni;
+          setScale(yeni);
+          if (yeni === 1) {
+            panRef.current = { x: 0, y: 0 };
+            setPan({ x: 0, y: 0 });
+          }
+        }}
+        onWheel={(e) => {
+          e.stopPropagation();
+          const delta = -e.deltaY * 0.0025;
+          const yeni = Math.max(1, Math.min(4, Number((scaleRef.current + delta).toFixed(2))));
+          scaleRef.current = yeni;
+          setScale(yeni);
+          const sinirli = sinirliPan(panRef.current.x, panRef.current.y, yeni);
+          panRef.current = sinirli;
+          setPan(sinirli);
+        }}
       >
         <div
           className={`flex w-full items-center ${
@@ -229,7 +378,16 @@ export default function LightboxModal({
                 loading="eager"
                 decoding="async"
                 draggable={false}
-                className="max-h-[85dvh] max-w-full select-none rounded-lg object-contain shadow-2xl"
+                style={
+                  i === guvenliIdx
+                    ? {
+                        transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
+                        transition: pinchBasRef.current || panBasRef.current ? "none" : "transform 180ms ease-out",
+                        transformOrigin: "center center",
+                      }
+                    : undefined
+                }
+                className="max-h-[85vh] max-w-[90vw] select-none rounded-lg object-contain shadow-2xl"
               />
             </div>
           ))}
