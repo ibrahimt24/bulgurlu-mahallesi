@@ -94,7 +94,51 @@ export default function HaritaBolumu({
     adres: string;
     yukleniyor: boolean;
   } | null>(null);
+  const [renderNokta, setRenderNokta] = useState<{
+    enlem: number;
+    boylam: number;
+    adres: string;
+    yukleniyor: boolean;
+  } | null>(null);
+  const [noktaGorunur, setNoktaGorunur] = useState(false);
+  const noktaKapatTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const adresIstekRef = useRef(0);
+
+  useEffect(() => {
+    if (secilenNokta) {
+      if (noktaKapatTimerRef.current) {
+        clearTimeout(noktaKapatTimerRef.current);
+        noktaKapatTimerRef.current = null;
+      }
+      setRenderNokta(secilenNokta);
+      let raf1 = 0;
+      let raf2 = 0;
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          setNoktaGorunur(true);
+        });
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        cancelAnimationFrame(raf2);
+      };
+    }
+
+    setNoktaGorunur(false);
+    if (renderNokta) {
+      if (noktaKapatTimerRef.current) clearTimeout(noktaKapatTimerRef.current);
+      noktaKapatTimerRef.current = setTimeout(() => {
+        setRenderNokta(null);
+        noktaKapatTimerRef.current = null;
+      }, 240);
+    }
+    return () => {
+      if (noktaKapatTimerRef.current) {
+        clearTimeout(noktaKapatTimerRef.current);
+        noktaKapatTimerRef.current = null;
+      }
+    };
+  }, [secilenNokta]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     adresIstekRef.current += 1;
@@ -824,10 +868,14 @@ export default function HaritaBolumu({
       />
 
       {/* Boş Noktaya Tek Tıkla Hızlı İlan Başlatma Kartı */}
-      {secilenNokta && typeof document !== "undefined" && createPortal(
+      {renderNokta && typeof document !== "undefined" && createPortal(
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 flex justify-center px-3 sm:bottom-4">
           <div
-            className="pointer-events-auto w-full max-w-md rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]/95 p-3 shadow-2xl backdrop-blur-md dark:border-white/10 dark:bg-[#141f19]"
+            className={`w-full max-w-md rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]/95 p-3 shadow-2xl backdrop-blur-md transition-all duration-[240ms] ease-out dark:border-white/10 dark:bg-[#141f19] ${
+              noktaGorunur
+                ? "pointer-events-auto translate-y-0 opacity-100"
+                : "pointer-events-none translate-y-4 opacity-0"
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2.5 flex items-start justify-between gap-2">
@@ -838,9 +886,9 @@ export default function HaritaBolumu({
                 <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-[#1B4332] dark:text-white/90">
                   <MapPin size={13} className="shrink-0 text-[#EA580C]" />
                   <span className="truncate">
-                    {secilenNokta.yukleniyor
+                    {renderNokta.yukleniyor
                       ? "Adres alınıyor..."
-                      : secilenNokta.adres || "Adres bulunamadı (elle yazabilirsiniz)"}
+                      : renderNokta.adres || "Adres bulunamadı (elle yazabilirsiniz)"}
                   </span>
                 </p>
               </div>
@@ -869,9 +917,9 @@ export default function HaritaBolumu({
                   onClick={() =>
                     onHizliIlanBaslat?.({
                       tur: b.tur,
-                      enlem: secilenNokta.enlem,
-                      boylam: secilenNokta.boylam,
-                      sokakAdi: secilenNokta.adres,
+                      enlem: renderNokta.enlem,
+                      boylam: renderNokta.boylam,
+                      sokakAdi: renderNokta.adres,
                     })
                   }
                   className={`flex h-9 items-center justify-center rounded-full px-3 text-xs font-semibold text-white shadow-sm transition active:scale-95 ${b.renk}`}
@@ -894,9 +942,9 @@ export default function HaritaBolumu({
                   onClick={() =>
                     onHizliIlanBaslat?.({
                       tur: b.tur,
-                      enlem: secilenNokta.enlem,
-                      boylam: secilenNokta.boylam,
-                      sokakAdi: secilenNokta.adres,
+                      enlem: renderNokta.enlem,
+                      boylam: renderNokta.boylam,
+                      sokakAdi: renderNokta.adres,
                     })
                   }
                   className={`flex h-8 items-center justify-center whitespace-nowrap rounded-full px-2 text-[11px] font-semibold text-white shadow-sm transition active:scale-95 ${b.renk} ${
