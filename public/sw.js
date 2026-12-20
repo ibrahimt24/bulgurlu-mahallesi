@@ -1,8 +1,23 @@
 // OneSignal push + çevrimdışı önbellek için tek service worker.
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE = "bulgurlu-v5";
+const CACHE = "bulgurlu-v6";
+const MAX_CACHE_ENTRIES = 60;
 const OFFLINE_URLS = ["/", "/manifest.webmanifest", "/icons/icon.svg", "/icons/logo-header.webp"];
+
+async function cacheSinirla(cacheName, maxEntries) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length <= maxEntries) return;
+  const silinecekAdet = keys.length - maxEntries;
+  await Promise.all(keys.slice(0, silinecekAdet).map((k) => cache.delete(k)));
+}
+
+async function cacheEkle(req, res) {
+  const cache = await caches.open(CACHE);
+  await cache.put(req, res);
+  await cacheSinirla(CACHE, MAX_CACHE_ENTRIES);
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -37,7 +52,7 @@ self.addEventListener("fetch", (event) => {
         .then((res) => {
           if (res && res.ok) {
             const kopya = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, kopya));
+            cacheEkle(req, kopya);
           }
           return res;
         })
@@ -63,7 +78,7 @@ self.addEventListener("fetch", (event) => {
           fetch(req).then((res) => {
             if (res && res.ok) {
               const kopya = res.clone();
-              caches.open(CACHE).then((c) => c.put(req, kopya));
+              cacheEkle(req, kopya);
             }
             return res;
           })

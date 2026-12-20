@@ -146,8 +146,12 @@ export default function HaberlerYonetimi() {
 
       const db = createClient();
       if (duzenleId) {
+        const oncekiKayit = liste.find((x) => x.id === duzenleId);
         const { error } = await db.from("neighborhood_news").update(payload).eq("id", duzenleId);
         if (error) throw error;
+        if (oncekiKayit?.image_url && oncekiKayit.image_url !== gorselUrl) {
+          await storageGorselSil("duyuru-gorselleri", oncekiKayit.image_url);
+        }
         setMesaj("Haber güncellendi.");
       } else {
         const { error } = await db.from("neighborhood_news").insert({ ...payload, is_active: true });

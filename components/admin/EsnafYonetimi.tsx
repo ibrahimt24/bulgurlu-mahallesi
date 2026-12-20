@@ -160,10 +160,14 @@ export default function EsnafYonetimi() {
         hero_sira_no: f.hero_goster && heroSiraNum !== null && Number.isFinite(heroSiraNum) ? heroSiraNum : null,
         esnafta_goster: f.esnafta_goster,
       };
+      const oncekiKayit = duzenleId ? liste.find((x) => x.id === duzenleId) : null;
       const { error } = duzenleId
         ? await createClient().from("esnaf_rehberi").update(veri).eq("id", duzenleId)
         : await createClient().from("esnaf_rehberi").insert(veri);
       if (error) throw error;
+      if (oncekiKayit?.gorsel_url && oncekiKayit.gorsel_url !== yuklenenUrl) {
+        await storageGorselSil("sponsor-gorselleri", oncekiKayit.gorsel_url);
+      }
       setMesaj(duzenleId ? "Güncellendi." : "Eklendi.");
       setF(bosForm);
       setDuzenleId(null);

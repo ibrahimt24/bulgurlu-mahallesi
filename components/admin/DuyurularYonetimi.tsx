@@ -151,8 +151,12 @@ export default function DuyurularYonetimi() {
           bitis_zamani: f.bitis_zamani ? new Date(f.bitis_zamani).toISOString() : null,
         };
         if (yeniGorsel) guncel.gorsel_url = yeniGorsel;
+        const oncekiKayit = liste.find((x) => x.id === duzenlenenId);
         const { error } = await createClient().from("duyurular").update(guncel).eq("id", duzenlenenId);
         if (error) throw error;
+        if (yeniGorsel && oncekiKayit?.gorsel_url && oncekiKayit.gorsel_url !== yeniGorsel) {
+          await storageGorselSil("duyuru-gorselleri", oncekiKayit.gorsel_url);
+        }
         const hedefId = duzenlenenId;
         formuSifirla();
         if (pushGonderilecek) {
