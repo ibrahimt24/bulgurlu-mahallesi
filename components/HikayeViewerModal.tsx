@@ -238,6 +238,8 @@ export default function HikayeViewerModal({
   return (
     <div
       className="fixed inset-0 z-50 flex select-none flex-col overscroll-x-none touch-pan-y bg-slate-950 text-white"
+      style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }}
+      onContextMenu={(e) => e.preventDefault()}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
@@ -266,7 +268,18 @@ export default function HikayeViewerModal({
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-orange-500 bg-slate-800">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={aktif.gorsel_url} alt={aktif.baslik} className="h-full w-full object-cover" />
+              <img
+                src={aktif.gorsel_url}
+                alt={aktif.baslik}
+                draggable={false}
+                className="pointer-events-none h-full w-full select-none object-cover"
+                style={{
+                  WebkitTouchCallout: "none",
+                  WebkitUserSelect: "none",
+                  userSelect: "none",
+                  WebkitUserDrag: "none",
+                } as React.CSSProperties}
+              />
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold leading-tight text-white">{aktif.baslik}</p>
@@ -321,7 +334,14 @@ export default function HikayeViewerModal({
           key={aktif.id}
           src={aktif.gorsel_url}
           alt={aktif.baslik}
-          className="animate-fade-slide-up max-h-[76dvh] max-w-full rounded-xl object-contain"
+          draggable={false}
+          className="animate-fade-slide-up pointer-events-none max-h-[76dvh] max-w-full select-none rounded-xl object-contain"
+          style={{
+            WebkitTouchCallout: "none",
+            WebkitUserSelect: "none",
+            userSelect: "none",
+            WebkitUserDrag: "none",
+          } as React.CSSProperties}
         />
       </div>
 
