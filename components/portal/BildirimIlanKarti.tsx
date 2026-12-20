@@ -163,7 +163,7 @@ export default function BildirimIlanKarti({
               });
             }}
             aria-label="Fotoğrafı büyüt"
-            className="group relative h-[84px] w-[84px] shrink-0 self-start cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-[#FAF8F5] transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10"
+            className="group relative flex h-[84px] w-[84px] shrink-0 cursor-pointer items-center justify-center self-start overflow-hidden rounded-xl border border-stone-200/80 bg-stone-100 transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10 dark:bg-stone-900/60"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -171,7 +171,7 @@ export default function BildirimIlanKarti({
               alt={konum}
               loading="lazy"
               onError={onGorselHata}
-              className="block h-full w-full object-cover object-center"
+              className="block h-full w-full object-contain object-center"
             />
             {tumGorseller.length > 1 && (
               <span className="pointer-events-none absolute left-1 top-1 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white backdrop-blur-[2px]">

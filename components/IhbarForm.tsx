@@ -89,11 +89,9 @@ export default function IhbarForm({
   const [sokak, setSokak] = useState((varsayilanSokak ?? "").slice(0, 70));
   const [baslik, setBaslik] = useState("");
   const [aciklama, setAciklama] = useState("");
-  const [kazaSureDk, setKazaSureDk] = useState<30 | 60 | null>(sadeceKayipBulunan ? 60 : null);
-  const [trafikSureDk, setTrafikSureDk] = useState<60 | 120 | 240 | 720 | 1440 | null>(sadeceKayipBulunan ? 120 : null);
-  const [genelSureSaat, setGenelSureSaat] = useState<1 | 3 | 6 | 24 | 72 | 168 | null | undefined>(
-    sadeceKayipBulunan ? 24 : undefined
-  );
+  const [kazaSureDk, setKazaSureDk] = useState<30 | 60>(30);
+  const [trafikSureDk, setTrafikSureDk] = useState<60 | 120 | 240 | 720 | 1440>(60);
+  const [genelSureSaat, setGenelSureSaat] = useState<1 | 3 | 6 | 24 | 72 | 168 | null>(1);
   const [etkinlikBitis, setEtkinlikBitis] = useState<string>(() =>
     yerelTarihSaatFormatla(new Date(Date.now() + 24 * 60 * 60_000))
   );
@@ -315,18 +313,8 @@ export default function IhbarForm({
 
     let bitis_zamani: string | null = null;
     if (tur === "kaza") {
-      if (kazaSureDk === null) {
-        setDurum("hata");
-        setMesaj("Lütfen haritada kalış süresini seçin.");
-        return;
-      }
       bitis_zamani = new Date(simdi + kazaSureDk * 60_000).toISOString();
     } else if (tur === "trafik") {
-      if (trafikSureDk === null) {
-        setDurum("hata");
-        setMesaj("Lütfen haritada kalış süresini seçin.");
-        return;
-      }
       bitis_zamani = new Date(simdi + trafikSureDk * 60_000).toISOString();
     } else if (tur === "etkinlik") {
       const secilenMs = new Date(etkinlikBitis).getTime();
@@ -343,11 +331,6 @@ export default function IhbarForm({
       }
       bitis_zamani = new Date(secilenMs).toISOString();
     } else if (tur === "genel") {
-      if (genelSureSaat === undefined) {
-        setDurum("hata");
-        setMesaj("Lütfen haritada kalış süresini seçin.");
-        return;
-      }
       bitis_zamani =
         genelSureSaat === null
           ? null
