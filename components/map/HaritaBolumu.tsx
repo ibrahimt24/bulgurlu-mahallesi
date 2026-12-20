@@ -26,6 +26,8 @@ const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
 
 type HaritaFiltre = "bildirimler" | "saglik" | "mahalle" | "toplanma";
 
+const HARITA_FILTRE_STORAGE_KEY = "bulgurlu_harita_filtre";
+
 const normAd = (s: string) =>
   s
     .toLocaleLowerCase("tr-TR")
@@ -104,7 +106,33 @@ export default function HaritaBolumu({
   }) => void;
   secimSifirlaAnahtari?: number;
 }) {
-  const [filtre, setFiltre] = useState<HaritaFiltre | null>("mahalle");
+  const [filtre, setFiltre] = useState<HaritaFiltre | null>("bildirimler");
+
+  const filtreKaydet = (deger: HaritaFiltre | null) => {
+    try {
+      window.sessionStorage.setItem(HARITA_FILTRE_STORAGE_KEY, deger === null ? "null" : deger);
+    } catch {
+      // sessionStorage erişim hatasını yoksay
+    }
+  };
+
+  useEffect(() => {
+    try {
+      const kayit = window.sessionStorage.getItem(HARITA_FILTRE_STORAGE_KEY);
+      if (kayit === "null" || kayit === "tumu") {
+        setFiltre(null);
+      } else if (
+        kayit === "bildirimler" ||
+        kayit === "saglik" ||
+        kayit === "toplanma" ||
+        kayit === "mahalle"
+      ) {
+        setFiltre(kayit);
+      }
+    } catch {
+      // sessionStorage erişim hatasında varsayılanı koru
+    }
+  }, []);
   const [secili, setSecili] = useState<HaritaNoktasi | null>(null);
   const [seciliOnemli, setSeciliOnemli] = useState<ImportantPlace | null>(null);
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
@@ -373,8 +401,8 @@ export default function HaritaBolumu({
   const sekmeler: [HaritaFiltre, string][] = [
     ["bildirimler", "Bildirim"],
     ["saglik", "Sağlık"],
-    ["mahalle", "Yerler"],
     ["toplanma", "Toplanma"],
+    ["mahalle", "Yerler"],
   ];
 
   return (
@@ -401,7 +429,13 @@ export default function HaritaBolumu({
           return (
             <button
               key={k}
-              onClick={() => setFiltre((prev) => (prev === k ? null : k))}
+              onClick={() =>
+                setFiltre((prev) => {
+                  const yeni = prev === k ? null : k;
+                  filtreKaydet(yeni);
+                  return yeni;
+                })
+              }
               className={`whitespace-nowrap rounded-full border px-2 py-1 text-center text-[11px] font-semibold tracking-wide transition-all duration-200 active:scale-95 sm:px-2.5 sm:text-xs ${
                 aktif ? aktifStil : pasifStil
               }`}
