@@ -116,7 +116,7 @@ Aşağıdaki UI, davranış ve veri kuralları kullanıcı kararıyla **kilitlen
 Bu bölümdeki kilitli davranışlar **açıkça istenmedikçe** değiştirilemez, yeniden formatlanamaz veya sadeleştirilemez. Yıkıcı veya şema değiştiren herhangi bir veritabanı işleminde (`ALTER TABLE`, `DROP CONSTRAINT`, `DELETE` vb.) doğrudan çalıştırmadan **önce SQL komutunu kullanıcıya sun**.
 
 - **`EsnafSekmesi` (`components/portal/EsnafSekmesi.tsx` & `lib/types.ts`):**
-  - `ESNAF_ETIKET` ve `EsnafKategori` içinde `restoran: "Restoran / Kafe"` kategorisi korunur.
+  - `ESNAF_ETIKET` içinde mevcut `yeme_icme_kafe` anahtarının görünen etiketi `"Restoran / Kafe"` olarak korunur (yeni/mükerrer kategori anahtarı açılmaz).
   - Filtre butonlarında **"Tümü"** her zaman en başta, **"Diğer"** (`diger`) her zaman en sonda yer alır; aradaki tüm kategoriler Türkçe alfabeye göre A–Z (`localeCompare(b, "tr")`) sıralanır.
 - **`HikayeViewerModal` (`components/HikayeViewerModal.tsx`):**
   - Eksen kilitli (`eksenRef`) yatay hikaye geçişi (`260ms cubic-bezier(0.22, 1, 0.36, 1)` tam ekran çıkış animasyonu) ve aşağı sürükleyerek kapatma (`swipe-down`, `SWIPE_DOWN_ESIK_PX = 100`) akışı korunur.

@@ -41,7 +41,6 @@ const ESNAF_IKON: Record<EsnafKategori, LucideIcon> = {
   elektrikci: Zap,
   berber_kuafor: Scissors,
   yeme_icme_kafe: Utensils,
-  restoran: Utensils,
   oto_servis_yikama: CarFront,
   kuru_temizleme_terzi: Shirt,
   diger: Tag,
