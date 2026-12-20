@@ -8,6 +8,7 @@ import { useScrollLock } from "@/lib/scrollLock";
 
 const HIKAYE_SURESI_MS = 5000;
 const SWIPE_ESIK_PX = 60;
+const SWIPE_DOWN_ESIK_PX = 100;
 
 /**
  * Instagram Stories tarzı tam ekran geçişli hikaye oynatıcısı.
@@ -34,13 +35,15 @@ export default function HikayeViewerModal({
   const [ilerleme, setIlerleme] = useState(0); // 0..1 arası
   const [duraklatildi, setDuraklatildi] = useState(false);
   const [suruklemeX, setSuruklemeX] = useState(0);
+  const [suruklemeY, setSuruklemeY] = useState(0);
   const [surukleniyor, setSurukleniyor] = useState(false);
-  const [cikisYon, setCikisYon] = useState<"left" | "right" | null>(null);
+  const [cikisYon, setCikisYon] = useState<"left" | "right" | "down" | null>(null);
 
   const gecenRef = useRef(0);
   const basimZamaniRef = useRef(0);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
+  const eksenRef = useRef<"horizontal" | "vertical" | null>(null);
   const cikisTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const poppedRef = useRef(false);
   const onKapatRef = useRef(onKapat);
@@ -150,7 +153,7 @@ export default function HikayeViewerModal({
     ? konumTemiz
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(konumTemiz)}`;
 
-  // Mobil dokunma (Swipe Right / Swipe Left + Tap + Basılı Tutma)
+  // Mobil dokunma (Swipe Right / Swipe Left / Swipe Down + Tap + Basılı Tutma)
   const onTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     e.stopPropagation();
     if (cikisYon) return;
@@ -158,6 +161,7 @@ export default function HikayeViewerModal({
     if (!t) return;
     touchStartXRef.current = t.clientX;
     touchStartYRef.current = t.clientY;
+    eksenRef.current = null;
     basimZamaniRef.current = Date.now();
     setDuraklatildi(true);
   };
@@ -169,9 +173,25 @@ export default function HikayeViewerModal({
     if (!t || touchStartXRef.current == null || touchStartYRef.current == null) return;
     const dx = t.clientX - touchStartXRef.current;
     const dy = t.clientY - touchStartYRef.current;
-    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
+
+    if (!eksenRef.current) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      eksenRef.current = Math.abs(dx) >= Math.abs(dy) ? "horizontal" : "vertical";
+    }
+
+    if (eksenRef.current === "horizontal") {
       setSurukleniyor(true);
       setSuruklemeX(dx);
+      return;
+    }
+
+    if (eksenRef.current === "vertical") {
+      if (dy > 0) {
+        setSurukleniyor(true);
+        setSuruklemeY(dy);
+      } else {
+        setSuruklemeY(0);
+      }
     }
   };
 
@@ -182,8 +202,26 @@ export default function HikayeViewerModal({
     if (cikisYon) return;
     const startX = touchStartXRef.current;
     const endX = e.changedTouches[0]?.clientX ?? startX;
+    const eksen = eksenRef.current;
     touchStartXRef.current = null;
     touchStartYRef.current = null;
+    eksenRef.current = null;
+
+    if (eksen === "vertical") {
+      if (suruklemeY >= SWIPE_DOWN_ESIK_PX) {
+        setCikisYon("down");
+        if (cikisTimerRef.current) clearTimeout(cikisTimerRef.current);
+        cikisTimerRef.current = setTimeout(() => {
+          cikisTimerRef.current = null;
+          setCikisYon(null);
+          setSuruklemeY(0);
+          onKapatRef.current();
+        }, 260);
+        return;
+      }
+      setSuruklemeY(0);
+      return;
+    }
 
     if (startX == null || endX == null) {
       setSuruklemeX(0);
@@ -234,8 +272,10 @@ export default function HikayeViewerModal({
     e.stopPropagation();
     touchStartXRef.current = null;
     touchStartYRef.current = null;
+    eksenRef.current = null;
     setSurukleniyor(false);
     setSuruklemeX(0);
+    setSuruklemeY(0);
     setDuraklatildi(false);
   };
 
@@ -270,7 +310,7 @@ export default function HikayeViewerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex w-screen select-none flex-col overflow-hidden overscroll-contain touch-none bg-slate-950 text-white"
+      className="fixed inset-0 z-50 w-screen select-none overflow-hidden overscroll-contain touch-none text-white"
       style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }}
       onContextMenu={(e) => e.preventDefault()}
       onTouchStart={onTouchStart}
@@ -281,6 +321,31 @@ export default function HikayeViewerModal({
       onPointerUp={dokunmaBitir}
       onPointerCancel={() => setDuraklatildi(false)}
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-slate-950"
+        style={{
+          opacity:
+            cikisYon === "down"
+              ? 0
+              : Math.max(0.25, 1 - suruklemeY / 420),
+          transition: surukleniyor ? "none" : "opacity 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      />
+      <div
+        className="relative z-10 flex h-full w-full flex-col"
+        style={{
+          transform:
+            cikisYon === "down"
+              ? "translateY(100%) scale(0.92)"
+              : suruklemeY > 0
+                ? `translateY(${suruklemeY}px) scale(${Math.max(0.92, 1 - suruklemeY / 1800)})`
+                : "translateY(0) scale(1)",
+          transition: surukleniyor
+            ? "none"
+            : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      >
       {/* Üst Kısım: Segmentli İlerleme Çubukları + Başlık + Kapat */}
       <div className="relative z-20 mx-auto w-full max-w-lg px-3 pt-3" {...olayDurdur}>
         <div className="flex gap-1">
@@ -450,6 +515,7 @@ export default function HikayeViewerModal({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
