@@ -68,7 +68,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
     closeTimerRef.current = setTimeout(() => {
       closeTimerRef.current = null;
       onClose();
-    }, 700);
+    }, 950);
   }, [closing, onClose]);
 
   const onTouchStart = useCallback(
@@ -222,7 +222,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
   const sheetStyle: React.CSSProperties = closing
     ? ({
         '--start-y': `${dragYRef.current}px`,
-        animation: 'sheetDismiss 700ms ease-out both',
+        animation: 'sheetDismiss 950ms cubic-bezier(0.45, 0, 0.55, 1) both',
         opacity: 1,
         willChange: 'transform',
         backfaceVisibility: 'hidden',
@@ -248,7 +248,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
   const backdropStyle: React.CSSProperties = closing
     ? ({
         '--start-opacity': Math.max(0.45, 1 - dragYRef.current / 560),
-        animation: 'backdropDismiss 700ms ease-out both',
+        animation: 'backdropDismiss 950ms ease-in-out both',
         pointerEvents: 'none',
       } as React.CSSProperties)
     : isOpening
