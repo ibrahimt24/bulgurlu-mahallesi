@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, ChevronRight, MapPin, Navigation, Phone, Pill, Pin, ZoomIn } from "lucide-react";
+import { Camera, ChevronRight, MapPin, Navigation, Phone, Pill, Pin, Share, ZoomIn } from "lucide-react";
+import { iosSafariStandaloneDegilMi } from "@/components/IosInstallBanner";
 import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { zamanOnce } from "@/lib/tarihYardimci";
@@ -129,7 +130,12 @@ export default function AnaSayfaSekmesi({
   onEczaneHaritadaGor,
 }: AnaSayfaSekmesiProps) {
   const [gorunenAkisAdet, setGorunenAkisAdet] = useState(5);
+  const [iosKurulumGoster, setIosKurulumGoster] = useState(false);
   const akisBasRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    setIosKurulumGoster(iosSafariStandaloneDegilMi());
+  }, []);
 
   useEffect(() => {
     setGorunenAkisAdet(5);
@@ -428,6 +434,18 @@ export default function AnaSayfaSekmesi({
           </div>
         </div>
       </div>
+      {iosKurulumGoster && (
+        <div className="flex justify-center pt-1">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-ios-install-banner"))}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE5DC] bg-white px-4 py-2 text-xs font-semibold text-[#1B4332] shadow-sm transition hover:bg-stone-50 active:scale-[0.98] dark:border-white/15 dark:bg-white/5 dark:text-stone-200 dark:hover:bg-white/10"
+          >
+            <Share size={13} className="text-[#EA580C]" />
+            Uygulamayı Ana Ekrana Ekle
+          </button>
+        </div>
+      )}
     </>
   );
 }

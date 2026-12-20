@@ -6,15 +6,13 @@ import { Share, X } from "lucide-react";
 
 const DISMISS_KEY = "bulgurlu_ios_install_dismissed";
 
-function iosSafariVeKuruluDegilMi(): boolean {
+export function iosSafariStandaloneDegilMi(): boolean {
   if (typeof window === "undefined") return false;
   try {
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
     if (standalone) return false;
-
-    if (window.localStorage.getItem(DISMISS_KEY) === "1") return false;
 
     const ua = window.navigator.userAgent || "";
     const iosMu =
@@ -27,6 +25,15 @@ function iosSafariVeKuruluDegilMi(): boolean {
     if (disTarayici) return false;
 
     return /Safari/i.test(ua);
+  } catch {
+    return false;
+  }
+}
+
+function iosSafariVeKuruluDegilMi(): boolean {
+  if (!iosSafariStandaloneDegilMi()) return false;
+  try {
+    return window.localStorage.getItem(DISMISS_KEY) !== "1";
   } catch {
     return false;
   }
@@ -45,20 +52,40 @@ export default function IosInstallBanner() {
       setIsVisible(false);
       return;
     }
-    if (!iosSafariVeKuruluDegilMi()) return;
 
-    setGoster(true);
     let raf1 = 0;
     let raf2 = 0;
-    raf1 = requestAnimationFrame(() => {
-      raf2 = requestAnimationFrame(() => {
-        setIsVisible(true);
-      });
-    });
 
+    const ac = () => {
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+      setGoster(true);
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          setIsVisible(true);
+        });
+      });
+    };
+
+    if (iosSafariVeKuruluDegilMi()) {
+      ac();
+    }
+
+    const onManuelAc = () => {
+      if (iosSafariStandaloneDegilMi()) {
+        ac();
+      }
+    };
+
+    window.addEventListener("open-ios-install-banner", onManuelAc);
     return () => {
       cancelAnimationFrame(raf1);
       cancelAnimationFrame(raf2);
+      window.removeEventListener("open-ios-install-banner", onManuelAc);
     };
   }, [adminSayfasi]);
 
