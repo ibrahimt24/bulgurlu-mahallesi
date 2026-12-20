@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { CheckCircle2, Sparkles, X } from "lucide-react";
@@ -32,8 +32,11 @@ export default function WhatsNewModal() {
   const pathname = usePathname();
   const adminSayfasi = pathname?.startsWith("/admin") ?? false;
   const [guncelleme, setGuncelleme] = useState<AppUpdate | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const isClosingRef = useRef(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const kapat = useCallback(() => {
+  const hemenKapat = useCallback(() => {
     try {
       window.localStorage.removeItem(PENDING_CHANGELOG_KEY);
       window.localStorage.removeItem(PENDING_UPDATE_KEY);
@@ -43,8 +46,45 @@ export default function WhatsNewModal() {
     } catch {
       // yoksay
     }
+    isClosingRef.current = false;
+    setIsVisible(false);
     setGuncelleme(null);
   }, [guncelleme]);
+
+  const kapat = useCallback(() => {
+    if (isClosingRef.current) return;
+    isClosingRef.current = true;
+    setIsVisible(false);
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      hemenKapat();
+    }, 240);
+  }, [hemenKapat]);
+
+  useEffect(() => {
+    if (!guncelleme) {
+      setIsVisible(false);
+      return;
+    }
+    isClosingRef.current = false;
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setIsVisible(true);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, [guncelleme]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   const swipe = useSwipeToDismiss(kapat, Boolean(guncelleme));
 
@@ -131,19 +171,24 @@ export default function WhatsNewModal() {
 
   return createPortal(
     <div
-      style={swipe.backdropStyle}
-      className="fixed inset-0 z-[99999] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
-      onClick={swipe.dismiss}
+      style={isVisible ? swipe.backdropStyle : undefined}
+      className={`fixed inset-0 z-[99999] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm transition-opacity duration-300 ease-out sm:items-center ${
+        isVisible ? "opacity-100" : "pointer-events-none opacity-0"
+      }`}
+      onClick={kapat}
     >
       <div
         {...swipe.sheetProps}
+        style={isVisible ? swipe.sheetProps.style : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby="whats-new-title"
-        className="w-full max-w-md rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+        className={`w-full max-w-md rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl transition-all duration-300 ease-out dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] ${
+          isVisible ? "translate-y-0 scale-100 opacity-100" : "translate-y-2 scale-95 opacity-0"
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
+        <DragHandle onClick={kapat} className="sm:hidden" />
         <div className="flex items-start justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B4332] px-3 py-1 text-[11px] font-bold tracking-wide text-white">
             <Sparkles size={12} className="text-[#EA580C]" />
@@ -152,7 +197,7 @@ export default function WhatsNewModal() {
 
           <button
             type="button"
-            onClick={swipe.dismiss}
+            onClick={kapat}
             aria-label="Kapat"
             className="rounded-full bg-white p-1.5 text-slate-500 shadow-sm transition-transform active:scale-95 hover:text-[#1B4332] dark:bg-white/10 dark:text-stone-300 dark:hover:text-white"
           >
