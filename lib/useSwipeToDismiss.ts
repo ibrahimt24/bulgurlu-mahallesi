@@ -68,7 +68,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
     closeTimerRef.current = setTimeout(() => {
       closeTimerRef.current = null;
       onClose();
-    }, 950);
+    }, 280);
   }, [closing, onClose]);
 
   const onTouchStart = useCallback(
@@ -143,6 +143,19 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
       const clamped = Math.max(0, dy);
       maxDragRef.current = Math.max(maxDragRef.current, clamped);
       dragYRef.current = clamped;
+
+      const yukseklik = sheetRef.current?.offsetHeight ?? 0;
+      const otoKapanisEsigi = yukseklik > 0 ? Math.min(200, yukseklik * 0.35) : 200;
+      if (clamped > otoKapanisEsigi) {
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = null;
+        }
+        swipeRef.current = null;
+        dismiss();
+        return;
+      }
+
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       rafRef.current = requestAnimationFrame(() => {
         rafRef.current = null;
@@ -157,7 +170,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
         }
       });
     },
-    [enabled, closing, dragging]
+    [enabled, closing, dragging, dismiss]
   );
 
   const onTouchEnd = useCallback(() => {
@@ -175,7 +188,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
     const dt = Math.max(1, Date.now() - startTime);
     const velocity = currentDragY / dt;
 
-    if (currentDragY > 110 || (currentDragY > 45 && velocity > 0.45)) {
+    if (currentDragY > 90 || (currentDragY > 40 && velocity > 0.4)) {
       dismiss();
     } else {
       dragYRef.current = 0;
@@ -209,7 +222,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
   const sheetStyle: React.CSSProperties = closing
     ? ({
         '--start-y': `${dragYRef.current}px`,
-        animation: 'sheetDismiss 950ms cubic-bezier(0.45, 0, 0.55, 1) both',
+        animation: 'sheetDismiss 280ms cubic-bezier(0.32, 0.72, 0, 1) both',
         opacity: 1,
         willChange: 'transform',
         backfaceVisibility: 'hidden',
@@ -235,7 +248,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
   const backdropStyle: React.CSSProperties = closing
     ? ({
         '--start-opacity': Math.max(0.45, 1 - dragYRef.current / 560),
-        animation: 'backdropDismiss 950ms ease-in-out both',
+        animation: 'backdropDismiss 280ms ease-out both',
         pointerEvents: 'none',
       } as React.CSSProperties)
     : isOpening
