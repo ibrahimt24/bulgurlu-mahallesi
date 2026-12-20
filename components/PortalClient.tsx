@@ -479,6 +479,94 @@ export default function PortalClient({
     setCanliIhbarlar(ihbarlar);
   }, [ihbarlar]);
 
+  useEffect(() => {
+    const supabase = createClient();
+
+    const sessizHaritaVerisiTazele = () => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      supabase
+        .from("onayli_ihbarlar")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(40)
+        .then(({ data, error }) => {
+          if (!error && data) setCanliIhbarlar(data as OnayliIhbar[]);
+        });
+      supabase
+        .from("important_places")
+        .select("*")
+        .eq("is_active", true)
+        .order("name")
+        .then(({ data, error }) => {
+          if (!error && data) setCanliOnemliNoktalar(data as ImportantPlace[]);
+        });
+    };
+
+    const sessizDuyuruVerisiTazele = () => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      const simdiIso = new Date().toISOString();
+      supabase
+        .from("duyurular")
+        .select("*")
+        .eq("aktif_mi", true)
+        .or(`bitis_zamani.is.null,bitis_zamani.gt.${simdiIso}`)
+        .order("created_at", { ascending: false })
+        .then(({ data, error }) => {
+          if (!error && data) setCanliDuyurular(data as Duyuru[]);
+        });
+    };
+
+    const realtimeKanal = supabase
+      .channel("bulgurlu-harita-canli")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "ihbarlar" },
+        () => sessizHaritaVerisiTazele()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "important_places" },
+        () => sessizHaritaVerisiTazele()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "duyurular" },
+        () => sessizDuyuruVerisiTazele()
+      )
+      .subscribe();
+
+    let pollingId: ReturnType<typeof setInterval> | null = null;
+    const pollingBaslat = () => {
+      if (pollingId) return;
+      pollingId = setInterval(sessizHaritaVerisiTazele, 60_000);
+    };
+    const pollingDurdur = () => {
+      if (!pollingId) return;
+      clearInterval(pollingId);
+      pollingId = null;
+    };
+
+    if (typeof document === "undefined" || document.visibilityState === "visible") {
+      pollingBaslat();
+    }
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        sessizHaritaVerisiTazele();
+        pollingBaslat();
+      } else {
+        pollingDurdur();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      pollingDurdur();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      supabase.removeChannel(realtimeKanal);
+    };
+  }, []);
+
   const canliIhbarlariTazele = () => {
     createClient()
       .from("onayli_ihbarlar")

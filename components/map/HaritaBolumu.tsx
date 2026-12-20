@@ -410,10 +410,10 @@ export default function HaritaBolumu({
       {secili && typeof document !== "undefined" && (() => {
         const k = HARITA_KATEGORI[secili.kategori];
         return createPortal(
-          <div style={seciliSwipe.backdropStyle} className="fixed inset-x-0 top-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-end justify-center bg-black/50 sm:bottom-0 sm:z-[99990] sm:items-center" onClick={seciliSwipe.dismiss}>
+          <div style={seciliSwipe.backdropStyle} className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 sm:z-[99990] sm:items-center" onClick={seciliSwipe.dismiss}>
             <div
               {...seciliSwipe.sheetProps}
-              className="max-h-[85vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl sm:rounded-3xl"
+              className="left-0 right-0 mx-auto max-h-[85vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] pb-[calc(78px+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:pb-0 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={seciliSwipe.handleClick} className="sm:hidden" />
@@ -432,24 +432,24 @@ export default function HaritaBolumu({
                     <span className="inline-block rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide text-white" style={{ background: k.renk }}>
                       {k.ikon} {k.etiket}
                     </span>
-                    <h3 className="mt-2 text-xl font-semibold text-lacivert">{secili.ad}</h3>
+                    <h3 className="mt-2 text-xl font-semibold text-lacivert dark:text-[#FAF8F5]">{secili.ad}</h3>
                   </div>
-                  <button onClick={seciliSwipe.dismiss} aria-label="Kapat" className="rounded-full bg-gumus p-2 text-lacivert"><X size={18} /></button>
+                  <button onClick={seciliSwipe.dismiss} aria-label="Kapat" className="rounded-full bg-gumus p-2 text-lacivert dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/15"><X size={18} /></button>
                 </div>
 
-                <div className="mt-3 space-y-2 text-sm text-slate-700">
+                <div className="mt-3 space-y-2 text-sm text-slate-700 dark:text-stone-300">
                   {secili.calisma_saatleri && <p className="flex gap-2"><Clock size={16} className="mt-0.5 shrink-0 text-vurgu" />{secili.calisma_saatleri}</p>}
                   {secili.adres && <p className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-vurgu" />{secili.adres}</p>}
-                  {secili.aciklama && <p className="whitespace-pre-line text-slate-600">{secili.aciklama}</p>}
+                  {secili.aciklama && <p className="whitespace-pre-line text-slate-600 dark:text-stone-300">{secili.aciklama}</p>}
                 </div>
 
                 <div className="mt-5 flex gap-2">
                   {secili.telefon && (
-                    <a href={`tel:${secili.telefon}`} className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95">
+                    <a href={`tel:${secili.telefon}`} className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30">
                       <Phone size={16} className="shrink-0" /> Ara
                     </a>
                   )}
-                  <a href={yolTarifi(secili.enlem, secili.boylam)} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98]">
+                  <a href={yolTarifi(secili.enlem, secili.boylam)} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10">
                     <Navigation size={16} className="shrink-0" /> Yol Tarifi Al
                   </a>
                 </div>
@@ -465,10 +465,10 @@ export default function HaritaBolumu({
         const bilgi = IMPORTANT_PLACE_BILGI[seciliOnemli.category] ?? IMPORTANT_PLACE_BILGI.MUHTARLIK;
         const nobetciMi = seciliOnemli.category === "ECZANE" && Boolean(seciliOnemli.is_on_duty);
         return createPortal(
-          <div style={onemliSwipe.backdropStyle} className="fixed inset-x-0 top-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-end justify-center bg-black/50 sm:bottom-0 sm:z-[99990] sm:items-center" onClick={onemliSwipe.dismiss}>
+          <div style={onemliSwipe.backdropStyle} className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 sm:z-[99990] sm:items-center" onClick={onemliSwipe.dismiss}>
             <div
               {...onemliSwipe.sheetProps}
-              className="w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-5 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              className="left-0 right-0 mx-auto w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] px-4 pb-[calc(78px+env(safe-area-inset-bottom))] pt-4 shadow-2xl sm:rounded-3xl sm:pb-5 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={onemliSwipe.handleClick} className="sm:hidden" />
@@ -492,7 +492,7 @@ export default function HaritaBolumu({
                   type="button"
                   onClick={onemliSwipe.dismiss}
                   aria-label="Kapat"
-                  className="rounded-full bg-gumus p-1.5 text-lacivert dark:bg-white/10 dark:text-[#FAF8F5]"
+                  className="rounded-full bg-gumus p-1.5 text-lacivert dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/15"
                 >
                   <X size={16} />
                 </button>
@@ -509,7 +509,7 @@ export default function HaritaBolumu({
                 {seciliOnemli.phone && (
                   <a
                     href={`tel:${seciliOnemli.phone}`}
-                    className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-2.5 text-xs font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95"
+                    className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-2.5 text-xs font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30"
                   >
                     <Phone size={14} className="shrink-0" /> Ara
                   </a>
@@ -518,7 +518,7 @@ export default function HaritaBolumu({
                   href={yolTarifi(seciliOnemli.lat, seciliOnemli.lng)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-2.5 text-xs font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98]"
+                  className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-2.5 text-xs font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10"
                 >
                   <Navigation size={14} className="shrink-0" /> Yol Tarifi Al
                 </a>
@@ -672,13 +672,13 @@ export default function HaritaBolumu({
                       type="button"
                       onClick={ihbarSwipe.dismiss}
                       aria-label="Kapat"
-                      className="rounded-full bg-gumus p-1.5 text-lacivert dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      className="rounded-full bg-gumus p-1.5 text-lacivert dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/15"
                     >
                       <X size={16} />
                     </button>
                   </div>
                   <div className="mt-1.5">
-                    <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#e5e0d8] bg-[#f4f1ec] px-2 py-0.5 text-[12px] font-medium text-[#475569] dark:border-slate-700/70 dark:bg-slate-800/70 dark:text-slate-100">
+                    <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#e5e0d8] bg-[#f4f1ec] px-2 py-0.5 text-[12px] font-medium text-[#475569] dark:border-white/10 dark:bg-white/[0.06] dark:text-white/90">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-vurgu" />
                       <span className="min-w-0 break-words [overflow-wrap:anywhere]">{seciliIhbar.sokak_adi}</span>
                     </span>
@@ -757,7 +757,7 @@ export default function HaritaBolumu({
                   seciliIhbar.tur !== "trafik" && (
                   <a
                     href={`tel:${seciliIhbar.paylasilan_iletisim}`}
-                    className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[13px] font-bold leading-none text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-sm"
+                    className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[13px] font-bold leading-none text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-sm dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30"
                   >
                     <Phone size={14} className="shrink-0" /> Ara
                   </a>
@@ -770,7 +770,7 @@ export default function HaritaBolumu({
                       ihbarKapat();
                       onIlanaGit(hedef);
                     }}
-                    className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm dark:border-slate-500/60 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-slate-800/70"
+                    className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10"
                   >
                     <Eye size={14} className="shrink-0" /> Detayı Gör
                   </button>
@@ -779,7 +779,7 @@ export default function HaritaBolumu({
                   href={yolTarifi(seciliIhbar.enlem!, seciliIhbar.boylam!)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm dark:border-slate-500/60 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-slate-800/70"
+                  className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10"
                 >
                   <Navigation size={14} className="shrink-0" /> Yol Tarifi
                 </a>
@@ -825,15 +825,15 @@ export default function HaritaBolumu({
       {secilenNokta && typeof document !== "undefined" && createPortal(
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 flex justify-center px-3 sm:bottom-4">
           <div
-            className="pointer-events-auto w-full max-w-md rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]/95 p-3 shadow-2xl backdrop-blur-md dark:border-slate-700/70 dark:bg-[#141f19]"
+            className="pointer-events-auto w-full max-w-md rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]/95 p-3 shadow-2xl backdrop-blur-md dark:border-white/10 dark:bg-[#141f19]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2.5 flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-white/60">
                   Seçilen Konumda Bildirim Yap
                 </p>
-                <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-[#1B4332] dark:text-slate-100">
+                <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-[#1B4332] dark:text-white/90">
                   <MapPin size={13} className="shrink-0 text-[#EA580C]" />
                   <span className="truncate">
                     {secilenNokta.yukleniyor
@@ -849,7 +849,7 @@ export default function HaritaBolumu({
                   adresIstekRef.current += 1;
                   setSecilenNokta(null);
                 }}
-                className="shrink-0 rounded-full bg-gumus p-1.5 text-lacivert dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="shrink-0 rounded-full bg-gumus p-1.5 text-lacivert dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/15"
               >
                 <X size={15} />
               </button>
