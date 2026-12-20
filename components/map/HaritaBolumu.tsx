@@ -11,7 +11,7 @@ import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir,
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
-  haritaKategoriBilgi, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, WHATSAPP_IZINLI_TURLER, yolTarifi,
+  BULGURLU_MERKEZ, haritaKategoriBilgi, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, WHATSAPP_IZINLI_TURLER, yolTarifi,
   type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
 } from "@/lib/types";
 import { HaritaKategoriIkon } from "@/lib/haritaKategorileri";
@@ -35,6 +35,26 @@ const normAd = (s: string) =>
     .replace(/eczanesi/g, "")
     .replace(/\s+/g, " ")
     .trim();
+
+function mesafeKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLng = (lng2 - lng1) * rad;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function bulgurluVeyaKucukCamlicaMi(ad: string, aciklama?: string | null): boolean {
+  const metin = normAd(`${ad} ${aciklama ?? ""}`);
+  return metin.includes("bulgurlu") || metin.includes("kucuk camlica");
+}
+
+function yakinSaglikMi(ad: string, lat: number, lng: number): boolean {
+  if (normAd(ad).includes("bulgurlu")) return true;
+  return mesafeKm(lat, lng, BULGURLU_MERKEZ.lat, BULGURLU_MERKEZ.lng) <= 1.2;
+}
 
 function haritaKoordinatCoz(url: string | null): [number, number] | null {
   if (!url) return null;
@@ -218,7 +238,15 @@ export default function HaritaBolumu({
   }, [ihbarlar]);
 
   const gorunenNoktalar =
-    filtre === "tumu" || filtre === "mahalle" ? noktalar : [];
+    filtre === "tumu"
+      ? noktalar.filter((n) => {
+          if (n.kategori === "muhtarlik") return bulgurluVeyaKucukCamlicaMi(n.ad, n.aciklama);
+          if (n.kategori === "saglik_ocagi") return yakinSaglikMi(n.ad, n.enlem, n.boylam);
+          return true;
+        })
+      : filtre === "mahalle"
+        ? noktalar
+        : [];
 
   const senkronOnemli = useMemo(() => {
     const muhtarlikMevcut =
@@ -308,7 +336,12 @@ export default function HaritaBolumu({
 
   const gorunenOnemli =
     filtre === "tumu"
-      ? senkronOnemli.filter((p) => p.category !== "ECZANE" || Boolean(p.is_on_duty))
+      ? senkronOnemli.filter((p) => {
+          if (p.category === "ECZANE") return Boolean(p.is_on_duty);
+          if (p.category === "MUHTARLIK") return bulgurluVeyaKucukCamlicaMi(p.name, p.address);
+          if (p.category === "SAGLIK_OCAGI") return yakinSaglikMi(p.name, p.lat, p.lng);
+          return true;
+        })
       : filtre === "saglik"
         ? senkronOnemli.filter((p) => p.category === "ECZANE" || p.category === "SAGLIK_OCAGI")
         : filtre === "mahalle"
