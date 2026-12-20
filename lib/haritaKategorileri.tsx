@@ -267,9 +267,13 @@ export const HARITA_KATEGORI: Record<HaritaKategori, HaritaKategoriBilgi> = {
   },
 };
 
-export const HARITA_KATEGORI_LISTESI: HaritaKategoriBilgi[] = Object.values(HARITA_KATEGORI).filter(
-  (k) => !k.eski
-);
+export const HARITA_KATEGORI_LISTESI: HaritaKategoriBilgi[] = Object.values(HARITA_KATEGORI)
+  .filter((k) => !k.eski)
+  .sort((a, b) => {
+    if (a.kod === "diger") return 1;
+    if (b.kod === "diger") return -1;
+    return a.etiket.localeCompare(b.etiket, "tr");
+  });
 
 export function haritaKategoriBilgi(kategori?: string | null): HaritaKategoriBilgi {
   if (kategori && kategori in HARITA_KATEGORI) {
