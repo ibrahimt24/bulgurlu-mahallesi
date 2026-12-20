@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Camera, ChevronDown, ChevronUp, Clock, Image as ImageIcon, LocateFixed, MapPin, Send, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { IHBAR_TURU_BILGI, KAYIP_BULUNAN_TURLERI, WHATSAPP_IZINLI_TURLER, type GorselDurumu, type IhbarTuru } from "@/lib/types";
+import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type GorselDurumu, type IhbarTuru } from "@/lib/types";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
@@ -91,7 +91,7 @@ export default function IhbarForm({
   const [aciklama, setAciklama] = useState("");
   const [kazaSureDk, setKazaSureDk] = useState<30 | 60>(60);
   const [trafikSureDk, setTrafikSureDk] = useState<60 | 120 | 240 | 720 | 1440>(120);
-  const [genelSureSaat, setGenelSureSaat] = useState<6 | 24 | 72 | 168 | null>(24);
+  const [genelSureSaat, setGenelSureSaat] = useState<1 | 3 | 6 | 24 | 72 | 168 | null>(24);
   const [etkinlikBitis, setEtkinlikBitis] = useState<string>(() =>
     yerelTarihSaatFormatla(new Date(Date.now() + 24 * 60 * 60_000))
   );
@@ -429,9 +429,17 @@ export default function IhbarForm({
     }
   };
 
-  const secenekler: IhbarTuru[] = sadeceKayipBulunan
-    ? [...KAYIP_BULUNAN_TURLERI, "genel"]
-    : ["genel", ...KAYIP_BULUNAN_TURLERI];
+  const secenekler: IhbarTuru[] = [
+    "kayip_hayvan",
+    "bulunan_hayvan",
+    "kayip_esya",
+    "bulunan_esya",
+    "sahiplendirme",
+    "etkinlik",
+    "trafik",
+    "kaza",
+    "genel",
+  ];
 
   const girdi = "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2 text-sm text-[#1B4332] outline-none focus:border-[#EA580C]";
 
@@ -467,7 +475,7 @@ export default function IhbarForm({
                             : t === "sahiplendirme"
                               ? "border-[#DB2777] bg-[#DB2777] text-white shadow-sm"
                               : "border-[#475569] bg-[#475569] text-white shadow-sm";
-            const tamSatir = t === "etkinlik" && !sadeceKayipBulunan;
+            const tamSatir = t === "genel";
             return (
               <button
                 key={t}
@@ -596,6 +604,8 @@ export default function IhbarForm({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {([
+              [1, "1s"],
+              [3, "3s"],
               [6, "6s"],
               [24, "24s"],
               [72, "3g"],
