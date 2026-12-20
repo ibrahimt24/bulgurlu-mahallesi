@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, Heart, MessageSquare, type LucideIcon } from "lucide-react";
+import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, Heart, MessageSquare, RefreshCw, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
@@ -388,6 +388,44 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
   }, []);
   useEffect(() => { yukle(); }, [yukle]);
 
+  useEffect(() => {
+    const supabase = createClient();
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const sessizYenile = () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        debounceTimer = null;
+        yukle();
+      }, 400);
+    };
+
+    const kanal = supabase
+      .channel("admin-ozet-ihbarlar-canli")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "ihbarlar" },
+        () => sessizYenile()
+      )
+      .subscribe();
+
+    return () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      supabase.removeChannel(kanal);
+    };
+  }, [yukle]);
+
+  const [yenileniyor, setYenileniyor] = useState(false);
+  const yenile = async () => {
+    if (yenileniyor) return;
+    setYenileniyor(true);
+    try {
+      await yukle();
+    } finally {
+      setYenileniyor(false);
+    }
+  };
+
   const durum = async (id: string, d: Ihbar["durum"]) => {
     await createClient().from("ihbarlar").update({ durum: d }).eq("id", id);
     yukle();
@@ -429,7 +467,7 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 shadow-xs">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
@@ -437,6 +475,16 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
           </span>
           Anlık Aktif: {anlikAktif} cihaz
         </span>
+
+        <button
+          type="button"
+          onClick={yenile}
+          disabled={yenileniyor}
+          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 shadow-xs transition hover:bg-emerald-100 active:scale-95 disabled:opacity-60"
+        >
+          <RefreshCw size={13} className={yenileniyor ? "animate-spin" : ""} />
+          Yenile
+        </button>
       </div>
 
       <div className="grid grid-cols-3 gap-2.5">

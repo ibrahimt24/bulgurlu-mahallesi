@@ -168,17 +168,25 @@ export default function BildirimIlanKarti({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={kapakGorsel!}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-md"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={kapakGorsel!}
               alt={konum}
               loading="lazy"
               onError={onGorselHata}
-              className="block h-full w-full object-contain object-center"
+              className="relative z-10 block h-full w-full object-contain object-center"
             />
             {tumGorseller.length > 1 && (
-              <span className="pointer-events-none absolute left-1 top-1 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white backdrop-blur-[2px]">
+              <span className="pointer-events-none absolute left-1 top-1 z-20 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white backdrop-blur-[2px]">
                 +{tumGorseller.length - 1}
               </span>
             )}
-            <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+            <span className="pointer-events-none absolute bottom-1 right-1 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
               <ZoomIn size={11} />
             </span>
           </button>
