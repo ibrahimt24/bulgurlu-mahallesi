@@ -447,6 +447,7 @@ export default function HaritaNoktalariYonetimi() {
       {gorunenListe.map((n) => {
         const kat = haritaKategoriBilgi(n.kategori);
         const gizliMi = n.aktif_mi === false;
+        const fotolar = haritaNoktaFotograflari(n);
         return (
         <div key={n.id} className={`${ADMIN_KART} ${gizliMi ? "opacity-70" : ""}`}>
           <div className="flex items-start gap-2.5">
@@ -472,6 +473,23 @@ export default function HaritaNoktalariYonetimi() {
               <p className="mt-1 font-semibold text-lacivert">{n.ad}</p>
               <p className="text-xs text-slate-500">{n.enlem.toFixed(4)}, {n.boylam.toFixed(4)}</p>
             </div>
+            {fotolar.length > 0 && (
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={fotolar[0]}
+                  alt={n.ad}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+                {fotolar.length > 1 && (
+                  <span className="absolute left-0.5 top-0.5 rounded bg-slate-900/75 px-1 text-[9px] font-bold leading-tight text-white">
+                    +{fotolar.length - 1}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
             <button
