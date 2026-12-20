@@ -82,7 +82,7 @@ html.dark body {
 }
 
 .animate-page-fade-in {
-  animation: pageFadeIn 480ms cubic-bezier(0.45, 0, 0.55, 1) both;
+  animation: pageFadeIn 400ms cubic-bezier(0.45, 0, 0.55, 1) both;
 }
 
 @keyframes mapFadeIn {
@@ -95,7 +95,7 @@ html.dark body {
 }
 
 .animate-map-fade-in {
-  animation: mapFadeIn 480ms cubic-bezier(0.45, 0, 0.55, 1) both;
+  animation: mapFadeIn 400ms cubic-bezier(0.45, 0, 0.55, 1) both;
 }
 
 @keyframes splashBar {
