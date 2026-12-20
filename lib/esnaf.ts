@@ -20,10 +20,14 @@ export function koordinatCoz(url: string): [number, number] | null {
 }
 
 /** Nominatim üzerinden koordinata karşılık kısa ve temiz adres metni döndürür. */
-export async function tersGeocodeAdresGetir(lat: number, lng: number): Promise<string> {
+export async function tersGeocodeAdresGetir(
+  lat: number,
+  lng: number,
+  signal?: AbortSignal
+): Promise<string> {
   const res = await fetch(
     `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=tr`,
-    { signal: AbortSignal.timeout(6000) }
+    { signal: signal ?? AbortSignal.timeout(6000) }
   );
   if (!res.ok) return "";
   const data = (await res.json()) as {

@@ -11,9 +11,10 @@ import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir,
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
-  HARITA_KATEGORI, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, WHATSAPP_IZINLI_TURLER, yolTarifi,
+  haritaKategoriBilgi, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, WHATSAPP_IZINLI_TURLER, yolTarifi,
   type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
 } from "@/lib/types";
+import { HaritaKategoriIkon } from "@/lib/haritaKategorileri";
 
 const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
   ssr: false,
@@ -408,7 +409,7 @@ export default function HaritaBolumu({
 
       {/* Sabit Mahalle Noktası Detay Modalı */}
       {secili && typeof document !== "undefined" && (() => {
-        const k = HARITA_KATEGORI[secili.kategori];
+        const k = haritaKategoriBilgi(secili.kategori);
         return createPortal(
           <div style={seciliSwipe.backdropStyle} className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 sm:z-[99990] sm:items-center" onClick={seciliSwipe.dismiss}>
             <div
@@ -429,8 +430,9 @@ export default function HaritaBolumu({
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="inline-block rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide text-white" style={{ background: k.renk }}>
-                      {k.ikon} {k.etiket}
+                    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide text-white" style={{ background: k.renk }}>
+                      <HaritaKategoriIkon kategori={secili.kategori} size={13} />
+                      {k.etiket}
                     </span>
                     <h3 className="mt-2 text-xl font-semibold text-lacivert dark:text-[#FAF8F5]">{secili.ad}</h3>
                   </div>

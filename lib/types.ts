@@ -208,7 +208,14 @@ export function bugunIstanbul(): string {
 }
 
 /* ---------- Harita noktaları ---------- */
-export type HaritaKategori = "muhtarlik" | "saglik_ocagi" | "market_pazar" | "park_spor" | "egitim_cami";
+import {
+  HARITA_KATEGORI,
+  HARITA_KATEGORI_LISTESI,
+  haritaKategoriBilgi,
+  type HaritaKategori,
+} from "./haritaKategorileri";
+
+export { HARITA_KATEGORI, HARITA_KATEGORI_LISTESI, haritaKategoriBilgi, type HaritaKategori };
 
 export interface HaritaNoktasi {
   id: string;
@@ -226,14 +233,6 @@ export interface HaritaNoktasi {
   aktif_mi: boolean;
   created_at: string;
 }
-
-export const HARITA_KATEGORI: Record<HaritaKategori, { etiket: string; renk: string; ikon: string }> = {
-  muhtarlik: { etiket: "Muhtarlık", renk: "#1B4332", ikon: "🏛️" },
-  saglik_ocagi: { etiket: "Sağlık Ocağı", renk: "#EA580C", ikon: "✚" },
-  market_pazar: { etiket: "Market & Pazar", renk: "#1B4332", ikon: "🛒" },
-  park_spor: { etiket: "Park & Spor", renk: "#2D6A4F", ikon: "🌳" },
-  egitim_cami: { etiket: "Eğitim & Cami", renk: "#1B4332", ikon: "🕌" },
-};
 
 export const BULGURLU_MERKEZ = { lat: 41.0155, lng: 29.0765, zoom: 15 };
 

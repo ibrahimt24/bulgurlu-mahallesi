@@ -464,12 +464,17 @@ export default function PortalClient({
   }, [sekme]);
 
   const [haritaPinSayisi, setHaritaPinSayisi] = useState<number | null>(null);
+  const [canliNoktalar, setCanliNoktalar] = useState<HaritaNoktasi[]>(noktalar);
   const [canliOnemliNoktalar, setCanliOnemliNoktalar] = useState<ImportantPlace[]>(onemliNoktalar);
   const [canliIhbarlar, setCanliIhbarlar] = useState<OnayliIhbar[]>(ihbarlar);
   const [haritaYenileniyor, setHaritaYenileniyor] = useState(false);
   const [haritaYenileSayac, setHaritaYenileSayac] = useState(0);
   const [aktifHikayeIdx, setAktifHikayeIdx] = useState<number | null>(null);
   const [hikayeEkleAcik, setHikayeEkleAcik] = useState(false);
+
+  useEffect(() => {
+    setCanliNoktalar(noktalar);
+  }, [noktalar]);
 
   useEffect(() => {
     setCanliOnemliNoktalar(onemliNoktalar);
@@ -500,6 +505,14 @@ export default function PortalClient({
         .then(({ data, error }) => {
           if (!error && data) setCanliOnemliNoktalar(data as ImportantPlace[]);
         });
+      supabase
+        .from("harita_noktalari")
+        .select("*")
+        .eq("aktif_mi", true)
+        .order("ad")
+        .then(({ data, error }) => {
+          if (!error && data) setCanliNoktalar(data as HaritaNoktasi[]);
+        });
     };
 
     const sessizDuyuruVerisiTazele = () => {
@@ -526,6 +539,11 @@ export default function PortalClient({
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "important_places" },
+        () => sessizHaritaVerisiTazele()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "harita_noktalari" },
         () => sessizHaritaVerisiTazele()
       )
       .on(
@@ -600,11 +618,13 @@ export default function PortalClient({
     setHaritaYenileniyor(true);
     try {
       const supabase = createClient();
-      const [noktaRes, ihbarRes, guncelEczaneler] = await Promise.all([
+      const [haritaNoktaRes, noktaRes, ihbarRes, guncelEczaneler] = await Promise.all([
+        supabase.from("harita_noktalari").select("*").eq("aktif_mi", true).order("ad"),
         supabase.from("important_places").select("*").eq("is_active", true).order("name"),
         supabase.from("onayli_ihbarlar").select("*").order("created_at", { ascending: false }).limit(30),
         guncelEczaneleriGetir(),
       ]);
+      if (haritaNoktaRes.data) setCanliNoktalar(haritaNoktaRes.data as HaritaNoktasi[]);
       if (noktaRes.data) setCanliOnemliNoktalar(noktaRes.data as ImportantPlace[]);
       if (ihbarRes.data) setCanliIhbarlar(ihbarRes.data as OnayliIhbar[]);
       if (guncelEczaneler.length > 0) {
@@ -921,7 +941,7 @@ export default function PortalClient({
                 </span>
                 <span className="text-xs font-semibold text-slate-400 dark:text-stone-500" aria-hidden="true">·</span>
                 <span className="whitespace-nowrap text-[11px] font-medium text-slate-500">
-                  {haritaPinSayisi ?? noktalar.length + canliOnemliNoktalar.length} nokta
+                  {haritaPinSayisi ?? canliNoktalar.length + canliOnemliNoktalar.length} nokta
                 </span>
                 <button
                   type="button"
@@ -937,7 +957,7 @@ export default function PortalClient({
             </div>
             <div className="mb-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-[#EAE5DC] bg-white p-2.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
               <HaritaBolumu
-                noktalar={noktalar}
+                noktalar={canliNoktalar}
                 onemliNoktalar={canliOnemliNoktalar}
                 nobetciEczaneler={canliEczaneler}
                 ihbarlar={aktifIhbarlar}
