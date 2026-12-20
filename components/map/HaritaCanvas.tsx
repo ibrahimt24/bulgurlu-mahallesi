@@ -482,11 +482,16 @@ export default function HaritaCanvas({
     if (wrapper) wrapper.style.zIndex = "1000";
   }, [kullaniciKonum]);
 
-  // Seçilen ilana yumuşak odaklanma (zoom 17)
+  // Seçilen ilana yumuşak odaklanma (zoom 17, alt kartın üstünde kalacak şekilde yukarı kaydırılmış)
   useEffect(() => {
     const map = mapRef.current;
     if (map && hedefKoordinat) {
-      map.flyTo({ center: [hedefKoordinat[1], hedefKoordinat[0]], zoom: 17, duration: 900 });
+      map.flyTo({
+        center: [hedefKoordinat[1], hedefKoordinat[0]],
+        zoom: 17,
+        offset: [0, -110],
+        duration: 900,
+      });
     }
   }, [hedefKoordinat]);
 

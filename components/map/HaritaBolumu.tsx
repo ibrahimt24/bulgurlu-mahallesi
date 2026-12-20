@@ -607,10 +607,10 @@ export default function HaritaBolumu({
         };
 
         return createPortal(
-          <div style={ihbarSwipe.backdropStyle} className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 sm:z-[99990] sm:items-center" onClick={ihbarSwipe.dismiss}>
+          <div style={ihbarSwipe.backdropStyle} className="pointer-events-none fixed inset-0 z-30 flex items-end justify-center sm:z-[99990] sm:px-3 sm:pb-4">
             <div
               {...ihbarSwipe.sheetProps}
-              className="left-0 right-0 mx-auto w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] px-4 pb-[calc(78px+env(safe-area-inset-bottom))] pt-4 shadow-2xl sm:rounded-3xl sm:pb-5"
+              className="pointer-events-auto left-0 right-0 mx-auto w-full max-w-lg rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] px-4 pb-[calc(78px+env(safe-area-inset-bottom))] pt-3 shadow-2xl sm:rounded-3xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={ihbarSwipe.handleClick} className="sm:hidden" />
@@ -704,7 +704,7 @@ export default function HaritaBolumu({
                           </p>
                         )}
                         {kalanAciklama && (
-                          <p className="mt-1 min-w-0 w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm font-normal leading-relaxed text-slate-600">
+                          <p className="mt-1 min-w-0 w-full line-clamp-2 break-words [overflow-wrap:anywhere] text-sm font-normal leading-relaxed text-slate-600 dark:text-stone-300">
                             {kalanAciklama}
                           </p>
                         )}
