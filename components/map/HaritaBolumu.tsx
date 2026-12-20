@@ -24,7 +24,7 @@ const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
   loading: () => <div className="flex h-80 items-center justify-center rounded-2xl bg-gumus-koyu text-sm text-slate-500">Harita yükleniyor…</div>,
 });
 
-type HaritaFiltre = "tumu" | "bildirimler" | "saglik" | "mahalle" | "toplanma";
+type HaritaFiltre = "bildirimler" | "saglik" | "mahalle" | "toplanma";
 
 const normAd = (s: string) =>
   s
@@ -104,7 +104,7 @@ export default function HaritaBolumu({
   }) => void;
   secimSifirlaAnahtari?: number;
 }) {
-  const [filtre, setFiltre] = useState<HaritaFiltre>("bildirimler");
+  const [filtre, setFiltre] = useState<HaritaFiltre | null>("mahalle");
   const [secili, setSecili] = useState<HaritaNoktasi | null>(null);
   const [seciliOnemli, setSeciliOnemli] = useState<ImportantPlace | null>(null);
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
@@ -194,7 +194,7 @@ export default function HaritaBolumu({
 
   useEffect(() => {
     if (!odakIhbar) return;
-    setFiltre((prev) => (prev !== "tumu" && prev !== "bildirimler" ? "bildirimler" : prev));
+    setFiltre((prev) => (prev !== null && prev !== "bildirimler" ? "bildirimler" : prev));
     setSecili(null);
     setSonOdakIhbar(odakIhbar);
     setSeciliIhbar(odakIhbar);
@@ -241,14 +241,10 @@ export default function HaritaBolumu({
   }, [ihbarlar]);
 
   const gorunenNoktalar =
-    filtre === "tumu"
-      ? noktalar.filter((n) => {
-          if (n.kategori === "muhtarlik") return bulgurluVeyaKucukCamlicaMi(n.ad, n.aciklama);
-          if (n.kategori === "saglik_ocagi") return yakinSaglikMi(n.ad, n.enlem, n.boylam);
-          return true;
-        })
+    filtre === null
+      ? noktalar
       : filtre === "mahalle"
-        ? noktalar
+        ? noktalar.filter((n) => n.kategori !== "afet_toplanma_alani")
         : filtre === "toplanma"
           ? noktalar.filter((n) => n.kategori === "afet_toplanma_alani")
           : [];
@@ -333,40 +329,36 @@ export default function HaritaBolumu({
 
   useEffect(() => {
     if (!odakEczane) return;
-    setFiltre((prev) => (prev !== "tumu" && prev !== "saglik" ? "saglik" : prev));
+    setFiltre((prev) => (prev !== null && prev !== "saglik" ? "saglik" : prev));
     setSecili(null);
     setSeciliIhbar(null);
     setSeciliOnemli(odakEczane);
   }, [odakEczane]);
 
+  const toplanmaAlaniMi = (p: ImportantPlace) =>
+    (p.category as string) === "AFET_TOPLANMA_ALANI" ||
+    (p.category === "MUHTARLIK" && normAd(p.name).includes("toplanma"));
+
   const gorunenOnemli =
-    filtre === "tumu"
-      ? senkronOnemli.filter((p) => {
-          if (p.category === "ECZANE") return Boolean(p.is_on_duty);
-          if (p.category === "MUHTARLIK") return bulgurluVeyaKucukCamlicaMi(p.name, p.address);
-          if (p.category === "SAGLIK_OCAGI") return yakinSaglikMi(p.name, p.lat, p.lng);
-          return true;
-        })
+    filtre === null
+      ? senkronOnemli
       : filtre === "saglik"
         ? senkronOnemli.filter((p) => p.category === "ECZANE" || p.category === "SAGLIK_OCAGI")
         : filtre === "mahalle"
-          ? senkronOnemli.filter((p) => p.category !== "ECZANE" && p.category !== "SAGLIK_OCAGI")
+          ? senkronOnemli.filter(
+              (p) => p.category !== "ECZANE" && p.category !== "SAGLIK_OCAGI" && !toplanmaAlaniMi(p)
+            )
           : filtre === "toplanma"
-            ? senkronOnemli.filter(
-                (p) =>
-                  (p.category as string) === "AFET_TOPLANMA_ALANI" ||
-                  (p.category === "MUHTARLIK" && normAd(p.name).includes("toplanma"))
-              )
+            ? senkronOnemli.filter(toplanmaAlaniMi)
             : [];
 
-  const tabanIhbarlar =
-    filtre === "tumu" || filtre === "bildirimler" ? kayipPinleri : [];
+  const tabanIhbarlar = filtre === null || filtre === "bildirimler" ? kayipPinleri : [];
 
   const aktifOdakIhbar = odakIhbar ?? sonOdakIhbar;
 
   const gorunenIhbarlar =
     aktifOdakIhbar &&
-    (filtre === "tumu" || filtre === "bildirimler") &&
+    (filtre === null || filtre === "bildirimler") &&
     !tabanIhbarlar.some((i) => i.id === aktifOdakIhbar.id)
       ? [aktifOdakIhbar, ...tabanIhbarlar]
       : tabanIhbarlar;
@@ -379,8 +371,7 @@ export default function HaritaBolumu({
   }, [toplamGorunenPin, onPinSayisi]);
 
   const sekmeler: [HaritaFiltre, string][] = [
-    ["tumu", "Tümü"],
-    ["bildirimler", "Bildirimler"],
+    ["bildirimler", "Bildirim"],
     ["saglik", "Sağlık"],
     ["mahalle", "Yerler"],
     ["toplanma", "Toplanma"],
@@ -388,28 +379,30 @@ export default function HaritaBolumu({
 
   return (
     <div className={tamEkran ? "flex min-h-0 flex-1 flex-col overflow-hidden" : ""}>
-      <div className="mb-2.5 flex w-full shrink-0 items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="mb-2.5 grid w-full shrink-0 grid-cols-4 gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {sekmeler.map(([k, ad]) => {
           const aktif = filtre === k;
           const pasifStil =
             k === "bildirimler"
-              ? "border-amber-200 bg-amber-50/80 text-amber-800 hover:bg-amber-50 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300"
+              ? "border-amber-300 bg-amber-50/80 text-amber-800 hover:bg-amber-50 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300"
               : k === "saglik"
                 ? "border-red-200 bg-red-50/80 text-red-700 hover:bg-red-50 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300"
                 : k === "mahalle"
-                  ? "border-blue-200 bg-blue-50/80 text-blue-700 hover:bg-blue-50 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-300"
-                  : k === "toplanma"
-                    ? "border-emerald-200 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
-                    : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:hover:bg-[#1E2E26]";
+                  ? "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/15 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-300"
+                  : "border-emerald-200 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300";
           const aktifStil =
-            k === "mahalle"
-              ? "border-blue-600 bg-blue-600 text-white shadow-sm"
-              : "border-[#EA580C] bg-[#EA580C] text-white shadow-sm";
+            k === "bildirimler"
+              ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm"
+              : k === "saglik"
+                ? "border-red-600 bg-red-600 text-white shadow-sm"
+                : k === "mahalle"
+                  ? "border-[#2563EB] bg-[#2563EB] text-white shadow-sm"
+                  : "border-emerald-600 bg-emerald-600 text-white shadow-sm";
           return (
             <button
               key={k}
-              onClick={() => setFiltre(k)}
-              className={`min-w-fit flex-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-all duration-200 active:scale-95 ${
+              onClick={() => setFiltre((prev) => (prev === k ? null : k))}
+              className={`whitespace-nowrap rounded-full border px-2 py-1 text-center text-[11px] font-semibold tracking-wide transition-all duration-200 active:scale-95 sm:px-2.5 sm:text-xs ${
                 aktif ? aktifStil : pasifStil
               }`}
             >
