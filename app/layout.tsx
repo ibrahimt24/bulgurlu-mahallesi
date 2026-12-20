@@ -21,7 +21,7 @@ export const viewport: Viewport = { themeColor: "#1B4332", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr" suppressHydrationWarning style={{ backgroundColor: "#0F2A1F" }}>
+    <html lang="tr" suppressHydrationWarning>
       <head>
         <link rel="preload" as="image" href="/icons/logo-header.webp" fetchPriority="high" />
         <link rel="preload" as="image" href="/splash/01_yagmurlu_cadde.webp" fetchPriority="high" />
@@ -33,8 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body
         suppressHydrationWarning
-        style={{ backgroundColor: "#0F2A1F" }}
-        className="min-h-screen overflow-x-hidden bg-[#0F2A1F] antialiased"
+        className="min-h-screen overflow-x-hidden antialiased"
       >
         <SplashScreen />
         <WhatsNewModal />
