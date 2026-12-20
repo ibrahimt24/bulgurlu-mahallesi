@@ -16,6 +16,18 @@ function gorulduAnahtari(u: Pick<AppUpdate, "id" | "version">): string {
   return `${u.id}:${u.version}`;
 }
 
+function pwaStandaloneMi(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default function WhatsNewModal() {
   const pathname = usePathname();
   const adminSayfasi = pathname?.startsWith("/admin") ?? false;
@@ -37,7 +49,10 @@ export default function WhatsNewModal() {
   const swipe = useSwipeToDismiss(kapat, Boolean(guncelleme));
 
   const kontrolEt = useCallback(async () => {
-    if (typeof window === "undefined" || adminSayfasi) return;
+    if (typeof window === "undefined" || adminSayfasi || !pwaStandaloneMi()) {
+      setGuncelleme(null);
+      return;
+    }
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
