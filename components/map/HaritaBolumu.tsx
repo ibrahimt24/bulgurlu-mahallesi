@@ -530,7 +530,7 @@ export default function HaritaBolumu({
                         className="h-full w-full object-cover"
                       />
                       {fotolar.length > 1 && (
-                        <span className="pointer-events-none absolute left-1 top-1 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white backdrop-blur-[2px]">
+                        <span className="pointer-events-none absolute left-1 top-1 rounded-full border border-white/40 bg-slate-900/75 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow-sm backdrop-blur-[2px]">
                           +{fotolar.length - 1}
                         </span>
                       )}
