@@ -752,7 +752,9 @@ export default function HaritaBolumu({
               )}
 
               <div className="mt-4 flex items-center gap-2">
-                {seciliIhbar.paylasilan_iletisim && (
+                {seciliIhbar.paylasilan_iletisim &&
+                  seciliIhbar.tur !== "kaza" &&
+                  seciliIhbar.tur !== "trafik" && (
                   <a
                     href={`tel:${seciliIhbar.paylasilan_iletisim}`}
                     className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[13px] font-bold leading-none text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-sm"
@@ -770,7 +772,7 @@ export default function HaritaBolumu({
                     }}
                     className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm"
                   >
-                    <Eye size={14} className="shrink-0" /> İlana Git
+                    <Eye size={14} className="shrink-0" /> Detayı Gör
                   </button>
                 )}
                 <a

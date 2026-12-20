@@ -123,8 +123,8 @@ export default function KayipBulunanSekmesi({
                   : "border border-red-200 bg-red-50/80 text-red-700 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300"
                 : k === "esya"
                   ? aktif
-                    ? "border border-emerald-600 bg-emerald-600 text-white"
-                    : "border border-emerald-200 bg-emerald-50/80 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                    ? "border border-[#2563EB] bg-[#2563EB] text-white"
+                    : "border border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB] dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-300"
                   : k === "sahiplendirme"
                     ? aktif
                       ? "border border-[#DB2777] bg-[#DB2777] text-white"

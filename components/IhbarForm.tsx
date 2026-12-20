@@ -492,11 +492,15 @@ export default function IhbarForm({
       {/* Süreli Bildirim Seçenekleri: Kaza / Trafik / Etkinlik */}
       {tur === "kaza" && (
         <div className="rounded-2xl border border-[#E11D48]/25 bg-[#E11D48]/5 p-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E11D48]">
-              <Clock size={13} /> Haritada Kalış Süresi (Maks. 1 Saat)
+          <div className="mb-2 flex items-start justify-between gap-2">
+            <span className="inline-flex min-w-0 items-start gap-1.5 text-xs font-bold text-[#E11D48]">
+              <Clock size={13} className="mt-0.5 shrink-0" />
+              <span className="min-w-0 leading-snug">
+                Haritada Kalış Süresi
+                <span className="block text-xs font-normal opacity-80">(Maks. 1 Saat)</span>
+              </span>
             </span>
-            <span className="rounded-full bg-[#E11D48]/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#E11D48]">
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#E11D48]/15 px-2 py-0.5 text-center text-[10px] font-semibold tracking-wide text-[#E11D48]">
               Anında Yayınlanır
             </span>
           </div>
@@ -559,11 +563,15 @@ export default function IhbarForm({
 
       {tur === "etkinlik" && (
         <div className="rounded-2xl border border-[#0D9488]/25 bg-[#0D9488]/5 p-3">
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <label className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0D9488]">
-              <Clock size={13} /> Etkinlik Bitiş Tarihi &amp; Saati (En fazla 2 gün)
+          <div className="mb-1.5 flex items-start justify-between gap-2">
+            <label className="inline-flex min-w-0 items-start gap-1.5 text-xs font-bold text-[#0D9488]">
+              <Clock size={13} className="mt-0.5 shrink-0" />
+              <span className="min-w-0 leading-snug">
+                Etkinlik Bitiş Tarihi &amp; Saati
+                <span className="block text-xs font-normal opacity-80">(En fazla 2 gün)</span>
+              </span>
             </label>
-            <span className="rounded-full bg-[#0D9488]/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#0D9488]">
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#0D9488]/15 px-2 py-0.5 text-center text-[10px] font-semibold tracking-wide text-[#0D9488]">
               Yönetici Onaylı
             </span>
           </div>
@@ -763,7 +771,20 @@ export default function IhbarForm({
 
       {/* Fotoğraf Ekleme: Kamera + Galeri */}
       <div>
-        <p className="mb-1.5 text-xs font-bold text-slate-600">Fotoğraf Ekle (Opsiyonel)</p>
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <p className="text-xs font-bold text-slate-600">Fotoğraf Ekle (Opsiyonel)</p>
+          {(tur === "kaza" || tur === "trafik") && (
+            <span
+              className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                tur === "kaza"
+                  ? "bg-rose-100 text-rose-700"
+                  : "bg-amber-100 text-amber-800"
+              }`}
+            >
+              Yönetici Onaylı
+            </span>
+          )}
+        </div>
         <input
           ref={kameraRef}
           type="file"
