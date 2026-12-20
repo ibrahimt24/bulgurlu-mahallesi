@@ -21,17 +21,21 @@ export const viewport: Viewport = { themeColor: "#1B4332", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr" suppressHydrationWarning>
+    <html lang="tr" suppressHydrationWarning style={{ backgroundColor: "#0F2A1F" }}>
       <head>
-        <link rel="preload" as="image" href="/icons/logo-header.webp" />
-        <link rel="preload" as="image" href="/splash/01_yagmurlu_cadde.webp" />
+        <link rel="preload" as="image" href="/icons/logo-header.webp" fetchPriority="high" />
+        <link rel="preload" as="image" href="/splash/01_yagmurlu_cadde.webp" fetchPriority="high" />
         <script
           dangerouslySetInnerHTML={{
             __html: `window.__deferredInstallPrompt=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredInstallPrompt=e;});window.addEventListener('appinstalled',function(){window.__deferredInstallPrompt=null;});`,
           }}
         />
       </head>
-      <body suppressHydrationWarning className="min-h-screen overflow-x-hidden antialiased">
+      <body
+        suppressHydrationWarning
+        style={{ backgroundColor: "#0F2A1F" }}
+        className="min-h-screen overflow-x-hidden bg-[#0F2A1F] antialiased"
+      >
         <SplashScreen />
         <WhatsNewModal />
         <PushPromptSheet />

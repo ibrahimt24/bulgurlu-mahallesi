@@ -2,8 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  background-color: #0F2A1F;
+}
+
 body {
-  background: #FAF8F5;
+  background: #0F2A1F;
   color: #1B4332;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
@@ -20,7 +24,7 @@ textarea,
 }
 
 html.dark body {
-  background: #0f1a15;
+  background: #0F2A1F;
   color: #f1f5f2;
 }
 
