@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download, MoreVertical, PlusSquare, Share, Smartphone, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
+import { iosSafariStandaloneDegilMi } from "@/components/IosInstallBanner";
 import DragHandle from "@/components/DragHandle";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -35,6 +36,8 @@ export default function PwaInstallBar() {
     } catch {
       // matchMedia desteklenmiyorsa tarayıcı modu varsay
     }
+
+    if (iosSafariStandaloneDegilMi()) return;
 
     setTarayiciModu(true);
 
