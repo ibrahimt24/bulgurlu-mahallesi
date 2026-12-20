@@ -261,30 +261,29 @@ export default function MahalleHaberleriHero({
                 </>
               )}
 
+              {disBaglanti && (
+                <a
+                  href={disBaglanti}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-black/75"
+                >
+                  Bağlantıya Git <ExternalLink size={10} />
+                </a>
+              )}
+
               <div className="relative z-10 min-w-0 w-full px-4 pb-3.5">
                 <h3 className="line-clamp-2 break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-white drop-shadow-sm">
                   {h.title}
                 </h3>
                 <div className="mt-1 flex items-end justify-between gap-3">
-                  <p className="line-clamp-1 min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-xs text-white/80">
+                  <p className="min-w-0 flex-1 truncate text-xs text-white/80">
                     {h.summary || ""}
                   </p>
-                  <div className="flex shrink-0 items-center gap-2">
-                    {disBaglanti && (
-                      <a
-                        href={disBaglanti}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm transition hover:bg-white/25"
-                      >
-                        Bağlantıya Git <ExternalLink size={10} />
-                      </a>
-                    )}
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FAF8F5]">
-                      Devamını Oku <ArrowRight size={12} className="text-[#EA580C]" />
-                    </span>
-                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#FAF8F5]">
+                    Devamını Oku <ArrowRight size={12} className="text-[#EA580C]" />
+                  </span>
                 </div>
               </div>
             </div>
