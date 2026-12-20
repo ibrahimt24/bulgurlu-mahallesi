@@ -244,6 +244,10 @@ html.dark .maplibregl-map {
   background: #1a1d20;
 }
 
+.maplibregl-marker {
+  transition: none !important;
+}
+
 @keyframes bekleyenRedBreathe {
   0%,
   100% {

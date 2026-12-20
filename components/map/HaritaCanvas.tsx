@@ -47,33 +47,40 @@ function rozetElemaniOlustur(
 ): HTMLDivElement {
   // Dış kapsayıcıya ASLA transition / transform / scale / animate verme (MapLibre koordinat motoru yönetir)
   const dis = document.createElement("div");
-  dis.style.cssText = `width:${boyutPx}px;height:${boyutPx}px;cursor:pointer;`;
+  dis.style.cssText = `width:${boyutPx}px;height:${boyutPx}px;box-sizing:border-box;cursor:pointer;`;
+
+  const sarmal = document.createElement("div");
+  sarmal.style.cssText = "position:relative;width:100%;height:100%;box-sizing:border-box;";
 
   if (nabiz) {
     const halka = document.createElement("span");
     halka.className = "kaza-pin-pulse";
-    dis.appendChild(halka);
+    sarmal.appendChild(halka);
   }
 
   const ic = document.createElement("button");
   ic.type = "button";
   const fontPx = boyutPx <= 28 ? 12 : 15;
   const kenarPx = boyutPx <= 28 ? 2 : 2.5;
-  ic.style.cssText = `position:relative;width:100%;height:100%;border-radius:9999px;background:${renk};border:${kenarPx}px solid #FAF8F5;box-shadow:0 3px 10px ${golge};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform 0.15s ease;`;
-  ic.innerHTML = `<span style="font-size:${fontPx}px;font-weight:700;line-height:1;color:#fff">${ikon}</span>`;
+  ic.style.cssText = `position:relative;width:100%;height:100%;box-sizing:border-box;border-radius:9999px;background:${renk};border:${kenarPx}px solid #FAF8F5;box-shadow:0 3px 10px ${golge};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;`;
+  ic.innerHTML = `<span style="font-size:${fontPx}px;font-weight:700;line-height:1;color:#fff;display:flex;align-items:center;justify-content:center">${ikon}</span>`;
   ic.addEventListener("click", (e) => {
     e.stopPropagation();
     onTikla();
   });
 
-  dis.appendChild(ic);
+  sarmal.appendChild(ic);
+  dis.appendChild(sarmal);
   return dis;
 }
 
 function nobetciPinElemaniOlustur(onTikla: () => void): HTMLDivElement {
-  // Dış kapsayıcıya ASLA transition / transform / scale / animate verme
+  // Dış kapsayıcıya ASLA position:relative / transition / transform / scale / animate verme
   const dis = document.createElement("div");
-  dis.style.cssText = "width:34px;height:34px;cursor:pointer;position:relative;";
+  dis.style.cssText = "width:34px;height:34px;box-sizing:border-box;cursor:pointer;";
+
+  const sarmal = document.createElement("div");
+  sarmal.style.cssText = "position:relative;width:100%;height:100%;box-sizing:border-box;";
 
   const halka = document.createElement("span");
   halka.className = "animate-ping";
@@ -88,16 +95,17 @@ function nobetciPinElemaniOlustur(onTikla: () => void): HTMLDivElement {
   const ic = document.createElement("button");
   ic.type = "button";
   ic.style.cssText =
-    "position:relative;width:100%;height:100%;border-radius:9999px;background:#DC2626;border:2px solid #FAF8F5;box-shadow:0 4px 14px rgba(220,38,38,0.5);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;";
+    "position:relative;width:100%;height:100%;box-sizing:border-box;border-radius:9999px;background:#DC2626;border:2px solid #FAF8F5;box-shadow:0 4px 14px rgba(220,38,38,0.5);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;";
   ic.innerHTML = `<span style="font-size:14px;font-weight:800;line-height:1;color:#fff">E</span>`;
   ic.addEventListener("click", (e) => {
     e.stopPropagation();
     onTikla();
   });
 
-  dis.appendChild(halka);
-  dis.appendChild(etiket);
-  dis.appendChild(ic);
+  sarmal.appendChild(halka);
+  sarmal.appendChild(etiket);
+  sarmal.appendChild(ic);
+  dis.appendChild(sarmal);
   return dis;
 }
 
