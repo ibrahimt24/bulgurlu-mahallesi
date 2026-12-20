@@ -19,19 +19,6 @@ export default function UpdatePrompt() {
   const kontrolEt = useCallback(async () => {
     if (typeof window === 'undefined' || adminSayfasi) return;
 
-    let standalone = false;
-    try {
-      standalone =
-        window.matchMedia('(display-mode: standalone)').matches ||
-        (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    } catch {
-      standalone = false;
-    }
-    if (!standalone) {
-      setPanelGuncelleme(null);
-      return;
-    }
-
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!supabaseUrl || !supabaseKey) return;
@@ -63,15 +50,6 @@ export default function UpdatePrompt() {
       }
 
       const gorulen = window.localStorage.getItem(STORAGE_KEY);
-      if (!gorulen) {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, aktif.version);
-        } catch {
-          // Yoksay
-        }
-        setPanelGuncelleme(null);
-        return;
-      }
 
       let bekleyenChangelogVersion: string | null = null;
       try {
