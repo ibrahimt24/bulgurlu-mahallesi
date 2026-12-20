@@ -224,10 +224,10 @@ export default function EsnafSekmesi({
                 tabIndex={0}
                 onClick={() => onEsnafSec(x)}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onEsnafSec(x); } }}
-                className="cursor-pointer overflow-hidden rounded-3xl border-2 border-orange-300/90 bg-gradient-to-br from-orange-50/70 via-white to-white shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-transform duration-200 active:scale-[0.99]"
+                className="cursor-pointer overflow-hidden rounded-3xl border-2 border-orange-300/90 bg-gradient-to-br from-orange-50/70 via-white to-white shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-transform duration-200 active:scale-[0.99] dark:border-amber-500/40 dark:from-amber-950/45 dark:via-[#1a221d] dark:to-[#161c18]"
               >
                 {x.gorsel_url && !kirikGorseller[`es-${x.id}`] && (
-                  <div className="relative h-36 w-full bg-[#FAF8F5]">
+                  <div className="relative h-36 w-full bg-[#FAF8F5] dark:bg-[#161c18]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={x.gorsel_url}
@@ -249,9 +249,9 @@ export default function EsnafSekmesi({
                           <Sparkles size={10} /> Sponsorlu
                         </span>
                       )}
-                      <p className="truncate text-base font-bold text-[#1B4332]">{x.isletme_adi}</p>
+                      <p className="truncate text-base font-bold text-[#1B4332] dark:text-slate-100">{x.isletme_adi}</p>
                     </div>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#EA580C]">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#EA580C] dark:border dark:border-orange-500/40 dark:bg-orange-950/60 dark:text-orange-300">
                       {(() => {
                         const KatIkon = ESNAF_IKON[x.kategori] ?? Tag;
                         return <KatIkon className="h-3.5 w-3.5 shrink-0" />;
@@ -261,13 +261,13 @@ export default function EsnafSekmesi({
                   </div>
 
                   {x.kampanya_metni && (
-                    <p className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-[11px] font-bold text-[#EA580C]">
+                    <p className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-[11px] font-bold text-[#EA580C] dark:border-orange-500/40 dark:bg-orange-950/50 dark:text-orange-200">
                       <Tag size={12} className="shrink-0" /> {x.kampanya_metni}
                     </p>
                   )}
-                  {x.aciklama && <p className="mt-1.5 line-clamp-2 text-xs text-slate-600">{x.aciklama}</p>}
+                  {x.aciklama && <p className="mt-1.5 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">{x.aciklama}</p>}
                   {x.adres && (
-                    <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-slate-500">
+                    <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-slate-500 dark:text-slate-400">
                       <MapPin size={11} className="shrink-0 text-[#EA580C]" /> {x.adres}
                     </p>
                   )}

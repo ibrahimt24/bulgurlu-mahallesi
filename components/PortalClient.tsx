@@ -378,7 +378,46 @@ export default function PortalClient({
   const [gordumHedef, setGordumHedef] = useState<GordumHedef | null>(null);
   const [seciliEsnaf, setSeciliEsnaf] = useState<DetayEsnaf | null>(null);
 
-  const acilModalSwipe = useSwipeToDismiss(() => setSeciliAcilDuyuru(null), Boolean(seciliAcilDuyuru));
+  const [acilModalMounted, setAcilModalMounted] = useState(false);
+  const [acilModalActive, setAcilModalActive] = useState(false);
+  const acilModalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const acilModalKapat = () => {
+    setAcilModalActive(false);
+    if (acilModalTimerRef.current) clearTimeout(acilModalTimerRef.current);
+    acilModalTimerRef.current = setTimeout(() => {
+      setAcilModalMounted(false);
+      setSeciliAcilDuyuru(null);
+      acilModalTimerRef.current = null;
+    }, 400);
+  };
+  useEffect(() => {
+    if (!seciliAcilDuyuru) {
+      setAcilModalActive(false);
+      setAcilModalMounted(false);
+      return;
+    }
+    if (acilModalTimerRef.current) {
+      clearTimeout(acilModalTimerRef.current);
+      acilModalTimerRef.current = null;
+    }
+    setAcilModalMounted(true);
+    setAcilModalActive(false);
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setAcilModalActive(true);
+      });
+    });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") acilModalKapat();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [seciliAcilDuyuru]);
   const formModalSwipe = useSwipeToDismiss(() => setModalMod(null), Boolean(modalMod));
   const gordumModalSwipe = useSwipeToDismiss(() => setGordumHedef(null), Boolean(gordumHedef));
   const [odakIlanId, setOdakIlanId] = useState<string | null>(null);
@@ -949,22 +988,29 @@ export default function PortalClient({
       )}
 
       {/* Acil Duyuru Detay Modalı */}
-      {seciliAcilDuyuru && (
+      {seciliAcilDuyuru && acilModalMounted && (
         <div
-          style={acilModalSwipe.backdropStyle}
-          className="fixed inset-0 z-[3000] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
-          onClick={acilModalSwipe.dismiss}
+          style={{
+            transition: "opacity 400ms ease",
+            opacity: acilModalActive ? 1 : 0,
+          }}
+          className="fixed inset-0 z-[3000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          onClick={acilModalKapat}
         >
           <article
-            {...acilModalSwipe.sheetProps}
             role="dialog"
             aria-modal="true"
-            className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+            style={{
+              transition:
+                "opacity 450ms cubic-bezier(0.16, 1, 0.3, 1), transform 450ms cubic-bezier(0.16, 1, 0.3, 1)",
+              opacity: acilModalActive ? 1 : 0,
+              transform: acilModalActive ? "scale(1)" : "scale(0.92)",
+            }}
+            className="flex max-h-[85vh] w-full max-w-md flex-col overflow-y-auto rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div data-drag-handle="true" className="shrink-0 border-b border-[#EAE5DC]/60 px-5 pb-3 pt-1 dark:border-white/10">
-              <DragHandle onClick={acilModalSwipe.handleClick} className="sm:hidden" />
-              <div className="flex items-start justify-between gap-2 pt-1 sm:pt-3">
+            <div className="shrink-0 border-b border-[#EAE5DC]/60 px-5 pb-3 pt-4 dark:border-white/10">
+              <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-red-700">
                     <TriangleAlert size={12} /> Acil Duyuru{seciliAcilDuyuru.kurum_adi ? ` · ${seciliAcilDuyuru.kurum_adi}` : ""}
@@ -982,7 +1028,7 @@ export default function PortalClient({
                 </div>
                 <button
                   type="button"
-                  onClick={acilModalSwipe.dismiss}
+                  onClick={acilModalKapat}
                   aria-label="Kapat"
                   className="shrink-0 rounded-full bg-white p-2 text-[#1B4332] shadow-sm dark:bg-white/10 dark:text-[#FAF8F5]"
                 >

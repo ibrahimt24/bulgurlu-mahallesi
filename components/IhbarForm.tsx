@@ -493,7 +493,7 @@ export default function IhbarForm({
       {tur === "kaza" && (
         <div className="rounded-2xl border border-[#E11D48]/25 bg-[#E11D48]/5 p-3">
           <div className="mb-2 flex items-start justify-between gap-2">
-            <span className="inline-flex min-w-0 items-start gap-1.5 text-xs font-bold text-[#E11D48]">
+            <span className="inline-flex min-w-0 items-start gap-1.5 text-xs font-bold text-[#E11D48] dark:text-slate-300">
               <Clock size={13} className="mt-0.5 shrink-0" />
               <span className="min-w-0 leading-snug">
                 Haritada Kalış Süresi
@@ -529,7 +529,7 @@ export default function IhbarForm({
       {tur === "trafik" && (
         <div className="rounded-2xl border border-[#D97706]/25 bg-[#D97706]/5 p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D97706]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D97706] dark:text-slate-300">
               <Clock size={13} /> Haritada Kalış Süresi
             </span>
             <span className="rounded-full bg-[#D97706]/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#D97706]">
@@ -590,7 +590,7 @@ export default function IhbarForm({
       {tur === "genel" && (
         <div className="rounded-2xl border border-[#475569]/25 bg-[#475569]/5 p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#475569]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#475569] dark:text-slate-300">
               <Clock size={13} /> Haritada Kalış Süresi
             </span>
           </div>
@@ -655,25 +655,25 @@ export default function IhbarForm({
       </div>
 
       {/* İsteğe Bağlı Harita Pin Seçici */}
-      <div className="rounded-xl border border-slate-200/80 bg-gumus/60 p-2.5">
+      <div className="rounded-xl border border-slate-200/80 bg-gumus/60 p-2.5 dark:border-slate-700/70 dark:bg-slate-800/70">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setHaritaAcik((v) => !v)}
-            className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs font-bold text-lacivert"
+            className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs font-bold text-lacivert dark:text-slate-100"
           >
             <MapPin size={14} className="shrink-0 text-vurgu" />
             <span className="whitespace-normal text-left text-xs leading-tight sm:text-sm">Haritada Nokta İşaretle (İsteğe Bağlı)</span>
             {enlem != null && boylam != null && (
               <span className="h-2 w-2 shrink-0 rounded-full bg-green-600" title="Konum seçildi" />
             )}
-            {haritaAcik ? <ChevronUp size={14} className="shrink-0 text-slate-400" /> : <ChevronDown size={14} className="shrink-0 text-slate-400" />}
+            {haritaAcik ? <ChevronUp size={14} className="shrink-0 text-slate-400 dark:text-slate-100" /> : <ChevronDown size={14} className="shrink-0 text-slate-400 dark:text-slate-100" />}
           </button>
           <button
             type="button"
             onClick={konumumuAl}
             disabled={konumAliniyor}
-            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100 active:scale-95 disabled:opacity-60 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/60"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100 active:scale-95 disabled:opacity-60 dark:border-orange-500/40 dark:bg-orange-500/20 dark:text-orange-200 dark:hover:bg-orange-500/30"
           >
             <LocateFixed size={12} /> {konumAliniyor ? "Alınıyor…" : "Konumumu Al"}
           </button>
@@ -757,7 +757,7 @@ export default function IhbarForm({
 
       {/* KVKK Açık Rıza — İletişim Paylaşımı */}
       {tur !== "kaza" && tur !== "trafik" && (
-        <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-200/80 bg-gumus/70 px-3 py-2 text-xs text-slate-700">
+        <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-200/80 bg-gumus/70 px-3 py-2 text-xs text-slate-700 dark:border-slate-700/70 dark:bg-slate-800/70 dark:text-slate-200">
           <input
             type="checkbox"
             checked={telefonPaylas}
@@ -765,8 +765,8 @@ export default function IhbarForm({
             className="mt-0.5 h-4 w-4 shrink-0 accent-vurgu"
           />
           <span>
-            <strong className="font-semibold text-lacivert">İletişim Numaram İlanda Görünsün (KVKK Açık Rıza)</strong>
-            <span className="block text-[11px] text-slate-500">
+            <strong className="font-semibold text-lacivert dark:text-slate-100">İletişim Numaram İlanda Görünsün (KVKK Açık Rıza)</strong>
+            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
               İşaretlenmezse numaranız ilanda gizli kalır, yalnızca yönetici görebilir.
             </span>
           </span>

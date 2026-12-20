@@ -605,10 +605,10 @@ export default function HaritaBolumu({
         };
 
         return createPortal(
-          <div style={ihbarSwipe.backdropStyle} className="fixed inset-x-0 top-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-end justify-center bg-black/50 sm:bottom-0 sm:z-[99990] sm:items-center" onClick={ihbarSwipe.dismiss}>
+          <div style={ihbarSwipe.backdropStyle} className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 sm:z-[99990] sm:items-center" onClick={ihbarSwipe.dismiss}>
             <div
               {...ihbarSwipe.sheetProps}
-              className="w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-5 shadow-2xl sm:rounded-3xl"
+              className="left-0 right-0 mx-auto w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] px-4 pb-[calc(78px+env(safe-area-inset-bottom))] pt-4 shadow-2xl sm:rounded-3xl sm:pb-5"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={ihbarSwipe.handleClick} className="sm:hidden" />
@@ -672,13 +672,13 @@ export default function HaritaBolumu({
                       type="button"
                       onClick={ihbarSwipe.dismiss}
                       aria-label="Kapat"
-                      className="rounded-full bg-gumus p-1.5 text-lacivert"
+                      className="rounded-full bg-gumus p-1.5 text-lacivert dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       <X size={16} />
                     </button>
                   </div>
                   <div className="mt-1.5">
-                    <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#e5e0d8] bg-[#f4f1ec] px-2 py-0.5 text-[12px] font-medium text-[#475569]">
+                    <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#e5e0d8] bg-[#f4f1ec] px-2 py-0.5 text-[12px] font-medium text-[#475569] dark:border-slate-700/70 dark:bg-slate-800/70 dark:text-slate-100">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-vurgu" />
                       <span className="min-w-0 break-words [overflow-wrap:anywhere]">{seciliIhbar.sokak_adi}</span>
                     </span>
@@ -770,7 +770,7 @@ export default function HaritaBolumu({
                       ihbarKapat();
                       onIlanaGit(hedef);
                     }}
-                    className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm"
+                    className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm dark:border-slate-500/60 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-slate-800/70"
                   >
                     <Eye size={14} className="shrink-0" /> Detayı Gör
                   </button>
@@ -779,7 +779,7 @@ export default function HaritaBolumu({
                   href={yolTarifi(seciliIhbar.enlem!, seciliIhbar.boylam!)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm"
+                  className="flex h-[38px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm dark:border-slate-500/60 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-slate-800/70"
                 >
                   <Navigation size={14} className="shrink-0" /> Yol Tarifi
                 </a>
@@ -825,15 +825,15 @@ export default function HaritaBolumu({
       {secilenNokta && typeof document !== "undefined" && createPortal(
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-30 flex justify-center px-3 sm:bottom-4">
           <div
-            className="pointer-events-auto w-full max-w-md rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]/95 p-3 shadow-2xl backdrop-blur-md"
+            className="pointer-events-auto w-full max-w-md rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]/95 p-3 shadow-2xl backdrop-blur-md dark:border-slate-700/70 dark:bg-[#141f19]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2.5 flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   Seçilen Konumda Bildirim Yap
                 </p>
-                <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-[#1B4332]">
+                <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-[#1B4332] dark:text-slate-100">
                   <MapPin size={13} className="shrink-0 text-[#EA580C]" />
                   <span className="truncate">
                     {secilenNokta.yukleniyor
@@ -849,7 +849,7 @@ export default function HaritaBolumu({
                   adresIstekRef.current += 1;
                   setSecilenNokta(null);
                 }}
-                className="shrink-0 rounded-full bg-gumus p-1.5 text-lacivert"
+                className="shrink-0 rounded-full bg-gumus p-1.5 text-lacivert dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 <X size={15} />
               </button>
@@ -897,7 +897,9 @@ export default function HaritaBolumu({
                       sokakAdi: secilenNokta.adres,
                     })
                   }
-                  className={`flex h-8 items-center justify-center whitespace-nowrap rounded-full px-2 text-[11px] font-semibold text-white shadow-sm transition active:scale-95 ${b.renk}`}
+                  className={`flex h-8 items-center justify-center whitespace-nowrap rounded-full px-2 text-[11px] font-semibold text-white shadow-sm transition active:scale-95 ${b.renk} ${
+                    b.tur === "genel" ? "col-span-2 w-[calc(50%-0.1875rem)] justify-self-center" : ""
+                  }`}
                 >
                   {b.etiket}
                 </button>

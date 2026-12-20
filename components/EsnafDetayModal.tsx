@@ -55,7 +55,7 @@ export default function EsnafDetayModal({
       >
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
         {esnaf.gorsel_url ? (
-          <div className="relative h-44 w-full bg-gumus-koyu">
+          <div className="relative mx-4 mt-2 h-44 overflow-hidden rounded-2xl border border-white/10 bg-gumus-koyu sm:mt-4">
             <button
               type="button"
               onClick={() => setGorselBuyuk(true)}
@@ -63,7 +63,7 @@ export default function EsnafDetayModal({
               className="group relative block h-full w-full cursor-zoom-in"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={esnaf.gorsel_url} alt={esnaf.isletme_adi} className="h-full w-full object-cover" />
+              <img src={esnaf.gorsel_url} alt={esnaf.isletme_adi} className="h-full w-full object-cover object-center" />
               <span className="pointer-events-none absolute bottom-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
                 <ZoomIn size={14} />
               </span>
@@ -110,7 +110,7 @@ export default function EsnafDetayModal({
           <h3 className="mt-2 text-xl font-semibold text-[#1B4332]">{esnaf.isletme_adi}</h3>
 
           {esnaf.kampanya_metni && (
-            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-xs font-semibold text-[#EA580C]">
+            <div className="mt-3 flex items-start gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-xs font-semibold text-[#EA580C] dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-200">
               <Tag size={15} className="mt-0.5 shrink-0" />
               <span>{esnaf.kampanya_metni}</span>
             </div>
@@ -188,7 +188,7 @@ export default function EsnafDetayModal({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => esnafTiklaSay(esnaf.id)}
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2"
+                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2 dark:border-slate-500/60 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-slate-800/70"
               >
                 <MapPin size={16} className="shrink-0" /> Haritada konumu gör
               </a>
@@ -201,7 +201,7 @@ export default function EsnafDetayModal({
                     onKapat();
                     onHaritaGit();
                   }}
-                  className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2"
+                  className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2 dark:border-slate-500/60 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-slate-800/70"
                 >
                   <MapPin size={16} className="shrink-0" /> Haritada konumu gör
                 </button>
