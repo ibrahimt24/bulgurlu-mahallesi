@@ -1,8 +1,84 @@
 "use client";
 
-import { ExternalLink, MapPin, MessageCircle, Phone, Sparkles, Tag } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowUpDown,
+  Car,
+  CarFront,
+  Cat,
+  Check,
+  ExternalLink,
+  KeyRound,
+  MapPin,
+  MessageCircle,
+  PawPrint,
+  Phone,
+  Scissors,
+  Shirt,
+  Sparkles,
+  Store,
+  Tag,
+  Utensils,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+import { esnafTiklaSay } from "@/lib/esnaf";
 import { ESNAF_ETIKET, haritaAra, instagramUrlOlustur, waLink, type Esnaf, type EsnafKategori } from "@/lib/types";
 import { PORTAL_FILTRE_SATIR, PORTAL_KART, PORTAL_PILL } from "./portalStiller";
+
+const ESNAF_IKON: Record<EsnafKategori, LucideIcon> = {
+  cilingir: KeyRound,
+  tesisat_kombi: Wrench,
+  veteriner: PawPrint,
+  taksi: Car,
+  nobetci_market_firin: Store,
+  pet_shop: Cat,
+  elektrikci: Zap,
+  berber_kuafor: Scissors,
+  yeme_icme_kafe: Utensils,
+  oto_servis_yikama: CarFront,
+  kuru_temizleme_terzi: Shirt,
+  diger: Tag,
+};
+
+type EsnafSiralama = "varsayilan" | "az" | "za" | "yeni" | "kategori";
+
+const SIRALAMA_SECENEKLERI: [EsnafSiralama, string][] = [
+  ["varsayilan", "Varsayılan"],
+  ["az", "İsme Göre (A–Z)"],
+  ["za", "İsme Göre (Z–A)"],
+  ["yeni", "En Yeniler"],
+  ["kategori", "Kategoriye Göre"],
+];
+
+function siralaEsnaf(liste: Esnaf[], siralama: EsnafSiralama): Esnaf[] {
+  const kopya = [...liste];
+  kopya.sort((a, b) => {
+    if (siralama === "az") {
+      return a.isletme_adi.localeCompare(b.isletme_adi, "tr");
+    }
+    if (siralama === "za") {
+      return b.isletme_adi.localeCompare(a.isletme_adi, "tr");
+    }
+    if (siralama === "yeni") {
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    }
+    if (siralama === "kategori") {
+      const katFark = (ESNAF_ETIKET[a.kategori] ?? a.kategori).localeCompare(
+        ESNAF_ETIKET[b.kategori] ?? b.kategori,
+        "tr"
+      );
+      if (katFark !== 0) return katFark;
+      return a.isletme_adi.localeCompare(b.isletme_adi, "tr");
+    }
+    const aSira = a.sira_no ?? Number.MAX_SAFE_INTEGER;
+    const bSira = b.sira_no ?? Number.MAX_SAFE_INTEGER;
+    if (aSira !== bSira) return aSira - bSira;
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  });
+  return kopya;
+}
 
 export interface EsnafSekmesiProps {
   esnafFiltre: EsnafKategori | "tumu";
@@ -25,6 +101,42 @@ export default function EsnafSekmesi({
   onGorselHata,
   onEsnafSec,
 }: EsnafSekmesiProps) {
+  const [siralama, setSiralama] = useState<EsnafSiralama>("varsayilan");
+  const [menuAcik, setMenuAcik] = useState(false);
+  const [gorunenStandartAdet, setGorunenStandartAdet] = useState(10);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const standartBasRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setGorunenStandartAdet(10);
+  }, [esnafFiltre, siralama]);
+
+  useEffect(() => {
+    if (!menuAcik) return;
+    const disariTiklandi = (e: MouseEvent | TouchEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuAcik(false);
+      }
+    };
+    const tusBasildi = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuAcik(false);
+    };
+    document.addEventListener("mousedown", disariTiklandi);
+    document.addEventListener("touchstart", disariTiklandi);
+    document.addEventListener("keydown", tusBasildi);
+    return () => {
+      document.removeEventListener("mousedown", disariTiklandi);
+      document.removeEventListener("touchstart", disariTiklandi);
+      document.removeEventListener("keydown", tusBasildi);
+    };
+  }, [menuAcik]);
+
+  const siraliSponsorlu = useMemo(() => siralaEsnaf(sponsorluEsnaf, siralama), [sponsorluEsnaf, siralama]);
+  const siraliStandart = useMemo(() => siralaEsnaf(standartEsnaf, siralama), [standartEsnaf, siralama]);
+  const gorunenStandart = siraliStandart.slice(0, gorunenStandartAdet);
+  const kalanStandart = siraliStandart.length - gorunenStandart.length;
+  const aktifEtiket = SIRALAMA_SECENEKLERI.find(([k]) => k === siralama)?.[1] ?? "Varsayılan";
+
   return (
     <div className="mt-4">
       <h2 className="mb-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Esnaf &amp; Acil Hizmet Rehberi</h2>
@@ -52,16 +164,60 @@ export default function EsnafSekmesi({
         ))}
       </div>
 
+      <div className="mb-3 flex justify-end">
+        <div ref={menuRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setMenuAcik((v) => !v)}
+            aria-expanded={menuAcik}
+            aria-haspopup="menu"
+            className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 shadow-sm transition hover:bg-stone-50 active:scale-95 dark:border-white/15 dark:bg-white/5 dark:text-stone-200 dark:hover:bg-white/10"
+          >
+            <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
+            <span>{siralama === "varsayilan" ? "Sırala" : `Sırala: ${aktifEtiket}`}</span>
+          </button>
+          {menuAcik && (
+            <div
+              role="menu"
+              className="absolute right-0 z-30 mt-1.5 w-48 overflow-hidden rounded-2xl border border-stone-200 bg-white p-1 shadow-xl dark:border-white/15 dark:bg-[#16221C]"
+            >
+              {SIRALAMA_SECENEKLERI.map(([kod, ad]) => {
+                const secili = siralama === kod;
+                return (
+                  <button
+                    key={kod}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setSiralama(kod);
+                      setMenuAcik(false);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
+                      secili
+                        ? "bg-orange-50 font-semibold text-[#EA580C] dark:bg-orange-500/15 dark:text-orange-300"
+                        : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-white/10"
+                    }`}
+                  >
+                    <span>{ad}</span>
+                    {secili && <Check className="h-3.5 w-3.5 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
       {gorunenEsnaf.length === 0 && <p className="text-sm text-slate-500">Bu kategoride kayıt yok.</p>}
 
       {/* ÖNE ÇIKAN / SPONSORLU VİTRİN */}
-      {sponsorluEsnaf.length > 0 && (
+      {siraliSponsorlu.length > 0 && (
         <div className="mb-5">
           <p className="mb-2 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#EA580C]">
             <Sparkles size={13} /> Öne Çıkan · Sponsorlu İşletmeler
           </p>
           <div className="space-y-3">
-            {sponsorluEsnaf.map((x) => (
+            {siraliSponsorlu.map((x) => (
               <div
                 key={x.id}
                 role="button"
@@ -95,7 +251,11 @@ export default function EsnafSekmesi({
                       )}
                       <p className="truncate text-base font-bold text-[#1B4332]">{x.isletme_adi}</p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#EA580C]">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#EA580C]">
+                      {(() => {
+                        const KatIkon = ESNAF_IKON[x.kategori] ?? Tag;
+                        return <KatIkon className="h-3.5 w-3.5 shrink-0" />;
+                      })()}
                       {ESNAF_ETIKET[x.kategori]}
                     </span>
                   </div>
@@ -130,11 +290,12 @@ export default function EsnafSekmesi({
       )}
 
       {/* STANDART ESNAF LİSTESİ */}
-      {standartEsnaf.length > 0 && sponsorluEsnaf.length > 0 && (
-        <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Mahalle Esnafı</p>
-      )}
-      <div className="space-y-3">
-        {standartEsnaf.map((x) => {
+      <div ref={standartBasRef} className="scroll-mt-20">
+        {siraliStandart.length > 0 && siraliSponsorlu.length > 0 && (
+          <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Mahalle Esnafı</p>
+        )}
+        <div className="space-y-3">
+        {gorunenStandart.map((x) => {
           const wa = waLink(x.whatsapp_no);
           const ig = instagramUrlOlustur(x.instagram_url);
           const haritaHref = x.harita_url?.trim()
@@ -142,6 +303,7 @@ export default function EsnafSekmesi({
             : x.adres
               ? haritaAra(`${x.adres}, Bulgurlu, Üsküdar, İstanbul`)
               : null;
+          const KatIkon = ESNAF_IKON[x.kategori] ?? Tag;
           return (
             <div
               key={x.id}
@@ -153,17 +315,18 @@ export default function EsnafSekmesi({
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] font-bold text-[#1B4332]">{x.isletme_adi}</p>
-                <span className="shrink-0 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
+                  <KatIkon className="h-3.5 w-3.5 shrink-0" />
                   {ESNAF_ETIKET[x.kategori]}
                 </span>
               </div>
-              {x.aciklama && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-600">{x.aciklama}</p>}
-              {x.adres && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-500">{x.adres}</p>}
+              {x.aciklama && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-600 dark:text-stone-300">{x.aciklama}</p>}
+              {x.adres && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-stone-500 dark:text-stone-400">Adres: {x.adres}</p>}
               <div className="mt-3 flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
-                <a href={`tel:${x.telefon}`} className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80`}><Phone size={13} className="shrink-0" /> Ara</a>
-                {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap bg-[#1B4332] text-white`}><MessageCircle size={13} className="shrink-0" /> WhatsApp</a>}
+                <a href={`tel:${x.telefon}`} onClick={() => esnafTiklaSay(x.id)} className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80 dark:border-orange-400/35 dark:bg-orange-500/15 dark:text-orange-200 dark:hover:bg-orange-500/25`}><Phone size={13} className="shrink-0" /> Ara</a>
+                {wa && <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => esnafTiklaSay(x.id)} className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15`}><MessageCircle size={13} className="shrink-0" /> WhatsApp</a>}
                 {ig && (
-                  <a href={ig} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-pink-200 bg-pink-50 text-pink-700 hover:bg-pink-100`}>
+                  <a href={ig} target="_blank" rel="noopener noreferrer" onClick={() => esnafTiklaSay(x.id)} className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15`}>
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                       <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
                       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
@@ -172,12 +335,38 @@ export default function EsnafSekmesi({
                     Instagram
                   </a>
                 )}
-                {haritaHref && <a href={haritaHref} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}><MapPin size={13} className="shrink-0" /> Harita</a>}
+                {haritaHref && <a href={haritaHref} target="_blank" rel="noopener noreferrer" onClick={() => esnafTiklaSay(x.id)} className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}><MapPin size={13} className="shrink-0" /> Haritada konumu gör</a>}
               </div>
             </div>
           );
         })}
+        </div>
       </div>
+      {(kalanStandart > 0 || (gorunenStandartAdet > 10 && siraliStandart.length > 10)) && (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          {kalanStandart > 0 && (
+            <button
+              type="button"
+              onClick={() => setGorunenStandartAdet((n) => n + 10)}
+              className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            >
+              Daha Fazla Göster ({kalanStandart})
+            </button>
+          )}
+          {gorunenStandartAdet > 10 && siraliStandart.length > 10 && (
+            <button
+              type="button"
+              onClick={() => {
+                setGorunenStandartAdet(10);
+                standartBasRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            >
+              Daha Az Göster
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -315,7 +315,7 @@ function Istatistik({ deger, etiket, vurgu }: { deger: number | string; etiket: 
   );
 }
 
-type Hedef = "duyurular" | "ihbarlar" | "eczaneler" | "esnaf" | "sponsorlar" | "harita" | "hikayeler";
+type Hedef = "duyurular" | "ihbarlar" | "eczaneler" | "esnaf" | "harita" | "hikayeler";
 
 /** Yönetici özet ekranı: 3'lü istatistik, hızlı aksiyonlar, onay bekleyen ihbarlar, aktif duyurular. */
 export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
@@ -414,7 +414,6 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
     { ad: "Nöbetçi Eczaneler", Ikon: Pill, renk: "text-acil", hedef: "eczaneler" },
     { ad: "Harita Noktaları", Ikon: Map, renk: "text-green-700", hedef: "harita" },
     { ad: "Mahalle Hikayeleri (24 Sa)", Ikon: Sparkles, renk: "text-orange-700", hedef: "hikayeler" },
-    { ad: "Sponsor Kartları", Ikon: Megaphone, renk: "text-vurgu", hedef: "sponsorlar" },
   ];
 
   return (

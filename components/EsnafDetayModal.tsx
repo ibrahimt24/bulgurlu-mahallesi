@@ -1,31 +1,36 @@
 "use client";
 
-import { ExternalLink, MapPin, MessageCircle, Phone, Sparkles, Tag, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
-import { ESNAF_ETIKET, esnafSponsorAktifMi, haritaAra, instagramUrlOlustur, utmEkle, waLink, type Esnaf } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { ExternalLink, MapPin, MessageCircle, Phone, Sparkles, Tag, X, ZoomIn } from "lucide-react";
+import { esnafTiklaSay } from "@/lib/esnaf";
+import { ESNAF_ETIKET, esnafSponsorAktifMi, haritaAra, instagramUrlOlustur, utmEkle, waLink, type DetayEsnaf } from "@/lib/types";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
-
-function tiklaSay(id: string) {
-  createClient()
-    .rpc("artir_esnaf_tiklanma", { esnaf_id: id })
-    .then(
-      () => {},
-      () => {}
-    );
-}
 
 export default function EsnafDetayModal({
   esnaf,
   onKapat,
   onHaritaGit,
 }: {
-  esnaf: Esnaf;
+  esnaf: DetayEsnaf;
   onKapat: () => void;
   onHaritaGit?: () => void;
 }) {
   const sponsorAktif = esnafSponsorAktifMi(esnaf);
   const swipe = useSwipeToDismiss(onKapat, Boolean(esnaf));
+  const [gorselBuyuk, setGorselBuyuk] = useState(false);
+
+  useEffect(() => {
+    if (!gorselBuyuk) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setGorselBuyuk(false);
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [gorselBuyuk]);
   const wa = waLink(esnaf.whatsapp_no);
   const ig = instagramUrlOlustur(esnaf.instagram_url);
   const haritaHref = esnaf.harita_url?.trim()
@@ -51,13 +56,26 @@ export default function EsnafDetayModal({
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
         {esnaf.gorsel_url ? (
           <div className="relative h-44 w-full bg-gumus-koyu">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={esnaf.gorsel_url} alt={esnaf.isletme_adi} className="h-full w-full object-cover" />
             <button
               type="button"
-              onClick={swipe.dismiss}
+              onClick={() => setGorselBuyuk(true)}
+              aria-label="Fotoğrafı büyüt"
+              className="group relative block h-full w-full cursor-zoom-in"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={esnaf.gorsel_url} alt={esnaf.isletme_adi} className="h-full w-full object-cover" />
+              <span className="pointer-events-none absolute bottom-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+                <ZoomIn size={14} />
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                swipe.dismiss();
+              }}
               aria-label="Kapat"
-              className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-lacivert shadow"
+              className="absolute right-3 top-3 z-10 rounded-full bg-white/90 p-2 text-lacivert shadow"
             >
               <X size={18} />
             </button>
@@ -77,9 +95,11 @@ export default function EsnafDetayModal({
 
         <div className={`p-5 ${esnaf.gorsel_url ? "" : "pt-1"}`}>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#1B4332]">
-              {ESNAF_ETIKET[esnaf.kategori]}
-            </span>
+            {esnaf.kategori && ESNAF_ETIKET[esnaf.kategori] && (
+              <span className="rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#1B4332]">
+                {ESNAF_ETIKET[esnaf.kategori]}
+              </span>
+            )}
             {sponsorAktif && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
                 <Sparkles size={11} /> Öne Çıkan · Sponsorlu
@@ -113,7 +133,7 @@ export default function EsnafDetayModal({
               <button
                 type="button"
                 onClick={() => {
-                  tiklaSay(esnaf.id);
+                  esnafTiklaSay(esnaf.id);
                   window.open(utmEkle(esnaf.siparis_url!), "_blank", "noopener,noreferrer");
                 }}
                 className="flex items-center justify-center gap-2 rounded-full bg-[#EA580C] py-3 text-sm font-bold text-white shadow-sm transition-transform duration-200 active:scale-95 sm:col-span-2"
@@ -126,10 +146,10 @@ export default function EsnafDetayModal({
               <button
                 type="button"
                 onClick={() => {
-                  tiklaSay(esnaf.id);
+                  esnafTiklaSay(esnaf.id);
                   window.open(`${wa}?text=${waMesaj}`, "_blank", "noopener,noreferrer");
                 }}
-                className="flex items-center justify-center gap-2 rounded-full bg-[#1B4332] py-3 text-sm font-bold text-white transition-transform duration-200 active:scale-95"
+                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15"
               >
                 <MessageCircle size={16} /> WhatsApp&apos;tan Sipariş
               </button>
@@ -138,8 +158,8 @@ export default function EsnafDetayModal({
             {esnaf.telefon && (
               <a
                 href={`tel:${esnaf.telefon}`}
-                onClick={() => tiklaSay(esnaf.id)}
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95"
+                onClick={() => esnafTiklaSay(esnaf.id)}
+                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-orange-400/35 dark:bg-orange-500/15 dark:text-orange-200 dark:hover:bg-orange-500/25"
               >
                 <Phone size={16} className="shrink-0" /> Hemen Ara
               </a>
@@ -150,8 +170,8 @@ export default function EsnafDetayModal({
                 href={ig}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => tiklaSay(esnaf.id)}
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-pink-200 bg-pink-50 py-3 text-sm font-bold text-pink-700 transition-all duration-200 hover:bg-pink-100 active:scale-95"
+                onClick={() => esnafTiklaSay(esnaf.id)}
+                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -167,27 +187,60 @@ export default function EsnafDetayModal({
                 href={haritaHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => esnafTiklaSay(esnaf.id)}
                 className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2"
               >
-                <MapPin size={16} className="shrink-0" /> Haritada Gör
+                <MapPin size={16} className="shrink-0" /> Haritada konumu gör
               </a>
             ) : (
               onHaritaGit && (
                 <button
                   type="button"
                   onClick={() => {
+                    esnafTiklaSay(esnaf.id);
                     onKapat();
                     onHaritaGit();
                   }}
                   className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2"
                 >
-                  <MapPin size={16} className="shrink-0" /> Haritada Gör
+                  <MapPin size={16} className="shrink-0" /> Haritada konumu gör
                 </button>
               )
             )}
           </div>
         </div>
       </div>
+      {gorselBuyuk && esnaf.gorsel_url && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={esnaf.isletme_adi}
+          className="fixed inset-0 z-[3400] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={(e) => {
+            e.stopPropagation();
+            setGorselBuyuk(false);
+          }}
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setGorselBuyuk(false);
+            }}
+            aria-label="Görseli kapat"
+            className="absolute right-4 top-4 z-10 rounded-full bg-white/90 p-2 text-lacivert shadow transition hover:bg-white active:scale-95"
+          >
+            <X size={20} />
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={esnaf.gorsel_url}
+            alt={esnaf.isletme_adi}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[92vw] rounded-2xl object-contain shadow-2xl"
+          />
+        </div>
+      )}
     </div>
   );
 }

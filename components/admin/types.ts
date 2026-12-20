@@ -20,7 +20,6 @@ export const SEKMELER: [Sekme, string][] = [
   ["hikayeler", "Hikayeler"],
   ["eczaneler", "Eczaneler"],
   ["esnaf", "Esnaf"],
-  ["sponsorlar", "Sponsorlar"],
   ["harita", "Harita Noktaları"],
   ["onemli_noktalar", "Önemli Noktalar"],
   ["guncellemeler", "Uygulama Güncellemeleri"],

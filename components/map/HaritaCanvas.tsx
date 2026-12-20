@@ -157,7 +157,7 @@ export default function HaritaCanvas({
       container: el,
       style: OPENFREEMAP_POSITRON,
       center: HARITA_MERKEZ_LNGLAT,
-      zoom: BULGURLU_MERKEZ.zoom,
+      zoom: 14,
       minZoom: 10,
       maxZoom: 18,
       pixelRatio: typeof window !== "undefined" ? Math.max(window.devicePixelRatio || 1, 2) : 2,
@@ -572,7 +572,7 @@ export default function HaritaCanvas({
         type="button"
         onClick={() => {
           onMerkezeDon?.();
-          mapRef.current?.flyTo({ center: HARITA_MERKEZ_LNGLAT, zoom: BULGURLU_MERKEZ.zoom, duration: 700 });
+          mapRef.current?.flyTo({ center: HARITA_MERKEZ_LNGLAT, zoom: 14, duration: 700 });
         }}
         className="absolute right-3 top-3 z-[1100] flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-[#1B4332]/80 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-sm transition-transform duration-200 active:scale-95 hover:bg-[#1B4332]/90"
       >

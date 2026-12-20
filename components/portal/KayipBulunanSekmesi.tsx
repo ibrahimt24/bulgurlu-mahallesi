@@ -1,10 +1,46 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpDown, Check } from "lucide-react";
 import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
-import type { BuyukGorsel, GordumHedef, GorselDurumu, IhbarTuru } from "@/lib/types";
+import { IHBAR_TURU_BILGI, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru } from "@/lib/types";
 import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
 import { PORTAL_KART } from "./portalStiller";
+
+type BildirimSiralama = "yeni" | "eski" | "tur" | "bitis";
+
+const SIRALAMA_SECENEKLERI: [BildirimSiralama, string][] = [
+  ["yeni", "En Yeniler"],
+  ["eski", "En Eskiler"],
+  ["tur", "Kategoriye Göre"],
+  ["bitis", "Süresi Bitecekler"],
+];
+
+function siralaBildirimler(liste: KayipIlanOgesi[], siralama: BildirimSiralama): KayipIlanOgesi[] {
+  const kopya = [...liste];
+  kopya.sort((a, b) => {
+    const aZaman = new Date(a.zaman).getTime();
+    const bZaman = new Date(b.zaman).getTime();
+    if (siralama === "eski") {
+      return aZaman - bZaman;
+    }
+    if (siralama === "tur") {
+      const aTur = IHBAR_TURU_BILGI[a.tur]?.kisa ?? a.tur;
+      const bTur = IHBAR_TURU_BILGI[b.tur]?.kisa ?? b.tur;
+      const turFark = aTur.localeCompare(bTur, "tr");
+      if (turFark !== 0) return turFark;
+      return bZaman - aZaman;
+    }
+    if (siralama === "bitis") {
+      const aBitis = a.bitisZamani ? new Date(a.bitisZamani).getTime() : Number.MAX_SAFE_INTEGER;
+      const bBitis = b.bitisZamani ? new Date(b.bitisZamani).getTime() : Number.MAX_SAFE_INTEGER;
+      if (aBitis !== bBitis) return aBitis - bBitis;
+      return bZaman - aZaman;
+    }
+    return bZaman - aZaman;
+  });
+  return kopya;
+}
 
 export type KayipFiltre = "tumu" | "hayvan" | "esya" | "sahiplendirme" | "trafik" | "etkinlik" | "genel";
 
@@ -63,18 +99,48 @@ export default function KayipBulunanSekmesi({
   onVurguTemizle,
 }: KayipBulunanSekmesiProps) {
   const [gorunenAdet, setGorunenAdet] = useState(10);
+  const [siralama, setSiralama] = useState<BildirimSiralama>("yeni");
+  const [menuAcik, setMenuAcik] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const listeBasRef = useRef<HTMLDivElement>(null);
   const sonKaydirilanIdRef = useRef<string | null>(null);
 
   useEffect(() => {
+    if (!menuAcik) return;
+    const disariTiklandi = (e: MouseEvent | TouchEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuAcik(false);
+      }
+    };
+    const tusBasildi = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuAcik(false);
+    };
+    document.addEventListener("mousedown", disariTiklandi);
+    document.addEventListener("touchstart", disariTiklandi);
+    document.addEventListener("keydown", tusBasildi);
+    return () => {
+      document.removeEventListener("mousedown", disariTiklandi);
+      document.removeEventListener("touchstart", disariTiklandi);
+      document.removeEventListener("keydown", tusBasildi);
+    };
+  }, [menuAcik]);
+
+  const siraliListe = useMemo(
+    () => siralaBildirimler(kayipListesi, siralama),
+    [kayipListesi, siralama]
+  );
+  const aktifEtiket = SIRALAMA_SECENEKLERI.find(([k]) => k === siralama)?.[1] ?? "En Yeniler";
+
+  useEffect(() => {
     setGorunenAdet(10);
-  }, [kayipFiltre]);
+  }, [kayipFiltre, siralama]);
 
   useEffect(() => {
     if (!vurgulananIlanId) {
       sonKaydirilanIdRef.current = null;
       return;
     }
-    const hedefIdx = kayipListesi.findIndex((item) => item.ihbarId === vurgulananIlanId);
+    const hedefIdx = siraliListe.findIndex((item) => item.ihbarId === vurgulananIlanId);
     if (hedefIdx >= gorunenAdet) {
       setGorunenAdet(hedefIdx + 1);
       return;
@@ -88,12 +154,12 @@ export default function KayipBulunanSekmesi({
       }
     });
     return () => cancelAnimationFrame(raf);
-  }, [vurgulananIlanId, kayipListesi, gorunenAdet]);
+  }, [vurgulananIlanId, siraliListe, gorunenAdet]);
 
-  const gorunenListe = kayipListesi.slice(0, gorunenAdet);
-  const kalanAdet = kayipListesi.length - gorunenListe.length;
+  const gorunenListe = siraliListe.slice(0, gorunenAdet);
+  const kalanAdet = siraliListe.length - gorunenListe.length;
   return (
-    <div className="mt-4">
+    <div ref={listeBasRef} className="mt-4 scroll-mt-20">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Bildirimler</h2>
       </div>
@@ -153,7 +219,51 @@ export default function KayipBulunanSekmesi({
         })}
       </div>
 
-      {kayipListesi.length === 0 ? (
+      <div className="mb-3 flex justify-end">
+        <div ref={menuRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setMenuAcik((v) => !v)}
+            aria-expanded={menuAcik}
+            aria-haspopup="menu"
+            className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 shadow-sm transition hover:bg-stone-50 active:scale-95 dark:border-white/15 dark:bg-white/5 dark:text-stone-200 dark:hover:bg-white/10"
+          >
+            <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
+            <span>{siralama === "yeni" ? "Sırala" : `Sırala: ${aktifEtiket}`}</span>
+          </button>
+          {menuAcik && (
+            <div
+              role="menu"
+              className="absolute right-0 z-30 mt-1.5 w-48 overflow-hidden rounded-2xl border border-stone-200 bg-white p-1 shadow-xl dark:border-white/15 dark:bg-[#16221C]"
+            >
+              {SIRALAMA_SECENEKLERI.map(([kod, ad]) => {
+                const secili = siralama === kod;
+                return (
+                  <button
+                    key={kod}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setSiralama(kod);
+                      setMenuAcik(false);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
+                      secili
+                        ? "bg-orange-50 font-semibold text-[#EA580C] dark:bg-orange-500/15 dark:text-orange-300"
+                        : "text-stone-700 hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-white/10"
+                    }`}
+                  >
+                    <span>{ad}</span>
+                    {secili && <Check className="h-3.5 w-3.5 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {siraliListe.length === 0 ? (
         <div className={`${PORTAL_KART} text-center`}>
           <p className="text-sm font-semibold text-[#1B4332]">Henüz aktif bildirim yok.</p>
           <p className="mt-1 text-xs text-slate-500">Mahalleyle paylaşmak istediğiniz bir durum varsa sağ alttaki butondan bildirim yapabilirsiniz.</p>
@@ -193,14 +303,30 @@ export default function KayipBulunanSekmesi({
               onVurguTemizle={onVurguTemizle}
             />
           ))}
-          {kalanAdet > 0 && (
-            <button
-              type="button"
-              onClick={() => setGorunenAdet((n) => n + 10)}
-              className="w-full rounded-full border border-[#EAE5DC] bg-white py-2.5 text-xs font-semibold text-[#1B4332] shadow-sm transition-all duration-200 hover:bg-[#FAF8F5] active:scale-[0.98] dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:hover:bg-[#1E2E26]"
-            >
-              Daha Fazla Göster (+10)
-            </button>
+          {(kalanAdet > 0 || (gorunenAdet > 10 && siraliListe.length > 10)) && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              {kalanAdet > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setGorunenAdet((n) => n + 10)}
+                  className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                >
+                  Daha Fazla Göster ({kalanAdet})
+                </button>
+              )}
+              {gorunenAdet > 10 && siraliListe.length > 10 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGorunenAdet(10);
+                    listeBasRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                >
+                  Daha Az Göster
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}

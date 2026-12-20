@@ -8,10 +8,11 @@ import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarSuresiDolduMu,
 import DragHandle from "@/components/DragHandle";
 import {
   bugunIstanbul, esnafSponsorAktifMi,
-  type BuyukGorsel, type Duyuru, type DuyuruKategori, type Esnaf, type EsnafKategori,
+  type BuyukGorsel, type DetayEsnaf, type Duyuru, type DuyuruKategori, type Esnaf, type EsnafKategori,
   type GordumHedef, type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type KayipBulunanTuru, type MahalleHikayesi, type NeighborhoodNews, type NobetciEczane,
-  type OnayliIhbar, type Sponsor,
+  type OnayliIhbar,
 } from "@/lib/types";
+import { esnafTiklaSay } from "@/lib/esnaf";
 import HikayeViewerModal from "@/components/HikayeViewerModal";
 import HikayeEkleModal from "@/components/HikayeEkleModal";
 import HaritaBolumu from "@/components/map/HaritaBolumu";
@@ -103,7 +104,7 @@ export default function PortalClient({
   duyurular: Duyuru[];
   eczaneler: NobetciEczane[];
   esnaf: Esnaf[];
-  sponsorlar: Sponsor[];
+  sponsorlar: Esnaf[];
   noktalar: HaritaNoktasi[];
   onemliNoktalar?: ImportantPlace[];
   ihbarlar: OnayliIhbar[];
@@ -375,7 +376,7 @@ export default function PortalClient({
   const [buyukGorsel, setBuyukGorsel] = useState<BuyukGorsel | null>(null);
   const [kirikGorseller, setKirikGorseller] = useState<Record<string, boolean>>({});
   const [gordumHedef, setGordumHedef] = useState<GordumHedef | null>(null);
-  const [seciliEsnaf, setSeciliEsnaf] = useState<Esnaf | null>(null);
+  const [seciliEsnaf, setSeciliEsnaf] = useState<DetayEsnaf | null>(null);
 
   const acilModalSwipe = useSwipeToDismiss(() => setSeciliAcilDuyuru(null), Boolean(seciliAcilDuyuru));
   const formModalSwipe = useSwipeToDismiss(() => setModalMod(null), Boolean(modalMod));
@@ -633,7 +634,9 @@ export default function PortalClient({
       return true;
     });
 
-  const gorunenEsnaf = esnafFiltre === "tumu" ? esnaf : esnaf.filter((x) => x.kategori === esnafFiltre);
+  const gorunenEsnaf = esnaf
+    .filter((x) => x.esnafta_goster !== false)
+    .filter((x) => esnafFiltre === "tumu" || x.kategori === esnafFiltre);
   const sponsorluEsnaf = gorunenEsnaf.filter((x) => esnafSponsorAktifMi(x, bugun));
   const standartEsnaf = gorunenEsnaf.filter((x) => !esnafSponsorAktifMi(x, bugun));
   const gorunenDuyuru = (duyuruFiltre === "tumu" ? canliDuyurular : canliDuyurular.filter((x) => x.kategori === duyuruFiltre))
@@ -645,39 +648,9 @@ export default function PortalClient({
       return +new Date(b.created_at) - +new Date(a.created_at);
     });
 
-  const sponsorIncele = (s: Sponsor) => {
-    createClient()
-      .rpc("increment_sponsor_click", { sponsor_id: s.id })
-      .then(
-        () => {},
-        () => {}
-      );
-    const normTel = (v: string | null | undefined) => (v ?? "").replace(/\D/g, "");
-    const sTel = normTel(s.whatsapp_no);
-    const eslesen = esnaf.find(
-      (x) =>
-        x.isletme_adi.trim().toLocaleLowerCase("tr-TR") === s.firma_adi.trim().toLocaleLowerCase("tr-TR") ||
-        (sTel.length >= 10 && normTel(x.whatsapp_no) === sTel)
-    );
-    setSeciliEsnaf(
-      eslesen ?? {
-        id: s.id,
-        isletme_adi: s.firma_adi,
-        kategori: "diger",
-        telefon: s.whatsapp_no,
-        whatsapp_no: s.whatsapp_no,
-        adres: null,
-        aciklama: null,
-        sira_no: s.sira_no,
-        aktif_mi: s.aktif_mi,
-        sponsorlu: true,
-        sponsor_bitis: s.bitis_tarihi,
-        siparis_url: s.instagram_url,
-        kampanya_metni: s.kisa_etiket,
-        gorsel_url: s.gorsel_url,
-        created_at: s.created_at,
-      }
-    );
+  const sponsorIncele = (s: Esnaf) => {
+    esnafTiklaSay(s.id);
+    setSeciliEsnaf(s);
   };
 
   const gorselHataIsaretle = (key: string) =>

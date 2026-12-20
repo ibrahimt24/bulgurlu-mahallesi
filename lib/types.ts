@@ -1,6 +1,17 @@
 export type DuyuruKategori = "acil_kesinti" | "kayip_ilan" | "yol_ulasim" | "belediye_muhtarlik";
 export type EsnafKategori =
-  | "cilingir" | "tesisat_kombi" | "veteriner" | "taksi" | "nobetci_market_firin" | "diger";
+  | "cilingir"
+  | "tesisat_kombi"
+  | "veteriner"
+  | "taksi"
+  | "nobetci_market_firin"
+  | "pet_shop"
+  | "elektrikci"
+  | "berber_kuafor"
+  | "yeme_icme_kafe"
+  | "oto_servis_yikama"
+  | "kuru_temizleme_terzi"
+  | "diger";
 
 export interface Duyuru {
   id: string;
@@ -134,17 +145,32 @@ export interface Esnaf {
   siparis_url?: string | null;
   kampanya_metni?: string | null;
   gorsel_url?: string | null;
+  hero_goster?: boolean;
+  hero_bitis_tarihi?: string | null;
+  hero_sira_no?: number | null;
+  esnafta_goster?: boolean;
   tiklanma_sayaci?: number;
   created_at: string;
 }
+
+export type DetayEsnaf = Omit<Esnaf, "kategori"> & {
+  kategori?: EsnafKategori | null;
+};
 
 export interface Sponsor {
   id: string;
   firma_adi: string;
   kisa_etiket: string | null;
-  gorsel_url: string;
+  kategori?: EsnafKategori | null;
+  telefon?: string | null;
   whatsapp_no: string;
   instagram_url: string;
+  adres?: string | null;
+  harita_url?: string | null;
+  aciklama?: string | null;
+  siparis_url?: string | null;
+  kampanya_metni?: string | null;
+  gorsel_url: string;
   bitis_tarihi: string;
   sira_no: number;
   aktif_mi: boolean;
@@ -165,6 +191,12 @@ export const ESNAF_ETIKET: Record<EsnafKategori, string> = {
   veteriner: "Veteriner",
   taksi: "Taksi",
   nobetci_market_firin: "Nöbetçi Market / Fırın",
+  pet_shop: "Pet Shop",
+  elektrikci: "Elektrikçi",
+  berber_kuafor: "Berber / Kuaför",
+  yeme_icme_kafe: "Yeme-İçme / Kafe",
+  oto_servis_yikama: "Oto Servis / Yıkama",
+  kuru_temizleme_terzi: "Kuru Temizleme / Terzi",
   diger: "Diğer",
 };
 
@@ -232,8 +264,22 @@ export function yolTarifi(enlem: number, boylam: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${enlem},${boylam}`;
 }
 
-export function esnafSponsorAktifMi(e: Esnaf, bugun = bugunIstanbul()): boolean {
+export function esnafSponsorAktifMi(
+  e: Pick<Esnaf, "sponsorlu" | "sponsor_bitis">,
+  bugun = bugunIstanbul()
+): boolean {
   return Boolean(e.sponsorlu) && (!e.sponsor_bitis || e.sponsor_bitis >= bugun);
+}
+
+export function esnafHeroAktifMi(
+  e: Pick<Esnaf, "aktif_mi" | "hero_goster" | "hero_bitis_tarihi">,
+  bugun = bugunIstanbul()
+): boolean {
+  return (
+    e.aktif_mi !== false &&
+    Boolean(e.hero_goster) &&
+    (!e.hero_bitis_tarihi || e.hero_bitis_tarihi >= bugun)
+  );
 }
 
 export function utmEkle(rawUrl: string): string {

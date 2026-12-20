@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Sponsor } from "@/lib/types";
+import type { Esnaf } from "@/lib/types";
 import SponsorKarti from "@/components/SponsorKarti";
 
 /**
@@ -14,8 +14,8 @@ export default function SponsorHeroVitrin({
   sponsorlar,
   onIncele,
 }: {
-  sponsorlar: Sponsor[];
-  onIncele: (s: Sponsor) => void;
+  sponsorlar: Esnaf[];
+  onIncele: (s: Esnaf) => void;
 }) {
   const kaydirRef = useRef<HTMLDivElement>(null);
   const [aktifIdx, setAktifIdx] = useState(0);
@@ -108,7 +108,7 @@ export default function SponsorHeroVitrin({
             <button
               key={s.id}
               type="button"
-              aria-label={`${s.firma_adi} slaytına git`}
+              aria-label={`${s.isletme_adi || (s as Esnaf & { ad?: string; firma_adi?: string }).ad || (s as Esnaf & { firma_adi?: string }).firma_adi || "İşletme"} slaytına git`}
               onClick={() => {
                 duraklat();
                 slaytaGit(i);

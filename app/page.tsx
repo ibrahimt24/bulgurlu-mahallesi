@@ -4,7 +4,7 @@ import { aktifNobetTarihiIstanbul, canliNobetciEczaneleriGetir } from "@/lib/nob
 import { uskudarBelediyesiHaberleriniGetir } from "@/lib/uskudarHaberler";
 import {
   bugunIstanbul,
-  type Duyuru, type Esnaf, type HaritaNoktasi, type ImportantPlace, type MahalleHikayesi, type NeighborhoodNews, type NobetciEczane, type OnayliIhbar, type Sponsor,
+  type Duyuru, type Esnaf, type HaritaNoktasi, type ImportantPlace, type MahalleHikayesi, type NeighborhoodNews, type NobetciEczane, type OnayliIhbar,
 } from "@/lib/types";
 import PushButton from "@/components/PushButton";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -120,18 +120,14 @@ export default async function Home() {
           ),
           guvenli<Esnaf>(
             "esnaf_rehberi",
-            supabase.from("esnaf_rehberi").select("*").eq("aktif_mi", true).order("sira_no")
-          ),
-          guvenli<Sponsor>(
-            "sponsor_tanitimlar",
             supabase
-              .from("sponsor_tanitimlar")
+              .from("esnaf_rehberi")
               .select("*")
               .eq("aktif_mi", true)
-              .gte("bitis_tarihi", bugun)
-              .order("sira_no")
-              .limit(5) // maksimum 5 aktif sponsor
+              .order("sira_no", { ascending: true, nullsFirst: false })
+              .order("created_at", { ascending: false })
           ),
+          Promise.resolve([] as Esnaf[]),
           guvenli<HaritaNoktasi>(
             "harita_noktalari",
             supabase.from("harita_noktalari").select("*").eq("aktif_mi", true).order("ad")
@@ -168,7 +164,7 @@ export default async function Home() {
           Duyuru[],
           NobetciEczane[],
           Esnaf[],
-          Sponsor[],
+          Esnaf[],
           HaritaNoktasi[],
           ImportantPlace[],
           OnayliIhbar[],
@@ -184,6 +180,15 @@ export default async function Home() {
   const belediyeHaberleri =
     kalanHaberSlot > 0 ? await uskudarBelediyesiHaberleriniGetir(kalanHaberSlot) : [];
   const birlesikHaberler = [...haberler, ...belediyeHaberleri].slice(0, 5);
+  const heroSponsorlar = esnaf
+    .filter((e) => e.hero_goster === true && (!e.hero_bitis_tarihi || e.hero_bitis_tarihi >= bugun))
+    .sort((a, b) => {
+      const aSira = a.hero_sira_no ?? Number.MAX_SAFE_INTEGER;
+      const bSira = b.hero_sira_no ?? Number.MAX_SAFE_INTEGER;
+      if (aSira !== bSira) return aSira - bSira;
+      return +new Date(b.created_at) - +new Date(a.created_at);
+    })
+    .slice(0, 5);
 
   const tarih = new Intl.DateTimeFormat("tr-TR", {
     day: "numeric",
@@ -248,7 +253,7 @@ export default async function Home() {
         duyurular={duyurular}
         eczaneler={tazeEczaneler}
         esnaf={esnaf}
-        sponsorlar={sponsorlar}
+        sponsorlar={heroSponsorlar}
         noktalar={noktalar}
         onemliNoktalar={onemliNoktalar}
         ihbarlar={ihbarlar}

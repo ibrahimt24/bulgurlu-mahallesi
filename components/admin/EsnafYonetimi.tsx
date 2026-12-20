@@ -1,38 +1,150 @@
 "use client";
 
-import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { ChevronDown, ChevronUp, MapPin, Search, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
+import { koordinatCoz, tersGeocodeAdresGetir } from "@/lib/esnaf";
 import { gorselSikistir } from "@/lib/gorselSikistir";
-import { storageGorselSil } from "@/lib/storageSil";
-import { gorselYukle, useListe } from "@/hooks/useAdminListe";
-import { ESNAF_ETIKET, type Esnaf } from "@/lib/types";
+import { storageGorselSil, storageGorselleriSil } from "@/lib/storageSil";
+import { gorselYukle } from "@/hooks/useAdminListe";
+import { bugunIstanbul, ESNAF_ETIKET, esnafHeroAktifMi, esnafSponsorAktifMi, type Esnaf } from "@/lib/types";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
+const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-48 items-center justify-center rounded-xl bg-gumus text-xs text-slate-500">
+      Harita yükleniyor…
+    </div>
+  ),
+});
+
 export default function EsnafYonetimi() {
-  const [liste, yenile] = useListe<Esnaf>("esnaf_rehberi", "sira_no", true);
+  const [liste, setListe] = useState<Esnaf[]>([]);
+  const yenile = useCallback(async () => {
+    const { data } = await createClient()
+      .from("esnaf_rehberi")
+      .select("*")
+      .order("sira_no", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    setListe((data ?? []) as Esnaf[]);
+  }, []);
+  useEffect(() => {
+    yenile();
+  }, [yenile]);
+  const bugun = bugunIstanbul();
+  const aktifHeroSayi = liste.filter((x) => esnafHeroAktifMi(x, bugun)).length;
   const bosForm = {
     isletme_adi: "", kategori: "cilingir", telefon: "", whatsapp_no: "", adres: "", harita_url: "", instagram_url: "", aciklama: "", sira_no: 99,
     sponsorlu: false, sponsor_bitis: "", siparis_url: "", kampanya_metni: "", gorsel_url: "",
+    hero_goster: false, hero_bitis_tarihi: "", hero_sira_no: "", esnafta_goster: true,
   };
   const [f, setF] = useState(bosForm);
   const [duzenleId, setDuzenleId] = useState<string | null>(null);
   const [dosya, setDosya] = useState<File | null>(null);
+  const [haritaAcik, setHaritaAcik] = useState(false);
+  const [secilenKonum, setSecilenKonum] = useState<[number, number] | null>(null);
   const [mesaj, setMesaj] = useState("");
   const [mesgul, setMesgul] = useState(false);
+  const [arama, setArama] = useState("");
+  const [turFiltre, setTurFiltre] = useState<"tumu" | "sponsor" | "hero" | "normal" | "gizli">("tumu");
+  const [tarihFiltre, setTarihFiltre] = useState<"tumu" | "24s" | "7g" | "30g">("tumu");
+  const [gorunenAdet, setGorunenAdet] = useState(15);
+  const [topluSiliniyor, setTopluSiliniyor] = useState(false);
+
+  useEffect(() => {
+    setGorunenAdet(15);
+  }, [arama, turFiltre, tarihFiltre]);
+
+  const tarihEsikMs = useMemo(() => {
+    if (tarihFiltre === "24s") return Date.now() - 24 * 60 * 60 * 1000;
+    if (tarihFiltre === "7g") return Date.now() - 7 * 24 * 60 * 60 * 1000;
+    if (tarihFiltre === "30g") return Date.now() - 30 * 24 * 60 * 60 * 1000;
+    return null;
+  }, [tarihFiltre]);
+
+  const tarihUygunListe = useMemo(() => {
+    if (tarihEsikMs === null) return liste;
+    return liste.filter((x) => new Date(x.created_at).getTime() >= tarihEsikMs);
+  }, [liste, tarihEsikMs]);
+
+  const silinebilirAdaylar = useMemo(() => {
+    if (tarihFiltre === "tumu") return [];
+    return tarihUygunListe.filter(
+      (x) => !esnafSponsorAktifMi(x, bugun) && !esnafHeroAktifMi(x, bugun)
+    );
+  }, [tarihFiltre, tarihUygunListe, bugun]);
+
+  const filtrelenmisListe = useMemo(() => {
+    const q = arama.trim().toLocaleLowerCase("tr-TR");
+    return tarihUygunListe.filter((x) => {
+      const sponsorAktif = esnafSponsorAktifMi(x, bugun);
+      const heroAktif = esnafHeroAktifMi(x, bugun);
+      if (turFiltre === "sponsor" && !sponsorAktif) return false;
+      if (turFiltre === "hero" && !heroAktif) return false;
+      if (turFiltre === "normal" && (sponsorAktif || heroAktif || !x.aktif_mi)) return false;
+      if (turFiltre === "gizli" && x.aktif_mi) return false;
+      if (!q) return true;
+      const ad = x.isletme_adi.toLocaleLowerCase("tr-TR");
+      const kat = (ESNAF_ETIKET[x.kategori] ?? "").toLocaleLowerCase("tr-TR");
+      return ad.includes(q) || kat.includes(q);
+    });
+  }, [tarihUygunListe, arama, turFiltre, bugun]);
+
+  const gorunenListe = filtrelenmisListe.slice(0, gorunenAdet);
+  const kalanAdet = filtrelenmisListe.length - gorunenListe.length;
+
+  const topluSil = async () => {
+    if (tarihFiltre === "tumu" || silinebilirAdaylar.length === 0 || topluSiliniyor) return;
+    const adet = silinebilirAdaylar.length;
+    if (
+      !window.confirm(
+        `Seçili tarih aralığındaki aktif ESNAF SPONSORLU / HERO SPONSORLU olmayan ${adet} kayıt kalıcı olarak silinecek. Onaylıyor musunuz?`
+      )
+    ) {
+      return;
+    }
+    setTopluSiliniyor(true);
+    setMesaj("");
+    try {
+      const idler = silinebilirAdaylar.map((x) => x.id);
+      const gorseller = silinebilirAdaylar.map((x) => x.gorsel_url).filter((u): u is string => Boolean(u));
+      const { error } = await createClient().from("esnaf_rehberi").delete().in("id", idler);
+      if (error) throw error;
+      if (gorseller.length > 0) {
+        await storageGorselleriSil("sponsor-gorselleri", gorseller);
+      }
+      setMesaj(`${adet} kayıt silindi.`);
+      await yenile();
+    } catch (err: any) {
+      setMesaj(err?.message ?? "Toplu silme sırasında hata oluştu.");
+    } finally {
+      setTopluSiliniyor(false);
+    }
+  };
 
   const kaydet = async (e: React.FormEvent) => {
     e.preventDefault();
+    const mevcutKayit = duzenleId ? liste.find((x) => x.id === duzenleId) : undefined;
+    const mevcutHeroAktif = mevcutKayit ? esnafHeroAktifMi(mevcutKayit, bugun) : false;
+    const yeniHeroAktif =
+      Boolean(f.hero_goster) && (!f.hero_bitis_tarihi || f.hero_bitis_tarihi >= bugun);
+    if (yeniHeroAktif && !mevcutHeroAktif && aktifHeroSayi >= 5) {
+      setMesaj("Ana Sayfa Hero alanında en fazla 5 aktif kart gösterilebilir (5 / 5). Önce mevcut bir Hero kartını pasifleştirin.");
+      return;
+    }
     setMesgul(true);
     setMesaj("");
     try {
       const yuklenenUrl = dosya ? await gorselYukle("sponsor-gorselleri", await gorselSikistir(dosya, 1080, 0.82)) : (f.gorsel_url.trim() || null);
+      const heroSiraNum = f.hero_sira_no.trim() ? Number(f.hero_sira_no) : null;
       const veri = {
         isletme_adi: f.isletme_adi,
         kategori: f.kategori,
         telefon: f.telefon,
-        whatsapp_no: f.whatsapp_no.trim() || null,
+        whatsapp_no: f.whatsapp_no.replace(/\D/g, "") || null,
         adres: f.adres.trim() || null,
         harita_url: f.harita_url.trim() || null,
         instagram_url: f.instagram_url.trim() || null,
@@ -43,6 +155,10 @@ export default function EsnafYonetimi() {
         siparis_url: f.siparis_url.trim() || null,
         kampanya_metni: f.kampanya_metni.trim() || null,
         gorsel_url: yuklenenUrl,
+        hero_goster: f.hero_goster,
+        hero_bitis_tarihi: f.hero_goster ? f.hero_bitis_tarihi || null : null,
+        hero_sira_no: f.hero_goster && heroSiraNum !== null && Number.isFinite(heroSiraNum) ? heroSiraNum : null,
+        esnafta_goster: f.esnafta_goster,
       };
       const { error } = duzenleId
         ? await createClient().from("esnaf_rehberi").update(veri).eq("id", duzenleId)
@@ -52,6 +168,8 @@ export default function EsnafYonetimi() {
       setF(bosForm);
       setDuzenleId(null);
       setDosya(null);
+      setHaritaAcik(false);
+      setSecilenKonum(null);
       yenile();
     } catch (err: any) {
       setMesaj(err?.message ?? "Hata oluştu.");
@@ -65,7 +183,7 @@ export default function EsnafYonetimi() {
       isletme_adi: x.isletme_adi,
       kategori: x.kategori,
       telefon: x.telefon,
-      whatsapp_no: x.whatsapp_no ?? "",
+      whatsapp_no: x.whatsapp_no ? telefonMaskele(x.whatsapp_no.replace(/^90(?=5)/, "0")) : "",
       adres: x.adres ?? "",
       harita_url: x.harita_url ?? "",
       instagram_url: x.instagram_url ?? "",
@@ -76,8 +194,14 @@ export default function EsnafYonetimi() {
       siparis_url: x.siparis_url ?? "",
       kampanya_metni: x.kampanya_metni ?? "",
       gorsel_url: x.gorsel_url ?? "",
+      hero_goster: Boolean(x.hero_goster),
+      hero_bitis_tarihi: x.hero_bitis_tarihi ?? "",
+      hero_sira_no: x.hero_sira_no != null ? String(x.hero_sira_no) : "",
+      esnafta_goster: x.esnafta_goster !== false,
     });
     setDosya(null);
+    setSecilenKonum(x.harita_url ? koordinatCoz(x.harita_url) : null);
+    setHaritaAcik(false);
     setMesaj("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -98,7 +222,7 @@ export default function EsnafYonetimi() {
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-lacivert">{duzenleId ? "İşletme Düzenle" : "Esnaf / Hizmet Ekle"}</h2>
           {duzenleId && (
-            <button type="button" onClick={() => { setDuzenleId(null); setF(bosForm); setDosya(null); }} className="text-xs font-semibold text-slate-500 underline">
+            <button type="button" onClick={() => { setDuzenleId(null); setF(bosForm); setDosya(null); setHaritaAcik(false); setSecilenKonum(null); }} className="text-xs font-semibold text-slate-500 underline">
               Vazgeç
             </button>
           )}
@@ -115,12 +239,74 @@ export default function EsnafYonetimi() {
           value={f.telefon}
           onChange={(e) => setF({ ...f, telefon: telefonMaskele(e.target.value) })}
         />
-        <input className={ADMIN_GIRDI} placeholder="WhatsApp (905XXXXXXXXX)" value={f.whatsapp_no} onChange={(e) => setF({ ...f, whatsapp_no: e.target.value })} />
+        <input
+          type="tel"
+          inputMode="tel"
+          maxLength={14}
+          className={ADMIN_GIRDI}
+          placeholder="WhatsApp (05XX XXX XX XX)"
+          value={f.whatsapp_no}
+          onChange={(e) => setF({ ...f, whatsapp_no: telefonMaskele(e.target.value) })}
+        />
         <input className={ADMIN_GIRDI} placeholder="Adres" value={f.adres} onChange={(e) => setF({ ...f, adres: e.target.value })} />
         <input className={ADMIN_GIRDI} placeholder="Harita Linki (opsiyonel, Google Maps URL)" value={f.harita_url} onChange={(e) => setF({ ...f, harita_url: e.target.value })} />
+        <div className="rounded-xl border border-slate-200/80 bg-gumus/60 p-2.5">
+          <button
+            type="button"
+            onClick={() => setHaritaAcik((v) => !v)}
+            className="flex w-full items-center justify-between gap-2 text-left text-xs font-bold text-lacivert"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin size={14} className="shrink-0 text-vurgu" />
+              <span>Haritadan Konum Seç (İsteğe Bağlı)</span>
+              {secilenKonum && (
+                <span className="h-2 w-2 shrink-0 rounded-full bg-green-600" title="Konum seçildi" />
+              )}
+            </span>
+            {haritaAcik ? <ChevronUp size={14} className="text-slate-400" /> : <ChevronDown size={14} className="text-slate-400" />}
+          </button>
+          {haritaAcik && (
+            <div className="mt-2.5 space-y-2">
+              <MapPicker
+                enlem={secilenKonum?.[0] ?? null}
+                boylam={secilenKonum?.[1] ?? null}
+                yukseklik="h-48"
+                onSec={(la, lo) => {
+                  const lat = Number(la.toFixed(6));
+                  const lng = Number(lo.toFixed(6));
+                  setSecilenKonum([lat, lng]);
+                  setF((prev) => ({
+                    ...prev,
+                    harita_url: `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`,
+                  }));
+                  if (!f.adres.trim()) {
+                    tersGeocodeAdresGetir(lat, lng)
+                      .then((adresMetni) => {
+                        if (!adresMetni) return;
+                        setF((prev) =>
+                          prev.adres.trim() ? prev : { ...prev, adres: adresMetni }
+                        );
+                      })
+                      .catch(() => {});
+                  }
+                }}
+              />
+              {secilenKonum && (
+                <p className="text-[11px] text-slate-600">
+                  Seçilen koordinat: {secilenKonum[0].toFixed(6)}, {secilenKonum[1].toFixed(6)}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
         <input className={ADMIN_GIRDI} placeholder="Instagram (kullanıcı adı veya link, opsiyonel)" value={f.instagram_url} onChange={(e) => setF({ ...f, instagram_url: e.target.value })} />
         <input className={ADMIN_GIRDI} placeholder="Açıklama" value={f.aciklama} onChange={(e) => setF({ ...f, aciklama: e.target.value })} />
-        <input type="number" className={ADMIN_GIRDI} placeholder="Sıra no" value={f.sira_no} onChange={(e) => setF({ ...f, sira_no: Number(e.target.value) })} />
+        <div>
+          <label className="mb-1 block text-xs font-medium text-gray-600">
+            Sıra No (küçük sayı üstte görünür)
+          </label>
+          <input type="number" className={ADMIN_GIRDI} placeholder="Sıra no" value={f.sira_no} onChange={(e) => setF({ ...f, sira_no: Number(e.target.value) })} />
+        </div>
 
         {/* Sponsorlu Vitrin Ayarları */}
         <div className="space-y-2 rounded-xl border border-orange-200 bg-orange-50/50 p-3">
@@ -139,18 +325,162 @@ export default function EsnafYonetimi() {
           <input type="file" accept="image/*" className="text-xs" onChange={(e) => setDosya(e.target.files?.[0] ?? null)} />
         </div>
 
+        {/* Ana Sayfa Hero Vitrini Ayarları */}
+        <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-extrabold uppercase tracking-wide text-lacivert">
+              Ana Sayfa Hero Vitrini
+            </p>
+            <span className={`text-xs font-bold ${aktifHeroSayi >= 5 ? "text-acil" : "text-emerald-700"}`}>
+              Aktif Hero: {aktifHeroSayi} / 5
+            </span>
+          </div>
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-lacivert">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-vurgu"
+              checked={f.hero_goster}
+              onChange={(e) => setF({ ...f, hero_goster: e.target.checked })}
+            />
+            Ana Sayfa Hero&apos;da da göster
+          </label>
+          {f.hero_goster && (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <label className="block text-xs text-slate-600">
+                Hero Bitiş Tarihi (boşsa süresiz)
+                <input
+                  type="date"
+                  className={`${ADMIN_GIRDI} mt-1`}
+                  value={f.hero_bitis_tarihi}
+                  onChange={(e) => setF({ ...f, hero_bitis_tarihi: e.target.value })}
+                />
+              </label>
+              <label className="block text-xs text-slate-600">
+                Hero Sıra No (opsiyonel)
+                <input
+                  type="number"
+                  className={`${ADMIN_GIRDI} mt-1`}
+                  placeholder="Örn: 1"
+                  value={f.hero_sira_no}
+                  onChange={(e) => setF({ ...f, hero_sira_no: e.target.value })}
+                />
+              </label>
+            </div>
+          )}
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-lacivert"
+              checked={f.esnafta_goster}
+              onChange={(e) => setF({ ...f, esnafta_goster: e.target.checked })}
+            />
+            Esnaf listesinde de göster
+          </label>
+        </div>
+
         <button disabled={mesgul} className={ADMIN_BTN}>{mesgul ? "Kaydediliyor…" : duzenleId ? "Değişiklikleri Kaydet" : "Ekle"}</button>
         {mesaj && <p className="text-sm text-lacivert">{mesaj}</p>}
       </form>
-      {liste.map((x) => (
-        <div key={x.id} className={`${ADMIN_KART} space-y-2`}>
+
+      {/* Liste Arama, Filtre ve Güvenli Toplu Silme Çubuğu */}
+      <div className={`${ADMIN_KART} space-y-2.5`}>
+        <div className="relative">
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            className={`${ADMIN_GIRDI} pl-8`}
+            placeholder="İşletme adı veya kategori ara..."
+            value={arama}
+            onChange={(e) => setArama(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {([
+            ["tumu", "Tümü"],
+            ["sponsor", "Esnaf Sponsorlu"],
+            ["hero", "Hero Sponsorlu"],
+            ["normal", "Normal"],
+            ["gizli", "Gizli"],
+          ] as const).map(([kod, ad]) => (
+            <button
+              key={kod}
+              type="button"
+              onClick={() => setTurFiltre(kod)}
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                turFiltre === kod
+                  ? "border-vurgu bg-vurgu text-white"
+                  : "border-slate-200 bg-gumus text-lacivert hover:bg-slate-100"
+              }`}
+            >
+              {ad}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            {([
+              ["tumu", "Tüm Zamanlar"],
+              ["24s", "Son 24 Saat"],
+              ["7g", "Son 7 Gün"],
+              ["30g", "Son 30 Gün"],
+            ] as const).map(([kod, ad]) => (
+              <button
+                key={kod}
+                type="button"
+                onClick={() => setTarihFiltre(kod)}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  tarihFiltre === kod
+                    ? "border-lacivert bg-lacivert text-white"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                {ad}
+              </button>
+            ))}
+          </div>
+          {tarihFiltre !== "tumu" && (
+            <button
+              type="button"
+              disabled={topluSiliniyor || silinebilirAdaylar.length === 0}
+              onClick={topluSil}
+              className="inline-flex items-center gap-1 rounded-full bg-acil px-3 py-1 text-[11px] font-bold text-white transition active:scale-95 disabled:opacity-45"
+            >
+              <Trash2 size={12} />
+              {topluSiliniyor ? "Siliniyor…" : `Gereksizleri Sil (${silinebilirAdaylar.length})`}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {filtrelenmisListe.length === 0 && (
+        <p className="text-sm text-slate-500">Filtreye uygun esnaf kaydı bulunamadı.</p>
+      )}
+
+      {gorunenListe.map((x) => {
+        const sponsorAktif = esnafSponsorAktifMi(x, bugun);
+        const heroAktif = esnafHeroAktifMi(x, bugun);
+        const kartSinif =
+          sponsorAktif && heroAktif
+            ? "space-y-2 rounded-2xl border border-amber-400/50 bg-gradient-to-r from-amber-500/10 to-emerald-500/10 p-3 shadow-sm dark:border-amber-500/40 dark:from-amber-500/15 dark:to-emerald-500/15"
+            : sponsorAktif
+              ? "space-y-2 rounded-2xl border border-amber-400/50 bg-amber-500/10 p-3 shadow-sm dark:border-amber-500/40 dark:bg-amber-500/15"
+              : heroAktif
+                ? "space-y-2 rounded-2xl border border-emerald-400/50 bg-emerald-500/10 p-3 shadow-sm dark:border-emerald-500/40 dark:bg-emerald-500/15"
+                : `${ADMIN_KART} space-y-2`;
+        return (
+        <div key={x.id} className={kartSinif}>
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
                 <p className="font-semibold text-lacivert">{x.isletme_adi}</p>
                 {x.sponsorlu && (
                   <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-vurgu">
-                    SPONSORLU{x.sponsor_bitis ? ` · ${x.sponsor_bitis}` : ""}
+                    ESNAF SPONSORLU{x.sponsor_bitis ? ` · ${x.sponsor_bitis}` : ""}
+                  </span>
+                )}
+                {esnafHeroAktifMi(x, bugun) && (
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-800">
+                    HERO SPONSORLU{x.hero_bitis_tarihi ? ` · ${x.hero_bitis_tarihi}` : ""}
                   </span>
                 )}
               </div>
@@ -170,7 +500,17 @@ export default function EsnafYonetimi() {
             <button onClick={() => sil(x.id)} className="ml-auto text-acil"><Trash2 size={16} /></button>
           </div>
         </div>
-      ))}
+        );
+      })}
+      {kalanAdet > 0 && (
+        <button
+          type="button"
+          onClick={() => setGorunenAdet((n) => n + 15)}
+          className="w-full rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-lacivert shadow-sm transition hover:bg-slate-50 active:scale-[0.99]"
+        >
+          Daha Fazla Göster ({kalanAdet})
+        </button>
+      )}
     </>
   );
 }

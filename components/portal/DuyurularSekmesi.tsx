@@ -39,7 +39,15 @@ export default function DuyurularSekmesi({
   odakDuyuruId = null,
 }: DuyurularSekmesiProps) {
   const [buyukGorsel, setBuyukGorsel] = useState<{ url: string; alt: string } | null>(null);
+  const [gorunenDuyuruAdet, setGorunenDuyuruAdet] = useState(5);
   const [seritGorunur, setSeritGorunur] = useState(false);
+
+  useEffect(() => {
+    setGorunenDuyuruAdet(5);
+  }, [duyuruFiltre]);
+
+  const gosterilenDuyuru = gorunenDuyuru.slice(0, gorunenDuyuruAdet);
+  const kalanDuyuru = gorunenDuyuru.length - gosterilenDuyuru.length;
   const [seritIpucu, setSeritIpucu] = useState(false);
   const [seritIslem, setSeritIslem] = useState(false);
 
@@ -234,7 +242,7 @@ export default function DuyurularSekmesi({
 
       {gorunenDuyuru.length === 0 && <p className="text-sm text-slate-500">Bu kategoride aktif duyuru yok.</p>}
       <div className="space-y-3">
-        {gorunenDuyuru.map((d) => {
+        {gosterilenDuyuru.map((d) => {
           const st = PORTAL_KAT_STIL[d.kategori];
           const acilMi = d.kategori === "acil_kesinti";
           const isRead = okunanDuyurular.includes(d.id);
@@ -318,6 +326,31 @@ export default function DuyurularSekmesi({
           );
         })}
       </div>
+      {(kalanDuyuru > 0 || (gorunenDuyuruAdet > 5 && gorunenDuyuru.length > 5)) && (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          {kalanDuyuru > 0 && (
+            <button
+              type="button"
+              onClick={() => setGorunenDuyuruAdet((n) => n + 5)}
+              className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            >
+              Daha Fazla Göster ({kalanDuyuru})
+            </button>
+          )}
+          {gorunenDuyuruAdet > 5 && gorunenDuyuru.length > 5 && (
+            <button
+              type="button"
+              onClick={() => {
+                setGorunenDuyuruAdet(5);
+                duyurularBolumRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            >
+              Daha Az Göster
+            </button>
+          )}
+        </div>
+      )}
 
       <GeriBildirimKart />
 

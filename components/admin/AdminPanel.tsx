@@ -14,7 +14,6 @@ import HaritaNoktalariYonetimi from "./HaritaNoktalariYonetimi";
 import HikayelerYonetimi from "./HikayelerYonetimi";
 import IhbarlarYonetimi from "./IhbarlarYonetimi";
 import OnemliNoktalarYonetimi from "./OnemliNoktalarYonetimi";
-import SponsorlarYonetimi from "./SponsorlarYonetimi";
 import { SEKMELER, type Sekme } from "./types";
 
 export default function AdminPanel({ email }: { email: string }) {
@@ -66,7 +65,6 @@ export default function AdminPanel({ email }: { email: string }) {
         {sekme === "hikayeler" && <HikayelerYonetimi />}
         {sekme === "eczaneler" && <EczanelerYonetimi />}
         {sekme === "esnaf" && <EsnafYonetimi />}
-        {sekme === "sponsorlar" && <SponsorlarYonetimi />}
         {sekme === "harita" && <HaritaNoktalariYonetimi />}
         {sekme === "onemli_noktalar" && <OnemliNoktalarYonetimi />}
         {sekme === "guncellemeler" && <GuncellemelerYonetimi />}

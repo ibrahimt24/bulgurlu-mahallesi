@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { Camera, ChevronRight, MapPin, Navigation, Phone, Pill, Pin, ZoomIn } from "lucide-react";
 import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { zamanOnce } from "@/lib/tarihYardimci";
@@ -9,13 +10,13 @@ import {
   type BuyukGorsel,
   type Duyuru,
   type DuyuruKategori,
+  type Esnaf,
   type GordumHedef,
   type GorselDurumu,
   type IhbarTuru,
   type MahalleHikayesi,
   type NeighborhoodNews,
   type NobetciEczane,
-  type Sponsor,
 } from "@/lib/types";
 import MahalleHikayeleriBar from "@/components/MahalleHikayeleriBar";
 import MahalleHaberleriHero from "@/components/MahalleHaberleriHero";
@@ -77,8 +78,8 @@ export interface AnaSayfaSekmesiProps {
   aktifSekmeAna: boolean;
   onAcilDuyuruAc: (d: Duyuru) => void;
   haberler: NeighborhoodNews[];
-  sponsorlar: Sponsor[];
-  onSponsorIncele: (s: Sponsor) => void;
+  sponsorlar: Esnaf[];
+  onSponsorIncele: (s: Esnaf) => void;
   akisFiltre: AkisFiltre;
   onAkisFiltreDegistir: (f: AkisFiltre) => void;
   gorunenAkis: AkisOgesi[];
@@ -126,6 +127,16 @@ export default function AnaSayfaSekmesi({
   aktifEczane,
   onEczaneHaritadaGor,
 }: AnaSayfaSekmesiProps) {
+  const [gorunenAkisAdet, setGorunenAkisAdet] = useState(5);
+  const akisBasRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    setGorunenAkisAdet(5);
+  }, [akisFiltre]);
+
+  const gosterilenAkis = gorunenAkis.slice(0, gorunenAkisAdet);
+  const kalanAkis = gorunenAkis.length - gosterilenAkis.length;
+
   return (
     <>
       {/* MAHALLE HİKAYELERİ (24 Saatlik Günün Paylaşımları) */}
@@ -150,7 +161,10 @@ export default function AnaSayfaSekmesi({
       <SponsorHeroVitrin sponsorlar={sponsorlar} onIncele={onSponsorIncele} />
 
       {/* MAHALLE AKIŞI (duyurular + onaylı ihbarlar) */}
-      <h2 className="mb-2.5 mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">
+      <h2
+        ref={akisBasRef}
+        className="mb-2.5 mt-5 scroll-mt-20 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300"
+      >
         Mahalle Akışı
       </h2>
       <div className="mb-3 flex w-full items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -187,7 +201,7 @@ export default function AnaSayfaSekmesi({
           </div>
         ) : (
           <div className="space-y-3">
-            {gorunenAkis.map((o) => {
+            {gosterilenAkis.map((o) => {
               if (o.kaynak === "duyuru" && o.duyuruKat) {
                 const kartAcik = Boolean(acikAkisKartlar[o.key]);
                 const st = PORTAL_KAT_STIL[o.duyuruKat];
@@ -301,6 +315,31 @@ export default function AnaSayfaSekmesi({
                 />
               );
             })}
+          </div>
+        )}
+        {(kalanAkis > 0 || (gorunenAkisAdet > 5 && gorunenAkis.length > 5)) && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {kalanAkis > 0 && (
+              <button
+                type="button"
+                onClick={() => setGorunenAkisAdet((n) => n + 5)}
+                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+              >
+                Daha Fazla Göster ({kalanAkis})
+              </button>
+            )}
+            {gorunenAkisAdet > 5 && gorunenAkis.length > 5 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setGorunenAkisAdet(5);
+                  akisBasRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+              >
+                Daha Az Göster
+              </button>
+            )}
           </div>
         )}
       </div>
