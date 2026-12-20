@@ -32,7 +32,7 @@ export default function LightboxModal({
   const [gorunenGorseller, setGorunenGorseller] = useState<string[]>(gorseller);
   const [scale, setScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
-  const touchBasRef = useRef<{ x: number; y: number } | null>(null);
+  const touchBasRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const kapanisTimerRef = useRef<number | null>(null);
   const imgContainerRef = useRef<HTMLDivElement | null>(null);
   const seritRef = useRef<HTMLDivElement | null>(null);
@@ -95,8 +95,12 @@ export default function LightboxModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [acik, gorsellerKey]);
 
-  const kapatBaslat = (e?: React.MouseEvent) => {
+  const kapatBaslat = (e?: React.MouseEvent, sadeceYakinDegilken = false) => {
     e?.stopPropagation();
+    if (sadeceYakinDegilken && scaleRef.current > 1) {
+      zoomSifirla();
+      return;
+    }
     if (kapaniyor) return;
     if (kapanisTimerRef.current !== null) {
       window.clearTimeout(kapanisTimerRef.current);
@@ -161,9 +165,9 @@ export default function LightboxModal({
       aria-label="Fotoğraf önizleme"
       data-no-swipe="true"
       data-closing={kapaniyor ? "true" : undefined}
-      className="fixed inset-0 z-[100000] flex flex-col items-center justify-center bg-black/95 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100000] flex touch-none overscroll-none flex-col items-center justify-center bg-black/95 p-4 backdrop-blur-sm"
       onPointerDown={(e) => e.stopPropagation()}
-      onClick={(e) => kapatBaslat(e)}
+      onClick={(e) => kapatBaslat(e, true)}
       onTouchStart={(e) => {
         e.stopPropagation();
         if (e.touches.length === 2) {
@@ -189,7 +193,7 @@ export default function LightboxModal({
           };
           touchBasRef.current = null;
         } else {
-          touchBasRef.current = { x: t.clientX, y: t.clientY };
+          touchBasRef.current = { x: t.clientX, y: t.clientY, time: Date.now() };
           panBasRef.current = null;
         }
       }}
@@ -230,7 +234,10 @@ export default function LightboxModal({
         const dy = t.clientY - bas.y;
         if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
           if (!surukleniyor) setSurukleniyor(true);
-          surukleXRef.current = dx;
+          const sinirda =
+            (guvenliIdx === 0 && dx > 0) ||
+            (guvenliIdx === aktifGorseller.length - 1 && dx < 0);
+          surukleXRef.current = sinirda ? dx * 0.25 : dx;
           if (swipeRafRef.current !== null) cancelAnimationFrame(swipeRafRef.current);
           swipeRafRef.current = requestAnimationFrame(() => {
             swipeRafRef.current = null;
@@ -280,20 +287,29 @@ export default function LightboxModal({
         if (!t) return;
         const dx = t.clientX - bas.x;
         const dy = t.clientY - bas.y;
-        if (coklu && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        const dt = Math.max(1, Date.now() - bas.time);
+        const hiz = Math.abs(dx) / dt;
+        const genislik = imgContainerRef.current?.clientWidth || window.innerWidth;
+        const esik = Math.max(45, genislik * 0.18);
+        const gecisTetiklendi =
+          coklu &&
+          Math.abs(dx) > Math.abs(dy) * 1.1 &&
+          (Math.abs(dx) >= esik || (Math.abs(dx) > 25 && hiz > 0.35));
+
+        if (gecisTetiklendi) {
           const hedefIdx =
-            dx < 0
-              ? guvenliIdx < aktifGorseller.length - 1
-                ? guvenliIdx + 1
-                : 0
-              : guvenliIdx > 0
+            dx < 0 && guvenliIdx < aktifGorseller.length - 1
+              ? guvenliIdx + 1
+              : dx > 0 && guvenliIdx > 0
                 ? guvenliIdx - 1
-                : aktifGorseller.length - 1;
+                : guvenliIdx;
           if (seritRef.current) {
             seritRef.current.style.transition = "";
             seritRef.current.style.transform = `translate3d(-${hedefIdx * 100}%, 0, 0)`;
           }
-          setIdx(hedefIdx);
+          if (hedefIdx !== guvenliIdx) {
+            setIdx(hedefIdx);
+          }
           return;
         }
         if (seritRef.current) {
@@ -304,7 +320,7 @@ export default function LightboxModal({
           const simdi = Date.now();
           if (simdi - sonDokunRef.current < 280) {
             sonDokunRef.current = 0;
-            const yeni = scaleRef.current > 1 ? 1 : 2.5;
+            const yeni = scaleRef.current > 1 ? 1 : 2;
             scaleRef.current = yeni;
             setScale(yeni);
             if (yeni === 1) {
@@ -382,7 +398,7 @@ export default function LightboxModal({
         onClick={(e) => e.stopPropagation()}
         onDoubleClick={(e) => {
           e.stopPropagation();
-          const yeni = scaleRef.current > 1 ? 1 : 2.5;
+          const yeni = scaleRef.current > 1 ? 1 : 2;
           scaleRef.current = yeni;
           setScale(yeni);
           if (yeni === 1) {
@@ -404,7 +420,7 @@ export default function LightboxModal({
         <div
           ref={seritRef}
           className={`flex w-full items-center will-change-transform ${
-            surukleniyor ? "transition-none" : "transition-transform duration-300 ease-out"
+            surukleniyor ? "transition-none" : "transition-transform duration-[250ms] ease-out"
           }`}
           style={{
             transform: `translate3d(-${guvenliIdx * 100}%, 0, 0)`,
@@ -412,13 +428,7 @@ export default function LightboxModal({
         >
           {aktifGorseller.map((gorselUrl, i) => (
             <div key={`${gorselUrl}-${i}`} className="flex w-full shrink-0 items-center justify-center bg-transparent">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={gorselUrl}
-                alt={coklu ? `${alt} (${i + 1}/${aktifGorseller.length})` : alt}
-                loading="eager"
-                decoding="async"
-                draggable={false}
+              <div
                 style={
                   i === guvenliIdx && (scale !== 1 || pan.x !== 0 || pan.y !== 0 || pinchBasRef.current || panBasRef.current)
                     ? {
@@ -428,8 +438,18 @@ export default function LightboxModal({
                       }
                     : undefined
                 }
-                className="max-h-[85vh] max-w-[90vw] select-none rounded-lg bg-transparent object-contain"
-              />
+                className="flex items-center justify-center will-change-transform"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={gorselUrl}
+                  alt={coklu ? `${alt} (${i + 1}/${aktifGorseller.length})` : alt}
+                  loading="eager"
+                  decoding="async"
+                  draggable={false}
+                  className="max-h-[85vh] max-w-[90vw] select-none rounded-lg bg-transparent object-contain"
+                />
+              </div>
             </div>
           ))}
         </div>
