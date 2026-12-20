@@ -13,7 +13,7 @@ import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 export default function EsnafYonetimi() {
   const [liste, yenile] = useListe<Esnaf>("esnaf_rehberi", "sira_no", true);
   const bosForm = {
-    isletme_adi: "", kategori: "cilingir", telefon: "", whatsapp_no: "", adres: "", aciklama: "", sira_no: 99,
+    isletme_adi: "", kategori: "cilingir", telefon: "", whatsapp_no: "", adres: "", harita_url: "", instagram_url: "", aciklama: "", sira_no: 99,
     sponsorlu: false, sponsor_bitis: "", siparis_url: "", kampanya_metni: "", gorsel_url: "",
   };
   const [f, setF] = useState(bosForm);
@@ -34,6 +34,8 @@ export default function EsnafYonetimi() {
         telefon: f.telefon,
         whatsapp_no: f.whatsapp_no.trim() || null,
         adres: f.adres.trim() || null,
+        harita_url: f.harita_url.trim() || null,
+        instagram_url: f.instagram_url.trim() || null,
         aciklama: f.aciklama.trim() || null,
         sira_no: Number(f.sira_no) || 99,
         sponsorlu: f.sponsorlu,
@@ -65,6 +67,8 @@ export default function EsnafYonetimi() {
       telefon: x.telefon,
       whatsapp_no: x.whatsapp_no ?? "",
       adres: x.adres ?? "",
+      harita_url: x.harita_url ?? "",
+      instagram_url: x.instagram_url ?? "",
       aciklama: x.aciklama ?? "",
       sira_no: x.sira_no,
       sponsorlu: Boolean(x.sponsorlu),
@@ -113,6 +117,8 @@ export default function EsnafYonetimi() {
         />
         <input className={ADMIN_GIRDI} placeholder="WhatsApp (905XXXXXXXXX)" value={f.whatsapp_no} onChange={(e) => setF({ ...f, whatsapp_no: e.target.value })} />
         <input className={ADMIN_GIRDI} placeholder="Adres" value={f.adres} onChange={(e) => setF({ ...f, adres: e.target.value })} />
+        <input className={ADMIN_GIRDI} placeholder="Harita Linki (opsiyonel, Google Maps URL)" value={f.harita_url} onChange={(e) => setF({ ...f, harita_url: e.target.value })} />
+        <input className={ADMIN_GIRDI} placeholder="Instagram (kullanıcı adı veya link, opsiyonel)" value={f.instagram_url} onChange={(e) => setF({ ...f, instagram_url: e.target.value })} />
         <input className={ADMIN_GIRDI} placeholder="Açıklama" value={f.aciklama} onChange={(e) => setF({ ...f, aciklama: e.target.value })} />
         <input type="number" className={ADMIN_GIRDI} placeholder="Sıra no" value={f.sira_no} onChange={(e) => setF({ ...f, sira_no: Number(e.target.value) })} />
 

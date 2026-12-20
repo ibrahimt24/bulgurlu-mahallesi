@@ -124,6 +124,8 @@ export interface Esnaf {
   telefon: string;
   whatsapp_no: string | null;
   adres: string | null;
+  harita_url?: string | null;
+  instagram_url?: string | null;
   aciklama: string | null;
   sira_no: number;
   aktif_mi: boolean;
@@ -183,6 +185,8 @@ export interface HaritaNoktasi {
   telefon: string | null;
   calisma_saatleri: string | null;
   adres: string | null;
+  harita_url?: string | null;
+  instagram_url?: string | null;
   aciklama: string | null;
   gorsel_url: string | null;
   enlem: number;
@@ -214,6 +218,14 @@ export function waLink(no: string | null | undefined): string | null {
 
 export function haritaAra(q: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+}
+
+export function instagramUrlOlustur(deger: string | null | undefined): string | null {
+  const temiz = deger?.trim();
+  if (!temiz) return null;
+  if (/^https?:\/\//i.test(temiz)) return temiz;
+  const kullanici = temiz.replace(/^@+/, "").replace(/^\/+|\/+$/g, "");
+  return kullanici ? `https://www.instagram.com/${kullanici}` : null;
 }
 
 export function yolTarifi(enlem: number, boylam: number): string {

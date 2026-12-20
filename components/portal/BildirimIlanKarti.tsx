@@ -100,7 +100,8 @@ export default function BildirimIlanKarti({
       ? whatsappUrlOlustur(whatsappTel, ilanBaslik)
       : null;
   const konumButonVar = Boolean(!cozuldu && ihbarId && enlem != null && boylam != null);
-  const sagButonVar = Boolean(!cozuldu && (telefon || (kb && ihbarId)));
+  const gosterilecekTelefon = kazaTrafikMi ? null : telefon;
+  const sagButonVar = Boolean(!cozuldu && (gosterilecekTelefon || (kb && ihbarId)));
   const cokluButon = [Boolean(link), Boolean(waUrl), konumButonVar, sagButonVar].filter(Boolean).length > 1;
   const [notlarAcik, setNotlarAcik] = useState(false);
   const gosterilecekNotlar = notlarAcik ? gorulduNotlari : gorulduNotlari.slice(0, 1);
@@ -335,9 +336,9 @@ export default function BildirimIlanKarti({
                 </button>
               )}
               {!cozuldu && (
-                telefon ? (
+                gosterilecekTelefon ? (
                   <a
-                    href={`tel:${telefon}`}
+                    href={`tel:${gosterilecekTelefon}`}
                     className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300"
                   >
                     <Phone className="h-3.5 w-3.5 shrink-0" /> <span className="truncate whitespace-nowrap">Ara</span>
@@ -398,9 +399,9 @@ export default function BildirimIlanKarti({
               </button>
             )}
             {!cozuldu && (
-              telefon ? (
+              gosterilecekTelefon ? (
                 <a
-                  href={`tel:${telefon}`}
+                  href={`tel:${gosterilecekTelefon}`}
                   className={`${cokluButon ? "min-w-0 flex-1 px-3" : "ml-auto w-auto px-5"} inline-flex h-10 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300`}
                 >
                   <Phone className="h-3.5 w-3.5 shrink-0" /> <span className="truncate whitespace-nowrap">Ara</span>

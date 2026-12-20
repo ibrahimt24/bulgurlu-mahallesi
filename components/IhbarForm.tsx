@@ -370,8 +370,8 @@ export default function IhbarForm({
       const temelKayit: Record<string, unknown> = {
         tur,
         gonderen_ad: ad || null,
-        gonderen_iletisim: iletisim.trim() || null,
-        telefon_paylas: telefonPaylas && Boolean(iletisim.trim()),
+        gonderen_iletisim: dogrudanYayin ? null : iletisim.trim() || null,
+        telefon_paylas: dogrudanYayin ? false : telefonPaylas && Boolean(iletisim.trim()),
         whatsapp_tel: whatsappIzinli ? temizWhatsappTel : null,
         sokak_adi: sokak,
         aciklama: tamAciklama,
@@ -714,7 +714,7 @@ export default function IhbarForm({
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className={`grid grid-cols-1 gap-2 ${tur !== "kaza" && tur !== "trafik" ? "sm:grid-cols-2" : ""}`}>
         <div>
           <input
             className={girdi}
@@ -725,15 +725,17 @@ export default function IhbarForm({
           />
           <KarakterSayaci uzunluk={ad.length} sinir={40} />
         </div>
-        <input
-          type="tel"
-          inputMode="numeric"
-          maxLength={14}
-          className={girdi}
-          placeholder="Telefon (05XX XXX XX XX)"
-          value={iletisim}
-          onChange={(e) => setIletisim(telefonMaskele(e.target.value))}
-        />
+        {tur !== "kaza" && tur !== "trafik" && (
+          <input
+            type="tel"
+            inputMode="numeric"
+            maxLength={14}
+            className={girdi}
+            placeholder="Telefon (05XX XXX XX XX)"
+            value={iletisim}
+            onChange={(e) => setIletisim(telefonMaskele(e.target.value))}
+          />
+        )}
       </div>
 
       {WHATSAPP_IZINLI_TURLER.includes(tur) && (
@@ -754,20 +756,22 @@ export default function IhbarForm({
       )}
 
       {/* KVKK Açık Rıza — İletişim Paylaşımı */}
-      <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-200/80 bg-gumus/70 px-3 py-2 text-xs text-slate-700">
-        <input
-          type="checkbox"
-          checked={telefonPaylas}
-          onChange={(e) => setTelefonPaylas(e.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-vurgu"
-        />
-        <span>
-          <strong className="font-semibold text-lacivert">İletişim Numaram İlanda Görünsün (KVKK Açık Rıza)</strong>
-          <span className="block text-[11px] text-slate-500">
-            İşaretlenmezse numaranız ilanda gizli kalır, yalnızca yönetici görebilir.
+      {tur !== "kaza" && tur !== "trafik" && (
+        <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-200/80 bg-gumus/70 px-3 py-2 text-xs text-slate-700">
+          <input
+            type="checkbox"
+            checked={telefonPaylas}
+            onChange={(e) => setTelefonPaylas(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-vurgu"
+          />
+          <span>
+            <strong className="font-semibold text-lacivert">İletişim Numaram İlanda Görünsün (KVKK Açık Rıza)</strong>
+            <span className="block text-[11px] text-slate-500">
+              İşaretlenmezse numaranız ilanda gizli kalır, yalnızca yönetici görebilir.
+            </span>
           </span>
-        </span>
-      </label>
+        </label>
+      )}
 
       {/* Fotoğraf Ekleme: Kamera + Galeri */}
       <div>

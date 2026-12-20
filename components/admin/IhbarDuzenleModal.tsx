@@ -194,6 +194,7 @@ export default function IhbarDuzenleModal({
       );
     }
 
+    const kazaTrafikMi = form.tur === "kaza" || form.tur === "trafik";
     const tamAciklama = form.baslik.trim()
       ? `${form.baslik.trim()}\n${form.aciklama.trim()}`
       : form.aciklama.trim();
@@ -204,7 +205,7 @@ export default function IhbarDuzenleModal({
       gonderen_ad: form.gonderen_ad.trim() || null,
       gonderen_iletisim: form.gonderen_iletisim.trim() || null,
       whatsapp_tel: whatsappIzinli ? temizWhatsappTel : null,
-      telefon_paylas: form.telefon_paylas,
+      telefon_paylas: kazaTrafikMi ? false : form.telefon_paylas,
       is_admin: form.is_admin || resmiAdMi(form.gonderen_ad),
       gorsel_url: sonUrls[0] ?? null,
       gorsel_urls: sonUrls,
@@ -346,6 +347,11 @@ export default function IhbarDuzenleModal({
               value={form.gonderen_iletisim}
               onChange={(e) => setForm({ ...form, gonderen_iletisim: telefonMaskele(e.target.value) })}
             />
+            {(form.tur === "kaza" || form.tur === "trafik") && (
+              <p className="mt-1 text-[11px] text-slate-500">
+                Kaza ve trafik bildirimlerinde telefon numarası yayında gösterilmez.
+              </p>
+            )}
           </div>
 
           {WHATSAPP_IZINLI_TURLER.includes(form.tur) && (
@@ -363,15 +369,17 @@ export default function IhbarDuzenleModal({
             </div>
           )}
 
-          <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-lacivert">
-            <input
-              type="checkbox"
-              className="h-4 w-4 accent-vurgu"
-              checked={form.telefon_paylas}
-              onChange={(e) => setForm({ ...form, telefon_paylas: e.target.checked })}
-            />
-            İlanda telefon görünsün mü?
-          </label>
+          {form.tur !== "kaza" && form.tur !== "trafik" && (
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-lacivert">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-vurgu"
+                checked={form.telefon_paylas}
+                onChange={(e) => setForm({ ...form, telefon_paylas: e.target.checked })}
+              />
+              İlanda telefon görünsün mü?
+            </label>
+          )}
 
           <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-lacivert">
             <input

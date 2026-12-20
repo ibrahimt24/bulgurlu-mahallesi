@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink, MapPin, MessageCircle, Phone, Sparkles, Tag } from "lucide-react";
-import { ESNAF_ETIKET, haritaAra, waLink, type Esnaf, type EsnafKategori } from "@/lib/types";
+import { ESNAF_ETIKET, haritaAra, instagramUrlOlustur, waLink, type Esnaf, type EsnafKategori } from "@/lib/types";
 import { PORTAL_FILTRE_SATIR, PORTAL_KART, PORTAL_PILL } from "./portalStiller";
 
 export interface EsnafSekmesiProps {
@@ -136,6 +136,12 @@ export default function EsnafSekmesi({
       <div className="space-y-3">
         {standartEsnaf.map((x) => {
           const wa = waLink(x.whatsapp_no);
+          const ig = instagramUrlOlustur(x.instagram_url);
+          const haritaHref = x.harita_url?.trim()
+            ? x.harita_url.trim()
+            : x.adres
+              ? haritaAra(`${x.adres}, Bulgurlu, Üsküdar, İstanbul`)
+              : null;
           return (
             <div
               key={x.id}
@@ -153,10 +159,20 @@ export default function EsnafSekmesi({
               </div>
               {x.aciklama && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-600">{x.aciklama}</p>}
               {x.adres && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-500">{x.adres}</p>}
-              <div className="mt-3 flex gap-2" onClick={(e) => e.stopPropagation()}>
-                <a href={`tel:${x.telefon}`} className={`${PORTAL_PILL} flex-1 whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80`}><Phone size={13} className="shrink-0" /> Ara</a>
-                {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} flex-1 whitespace-nowrap bg-[#1B4332] text-white`}><MessageCircle size={13} className="shrink-0" /> WhatsApp</a>}
-                {x.adres && <a href={haritaAra(`${x.isletme_adi} ${x.adres}`)} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}><MapPin size={13} className="shrink-0" /> Harita</a>}
+              <div className="mt-3 flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
+                <a href={`tel:${x.telefon}`} className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80`}><Phone size={13} className="shrink-0" /> Ara</a>
+                {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap bg-[#1B4332] text-white`}><MessageCircle size={13} className="shrink-0" /> WhatsApp</a>}
+                {ig && (
+                  <a href={ig} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-pink-200 bg-pink-50 text-pink-700 hover:bg-pink-100`}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </svg>
+                    Instagram
+                  </a>
+                )}
+                {haritaHref && <a href={haritaHref} target="_blank" rel="noopener noreferrer" className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}><MapPin size={13} className="shrink-0" /> Harita</a>}
               </div>
             </div>
           );

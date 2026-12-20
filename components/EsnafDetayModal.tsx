@@ -2,7 +2,7 @@
 
 import { ExternalLink, MapPin, MessageCircle, Phone, Sparkles, Tag, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { ESNAF_ETIKET, esnafSponsorAktifMi, haritaAra, utmEkle, waLink, type Esnaf } from "@/lib/types";
+import { ESNAF_ETIKET, esnafSponsorAktifMi, haritaAra, instagramUrlOlustur, utmEkle, waLink, type Esnaf } from "@/lib/types";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 
@@ -27,6 +27,12 @@ export default function EsnafDetayModal({
   const sponsorAktif = esnafSponsorAktifMi(esnaf);
   const swipe = useSwipeToDismiss(onKapat, Boolean(esnaf));
   const wa = waLink(esnaf.whatsapp_no);
+  const ig = instagramUrlOlustur(esnaf.instagram_url);
+  const haritaHref = esnaf.harita_url?.trim()
+    ? esnaf.harita_url.trim()
+    : esnaf.adres
+      ? haritaAra(`${esnaf.adres}, Bulgurlu, Üsküdar, İstanbul`)
+      : null;
   const waMesaj = encodeURIComponent(
     "Merhaba, Bulgurlu Mahallesi uygulamasından ulaşıyorum. Bilgi/sipariş için yazıyorum."
   );
@@ -139,9 +145,26 @@ export default function EsnafDetayModal({
               </a>
             )}
 
-            {esnaf.adres ? (
+            {ig && (
               <a
-                href={haritaAra(`${esnaf.isletme_adi} ${esnaf.adres}`)}
+                href={ig}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => tiklaSay(esnaf.id)}
+                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-pink-200 bg-pink-50 py-3 text-sm font-bold text-pink-700 transition-all duration-200 hover:bg-pink-100 active:scale-95"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+                Instagram
+              </a>
+            )}
+
+            {haritaHref ? (
+              <a
+                href={haritaHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2"

@@ -807,10 +807,20 @@ export default function PortalClient({
         {/* ==================== 2. HARİTA SEKMESİ ==================== */}
         {sekme === "harita" && (
           <div className="mt-3 flex min-h-0 flex-1 flex-col overflow-hidden">
-            <div className="mb-2 flex shrink-0 items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Canlı Mahalle Haritası</h2>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-medium text-slate-500">
+            <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
+              <h2 className="min-w-0 truncate text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">
+                Mahalle Haritası
+              </h2>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 sm:px-3 sm:py-1 sm:text-sm dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+                  <span className="relative flex h-2 w-2 shrink-0 sm:h-2.5 sm:w-2.5" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500 sm:h-2.5 sm:w-2.5" />
+                  </span>
+                  Canlı
+                </span>
+                <span className="text-xs font-semibold text-slate-400 dark:text-stone-500" aria-hidden="true">·</span>
+                <span className="whitespace-nowrap text-[11px] font-medium text-slate-500">
                   {haritaPinSayisi ?? noktalar.length + canliOnemliNoktalar.length} nokta
                 </span>
                 <button
