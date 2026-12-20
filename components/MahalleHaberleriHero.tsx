@@ -21,13 +21,15 @@ export default function MahalleHaberleriHero({
   haberler: NeighborhoodNews[];
 }) {
   const kaydirRef = useRef<HTMLDivElement>(null);
+  const seritRef = useRef<HTMLDivElement>(null);
   const [aktifIdx, setAktifIdx] = useState(0);
   const [aktifHaberIdx, setAktifHaberIdx] = useState<number | null>(null);
-  const [surukleX, setSurukleX] = useState(0);
   const [surukleniyor, setSurukleniyor] = useState(false);
   const [isManual, setIsManual] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
 
+  const surukleXRef = useRef(0);
+  const rafRef = useRef<number | null>(null);
   const devamTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const baslangicXRef = useRef<number | null>(null);
   const sonDeltaXRef = useRef(0);
@@ -72,6 +74,7 @@ export default function MahalleHaberleriHero({
   useEffect(() => {
     return () => {
       if (devamTimerRef.current) clearTimeout(devamTimerRef.current);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
@@ -96,6 +99,7 @@ export default function MahalleHaberleriHero({
   const isaretBaslat = (x: number) => {
     baslangicXRef.current = x;
     sonDeltaXRef.current = 0;
+    surukleXRef.current = 0;
     suruklendiRef.current = false;
     setSurukleniyor(true);
     duraklat();
@@ -109,24 +113,42 @@ export default function MahalleHaberleriHero({
       suruklendiRef.current = true;
     }
     if (!tek) {
-      setSurukleX(dx);
+      surukleXRef.current = dx;
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        if (seritRef.current) {
+          seritRef.current.style.transform = `translateX(calc(-${aktifIdx * 100}% + ${surukleXRef.current}px))`;
+        }
+      });
     }
   };
 
   const isaretBitir = () => {
     if (baslangicXRef.current === null) return;
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
     const dx = sonDeltaXRef.current;
     baslangicXRef.current = null;
     sonDeltaXRef.current = 0;
+    surukleXRef.current = 0;
     setSurukleniyor(false);
-    setSurukleX(0);
 
+    let hedefIdx = aktifIdx;
     if (!tek) {
       setIsManual(true);
       if (dx < -45 && aktifIdx < haberler.length - 1) {
-        setAktifIdx(aktifIdx + 1);
+        hedefIdx = aktifIdx + 1;
+        setAktifIdx(hedefIdx);
       } else if (dx > 45 && aktifIdx > 0) {
-        setAktifIdx(aktifIdx - 1);
+        hedefIdx = aktifIdx - 1;
+        setAktifIdx(hedefIdx);
+      }
+      if (seritRef.current) {
+        seritRef.current.style.transition = "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)";
+        seritRef.current.style.transform = `translateX(-${hedefIdx * 100}%)`;
       }
     }
     devamEt();
@@ -198,11 +220,12 @@ export default function MahalleHaberleriHero({
         className="w-full overflow-hidden rounded-2xl touch-pan-y"
       >
         <div
+          ref={seritRef}
           style={
             tek
               ? undefined
               : {
-                  transform: `translateX(calc(-${aktifIdx * 100}% + ${surukleX}px))`,
+                  transform: `translateX(-${aktifIdx * 100}%)`,
                   transition: surukleniyor
                     ? "none"
                     : isManual
@@ -253,6 +276,7 @@ export default function MahalleHaberleriHero({
                     alt={h.title}
                     loading={onYukle ? "eager" : "lazy"}
                     decoding="async"
+                    fetchPriority={i === 0 ? "high" : undefined}
                     draggable={false}
                     className="absolute inset-0 h-full w-full select-none object-cover object-center"
                   />
@@ -266,7 +290,7 @@ export default function MahalleHaberleriHero({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => disBaglantiTikla(e, disBaglanti)}
-                  className="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-black/75"
+                  className="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/70 px-2.5 py-1 text-[10px] font-semibold text-white transition hover:bg-black/85"
                 >
                   Bağlantıya Git <ExternalLink size={10} />
                 </a>
@@ -402,6 +426,7 @@ export default function MahalleHaberleriHero({
                     <img
                       src={seciliHaber.image_url}
                       alt={seciliHaber.title}
+                      decoding="async"
                       className="block h-full w-full object-cover object-center"
                     />
                     {haberler.length > 1 && aktifHaberIdx > 0 && (
