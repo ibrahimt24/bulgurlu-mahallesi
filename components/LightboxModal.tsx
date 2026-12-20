@@ -27,11 +27,23 @@ export default function LightboxModal({
   useScrollLock(acik);
 
   const [idx, setIdx] = useState(baslangicIdx);
+  const [surukleX, setSurukleX] = useState(0);
+  const [surukleniyor, setSurukleniyor] = useState(false);
   const touchBasRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     setIdx(Math.min(Math.max(0, baslangicIdx), Math.max(0, gorseller.length - 1)));
+    setSurukleX(0);
+    setSurukleniyor(false);
   }, [url, urls, baslangicIdx, gorseller.length]);
+
+  useEffect(() => {
+    if (!acik || gorseller.length <= 1) return;
+    for (const u of gorseller) {
+      const img = new Image();
+      img.src = u;
+    }
+  }, [acik, gorseller]);
 
   useEffect(() => {
     if (!acik) return;
@@ -70,11 +82,23 @@ export default function LightboxModal({
       }}
       onTouchMove={(e) => {
         e.stopPropagation();
+        const bas = touchBasRef.current;
+        if (!bas || !coklu) return;
+        const t = e.touches[0];
+        if (!t) return;
+        const dx = t.clientX - bas.x;
+        const dy = t.clientY - bas.y;
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+          setSurukleniyor(true);
+          setSurukleX(dx);
+        }
       }}
       onTouchEnd={(e) => {
         e.stopPropagation();
         const bas = touchBasRef.current;
         touchBasRef.current = null;
+        setSurukleniyor(false);
+        setSurukleX(0);
         if (!bas || !coklu) return;
         const t = e.changedTouches[0];
         if (!t) return;
@@ -88,6 +112,8 @@ export default function LightboxModal({
       onTouchCancel={(e) => {
         e.stopPropagation();
         touchBasRef.current = null;
+        setSurukleniyor(false);
+        setSurukleX(0);
       }}
     >
       {coklu && (
@@ -132,13 +158,34 @@ export default function LightboxModal({
         </>
       )}
 
-      <div className="flex max-w-full flex-col items-center" onClick={(e) => e.stopPropagation()}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={aktifUrl}
-          alt={alt}
-          className="max-h-[85dvh] max-w-full rounded-lg object-contain shadow-2xl"
-        />
+      {/* DOKUNULMAZ (MASTER_SPEC): LightboxModal yumusak foto gecisi ve swipe animasyonu. */}
+      <div
+        className="flex w-full max-w-full flex-col items-center overflow-hidden touch-pan-y"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div
+          className={`flex w-full items-center ${
+            surukleniyor ? "transition-none" : "transition-transform duration-300 ease-out"
+          }`}
+          style={{
+            transform: `translateX(calc(-${guvenliIdx * 100}% + ${surukleX}px))`,
+            willChange: "transform",
+          }}
+        >
+          {gorseller.map((gorselUrl, i) => (
+            <div key={`${gorselUrl}-${i}`} className="flex w-full shrink-0 items-center justify-center px-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={gorselUrl}
+                alt={coklu ? `${alt} (${i + 1}/${gorseller.length})` : alt}
+                loading="eager"
+                decoding="async"
+                draggable={false}
+                className="max-h-[85dvh] max-w-full select-none rounded-lg object-contain shadow-2xl"
+              />
+            </div>
+          ))}
+        </div>
         {yeniSekmedeAc && guvenliDisUrl(aktifUrl) && (
           <a
             href={guvenliDisUrl(aktifUrl)!}
