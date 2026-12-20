@@ -308,7 +308,7 @@ export default function HaritaBolumu({
 
   const gorunenOnemli =
     filtre === "tumu"
-      ? senkronOnemli
+      ? senkronOnemli.filter((p) => p.category !== "ECZANE" || Boolean(p.is_on_duty))
       : filtre === "saglik"
         ? senkronOnemli.filter((p) => p.category === "ECZANE" || p.category === "SAGLIK_OCAGI")
         : filtre === "mahalle"
