@@ -17,15 +17,21 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
   const swipeRef = useRef<SwipeState | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const dragYRef = useRef<number>(0);
   const maxDragRef = useRef(0);
 
-  const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [closing, setClosing] = useState(false);
   const [openSettled, setOpenSettled] = useState(false);
 
+  const backdropElGetir = () => {
+    const prev = sheetRef.current?.previousElementSibling;
+    return prev instanceof HTMLElement && prev.getAttribute('aria-hidden') === 'true' ? prev : null;
+  };
+
   useEffect(() => {
-    setDragY(0);
+    dragYRef.current = 0;
     setDragging(false);
     setClosing(false);
     setOpenSettled(false);
@@ -41,11 +47,19 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
     return () => {
       if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
       if (openTimerRef.current) clearTimeout(openTimerRef.current);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
     };
   }, [enabled]);
 
   const dismiss = useCallback(() => {
     if (closing) return;
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
     if (openTimerRef.current) clearTimeout(openTimerRef.current);
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     setOpenSettled(true);
@@ -107,36 +121,76 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
           if (openTimerRef.current) clearTimeout(openTimerRef.current);
           setOpenSettled(true);
           maxDragRef.current = Math.max(maxDragRef.current, dy);
+          dragYRef.current = dy;
           setDragging(true);
-          setDragY(dy);
+          if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+          rafRef.current = requestAnimationFrame(() => {
+            rafRef.current = null;
+            if (sheetRef.current) {
+              sheetRef.current.style.transition = 'none';
+              sheetRef.current.style.transform = `translateY(${dragYRef.current}px)`;
+            }
+            const backdropEl = backdropElGetir();
+            if (backdropEl) {
+              backdropEl.style.transition = 'none';
+              backdropEl.style.opacity = String(Math.max(0.45, 1 - dragYRef.current / 560));
+            }
+          });
         }
         return;
       }
 
       const clamped = Math.max(0, dy);
       maxDragRef.current = Math.max(maxDragRef.current, clamped);
-      setDragY(clamped);
+      dragYRef.current = clamped;
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        if (sheetRef.current) {
+          sheetRef.current.style.transition = 'none';
+          sheetRef.current.style.transform = `translateY(${dragYRef.current}px)`;
+        }
+        const backdropEl = backdropElGetir();
+        if (backdropEl) {
+          backdropEl.style.transition = 'none';
+          backdropEl.style.opacity = String(Math.max(0.45, 1 - dragYRef.current / 560));
+        }
+      });
     },
     [enabled, closing, dragging]
   );
 
   const onTouchEnd = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
     if (!swipeRef.current) return;
     const startTime = swipeRef.current.startTime;
     swipeRef.current = null;
 
     if (!dragging) return;
 
+    const currentDragY = dragYRef.current;
     const dt = Math.max(1, Date.now() - startTime);
-    const velocity = dragY / dt;
+    const velocity = currentDragY / dt;
 
-    if (dragY > 110 || (dragY > 45 && velocity > 0.45)) {
+    if (currentDragY > 110 || (currentDragY > 45 && velocity > 0.45)) {
       dismiss();
     } else {
+      dragYRef.current = 0;
+      if (sheetRef.current) {
+        sheetRef.current.style.transition = 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1)';
+        sheetRef.current.style.transform = 'translateY(0px)';
+      }
+      const backdropEl = backdropElGetir();
+      if (backdropEl) {
+        backdropEl.style.transition = 'opacity 260ms ease-out';
+        backdropEl.style.opacity = '1';
+      }
       setDragging(false);
-      setDragY(0);
     }
-  }, [dragging, dragY, dismiss]);
+  }, [dragging, dismiss]);
 
   const handleClick = useCallback(
     (e: React.MouseEvent | React.KeyboardEvent) => {
@@ -154,7 +208,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
 
   const sheetStyle: React.CSSProperties = closing
     ? ({
-        '--start-y': `${dragY}px`,
+        '--start-y': `${dragYRef.current}px`,
         animation: 'sheetDismiss 950ms cubic-bezier(0.45, 0, 0.55, 1) both',
         opacity: 1,
         willChange: 'transform',
@@ -170,7 +224,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
           touchAction: 'pan-y',
         }
       : {
-          transform: `translateY(${dragY}px)`,
+          transform: `translateY(${dragging ? dragYRef.current : 0}px)`,
           transition: dragging ? 'none' : 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1)',
           opacity: 1,
           willChange: 'transform',
@@ -180,7 +234,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
 
   const backdropStyle: React.CSSProperties = closing
     ? ({
-        '--start-opacity': Math.max(0.45, 1 - dragY / 560),
+        '--start-opacity': Math.max(0.45, 1 - dragYRef.current / 560),
         animation: 'backdropDismiss 950ms ease-in-out both',
         pointerEvents: 'none',
       } as React.CSSProperties)
@@ -189,7 +243,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
           animation: 'backdropOpen 950ms ease-in-out both',
         }
       : {
-          opacity: Math.max(0.45, 1 - dragY / 560),
+          opacity: dragging ? Math.max(0.45, 1 - dragYRef.current / 560) : 1,
           transition: dragging ? 'none' : 'opacity 260ms ease-out',
         };
 
