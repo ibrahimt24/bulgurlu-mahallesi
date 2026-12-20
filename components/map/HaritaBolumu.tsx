@@ -396,15 +396,21 @@ export default function HaritaBolumu({
               ? "border-amber-200 bg-amber-50/80 text-amber-800 hover:bg-amber-50 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300"
               : k === "saglik"
                 ? "border-red-200 bg-red-50/80 text-red-700 hover:bg-red-50 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300"
-                : k === "mahalle" || k === "toplanma"
-                  ? "border-emerald-200 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
-                  : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:hover:bg-[#1E2E26]";
+                : k === "mahalle"
+                  ? "border-blue-200 bg-blue-50/80 text-blue-700 hover:bg-blue-50 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-300"
+                  : k === "toplanma"
+                    ? "border-emerald-200 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                    : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:hover:bg-[#1E2E26]";
+          const aktifStil =
+            k === "mahalle"
+              ? "border-blue-600 bg-blue-600 text-white shadow-sm"
+              : "border-[#EA580C] bg-[#EA580C] text-white shadow-sm";
           return (
             <button
               key={k}
               onClick={() => setFiltre(k)}
               className={`min-w-fit flex-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-all duration-200 active:scale-95 ${
-                aktif ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm" : pasifStil
+                aktif ? aktifStil : pasifStil
               }`}
             >
               {ad}
