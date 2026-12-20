@@ -521,6 +521,7 @@ export default function HaritaBolumu({
                     <button
                       type="button"
                       aria-label="Fotoğrafı büyüt"
+                      onPointerDown={(e) => e.stopPropagation()}
                       onClick={(e) => {
                         e.stopPropagation();
                         setBuyukGorsel({
@@ -749,6 +750,7 @@ export default function HaritaBolumu({
                   <button
                     type="button"
                     aria-label="Fotoğrafı büyüt"
+                    onPointerDown={(e) => e.stopPropagation()}
                     onClick={(e) => {
                       e.stopPropagation();
                       setBuyukGorsel({

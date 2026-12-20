@@ -162,6 +162,7 @@ export default function LightboxModal({
       data-no-swipe="true"
       data-closing={kapaniyor ? "true" : undefined}
       className="fixed inset-0 z-[100000] flex flex-col items-center justify-center bg-black/95 p-4 backdrop-blur-sm"
+      onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => kapatBaslat(e)}
       onTouchStart={(e) => {
         e.stopPropagation();
