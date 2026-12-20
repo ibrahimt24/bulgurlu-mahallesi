@@ -7,7 +7,7 @@ import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { useScrollLock } from "@/lib/scrollLock";
 
 const HIKAYE_SURESI_MS = 5000;
-const SWIPE_ESIK_PX = 50;
+const SWIPE_ESIK_PX = 60;
 
 /**
  * Instagram Stories tarzı tam ekran geçişli hikaye oynatıcısı.
@@ -159,7 +159,7 @@ export default function HikayeViewerModal({
     const dx = t.clientX - touchStartXRef.current;
     const dy = t.clientY - touchStartYRef.current;
     if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
-      setSuruklemeX(Math.max(-140, Math.min(140, dx)));
+      setSuruklemeX(Math.max(-160, Math.min(160, dx)));
     }
   };
 
@@ -237,7 +237,7 @@ export default function HikayeViewerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex select-none flex-col overscroll-x-none touch-pan-y bg-slate-950 text-white"
+      className="fixed inset-0 z-50 flex w-screen select-none flex-col overflow-hidden overscroll-contain touch-none bg-slate-950 text-white"
       style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }}
       onContextMenu={(e) => e.preventDefault()}
       onTouchStart={onTouchStart}
@@ -321,12 +321,12 @@ export default function HikayeViewerModal({
 
       {/* Orta Kısım: Dikey Afiş / Fotoğraf (Kaydırma & Opaklık Geçişi) */}
       <div
-        className={`relative flex flex-1 items-center justify-center overflow-hidden px-3 py-2 ${
-          suruklemeX === 0 ? "transition-all duration-200 ease-out" : ""
+        className={`relative flex flex-1 items-center justify-center px-3 py-2 ${
+          suruklemeX === 0 ? "transition-[transform,opacity] duration-200 ease-out" : "transition-none"
         }`}
         style={{
           transform: `translateX(${suruklemeX}px)`,
-          opacity: Math.max(0.45, 1 - Math.abs(suruklemeX) / 280),
+          opacity: Math.max(0.5, 1 - Math.abs(suruklemeX) / 320),
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
