@@ -494,10 +494,16 @@ export default function HaritaBolumu({
         const kapakFoto = fotolar[0] ?? null;
         const fotoGoster = Boolean(kapakFoto && !kirikPinGorsel[`n-${secili.id}`]);
         return createPortal(
-          <div style={seciliSwipe.backdropStyle} className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 sm:z-[99990] sm:items-center" onClick={seciliSwipe.dismiss}>
+          <div className="fixed inset-0 z-30 flex items-end justify-center sm:z-[99990] sm:items-center">
+            <div
+              aria-hidden="true"
+              style={seciliSwipe.backdropStyle}
+              className="fixed inset-0 bg-black/50"
+              onClick={seciliSwipe.dismiss}
+            />
             <div
               {...seciliSwipe.sheetProps}
-              className="left-0 right-0 mx-auto max-h-[85vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] pb-[calc(78px+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:pb-0 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              className="relative z-10 left-0 right-0 mx-auto max-h-[85vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] pb-[calc(78px+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:pb-0 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={seciliSwipe.handleClick} className="sm:hidden" />
@@ -580,10 +586,16 @@ export default function HaritaBolumu({
         const bilgi = IMPORTANT_PLACE_BILGI[seciliOnemli.category] ?? IMPORTANT_PLACE_BILGI.MUHTARLIK;
         const nobetciMi = seciliOnemli.category === "ECZANE" && Boolean(seciliOnemli.is_on_duty);
         return createPortal(
-          <div style={onemliSwipe.backdropStyle} className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 sm:z-[99990] sm:items-center" onClick={onemliSwipe.dismiss}>
+          <div className="fixed inset-0 z-30 flex items-end justify-center sm:z-[99990] sm:items-center">
+            <div
+              aria-hidden="true"
+              style={onemliSwipe.backdropStyle}
+              className="fixed inset-0 bg-black/50"
+              onClick={onemliSwipe.dismiss}
+            />
             <div
               {...onemliSwipe.sheetProps}
-              className="left-0 right-0 mx-auto w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] px-4 pb-[calc(78px+env(safe-area-inset-bottom))] pt-4 shadow-2xl sm:rounded-3xl sm:pb-5 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              className="relative z-10 left-0 right-0 mx-auto w-full max-w-lg rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] px-4 pb-[calc(78px+env(safe-area-inset-bottom))] pt-4 shadow-2xl sm:rounded-3xl sm:pb-5 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={onemliSwipe.handleClick} className="sm:hidden" />
@@ -720,10 +732,15 @@ export default function HaritaBolumu({
         };
 
         return createPortal(
-          <div style={ihbarSwipe.backdropStyle} className="pointer-events-none fixed inset-0 z-30 flex items-end justify-center sm:z-[99990] sm:px-3 sm:pb-4">
+          <div className="pointer-events-none fixed inset-0 z-30 flex items-end justify-center sm:z-[99990] sm:px-3 sm:pb-4">
+            <div
+              aria-hidden="true"
+              style={ihbarSwipe.backdropStyle}
+              className="pointer-events-none fixed inset-0"
+            />
             <div
               {...ihbarSwipe.sheetProps}
-              className="pointer-events-auto left-0 right-0 mx-auto w-full max-w-lg rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] px-4 pb-[calc(78px+env(safe-area-inset-bottom))] pt-3 shadow-2xl sm:rounded-3xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              className="relative z-10 pointer-events-auto left-0 right-0 mx-auto w-full max-w-lg rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] px-4 pb-[calc(78px+env(safe-area-inset-bottom))] pt-3 shadow-2xl sm:rounded-3xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={ihbarSwipe.handleClick} className="sm:hidden" />

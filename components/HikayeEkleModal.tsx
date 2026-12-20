@@ -175,22 +175,24 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
   return createPortal(
     <>
       {durum !== "tamam" && (
-        <div
-          style={swipe.backdropStyle}
-          className="pointer-events-auto fixed inset-0 z-[99990] flex touch-none items-end justify-center overscroll-none bg-black/60 backdrop-blur-sm sm:items-center"
-          onClick={(e) => {
-            e.stopPropagation();
-            swipe.dismiss();
-          }}
-        >
-      <div
-        {...swipe.sheetProps}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Mahalle Hikayesi Ekle"
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-8 text-stone-900 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
-        onClick={(e) => e.stopPropagation()}
-      >
+        <div className="pointer-events-auto fixed inset-0 z-[99990] flex items-end justify-center overscroll-none sm:items-center">
+          <div
+            aria-hidden="true"
+            style={swipe.backdropStyle}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              swipe.dismiss();
+            }}
+          />
+          <div
+            {...swipe.sheetProps}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mahalle Hikayesi Ekle"
+            className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-8 text-stone-900 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+            onClick={(e) => e.stopPropagation()}
+          >
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
         <div className="mb-3 flex items-center justify-between">
           <div>
