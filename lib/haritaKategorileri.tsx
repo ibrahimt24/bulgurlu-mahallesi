@@ -3,6 +3,8 @@ import {
   BookOpen,
   Bus,
   Car,
+  FileText,
+  Flame,
   GraduationCap,
   Hospital,
   Landmark,
@@ -14,6 +16,7 @@ import {
   Shirt,
   ShoppingCart,
   SquareParking,
+  Store,
   TrainFront,
   Trees,
   Trophy,
@@ -38,6 +41,10 @@ export type HaritaKategori =
   | "geri_donusum"
   | "giysi_tekstil_kumbarasi"
   | "veteriner"
+  | "halk_ekmek"
+  | "afet_toplanma_alani"
+  | "noter"
+  | "itfaiye"
   | "diger"
   | "park_spor"
   | "egitim_cami";
@@ -200,6 +207,38 @@ export const HARITA_KATEGORI: Record<HaritaKategori, HaritaKategoriBilgi> = {
     ikon: "🐾",
     svg: svgWrap('<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>'),
   },
+  halk_ekmek: {
+    kod: "halk_ekmek",
+    etiket: "Halk Ekmek",
+    renk: "#B45309",
+    rozetSinif: "bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700/50",
+    ikon: "🍞",
+    svg: svgWrap('<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>'),
+  },
+  afet_toplanma_alani: {
+    kod: "afet_toplanma_alani",
+    etiket: "Afet Toplanma Alanı",
+    renk: "#10B981",
+    rozetSinif: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-700/50",
+    ikon: "👥",
+    svg: svgWrap('<circle cx="12" cy="7" r="2.5"/><path d="M8.5 20v-2.5a3.5 3.5 0 0 1 7 0V20"/><circle cx="5.5" cy="9.5" r="2"/><path d="M2.5 20v-2a3 3 0 0 1 4.5-2.6"/><circle cx="18.5" cy="9.5" r="2"/><path d="M21.5 20v-2a3 3 0 0 0-4.5-2.6"/>'),
+  },
+  noter: {
+    kod: "noter",
+    etiket: "Noter",
+    renk: "#334155",
+    rozetSinif: "bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800/70 dark:text-slate-200 dark:border-slate-600/60",
+    ikon: "📄",
+    svg: svgWrap('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'),
+  },
+  itfaiye: {
+    kod: "itfaiye",
+    etiket: "İtfaiye",
+    renk: "#E11D48",
+    rozetSinif: "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700/50",
+    ikon: "🚒",
+    svg: svgWrap('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'),
+  },
   diger: {
     kod: "diger",
     etiket: "Diğer",
@@ -263,6 +302,31 @@ function CamiIkon({ size = 14, className = "" }: { size?: number; className?: st
   );
 }
 
+function ToplanmaAlaniIkon({ size = 14, className = "" }: { size?: number; className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="7" r="2.5" />
+      <path d="M8.5 20v-2.5a3.5 3.5 0 0 1 7 0V20" />
+      <circle cx="5.5" cy="9.5" r="2" />
+      <path d="M2.5 20v-2a3 3 0 0 1 4.5-2.6" />
+      <circle cx="18.5" cy="9.5" r="2" />
+      <path d="M21.5 20v-2a3 3 0 0 0-4.5-2.6" />
+    </svg>
+  );
+}
+
 export function HaritaKategoriIkon({
   kategori,
   size = 14,
@@ -311,6 +375,14 @@ export function HaritaKategoriIkon({
       return <Shirt size={size} className={className} />;
     case "veteriner":
       return <PawPrint size={size} className={className} />;
+    case "halk_ekmek":
+      return <Store size={size} className={className} />;
+    case "afet_toplanma_alani":
+      return <ToplanmaAlaniIkon size={size} className={className} />;
+    case "noter":
+      return <FileText size={size} className={className} />;
+    case "itfaiye":
+      return <Flame size={size} className={className} />;
     default:
       return <MapPin size={size} className={className} />;
   }
