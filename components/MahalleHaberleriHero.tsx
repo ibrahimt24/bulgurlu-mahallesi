@@ -316,9 +316,14 @@ export default function MahalleHaberleriHero({
         typeof document !== "undefined" &&
         createPortal(
           <div
+            data-no-swipe="true"
             style={modalDismiss.backdropStyle}
             className="fixed inset-0 z-[99999] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
             onClick={modalDismiss.dismiss}
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+            onTouchCancel={(e) => e.stopPropagation()}
           >
             <div
               ref={modalDismiss.sheetRef}
@@ -326,19 +331,24 @@ export default function MahalleHaberleriHero({
               role="dialog"
               aria-modal="true"
               aria-labelledby="haber-modal-baslik"
+              data-no-swipe="true"
               onTouchStart={(e) => {
+                e.stopPropagation();
                 modalSwipeBaslat(e.touches[0]?.clientX ?? 0, e.touches[0]?.clientY ?? 0);
                 modalDismiss.sheetProps.onTouchStart(e);
               }}
               onTouchMove={(e) => {
+                e.stopPropagation();
                 modalSwipeHareket(e.touches[0]?.clientX ?? 0, e.touches[0]?.clientY ?? 0);
                 modalDismiss.sheetProps.onTouchMove(e);
               }}
-              onTouchEnd={() => {
+              onTouchEnd={(e) => {
+                e.stopPropagation();
                 modalSwipeBitir();
                 modalDismiss.sheetProps.onTouchEnd();
               }}
-              onTouchCancel={() => {
+              onTouchCancel={(e) => {
+                e.stopPropagation();
                 modalDokunBasRef.current = null;
                 modalDokunSonRef.current = null;
                 modalDismiss.sheetProps.onTouchCancel();
