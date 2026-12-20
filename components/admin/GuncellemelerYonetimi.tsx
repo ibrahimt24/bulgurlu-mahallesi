@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, CheckCircle2, Edit3, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useListe } from "@/hooks/useAdminListe";
 import type { AppUpdate } from "@/lib/types";
+import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
+
+type GuncellemeFiltre = "tumu" | "aktif" | "pasif";
 
 export default function GuncellemelerYonetimi() {
   const [liste, yenile] = useListe<AppUpdate>("app_updates", "created_at");
@@ -15,6 +18,47 @@ export default function GuncellemelerYonetimi() {
   const [maddeler, setMaddeler] = useState<string[]>([""]);
   const [mesaj, setMesaj] = useState("");
   const [mesgul, setMesgul] = useState(false);
+  const [arama, setArama] = useState("");
+  const [filtre, setFiltre] = useState<GuncellemeFiltre>("tumu");
+  const [gorunenSayi, setGorunenSayi] = useState(5);
+  const [seciliIdler, setSeciliIdler] = useState<string[]>([]);
+  const [topluSiliniyor, setTopluSiliniyor] = useState(false);
+
+  const filtrelenmisListe = useMemo(() => {
+    const q = arama.trim().toLocaleLowerCase("tr");
+    return liste.filter((u) => {
+      if (filtre === "aktif" && !u.is_active) return false;
+      if (filtre === "pasif" && u.is_active) return false;
+      if (!q) return true;
+      const maddelerMetni = Array.isArray(u.features) ? u.features.join(" ") : "";
+      const metin = [u.version, u.title, maddelerMetni].join(" ").toLocaleLowerCase("tr");
+      return metin.includes(q);
+    });
+  }, [liste, arama, filtre]);
+
+  const gorunenListe = filtrelenmisListe.slice(0, gorunenSayi);
+  const kalanAdet = Math.max(0, filtrelenmisListe.length - gorunenListe.length);
+  const gorunenIdler = useMemo(() => gorunenListe.map((x) => x.id), [gorunenListe]);
+  const tumuSecili = gorunenIdler.length > 0 && gorunenIdler.every((id) => seciliIdler.includes(id));
+
+  const topluSil = async () => {
+    if (seciliIdler.length === 0) return;
+    if (!confirm(`Seçili ${seciliIdler.length} sürüm kaydı kalıcı olarak silinsin mi?`)) return;
+    setTopluSiliniyor(true);
+    try {
+      const db = createClient();
+      const { error } = await db.from("app_updates").delete().in("id", seciliIdler);
+      if (error) {
+        setMesaj("Toplu silme sırasında hata oluştu: " + error.message);
+      } else {
+        setMesaj(`${seciliIdler.length} sürüm kaydı silindi.`);
+        setSeciliIdler([]);
+        yenile();
+      }
+    } finally {
+      setTopluSiliniyor(false);
+    }
+  };
 
   const aktifSurum = liste.find((u) => u.is_active);
 
@@ -198,16 +242,63 @@ export default function GuncellemelerYonetimi() {
 
       <div>
         <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-lacivert">
-          Geçmiş Yayınlanan Sürümler ({liste.length})
+          Geçmiş Yayınlanan Sürümler ({filtrelenmisListe.length})
         </h3>
+        <div className="mb-2.5">
+          <AdminListeKontrol
+            arama={arama}
+            onAramaDegistir={(v) => {
+              setArama(v);
+              setGorunenSayi(5);
+              setSeciliIdler([]);
+            }}
+            aramaPlaceholder="Sürüm, başlık veya özellik ara..."
+            filtre={filtre}
+            onFiltreDegistir={(v) => {
+              setFiltre(v);
+              setGorunenSayi(5);
+              setSeciliIdler([]);
+            }}
+            filtreler={[
+              { kod: "tumu", etiket: "Tümü" },
+              { kod: "aktif", etiket: "Aktif" },
+              { kod: "pasif", etiket: "Pasif" },
+            ]}
+            gorunenAdet={gorunenListe.length}
+            tumuSecili={tumuSecili}
+            onTumunuSecDegistir={() => {
+              if (tumuSecili) {
+                setSeciliIdler((prev) => prev.filter((id) => !gorunenIdler.includes(id)));
+              } else {
+                setSeciliIdler((prev) => Array.from(new Set([...prev, ...gorunenIdler])));
+              }
+            }}
+            seciliAdet={seciliIdler.length}
+            onTopluSil={topluSil}
+            topluSiliniyor={topluSiliniyor}
+          />
+        </div>
         <div className="space-y-2.5">
-          {liste.length === 0 && <p className="text-sm text-slate-500">Henüz yayınlanan güncelleme yok.</p>}
-          {liste.map((u) => (
-            <div key={u.id} className={`${ADMIN_KART} space-y-2`}>
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-full bg-lacivert px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-white">
+          {filtrelenmisListe.length === 0 && <p className="text-sm text-slate-500">Kayıt bulunamadı.</p>}
+          {gorunenListe.map((u) => {
+            const secili = seciliIdler.includes(u.id);
+            return (
+              <div key={u.id} className={`${ADMIN_KART} space-y-2`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={secili}
+                        onChange={() =>
+                          setSeciliIdler((prev) =>
+                            prev.includes(u.id) ? prev.filter((x) => x !== u.id) : [...prev, u.id],
+                          )
+                        }
+                        aria-label={`${u.version} seç`}
+                        className="h-4 w-4 rounded border-slate-300 text-turuncu focus:ring-turuncu"
+                      />
+                      <span className="rounded-full bg-lacivert px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-white">
                       {u.version}
                     </span>
                     {u.is_active && (
@@ -259,7 +350,14 @@ export default function GuncellemelerYonetimi() {
                 </button>
               </div>
             </div>
-          ))}
+          );
+          })}
+          <AdminSayfalamaButonu
+            toplamAdet={filtrelenmisListe.length}
+            kalanAdet={kalanAdet}
+            onDahaFazla={() => setGorunenSayi((s) => s + 10)}
+            onDahaAz={() => setGorunenSayi(5)}
+          />
         </div>
       </div>
     </>

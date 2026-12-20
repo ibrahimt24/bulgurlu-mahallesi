@@ -1,15 +1,24 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Clock, Edit3, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
-import { storageGorselSil } from "@/lib/storageSil";
+import { storageGorselSil, storageGorselleriSil } from "@/lib/storageSil";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import { kalanSureMetni, type MahalleHikayesi } from "@/lib/types";
+import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
+
+type HikayeFiltre = "tumu" | "aktif" | "bekleyen" | "dolan";
+const HIKAYE_FILTRELER: { kod: HikayeFiltre; etiket: string }[] = [
+  { kod: "tumu", etiket: "Tümü" },
+  { kod: "aktif", etiket: "Aktif" },
+  { kod: "bekleyen", etiket: "Onay Bekleyen" },
+  { kod: "dolan", etiket: "Süresi Dolan" },
+];
 
 export default function HikayelerYonetimi() {
   const [liste, yenile] = useListe<MahalleHikayesi>("mahalle_hikayeleri", "created_at");
@@ -70,6 +79,71 @@ export default function HikayelerYonetimi() {
   const [duzenlenen, setDuzenlenen] = useState<MahalleHikayesi | null>(null);
   const [duzenForm, setDuzenForm] = useState({ baslik: "", aciklama: "", telefon: "", whatsapp_no: "", link_url: "", konum: "" });
   const [duzenKaydediliyor, setDuzenKaydediliyor] = useState(false);
+  const [arama, setArama] = useState("");
+  const [filtre, setFiltre] = useState<HikayeFiltre>("tumu");
+  const [gorunenAdet, setGorunenAdet] = useState(5);
+  const [seciliIdler, setSeciliIdler] = useState<string[]>([]);
+  const [topluSiliniyor, setTopluSiliniyor] = useState(false);
+
+  useEffect(() => {
+    setGorunenAdet(5);
+    setSeciliIdler([]);
+  }, [filtre, arama]);
+
+  const filtrelenmisListe = useMemo(() => {
+    const q = arama.trim().toLocaleLowerCase("tr-TR");
+    return liste.filter((h) => {
+      const doldu = kalanSureMetni(h.yayin_bitis) === "Süresi doldu";
+      if (filtre === "aktif" && (!h.onayli || doldu)) return false;
+      if (filtre === "bekleyen" && h.onayli) return false;
+      if (filtre === "dolan" && (!h.onayli || !doldu)) return false;
+      if (!q) return true;
+      const metin = [h.baslik, h.aciklama ?? "", h.konum ?? ""].join(" ").toLocaleLowerCase("tr-TR");
+      return metin.includes(q);
+    });
+  }, [liste, filtre, arama]);
+
+  const gorunenListe = filtrelenmisListe.slice(0, gorunenAdet);
+  const kalanAdet = filtrelenmisListe.length - gorunenListe.length;
+  const gorunenIdler = gorunenListe.map((h) => h.id);
+  const tumuSecili = gorunenIdler.length > 0 && gorunenIdler.every((id) => seciliIdler.includes(id));
+
+  const secimDegistir = (id: string) => {
+    setSeciliIdler((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const tumunuSecDegistir = () => {
+    if (tumuSecili) {
+      setSeciliIdler((prev) => prev.filter((id) => !gorunenIdler.includes(id)));
+    } else {
+      setSeciliIdler((prev) => Array.from(new Set([...prev, ...gorunenIdler])));
+    }
+  };
+
+  const topluSil = async () => {
+    if (seciliIdler.length === 0 || topluSiliniyor) return;
+    const adet = seciliIdler.length;
+    if (!confirm(`Seçili ${adet} hikaye kalıcı olarak silinecek. Onaylıyor musunuz?`)) return;
+    setTopluSiliniyor(true);
+    try {
+      const gorseller = liste
+        .filter((h) => seciliIdler.includes(h.id))
+        .map((h) => h.gorsel_url)
+        .filter((u): u is string => Boolean(u));
+      const { error } = await createClient().from("mahalle_hikayeleri").delete().in("id", seciliIdler);
+      if (error) throw error;
+      if (gorseller.length > 0) {
+        await storageGorselleriSil("hikaye-gorselleri", gorseller);
+      }
+      setSeciliIdler([]);
+      setMesaj(`${adet} hikaye silindi.`);
+      yenile();
+    } catch (err: any) {
+      setMesaj(err?.message ?? "Toplu silme hatası.");
+    } finally {
+      setTopluSiliniyor(false);
+    }
+  };
 
   const onayla = async (id: string) => {
     const { error } = await createClient()
@@ -129,8 +203,8 @@ export default function HikayelerYonetimi() {
     yenile();
   };
 
-  const bekleyenler = liste.filter((h) => !h.onayli);
-  const onaylilar = liste.filter((h) => h.onayli);
+  const bekleyenler = gorunenListe.filter((h) => !h.onayli);
+  const onaylilar = gorunenListe.filter((h) => h.onayli);
 
   return (
     <>
@@ -212,6 +286,21 @@ export default function HikayelerYonetimi() {
         {mesaj && <p className="text-sm text-lacivert">{mesaj}</p>}
       </form>
 
+      <AdminListeKontrol
+        arama={arama}
+        onAramaDegistir={setArama}
+        aramaPlaceholder="Hikaye başlığı, açıklama veya konum ara..."
+        filtre={filtre}
+        onFiltreDegistir={setFiltre}
+        filtreler={HIKAYE_FILTRELER}
+        gorunenAdet={gorunenListe.length}
+        tumuSecili={tumuSecili}
+        onTumunuSecDegistir={tumunuSecDegistir}
+        seciliAdet={seciliIdler.length}
+        onTopluSil={topluSil}
+        topluSiliniyor={topluSiliniyor}
+      />
+
       <div>
         <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-lacivert">
           Onay Bekleyen Hikayeler ({bekleyenler.length})
@@ -220,6 +309,13 @@ export default function HikayelerYonetimi() {
           {bekleyenler.length === 0 && <p className="text-sm text-slate-500">Onay bekleyen hikaye yok.</p>}
           {bekleyenler.map((h) => (
             <div key={h.id} className={`${ADMIN_KART} flex gap-3`}>
+              <input
+                type="checkbox"
+                checked={seciliIdler.includes(h.id)}
+                onChange={() => secimDegistir(h.id)}
+                aria-label={`${h.baslik} hikayesini seç`}
+                className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-vurgu"
+              />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={h.gorsel_url} alt={h.baslik} className="h-20 w-14 shrink-0 rounded-lg border border-slate-200 object-cover" />
               <div className="min-w-0 flex-1">
@@ -274,6 +370,13 @@ export default function HikayelerYonetimi() {
             const doldu = sure === "Süresi doldu";
             return (
               <div key={h.id} className={`${ADMIN_KART} flex items-start gap-3 ${doldu ? "opacity-65" : ""}`}>
+                <input
+                  type="checkbox"
+                  checked={seciliIdler.includes(h.id)}
+                  onChange={() => secimDegistir(h.id)}
+                  aria-label={`${h.baslik} hikayesini seç`}
+                  className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-vurgu"
+                />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={h.gorsel_url} alt={h.baslik} className="h-16 w-12 shrink-0 rounded-lg border border-slate-200 object-cover" />
                 <div className="min-w-0 flex-1">
@@ -320,6 +423,13 @@ export default function HikayelerYonetimi() {
           })}
         </div>
       </div>
+
+      <AdminSayfalamaButonu
+        toplamAdet={filtrelenmisListe.length}
+        kalanAdet={kalanAdet}
+        onDahaFazla={() => setGorunenAdet((n) => n + 10)}
+        onDahaAz={() => setGorunenAdet(5)}
+      />
 
       {duzenlenen && (
         <div

@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Bell, Edit3, MapPin, Pin, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Bell, Edit3, MapPin, Pin, Search, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
-import { storageGorselSil } from "@/lib/storageSil";
+import { storageGorselSil, storageGorselleriSil } from "@/lib/storageSil";
 import { gorselYukle, useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import { KATEGORI_ETIKET, type Duyuru } from "@/lib/types";
@@ -20,6 +20,79 @@ export default function DuyurularYonetimi() {
   const formRef = useRef<HTMLFormElement>(null);
   const [mesaj, setMesaj] = useState("");
   const [mesgul, setMesgul] = useState(false);
+  const [arama, setArama] = useState("");
+  const [filtre, setFiltre] = useState<"tumu" | "yol_ulasim" | "acil_kesinti" | "gizli" | "sabit">("tumu");
+  const [gorunenAdet, setGorunenAdet] = useState(5);
+  const [seciliIdler, setSeciliIdler] = useState<string[]>([]);
+  const [topluSiliniyor, setTopluSiliniyor] = useState(false);
+
+  useEffect(() => {
+    setGorunenAdet(5);
+    setSeciliIdler([]);
+  }, [filtre, arama]);
+
+  const filtrelenmisListe = useMemo(() => {
+    const q = arama.trim().toLocaleLowerCase("tr-TR");
+    return liste.filter((d) => {
+      if (filtre === "yol_ulasim" && d.kategori !== "yol_ulasim") return false;
+      if (filtre === "acil_kesinti" && d.kategori !== "acil_kesinti") return false;
+      if (filtre === "gizli" && d.aktif_mi) return false;
+      if (filtre === "sabit" && !d.is_pinned) return false;
+      if (!q) return true;
+      const metin = [d.baslik, d.aciklama, d.kurum_adi ?? "", d.etkilenen_sokaklar ?? ""]
+        .join(" ")
+        .toLocaleLowerCase("tr-TR");
+      return metin.includes(q);
+    });
+  }, [liste, filtre, arama]);
+
+  const gorunenListe = filtrelenmisListe.slice(0, gorunenAdet);
+  const kalanAdet = filtrelenmisListe.length - gorunenListe.length;
+  const gorunenIdler = gorunenListe.map((d) => d.id);
+  const tumuSecili =
+    gorunenIdler.length > 0 && gorunenIdler.every((id) => seciliIdler.includes(id));
+
+  const secimDegistir = (id: string) => {
+    setSeciliIdler((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const tumunuSecDegistir = () => {
+    if (tumuSecili) {
+      setSeciliIdler((prev) => prev.filter((id) => !gorunenIdler.includes(id)));
+    } else {
+      setSeciliIdler((prev) => Array.from(new Set([...prev, ...gorunenIdler])));
+    }
+  };
+
+  const topluSil = async () => {
+    if (seciliIdler.length === 0 || topluSiliniyor) return;
+    const adet = seciliIdler.length;
+    if (!confirm(`Seçili ${adet} duyuru kalıcı olarak silinecek. Onaylıyor musunuz?`)) {
+      return;
+    }
+    setTopluSiliniyor(true);
+    setMesaj("");
+    try {
+      const silinecekGorseller = liste
+        .filter((d) => seciliIdler.includes(d.id))
+        .map((d) => d.gorsel_url)
+        .filter((u): u is string => Boolean(u));
+      const { error } = await createClient().from("duyurular").delete().in("id", seciliIdler);
+      if (error) throw error;
+      if (silinecekGorseller.length > 0) {
+        await storageGorselleriSil("duyuru-gorselleri", silinecekGorseller);
+      }
+      setSeciliIdler([]);
+      setMesaj(`${adet} duyuru silindi.`);
+      await yenile();
+    } catch (err: any) {
+      setMesaj(err?.message ?? "Toplu silme sırasında hata oluştu.");
+    } finally {
+      setTopluSiliniyor(false);
+    }
+  };
 
   const formuSifirla = () => {
     setDuzenlenenId(null);
@@ -202,9 +275,79 @@ export default function DuyurularYonetimi() {
         </div>
         {mesaj && <p className="text-sm text-lacivert">{mesaj}</p>}
       </form>
-      {liste.map((d) => (
+
+      {/* Filtreleme, Arama ve Toplu Seçim Çubuğu */}
+      <div className={`${ADMIN_KART} space-y-2.5`}>
+        <div className="relative">
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            className={`${ADMIN_GIRDI} pl-8`}
+            placeholder="Duyuru ara..."
+            value={arama}
+            onChange={(e) => setArama(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {([
+            ["tumu", "Tümü"],
+            ["yol_ulasim", "Genel"],
+            ["acil_kesinti", "Önemli"],
+            ["gizli", "Gizlenen"],
+            ["sabit", "Sabitlenen"],
+          ] as const).map(([kod, ad]) => (
+            <button
+              key={kod}
+              type="button"
+              onClick={() => setFiltre(kod)}
+              className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                filtre === kod
+                  ? "border-vurgu bg-vurgu text-white"
+                  : "border-slate-200 bg-white text-lacivert hover:bg-slate-50"
+              }`}
+            >
+              {ad}
+            </button>
+          ))}
+        </div>
+        {gorunenListe.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
+            <button
+              type="button"
+              onClick={tumunuSecDegistir}
+              className="rounded-full border border-slate-200 bg-gumus px-3 py-1 text-[11px] font-semibold text-lacivert transition hover:bg-slate-100"
+            >
+              {tumuSecili ? "Seçimi Kaldır" : "Tümünü Seç"}
+            </button>
+            {seciliIdler.length > 0 && (
+              <button
+                type="button"
+                disabled={topluSiliniyor}
+                onClick={topluSil}
+                className="inline-flex items-center gap-1 rounded-full bg-acil px-3 py-1 text-[11px] font-bold text-white transition active:scale-95 disabled:opacity-50"
+              >
+                <Trash2 size={12} />
+                {topluSiliniyor ? "Siliniyor…" : `Seçilenleri Sil (${seciliIdler.length})`}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {filtrelenmisListe.length === 0 && (
+        <p className="text-sm text-slate-500">Bu filtreye uygun duyuru bulunamadı.</p>
+      )}
+
+      {gorunenListe.map((d) => (
         <div key={d.id} className={ADMIN_KART}>
           <div className="mb-1 flex flex-wrap items-center gap-2">
+            <input
+              type="checkbox"
+              checked={seciliIdler.includes(d.id)}
+              onChange={() => secimDegistir(d.id)}
+              aria-label={`${d.baslik} duyurusunu seç`}
+              className="h-4 w-4 shrink-0 cursor-pointer accent-vurgu"
+            />
             <span
               className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
                 d.kategori === "acil_kesinti"
@@ -264,6 +407,28 @@ export default function DuyurularYonetimi() {
           </div>
         </div>
       ))}
+
+      {(kalanAdet > 0 || (filtrelenmisListe.length > 5 && kalanAdet === 0)) && (
+        <div className="flex justify-center pt-1">
+          {kalanAdet > 0 ? (
+            <button
+              type="button"
+              onClick={() => setGorunenAdet((n) => n + 10)}
+              className="rounded-full border border-slate-200 bg-white px-5 py-2 text-xs font-bold text-lacivert shadow-sm transition hover:bg-slate-50 active:scale-[0.98]"
+            >
+              Daha Fazla Göster ({kalanAdet} kaldı)
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setGorunenAdet(5)}
+              className="rounded-full border border-slate-200 bg-white px-5 py-2 text-xs font-bold text-lacivert shadow-sm transition hover:bg-slate-50 active:scale-[0.98]"
+            >
+              Daha Az Göster
+            </button>
+          )}
+        </div>
+      )}
     </>
   );
 }

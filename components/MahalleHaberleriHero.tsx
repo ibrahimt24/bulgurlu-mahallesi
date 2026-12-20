@@ -2,10 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowRight, Calendar, ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import type { NeighborhoodNews } from "@/lib/types";
+
+function gecerliManuelDisBaglanti(haber: NeighborhoodNews): string | null {
+  if (haber.id.startsWith("uskudar-") || haber.category === "ÜSKÜDAR BLD.") {
+    return null;
+  }
+  const link = haber.external_link?.trim();
+  if (!link || !/^https?:\/\//i.test(link)) return null;
+  return link;
+}
 
 export default function MahalleHaberleriHero({
   haberler,
@@ -211,11 +220,13 @@ export default function MahalleHaberleriHero({
             i === aktifIdx ||
             i === (aktifIdx + 1) % haberler.length ||
             i === (aktifIdx - 1 + haberler.length) % haberler.length;
+          const disBaglanti = gecerliManuelDisBaglanti(h);
 
           return (
-            <button
+            <div
               key={h.id}
-              type="button"
+              role="button"
+              tabIndex={0}
               onClick={() => {
                 if (suruklendiRef.current) {
                   suruklendiRef.current = false;
@@ -223,7 +234,13 @@ export default function MahalleHaberleriHero({
                 }
                 setAktifHaberIdx(i);
               }}
-              className={`relative flex h-48 w-full shrink-0 flex-col justify-end overflow-hidden rounded-2xl text-left shadow-[0_6px_24px_rgba(27,67,50,0.12)] ${
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setAktifHaberIdx(i);
+                }
+              }}
+              className={`relative flex h-48 w-full shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-2xl text-left shadow-[0_6px_24px_rgba(27,67,50,0.12)] ${
                 h.image_url
                   ? "bg-[#1B4332]"
                   : "bg-gradient-to-br from-[#1B4332] via-[#17392B] to-[#112A20]"
@@ -238,26 +255,39 @@ export default function MahalleHaberleriHero({
                     loading={onYukle ? "eager" : "lazy"}
                     decoding="async"
                     draggable={false}
-                    className="absolute inset-0 h-full w-full select-none object-cover"
+                    className="absolute inset-0 h-full w-full select-none object-cover object-center"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
                 </>
               )}
 
-              <div className="relative z-10 px-4 pb-3.5">
-                <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-white drop-shadow-sm">
+              <div className="relative z-10 min-w-0 w-full px-4 pb-3.5">
+                <h3 className="line-clamp-2 break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-white drop-shadow-sm">
                   {h.title}
                 </h3>
                 <div className="mt-1 flex items-end justify-between gap-3">
-                  <p className="line-clamp-1 min-w-0 flex-1 text-xs text-white/80">
+                  <p className="line-clamp-1 min-w-0 flex-1 break-words [overflow-wrap:anywhere] text-xs text-white/80">
                     {h.summary || ""}
                   </p>
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[#FAF8F5]">
-                    Devamını Oku <ArrowRight size={12} className="text-[#EA580C]" />
-                  </span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {disBaglanti && (
+                      <a
+                        href={disBaglanti}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm transition hover:bg-white/25"
+                      >
+                        Bağlantıya Git <ExternalLink size={10} />
+                      </a>
+                    )}
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FAF8F5]">
+                      Devamını Oku <ArrowRight size={12} className="text-[#EA580C]" />
+                    </span>
+                  </div>
                 </div>
               </div>
-            </button>
+            </div>
           );
         })}
         </div>
@@ -359,12 +389,12 @@ export default function MahalleHaberleriHero({
 
               <div data-sheet-body="true" className="flex-1 overflow-y-auto px-5 pb-6 pt-4">
                 {seciliHaber.image_url && (
-                  <div className="relative mb-4 flex max-h-[260px] w-full items-center justify-center overflow-hidden rounded-xl bg-stone-100 sm:max-h-[300px] dark:bg-stone-800">
+                  <div className="relative mb-4 w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden rounded-2xl bg-stone-100 dark:bg-stone-800">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={seciliHaber.image_url}
                       alt={seciliHaber.title}
-                      className="mx-auto max-h-[260px] w-auto max-w-full object-contain sm:max-h-[300px]"
+                      className="block h-full w-full object-cover object-center"
                     />
                     {haberler.length > 1 && aktifHaberIdx > 0 && (
                       <button
@@ -403,22 +433,39 @@ export default function MahalleHaberleriHero({
 
                 <h2
                   id="haber-modal-baslik"
-                  className="mt-2 text-lg font-semibold leading-snug text-[#1B4332] dark:text-[#FAF8F5]"
+                  className="mt-2 min-w-0 w-full break-words [overflow-wrap:anywhere] text-lg font-semibold leading-snug text-[#1B4332] dark:text-[#FAF8F5]"
                 >
                   {seciliHaber.title}
                 </h2>
 
                 {seciliHaber.summary && (
-                  <p className="mt-2 rounded-2xl border border-[#EAE5DC] bg-white p-3 text-xs font-semibold leading-relaxed text-[#1B4332] dark:border-white/10 dark:bg-white/5 dark:text-stone-200">
+                  <p className="mt-2 min-w-0 w-full break-words [overflow-wrap:anywhere] rounded-2xl border border-[#EAE5DC] bg-white p-3 text-xs font-semibold leading-relaxed text-[#1B4332] dark:border-white/10 dark:bg-white/5 dark:text-stone-200">
                     {seciliHaber.summary}
                   </p>
                 )}
 
                 {seciliHaber.content && (
-                  <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-stone-200">
+                  <p className="mt-3 min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-sm leading-relaxed text-slate-700 dark:text-stone-200">
                     {seciliHaber.content}
                   </p>
                 )}
+
+                {(() => {
+                  const disBaglanti = gecerliManuelDisBaglanti(seciliHaber);
+                  if (!disBaglanti) return null;
+                  return (
+                    <div className="mt-4">
+                      <a
+                        href={disBaglanti}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4332] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#143326] dark:bg-emerald-700 dark:hover:bg-emerald-600"
+                      >
+                        Bağlantıya Git <ExternalLink size={14} />
+                      </a>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           </div>,

@@ -1,13 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { useListe } from "@/hooks/useAdminListe";
-import { BULGURLU_MERKEZ, HARITA_KATEGORI, type HaritaNoktasi } from "@/lib/types";
+import { BULGURLU_MERKEZ, HARITA_KATEGORI, type HaritaKategori, type HaritaNoktasi } from "@/lib/types";
+import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
+
+type HaritaNoktaFiltre = "tumu" | "aktif" | "pasif" | HaritaKategori;
+const HARITA_FILTRELER: { kod: HaritaNoktaFiltre; etiket: string }[] = [
+  { kod: "tumu", etiket: "Tümü" },
+  { kod: "aktif", etiket: "Aktif" },
+  { kod: "pasif", etiket: "Pasif" },
+  ...(Object.entries(HARITA_KATEGORI) as [HaritaKategori, { etiket: string }][]).map(([kod, v]) => ({
+    kod,
+    etiket: v.etiket,
+  })),
+];
 
 const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   ssr: false,
@@ -19,6 +31,65 @@ export default function HaritaNoktalariYonetimi() {
   const bos = { ad: "", kategori: "muhtarlik", telefon: "", calisma_saatleri: "", adres: "", aciklama: "", enlem: "", boylam: "" };
   const [f, setF] = useState(bos);
   const [mesaj, setMesaj] = useState("");
+  const [arama, setArama] = useState("");
+  const [filtre, setFiltre] = useState<HaritaNoktaFiltre>("tumu");
+  const [gorunenAdet, setGorunenAdet] = useState(5);
+  const [seciliIdler, setSeciliIdler] = useState<string[]>([]);
+  const [topluSiliniyor, setTopluSiliniyor] = useState(false);
+
+  useEffect(() => {
+    setGorunenAdet(5);
+    setSeciliIdler([]);
+  }, [filtre, arama]);
+
+  const filtrelenmisListe = useMemo(() => {
+    const q = arama.trim().toLocaleLowerCase("tr-TR");
+    return liste.filter((n) => {
+      if (filtre === "aktif" && !n.aktif_mi) return false;
+      if (filtre === "pasif" && n.aktif_mi) return false;
+      if (filtre !== "tumu" && filtre !== "aktif" && filtre !== "pasif" && n.kategori !== filtre) return false;
+      if (!q) return true;
+      const metin = [n.ad, n.adres ?? "", n.aciklama ?? "", HARITA_KATEGORI[n.kategori]?.etiket ?? ""]
+        .join(" ")
+        .toLocaleLowerCase("tr-TR");
+      return metin.includes(q);
+    });
+  }, [liste, filtre, arama]);
+
+  const gorunenListe = filtrelenmisListe.slice(0, gorunenAdet);
+  const kalanAdet = filtrelenmisListe.length - gorunenListe.length;
+  const gorunenIdler = gorunenListe.map((n) => n.id);
+  const tumuSecili = gorunenIdler.length > 0 && gorunenIdler.every((id) => seciliIdler.includes(id));
+
+  const secimDegistir = (id: string) => {
+    setSeciliIdler((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const tumunuSecDegistir = () => {
+    if (tumuSecili) {
+      setSeciliIdler((prev) => prev.filter((id) => !gorunenIdler.includes(id)));
+    } else {
+      setSeciliIdler((prev) => Array.from(new Set([...prev, ...gorunenIdler])));
+    }
+  };
+
+  const topluSil = async () => {
+    if (seciliIdler.length === 0 || topluSiliniyor) return;
+    const adet = seciliIdler.length;
+    if (!confirm(`Seçili ${adet} harita noktası silinecek. Onaylıyor musunuz?`)) return;
+    setTopluSiliniyor(true);
+    try {
+      const { error } = await createClient().from("harita_noktalari").delete().in("id", seciliIdler);
+      if (error) throw error;
+      setSeciliIdler([]);
+      setMesaj(`${adet} harita noktası silindi.`);
+      yenile();
+    } catch (err: any) {
+      setMesaj(err?.message ?? "Toplu silme hatası.");
+    } finally {
+      setTopluSiliniyor(false);
+    }
+  };
 
   const enlem = f.enlem === "" ? null : Number(f.enlem);
   const boylam = f.boylam === "" ? null : Number(f.boylam);
@@ -60,15 +131,43 @@ export default function HaritaNoktalariYonetimi() {
         <button className={ADMIN_BTN}>Pin Ekle</button>
         {mesaj && <p className="text-sm text-lacivert">{mesaj}</p>}
       </form>
-      {liste.map((n) => (
-        <div key={n.id} className={`${ADMIN_KART} flex items-center justify-between`}>
-          <div>
+      <AdminListeKontrol
+        arama={arama}
+        onAramaDegistir={setArama}
+        aramaPlaceholder="Nokta adı veya adres ara..."
+        filtre={filtre}
+        onFiltreDegistir={setFiltre}
+        filtreler={HARITA_FILTRELER}
+        gorunenAdet={gorunenListe.length}
+        tumuSecili={tumuSecili}
+        onTumunuSecDegistir={tumunuSecDegistir}
+        seciliAdet={seciliIdler.length}
+        onTopluSil={topluSil}
+        topluSiliniyor={topluSiliniyor}
+      />
+      {filtrelenmisListe.length === 0 && <p className="text-sm text-slate-500">Bu filtreye uygun harita noktası yok.</p>}
+      {gorunenListe.map((n) => (
+        <div key={n.id} className={`${ADMIN_KART} flex items-center justify-between gap-2.5`}>
+          <input
+            type="checkbox"
+            checked={seciliIdler.includes(n.id)}
+            onChange={() => secimDegistir(n.id)}
+            aria-label={`${n.ad} noktasını seç`}
+            className="h-4 w-4 shrink-0 cursor-pointer accent-vurgu"
+          />
+          <div className="min-w-0 flex-1">
             <p className="font-semibold text-lacivert">{HARITA_KATEGORI[n.kategori]?.ikon} {n.ad}</p>
             <p className="text-xs text-slate-500">{HARITA_KATEGORI[n.kategori]?.etiket} · {n.enlem.toFixed(4)}, {n.boylam.toFixed(4)}</p>
           </div>
           <button onClick={() => sil(n.id)} className="text-acil"><Trash2 size={16} /></button>
         </div>
       ))}
+      <AdminSayfalamaButonu
+        toplamAdet={filtrelenmisListe.length}
+        kalanAdet={kalanAdet}
+        onDahaFazla={() => setGorunenAdet((n) => n + 10)}
+        onDahaAz={() => setGorunenAdet(5)}
+      />
     </>
   );
 }

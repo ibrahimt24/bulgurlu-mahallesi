@@ -11,7 +11,7 @@ import IhbarDuzenleModal from "./IhbarDuzenleModal";
 
 /** Kompakt ihbar kartı: solda foto önizleme, sağda yeşil ONAYLA / kırmızı REDDET ve çözüldü butonu. */
 export function IhbarKarti({
-  i, onDurum, onSil, onCozuldu, onDuzenle, onGorselOnayla, onGorselReddet, onAsilDuzenle, onAsilSil, yedekGorselUrl,
+  i, onDurum, onSil, onCozuldu, onDuzenle, onGorselOnayla, onGorselReddet, onAsilDuzenle, onAsilSil, yedekGorselUrl, secili, onSecimDegistir,
 }: {
   i: Ihbar;
   onDurum: (id: string, d: Ihbar["durum"]) => void;
@@ -23,6 +23,8 @@ export function IhbarKarti({
   onAsilDuzenle?: () => void;
   onAsilSil?: () => void;
   yedekGorselUrl?: string | null;
+  secili?: boolean;
+  onSecimDegistir?: () => void;
 }) {
   const rozet =
     i.durum === "onaylandi" ? "bg-green-100 text-green-700" : i.durum === "reddedildi" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700";
@@ -136,6 +138,15 @@ export function IhbarKarti({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1">
+              {onSecimDegistir && (
+                <input
+                  type="checkbox"
+                  checked={Boolean(secili)}
+                  onChange={onSecimDegistir}
+                  aria-label="İhbarı seç"
+                  className="mr-1 h-4 w-4 shrink-0 cursor-pointer accent-vurgu"
+                />
+              )}
               <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${turBilgi.rozet}`}>
                 {turBilgi.etiket}
               </span>

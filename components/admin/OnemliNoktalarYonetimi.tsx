@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Download, MapPin, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -8,7 +8,10 @@ import { telefonMaskele } from "@/lib/formYardimci";
 import { useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import { IMPORTANT_PLACE_BILGI, type ImportantPlace, type ImportantPlaceCategory } from "@/lib/types";
+import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
+
+type NoktaFiltre = "tumu" | "aktif" | "pasif" | ImportantPlaceCategory;
 
 const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   ssr: false,
@@ -29,6 +32,53 @@ export default function OnemliNoktalarYonetimi() {
   const [f, setF] = useState(bos);
   const [mesaj, setMesaj] = useState("");
   const [otoYukleniyor, setOtoYukleniyor] = useState(false);
+  const [arama, setArama] = useState("");
+  const [filtre, setFiltre] = useState<NoktaFiltre>("tumu");
+  const [gorunenSayi, setGorunenSayi] = useState(5);
+  const [seciliIdler, setSeciliIdler] = useState<string[]>([]);
+  const [topluSiliniyor, setTopluSiliniyor] = useState(false);
+
+  const filtrelenmisListe = useMemo(() => {
+    const q = arama.trim().toLocaleLowerCase("tr");
+    return liste.filter((p) => {
+      if (filtre === "aktif" && !p.is_active) return false;
+      if (filtre === "pasif" && p.is_active) return false;
+      if (
+        (filtre === "ECZANE" || filtre === "SAGLIK_OCAGI" || filtre === "BENZINLIK" || filtre === "MUHTARLIK") &&
+        p.category !== filtre
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      const etiket = IMPORTANT_PLACE_BILGI[p.category]?.etiket ?? p.category;
+      const metin = [p.name, p.address ?? "", p.phone ?? "", etiket].join(" ").toLocaleLowerCase("tr");
+      return metin.includes(q);
+    });
+  }, [liste, arama, filtre]);
+
+  const gorunenListe = filtrelenmisListe.slice(0, gorunenSayi);
+  const kalanAdet = Math.max(0, filtrelenmisListe.length - gorunenListe.length);
+  const gorunenIdler = useMemo(() => gorunenListe.map((x) => x.id), [gorunenListe]);
+  const tumuSecili = gorunenIdler.length > 0 && gorunenIdler.every((id) => seciliIdler.includes(id));
+
+  const topluSil = async () => {
+    if (seciliIdler.length === 0) return;
+    if (!confirm(`Seçili ${seciliIdler.length} sabit nokta kalıcı olarak silinsin mi?`)) return;
+    setTopluSiliniyor(true);
+    try {
+      const db = createClient();
+      const { error } = await db.from("important_places").delete().in("id", seciliIdler);
+      if (error) {
+        setMesaj("Toplu silme sırasında hata oluştu: " + error.message);
+      } else {
+        setMesaj(`${seciliIdler.length} sabit nokta silindi.`);
+        setSeciliIdler([]);
+        yenile();
+      }
+    } finally {
+      setTopluSiliniyor(false);
+    }
+  };
 
   const enlem = f.lat === "" ? null : Number(f.lat);
   const boylam = f.lng === "" ? null : Number(f.lng);
@@ -234,15 +284,63 @@ export default function OnemliNoktalarYonetimi() {
 
       <div className="space-y-2">
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-lacivert">
-          Kayıtlı Sabit Noktalar ({liste.length})
+          Kayıtlı Sabit Noktalar ({filtrelenmisListe.length})
         </h3>
-        {liste.length === 0 && <p className="text-sm text-slate-500">Henüz kayıtlı nokta yok.</p>}
-        {liste.map((p) => {
+        <AdminListeKontrol
+          arama={arama}
+          onAramaDegistir={(v) => {
+            setArama(v);
+            setGorunenSayi(5);
+            setSeciliIdler([]);
+          }}
+          aramaPlaceholder="Nokta adı, adres veya telefon ara..."
+          filtre={filtre}
+          onFiltreDegistir={(v) => {
+            setFiltre(v);
+            setGorunenSayi(5);
+            setSeciliIdler([]);
+          }}
+          filtreler={[
+            { kod: "tumu", etiket: "Tümü" },
+            { kod: "aktif", etiket: "Aktif" },
+            { kod: "pasif", etiket: "Pasif" },
+            { kod: "ECZANE", etiket: "Eczane" },
+            { kod: "SAGLIK_OCAGI", etiket: "Sağlık Ocağı" },
+            { kod: "BENZINLIK", etiket: "Benzinlik" },
+            { kod: "MUHTARLIK", etiket: "Muhtarlık" },
+          ]}
+          gorunenAdet={gorunenListe.length}
+          tumuSecili={tumuSecili}
+          onTumunuSecDegistir={() => {
+            if (tumuSecili) {
+              setSeciliIdler((prev) => prev.filter((id) => !gorunenIdler.includes(id)));
+            } else {
+              setSeciliIdler((prev) => Array.from(new Set([...prev, ...gorunenIdler])));
+            }
+          }}
+          seciliAdet={seciliIdler.length}
+          onTopluSil={topluSil}
+          topluSiliniyor={topluSiliniyor}
+        />
+        {filtrelenmisListe.length === 0 && <p className="text-sm text-slate-500">Kayıt bulunamadı.</p>}
+        {gorunenListe.map((p) => {
           const b = IMPORTANT_PLACE_BILGI[p.category] ?? IMPORTANT_PLACE_BILGI.MUHTARLIK;
+          const secili = seciliIdler.includes(p.id);
           return (
             <div key={p.id} className={`${ADMIN_KART} flex items-start justify-between gap-2`}>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={secili}
+                    onChange={() =>
+                      setSeciliIdler((prev) =>
+                        prev.includes(p.id) ? prev.filter((x) => x !== p.id) : [...prev, p.id],
+                      )
+                    }
+                    aria-label={`${p.name} seç`}
+                    className="h-4 w-4 rounded border-slate-300 text-turuncu focus:ring-turuncu"
+                  />
                   <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide ${b.rozet}`}>
                     {b.etiket}
                   </span>
@@ -302,6 +400,12 @@ export default function OnemliNoktalarYonetimi() {
             </div>
           );
         })}
+        <AdminSayfalamaButonu
+          toplamAdet={filtrelenmisListe.length}
+          kalanAdet={kalanAdet}
+          onDahaFazla={() => setGorunenSayi((s) => s + 10)}
+          onDahaAz={() => setGorunenSayi(5)}
+        />
       </div>
     </>
   );

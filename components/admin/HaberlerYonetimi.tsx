@@ -1,14 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Edit3, Newspaper, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
-import { storageGorselSil } from "@/lib/storageSil";
+import { storageGorselSil, storageGorselleriSil } from "@/lib/storageSil";
 import { gorselYukle, useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import type { HaberKategorisi, NeighborhoodNews } from "@/lib/types";
+import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
+
+type HaberFiltre = "tumu" | "aktif" | "pasif" | "GÜNDEM" | "ÖNEMLİ" | "ETKİNLİK" | "BELEDİYE";
+const HABER_FILTRELER: { kod: HaberFiltre; etiket: string }[] = [
+  { kod: "tumu", etiket: "Tümü" },
+  { kod: "aktif", etiket: "Aktif" },
+  { kod: "pasif", etiket: "Pasif" },
+  { kod: "GÜNDEM", etiket: "GÜNDEM" },
+  { kod: "ÖNEMLİ", etiket: "ÖNEMLİ" },
+  { kod: "ETKİNLİK", etiket: "ETKİNLİK" },
+  { kod: "BELEDİYE", etiket: "BELEDİYE" },
+];
 
 export default function HaberlerYonetimi() {
   const [liste, yenile] = useListe<NeighborhoodNews>("neighborhood_news", "created_at");
@@ -26,6 +38,78 @@ export default function HaberlerYonetimi() {
   const [dosya, setDosya] = useState<File | null>(null);
   const [mesaj, setMesaj] = useState("");
   const [mesgul, setMesgul] = useState(false);
+  const [arama, setArama] = useState("");
+  const [filtre, setFiltre] = useState<HaberFiltre>("tumu");
+  const [gorunenAdet, setGorunenAdet] = useState(5);
+  const [seciliIdler, setSeciliIdler] = useState<string[]>([]);
+  const [topluSiliniyor, setTopluSiliniyor] = useState(false);
+
+  useEffect(() => {
+    setGorunenAdet(5);
+    setSeciliIdler([]);
+  }, [filtre, arama]);
+
+  const filtrelenmisListe = useMemo(() => {
+    const q = arama.trim().toLocaleLowerCase("tr-TR");
+    return liste.filter((h) => {
+      if (filtre === "aktif" && !h.is_active) return false;
+      if (filtre === "pasif" && h.is_active) return false;
+      if (
+        (filtre === "GÜNDEM" || filtre === "ÖNEMLİ" || filtre === "ETKİNLİK" || filtre === "BELEDİYE") &&
+        h.category !== filtre
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      const metin = [h.title, h.summary ?? "", h.content ?? "", h.category]
+        .join(" ")
+        .toLocaleLowerCase("tr-TR");
+      return metin.includes(q);
+    });
+  }, [liste, filtre, arama]);
+
+  const gorunenListe = filtrelenmisListe.slice(0, gorunenAdet);
+  const kalanAdet = filtrelenmisListe.length - gorunenListe.length;
+  const gorunenIdler = gorunenListe.map((h) => h.id);
+  const tumuSecili = gorunenIdler.length > 0 && gorunenIdler.every((id) => seciliIdler.includes(id));
+
+  const secimDegistir = (id: string) => {
+    setSeciliIdler((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const tumunuSecDegistir = () => {
+    if (tumuSecili) {
+      setSeciliIdler((prev) => prev.filter((id) => !gorunenIdler.includes(id)));
+    } else {
+      setSeciliIdler((prev) => Array.from(new Set([...prev, ...gorunenIdler])));
+    }
+  };
+
+  const topluSil = async () => {
+    if (seciliIdler.length === 0 || topluSiliniyor) return;
+    const adet = seciliIdler.length;
+    if (!confirm(`Seçili ${adet} haber kalıcı olarak silinecek. Onaylıyor musunuz?`)) return;
+    setTopluSiliniyor(true);
+    setMesaj("");
+    try {
+      const gorseller = liste
+        .filter((h) => seciliIdler.includes(h.id))
+        .map((h) => h.image_url)
+        .filter((u): u is string => Boolean(u));
+      const { error } = await createClient().from("neighborhood_news").delete().in("id", seciliIdler);
+      if (error) throw error;
+      if (gorseller.length > 0) {
+        await storageGorselleriSil("duyuru-gorselleri", gorseller);
+      }
+      setSeciliIdler([]);
+      setMesaj(`${adet} haber silindi.`);
+      await yenile();
+    } catch (err: any) {
+      setMesaj(err?.message ?? "Toplu silme sırasında hata oluştu.");
+    } finally {
+      setTopluSiliniyor(false);
+    }
+  };
 
   const aktifSayi = liste.filter((h) => h.is_active).length;
 
@@ -220,10 +304,32 @@ export default function HaberlerYonetimi() {
         {mesaj && <p className="text-xs font-semibold text-lacivert">{mesaj}</p>}
       </form>
 
+      <AdminListeKontrol
+        arama={arama}
+        onAramaDegistir={setArama}
+        aramaPlaceholder="Haber başlığı veya özet ara..."
+        filtre={filtre}
+        onFiltreDegistir={setFiltre}
+        filtreler={HABER_FILTRELER}
+        gorunenAdet={gorunenListe.length}
+        tumuSecili={tumuSecili}
+        onTumunuSecDegistir={tumunuSecDegistir}
+        seciliAdet={seciliIdler.length}
+        onTopluSil={topluSil}
+        topluSiliniyor={topluSiliniyor}
+      />
+
       <div className="space-y-2.5">
-        {liste.length === 0 && <p className="text-sm text-slate-500">Henüz haber eklenmemiş.</p>}
-        {liste.map((h) => (
+        {filtrelenmisListe.length === 0 && <p className="text-sm text-slate-500">Bu filtreye uygun haber yok.</p>}
+        {gorunenListe.map((h) => (
           <div key={h.id} className={`${ADMIN_KART} flex items-start gap-3`}>
+            <input
+              type="checkbox"
+              checked={seciliIdler.includes(h.id)}
+              onChange={() => secimDegistir(h.id)}
+              aria-label={`${h.title} haberini seç`}
+              className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-vurgu"
+            />
             {h.image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={h.image_url} alt={h.title} className="h-16 w-16 shrink-0 rounded-xl border border-slate-200 object-cover" />
@@ -273,6 +379,12 @@ export default function HaberlerYonetimi() {
           </div>
         ))}
       </div>
+      <AdminSayfalamaButonu
+        toplamAdet={filtrelenmisListe.length}
+        kalanAdet={kalanAdet}
+        onDahaFazla={() => setGorunenAdet((n) => n + 10)}
+        onDahaAz={() => setGorunenAdet(5)}
+      />
     </>
   );
 }
