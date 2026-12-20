@@ -304,7 +304,8 @@ export default function LightboxModal({
                 ? guvenliIdx - 1
                 : guvenliIdx;
           if (seritRef.current) {
-            seritRef.current.style.transition = "";
+            seritRef.current.style.transition = "transform 700ms cubic-bezier(0.32, 0.72, 0, 1)";
+            void seritRef.current.offsetWidth;
             seritRef.current.style.transform = `translate3d(-${hedefIdx * 100}%, 0, 0)`;
           }
           if (hedefIdx !== guvenliIdx) {
@@ -313,7 +314,8 @@ export default function LightboxModal({
           return;
         }
         if (seritRef.current) {
-          seritRef.current.style.transition = "";
+          seritRef.current.style.transition = "transform 700ms cubic-bezier(0.32, 0.72, 0, 1)";
+          void seritRef.current.offsetWidth;
           seritRef.current.style.transform = `translate3d(-${guvenliIdx * 100}%, 0, 0)`;
         }
         if (!wasSwiping && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
@@ -344,7 +346,8 @@ export default function LightboxModal({
         surukleXRef.current = 0;
         setSurukleniyor(false);
         if (seritRef.current) {
-          seritRef.current.style.transition = "";
+          seritRef.current.style.transition = "transform 700ms cubic-bezier(0.32, 0.72, 0, 1)";
+          void seritRef.current.offsetWidth;
           seritRef.current.style.transform = `translate3d(-${guvenliIdx * 100}%, 0, 0)`;
         }
       }}
@@ -419,11 +422,10 @@ export default function LightboxModal({
       >
         <div
           ref={seritRef}
-          className={`flex w-full items-center will-change-transform ${
-            surukleniyor ? "transition-none" : "transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
-          }`}
+          className="flex w-full items-center will-change-transform"
           style={{
             transform: `translate3d(-${guvenliIdx * 100}%, 0, 0)`,
+            transition: surukleniyor ? "none" : "transform 700ms cubic-bezier(0.32, 0.72, 0, 1)",
           }}
         >
           {aktifGorseller.map((gorselUrl, i) => (
