@@ -10,6 +10,14 @@ import DragHandle from '@/components/DragHandle';
 const DISMISS_KEY = 'bulgurlu_push_prompt_dismissed';
 const ENABLED_KEY = 'bulgurlu_push_enabled';
 
+type PushPromptWindow = Window & { __bulgurluPushPromptOpen?: boolean };
+
+function bildirimModalDurumuYay(open: boolean) {
+  if (typeof window === 'undefined') return;
+  (window as PushPromptWindow).__bulgurluPushPromptOpen = open;
+  window.dispatchEvent(new CustomEvent('notification-prompt-status', { detail: { open } }));
+}
+
 export default function PushPromptSheet() {
   const pathname = usePathname();
   const adminSayfasi = pathname?.startsWith('/admin') ?? false;
@@ -84,10 +92,13 @@ export default function PushPromptSheet() {
     window.addEventListener('bulgurlu:splash-closed', onSplashKapandi);
 
     if (uygunMu()) {
+      bildirimModalDurumuYay(true);
       fallbackTimer = setTimeout(() => {
         fallbackTimer = null;
         if (!timer && uygunMu()) setAcik(true);
       }, 2500);
+    } else {
+      bildirimModalDurumuYay(false);
     }
 
     return () => {
@@ -97,6 +108,31 @@ export default function PushPromptSheet() {
       window.removeEventListener('bulgurlu:push-prompt-ac', onManuelAc);
     };
   }, [adminSayfasi]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || adminSayfasi) return;
+    if (acik) {
+      bildirimModalDurumuYay(true);
+      return;
+    }
+    if ((window as PushPromptWindow).__bulgurluPushPromptOpen && !uygunMuCheck()) {
+      bildirimModalDurumuYay(false);
+    }
+  }, [acik, adminSayfasi]);
+
+  function uygunMuCheck() {
+    try {
+      const standalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true;
+      if (!standalone) return false;
+      if (typeof Notification === 'undefined' || Notification.permission !== 'default') return false;
+      if (localStorage.getItem(DISMISS_KEY)) return false;
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   if (adminSayfasi || !acik || typeof document === 'undefined') return null;
 

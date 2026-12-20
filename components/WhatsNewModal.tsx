@@ -12,6 +12,8 @@ const STORAGE_KEY = "bulgurlu_seen_version";
 const PENDING_CHANGELOG_KEY = "bulgurlu_pending_changelog";
 const PENDING_UPDATE_KEY = "bulgurlu_pending_update";
 
+type PushPromptWindow = Window & { __bulgurluPushPromptOpen?: boolean };
+
 function gorulduAnahtari(u: Pick<AppUpdate, "id" | "version">): string {
   return `${u.id}:${u.version}`;
 }
@@ -35,6 +37,8 @@ export default function WhatsNewModal() {
   const [isVisible, setIsVisible] = useState(false);
   const isClosingRef = useRef(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bekleyenGuncellemeRef = useRef<AppUpdate | null>(null);
+  const acilisTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const hemenKapat = useCallback(() => {
     try {
@@ -114,6 +118,7 @@ export default function WhatsNewModal() {
       const rows = (await res.json()) as AppUpdate[];
       const aktif = Array.isArray(rows) ? rows[0] : undefined;
       if (!aktif?.id || !aktif?.version) {
+        bekleyenGuncellemeRef.current = null;
         setGuncelleme(null);
         return;
       }
@@ -126,6 +131,7 @@ export default function WhatsNewModal() {
       }
 
       if (gorulen === gorulduAnahtari(aktif)) {
+        bekleyenGuncellemeRef.current = null;
         setGuncelleme(null);
         return;
       }
@@ -134,10 +140,18 @@ export default function WhatsNewModal() {
         ? aktif.features.map((m) => String(m).trim()).filter(Boolean)
         : [];
 
-      setGuncelleme({
+      const hazirGuncelleme: AppUpdate = {
         ...aktif,
         features: maddeler,
-      });
+      };
+
+      if ((window as PushPromptWindow).__bulgurluPushPromptOpen) {
+        bekleyenGuncellemeRef.current = hazirGuncelleme;
+        return;
+      }
+
+      bekleyenGuncellemeRef.current = null;
+      setGuncelleme(hazirGuncelleme);
     } catch {
       // Ağ hatasında sessizce geç
     }
@@ -161,9 +175,24 @@ export default function WhatsNewModal() {
       }
     };
 
+    const onNotificationPromptStatus = (ev: Event) => {
+      const open = (ev as CustomEvent<{ open?: boolean }>).detail?.open;
+      if (!open && bekleyenGuncellemeRef.current) {
+        const bekleyen = bekleyenGuncellemeRef.current;
+        bekleyenGuncellemeRef.current = null;
+        if (acilisTimerRef.current) clearTimeout(acilisTimerRef.current);
+        acilisTimerRef.current = setTimeout(() => {
+          setGuncelleme(bekleyen);
+        }, 300);
+      }
+    };
+
     document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("notification-prompt-status", onNotificationPromptStatus);
     return () => {
+      if (acilisTimerRef.current) clearTimeout(acilisTimerRef.current);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("notification-prompt-status", onNotificationPromptStatus);
     };
   }, [adminSayfasi, kontrolEt]);
 
