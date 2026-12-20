@@ -290,7 +290,7 @@ export default function LightboxModal({
         const dt = Math.max(1, Date.now() - bas.time);
         const hiz = Math.abs(dx) / dt;
         const genislik = imgContainerRef.current?.clientWidth || window.innerWidth;
-        const esik = Math.max(45, genislik * 0.18);
+        const esik = Math.max(45, genislik * 0.22);
         const gecisTetiklendi =
           coklu &&
           Math.abs(dx) > Math.abs(dy) * 1.1 &&
@@ -420,7 +420,7 @@ export default function LightboxModal({
         <div
           ref={seritRef}
           className={`flex w-full items-center will-change-transform ${
-            surukleniyor ? "transition-none" : "transition-transform duration-[250ms] ease-out"
+            surukleniyor ? "transition-none" : "transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
           }`}
           style={{
             transform: `translate3d(-${guvenliIdx * 100}%, 0, 0)`,
