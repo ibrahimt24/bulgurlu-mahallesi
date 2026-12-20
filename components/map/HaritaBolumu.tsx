@@ -24,7 +24,7 @@ const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
   loading: () => <div className="flex h-80 items-center justify-center rounded-2xl bg-gumus-koyu text-sm text-slate-500">Harita yükleniyor…</div>,
 });
 
-type HaritaFiltre = "tumu" | "bildirimler" | "saglik" | "mahalle";
+type HaritaFiltre = "tumu" | "bildirimler" | "saglik" | "mahalle" | "toplanma";
 
 const normAd = (s: string) =>
   s
@@ -249,7 +249,9 @@ export default function HaritaBolumu({
         })
       : filtre === "mahalle"
         ? noktalar
-        : [];
+        : filtre === "toplanma"
+          ? noktalar.filter((n) => n.kategori === "afet_toplanma_alani")
+          : [];
 
   const senkronOnemli = useMemo(() => {
     const muhtarlikMevcut =
@@ -349,7 +351,13 @@ export default function HaritaBolumu({
         ? senkronOnemli.filter((p) => p.category === "ECZANE" || p.category === "SAGLIK_OCAGI")
         : filtre === "mahalle"
           ? senkronOnemli.filter((p) => p.category !== "ECZANE" && p.category !== "SAGLIK_OCAGI")
-          : [];
+          : filtre === "toplanma"
+            ? senkronOnemli.filter(
+                (p) =>
+                  (p.category as string) === "AFET_TOPLANMA_ALANI" ||
+                  (p.category === "MUHTARLIK" && normAd(p.name).includes("toplanma"))
+              )
+            : [];
 
   const tabanIhbarlar =
     filtre === "tumu" || filtre === "bildirimler" ? kayipPinleri : [];
@@ -375,11 +383,12 @@ export default function HaritaBolumu({
     ["bildirimler", "Bildirimler"],
     ["saglik", "Sağlık"],
     ["mahalle", "Yerler"],
+    ["toplanma", "Toplanma"],
   ];
 
   return (
     <div className={tamEkran ? "flex min-h-0 flex-1 flex-col overflow-hidden" : ""}>
-      <div className="mb-2.5 flex w-full shrink-0 items-center justify-center gap-1.5 pb-1">
+      <div className="mb-2.5 flex w-full shrink-0 items-center gap-1.5 overflow-x-auto pb-1">
         {sekmeler.map(([k, ad]) => {
           const aktif = filtre === k;
           const pasifStil =
@@ -387,14 +396,14 @@ export default function HaritaBolumu({
               ? "border-amber-200 bg-amber-50/80 text-amber-800 hover:bg-amber-50 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300"
               : k === "saglik"
                 ? "border-red-200 bg-red-50/80 text-red-700 hover:bg-red-50 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300"
-                : k === "mahalle"
+                : k === "mahalle" || k === "toplanma"
                   ? "border-emerald-200 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300"
                   : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332] hover:bg-white dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] dark:hover:bg-[#1E2E26]";
           return (
             <button
               key={k}
               onClick={() => setFiltre(k)}
-              className={`flex-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-all duration-200 active:scale-95 ${
+              className={`min-w-fit flex-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold tracking-wide transition-all duration-200 active:scale-95 ${
                 aktif ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm" : pasifStil
               }`}
             >
