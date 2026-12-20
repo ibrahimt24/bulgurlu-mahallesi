@@ -9,6 +9,7 @@ export type EsnafKategori =
   | "elektrikci"
   | "berber_kuafor"
   | "yeme_icme_kafe"
+  | "restoran"
   | "oto_servis_yikama"
   | "kuru_temizleme_terzi"
   | "diger";
@@ -195,6 +196,7 @@ export const ESNAF_ETIKET: Record<EsnafKategori, string> = {
   elektrikci: "Elektrikçi",
   berber_kuafor: "Berber / Kuaför",
   yeme_icme_kafe: "Yeme-İçme / Kafe",
+  restoran: "Restoran / Kafe",
   oto_servis_yikama: "Oto Servis / Yıkama",
   kuru_temizleme_terzi: "Kuru Temizleme / Terzi",
   diger: "Diğer",

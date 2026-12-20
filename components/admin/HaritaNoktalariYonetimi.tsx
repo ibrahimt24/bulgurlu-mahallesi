@@ -1,5 +1,8 @@
 "use client";
 
+// DOKUNULMAZ (MASTER_SPEC): Harita noktalarında en fazla 3 fotoğraf sınırı, gorselSikistir + gorselYukle + storageGorselleriSil akışı ve Kapak Yap özelliği korunur.
+// Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Edit3, ImagePlus, Trash2, X } from "lucide-react";

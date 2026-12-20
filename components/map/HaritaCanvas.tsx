@@ -1,5 +1,8 @@
 "use client";
 
+// DOKUNULMAZ (MASTER_SPEC): Sağ alt odaklanma/konum butonu stili (text-slate-800, bg-white border border-slate-300/90 shadow-lg) ve zoom/pan marker kararlılığı korunur.
+// Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
+
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";

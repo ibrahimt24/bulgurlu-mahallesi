@@ -1,5 +1,8 @@
 "use client";
 
+// DOKUNULMAZ (MASTER_SPEC): Esnaf kategori filtrelerinde "Tümü" başta, "Diğer" sonda, diğerleri Türkçe A–Z (localeCompare("tr")) sıralı kalır.
+// Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import {
@@ -38,6 +41,7 @@ const ESNAF_IKON: Record<EsnafKategori, LucideIcon> = {
   elektrikci: Zap,
   berber_kuafor: Scissors,
   yeme_icme_kafe: Utensils,
+  restoran: Utensils,
   oto_servis_yikama: CarFront,
   kuru_temizleme_terzi: Shirt,
   diger: Tag,
@@ -151,7 +155,13 @@ export default function EsnafSekmesi({
         >
           Tümü
         </button>
-        {(Object.entries(ESNAF_ETIKET) as [EsnafKategori, string][]).map(([k, ad]) => (
+        {(Object.entries(ESNAF_ETIKET) as [EsnafKategori, string][])
+          .sort(([ka, a], [kb, b]) => {
+            if (ka === "diger") return 1;
+            if (kb === "diger") return -1;
+            return a.localeCompare(b, "tr");
+          })
+          .map(([k, ad]) => (
           <button
             key={k}
             type="button"

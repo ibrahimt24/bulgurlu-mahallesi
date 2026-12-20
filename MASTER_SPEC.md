@@ -108,3 +108,28 @@ Aşağıdaki UI, davranış ve veri kuralları kullanıcı kararıyla **kilitlen
 - **Ana Ekran Bildirim Kartları Fotoğraf Hizalaması:** Tüm bildirim ve duyuru kartlarında "Devamını Oku / Daralt" açılıp kapandığında küçük fotoğrafın yukarı-aşağı oynamasını önleyen `items-start` ve `self-start shrink-0` hizalaması korunur.
 - **Veritabanı, Storage ve Bildirim Altyapısı:** Supabase şeması, RLS politikaları, Storage silme mantığı (`lib/storageSil.ts`) ve OneSignal bildirim akışına izinsiz dokunulmaz.
 - **Admin Onay Rozeti (`BadgeCheck`):** Yönetici onay rozeti girilen gönderen adına göre değil, yalnızca veritabanındaki `is_admin` (`boolean`) alanına göre gönderen adının hemen yanında ek yazı etiketi olmadan turuncu `BadgeCheck` ikonu olarak gösterilir.
+
+---
+
+## 4. Kesin Dokunulmazlıklar ve Regresyon Kuralları
+
+Bu bölümdeki kilitli davranışlar **açıkça istenmedikçe** değiştirilemez, yeniden formatlanamaz veya sadeleştirilemez. Yıkıcı veya şema değiştiren herhangi bir veritabanı işleminde (`ALTER TABLE`, `DROP CONSTRAINT`, `DELETE` vb.) doğrudan çalıştırmadan **önce SQL komutunu kullanıcıya sun**.
+
+- **`EsnafSekmesi` (`components/portal/EsnafSekmesi.tsx` & `lib/types.ts`):**
+  - `ESNAF_ETIKET` ve `EsnafKategori` içinde `restoran: "Restoran / Kafe"` kategorisi korunur.
+  - Filtre butonlarında **"Tümü"** her zaman en başta, **"Diğer"** (`diger`) her zaman en sonda yer alır; aradaki tüm kategoriler Türkçe alfabeye göre A–Z (`localeCompare(b, "tr")`) sıralanır.
+- **`HikayeViewerModal` (`components/HikayeViewerModal.tsx`):**
+  - Eksen kilitli (`eksenRef`) yatay hikaye geçişi (`260ms cubic-bezier(0.22, 1, 0.36, 1)` tam ekran çıkış animasyonu) ve aşağı sürükleyerek kapatma (`swipe-down`, `SWIPE_DOWN_ESIK_PX = 100`) akışı korunur.
+  - Uzun basmada tarayıcı bağlam menüsünü engelleyen `onContextMenu` / `pointer-events-none` görsel koruması ve alt aksiyon/link çubuğunun taşarak kesilmesini önleyen `min-h-0` (orta katman) + `shrink-0` + `safe-area` alt boşluğu korunur.
+- **`HaritaBolumu` (`components/map/HaritaBolumu.tsx`):**
+  - Sabit nokta detay kartında (`secili`) en fazla **3 fotoğraf** (`haritaNoktaFotograflari`), üst banner yerine `flex items-start gap-3` düzeninde solda `72x72px` kare önizleme, `+{fotolar.length - 1}` rozeti (`bg-slate-900/75 text-white border border-white/40`) ve `LightboxModal` çoklu galeri bağlantısı korunur.
+  - `Tümü` filtresinde yalnızca nöbetçi eczaneler, Bulgurlu / Küçük Çamlıca muhtarlıkları ve yakın sağlık ocakları gösterilir (`Sağlık` ve `Yerler` sekmeleri tüm kayıtları gösterir).
+- **`HaritaCanvas` (`components/map/HaritaCanvas.tsx` & `app/globals.css`):**
+  - Sağ alt odaklanma/konum butonu stili (`text-slate-800`, `bg-white border border-slate-300/90 shadow-lg`) ile `.maplibregl-marker { transition: none !important; }` zoom/pan kararlılığı korunur.
+- **`HaritaNoktalariYonetimi` (`components/admin/HaritaNoktalariYonetimi.tsx`):**
+  - En fazla **3 fotoğraf** sınırı, `gorselSikistir` + `gorselYukle("duyuru-gorselleri", ...)` + `storageGorselleriSil` akışı, `Kapak Yap` özelliği, `aktif_mi: true` varsayılanı ve `Gizle / Göster` + `Düzenle` kart aksiyonları korunur.
+- **`PwaInstallBar` & `IosInstallBanner` (`components/PwaInstallBar.tsx`, `components/IosInstallBanner.tsx`):**
+  - iOS Safari (`!standalone`) ile Android/masaüstü ayrımı ve tekil kurulum uyarısı kuralı korunur: iOS Safari'de `PwaInstallBar` gizlenir, yalnızca `IosInstallBanner` gösterilir; Android/masaüstünde yalnızca `PwaInstallBar` gösterilir.
+  - `IosInstallBanner` kapatıldığında `localStorage` (`bulgurlu_ios_install_dismissed = "1"`) kalıcılığı korunur.
+- **`PortalClient` & `IhbarFab` (`components/PortalClient.tsx`, `components/IhbarFab.tsx`):**
+  - Alt çekmece modallarında (`Bildirim Yap` / `Mahallende Ne Var?`) arka plan karartma katmanı (`backdropStyle`) ile beyaz kart (`sheetProps`, `relative z-10`, `opacity: 1`) birbirinden bağımsız kardeş katmanlarda tutulur; kart hiçbir zaman yarı saydamlaşmaz.

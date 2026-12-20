@@ -1,5 +1,8 @@
 "use client";
 
+// DOKUNULMAZ (MASTER_SPEC): iOS Safari ile Android/masaüstü ayrımı, tekil kurulum uyarısı kuralı ve iOS Safari'de PwaInstallBar gizlenmesi korunur.
+// Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
+
 import { useEffect, useState } from "react";
 import { Download, MoreVertical, PlusSquare, Share, Smartphone, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";

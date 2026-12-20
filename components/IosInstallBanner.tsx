@@ -1,5 +1,8 @@
 "use client";
 
+// DOKUNULMAZ (MASTER_SPEC): Yalnızca iOS Safari (!standalone) tekil kurulum uyarısı ve localStorage (bulgurlu_ios_install_dismissed) kapatma kalıcılığı korunur.
+// Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
+
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Share, X } from "lucide-react";

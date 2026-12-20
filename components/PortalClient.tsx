@@ -1,5 +1,8 @@
 "use client";
 
+// DOKUNULMAZ (MASTER_SPEC): Alt çekmece modallarında arka plan karartma katmanı ile beyaz kartın bağımsız kardeş katmanlarda kalması (relative z-10, opacity: 1) korunur.
+// Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
+
 import { useEffect, useRef, useState } from "react";
 import { MapPin, Plus, TriangleAlert, X, ExternalLink, RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";

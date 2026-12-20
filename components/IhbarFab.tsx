@@ -1,5 +1,8 @@
 "use client";
 
+// DOKUNULMAZ (MASTER_SPEC): Alt çekmece modalında arka plan karartma katmanı ile beyaz kartın bağımsız kardeş katmanlarda kalması (relative z-10, opacity: 1) korunur.
+// Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
+
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";

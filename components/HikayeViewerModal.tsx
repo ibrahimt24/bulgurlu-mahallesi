@@ -1,5 +1,8 @@
 "use client";
 
+// DOKUNULMAZ (MASTER_SPEC): Eksen kilitli yatay hikaye geçişi (eksenRef, 260ms çıkış), aşağı sürükleyerek kapatma (swipe-down), min-h-0 / shrink-0 alt aksiyon-link çubuğu ve safe-area boşluğu korunur.
+// Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Clock, ExternalLink, MapPin, MessageCircle, Phone, X } from "lucide-react";
 import { kalanSureMetni, utmEkle, waLink, type MahalleHikayesi } from "@/lib/types";

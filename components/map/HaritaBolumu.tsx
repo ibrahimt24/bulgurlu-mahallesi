@@ -1,5 +1,8 @@
 "use client";
 
+// DOKUNULMAZ (MASTER_SPEC): Sabit noktalarda en fazla 3 fotoğraf sınırı, 72x72px kare önizleme, +{fotolar.length - 1} rozeti (bg-slate-900/75 text-white border border-white/40) ve LightboxModal bağlantısı korunur.
+// Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
