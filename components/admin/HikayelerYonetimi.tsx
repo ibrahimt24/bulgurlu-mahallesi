@@ -13,7 +13,7 @@ import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
 export default function HikayelerYonetimi() {
   const [liste, yenile] = useListe<MahalleHikayesi>("mahalle_hikayeleri", "created_at");
-  const [f, setF] = useState({ baslik: "", aciklama: "", telefon: "", whatsapp_no: "", link_url: "" });
+  const [f, setF] = useState({ baslik: "", aciklama: "", telefon: "", whatsapp_no: "", link_url: "", konum: "" });
   const [hemenYayinla, setHemenYayinla] = useState(true);
   const [dosya, setDosya] = useState<File | null>(null);
   const [mesaj, setMesaj] = useState("");
@@ -51,13 +51,14 @@ export default function HikayelerYonetimi() {
         telefon: f.telefon.trim() || null,
         whatsapp_no: f.whatsapp_no.trim() || null,
         link_url: f.link_url.trim() || null,
+        konum: f.konum.trim() || null,
         onayli: hemenYayinla,
         yayin_bitis: hemenYayinla ? yirmiDortSaatSonra() : null,
       });
       if (error) throw error;
 
       setMesaj(hemenYayinla ? "Hikaye 24 saatliğine yayınlandı." : "Hikaye onaysız taslak olarak eklendi.");
-      setF({ baslik: "", aciklama: "", telefon: "", whatsapp_no: "", link_url: "" });
+      setF({ baslik: "", aciklama: "", telefon: "", whatsapp_no: "", link_url: "", konum: "" });
       setDosya(null);
       yenile();
     } catch (err: any) {
@@ -67,7 +68,7 @@ export default function HikayelerYonetimi() {
   };
 
   const [duzenlenen, setDuzenlenen] = useState<MahalleHikayesi | null>(null);
-  const [duzenForm, setDuzenForm] = useState({ baslik: "", aciklama: "", telefon: "", whatsapp_no: "" });
+  const [duzenForm, setDuzenForm] = useState({ baslik: "", aciklama: "", telefon: "", whatsapp_no: "", link_url: "", konum: "" });
   const [duzenKaydediliyor, setDuzenKaydediliyor] = useState(false);
 
   const onayla = async (id: string) => {
@@ -87,6 +88,8 @@ export default function HikayelerYonetimi() {
       aciklama: h.aciklama ?? "",
       telefon: h.telefon ? telefonMaskele(h.telefon) : "",
       whatsapp_no: h.whatsapp_no ? telefonMaskele(h.whatsapp_no) : "",
+      link_url: h.link_url ?? "",
+      konum: h.konum ?? "",
     });
   };
 
@@ -98,6 +101,8 @@ export default function HikayelerYonetimi() {
       aciklama: duzenForm.aciklama.trim() || null,
       telefon: duzenForm.telefon.trim() || null,
       whatsapp_no: duzenForm.whatsapp_no.trim() || null,
+      link_url: duzenForm.link_url.trim() || null,
+      konum: duzenForm.konum.trim() || null,
     };
     if (onaylaDahil) {
       guncelle.onayli = true;
@@ -180,6 +185,13 @@ export default function HikayelerYonetimi() {
           onChange={(e) => setF({ ...f, link_url: e.target.value })}
         />
         <input
+          className={ADMIN_GIRDI}
+          placeholder="Konum / Adres veya Maps Linki (opsiyonel)"
+          maxLength={150}
+          value={f.konum}
+          onChange={(e) => setF({ ...f, konum: e.target.value })}
+        />
+        <input
           type="file"
           accept="image/*"
           className="text-xs"
@@ -213,11 +225,16 @@ export default function HikayelerYonetimi() {
               <div className="min-w-0 flex-1">
                 <p className="min-w-0 w-full break-words [overflow-wrap:anywhere] text-sm font-bold text-lacivert">{h.baslik}</p>
                 {h.aciklama && <p className="min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs text-slate-600">{h.aciklama}</p>}
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-400">
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-400">
                   {h.telefon && <span className="shrink-0 whitespace-nowrap">{h.telefon}</span>}
                   {h.whatsapp_no && <span className="shrink-0 whitespace-nowrap">{h.whatsapp_no}</span>}
-                  {h.link_url && <span className="min-w-0 break-words [overflow-wrap:anywhere]">{h.link_url}</span>}
-                  {!h.telefon && !h.whatsapp_no && !h.link_url && <span>Ek iletişim yok</span>}
+                  {h.link_url && <span className="min-w-0 break-words [overflow-wrap:anywhere] text-sky-700">{h.link_url}</span>}
+                  {h.konum && (
+                    <span className="inline-flex max-w-[200px] items-center truncate rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                      📍 {/^https?:\/\//i.test(h.konum.trim()) ? "Haritada Aç" : h.konum.trim()}
+                    </span>
+                  )}
+                  {!h.telefon && !h.whatsapp_no && !h.link_url && !h.konum && <span>Ek iletişim yok</span>}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
@@ -269,6 +286,18 @@ export default function HikayelerYonetimi() {
                   <p className={`mt-0.5 flex items-center gap-1 text-[11px] font-semibold ${doldu ? "text-acil" : "text-orange-700"}`}>
                     <Clock size={11} /> {sure}
                   </p>
+                  {(h.link_url || h.konum) && (
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">
+                      {h.link_url && (
+                        <span className="min-w-0 max-w-[200px] truncate text-sky-700">{h.link_url}</span>
+                      )}
+                      {h.konum && (
+                        <span className="inline-flex max-w-[200px] items-center truncate rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                          📍 {/^https?:\/\//i.test(h.konum.trim()) ? "Haritada Aç" : h.konum.trim()}
+                        </span>
+                      )}
+                    </p>
+                  )}
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => onayla(h.id)}
@@ -372,6 +401,27 @@ export default function HikayelerYonetimi() {
                     onChange={(e) => setDuzenForm({ ...duzenForm, whatsapp_no: telefonMaskele(e.target.value) })}
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">Instagram / Web Linki</label>
+                <input
+                  className={ADMIN_GIRDI}
+                  placeholder="Instagram / Web Linki (opsiyonel)"
+                  value={duzenForm.link_url}
+                  onChange={(e) => setDuzenForm({ ...duzenForm, link_url: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">Konum / Adres veya Maps Linki</label>
+                <input
+                  className={ADMIN_GIRDI}
+                  placeholder="Konum / Adres veya Maps Linki (opsiyonel)"
+                  maxLength={150}
+                  value={duzenForm.konum}
+                  onChange={(e) => setDuzenForm({ ...duzenForm, konum: e.target.value })}
+                />
               </div>
 
               <div className="flex flex-wrap gap-2 pt-1">

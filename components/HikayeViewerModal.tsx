@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Clock, ExternalLink, MessageCircle, Phone, X } from "lucide-react";
+import { Clock, ExternalLink, MapPin, MessageCircle, Phone, X } from "lucide-react";
 import { kalanSureMetni, utmEkle, waLink, type MahalleHikayesi } from "@/lib/types";
 import { useScrollLock } from "@/lib/scrollLock";
 
@@ -294,9 +294,9 @@ export default function HikayeViewerModal({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex max-w-full items-center gap-1 rounded-full bg-black/35 px-2.5 py-1 text-xs text-white/95 backdrop-blur-sm transition hover:bg-black/50 active:scale-95"
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-medium text-white shadow-sm backdrop-blur-md transition hover:bg-white/25 active:scale-95"
             >
-              <span aria-hidden="true" className="shrink-0">📍</span>
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-orange-400" />
               <span className={konumLinkMi ? "whitespace-nowrap" : "max-w-[220px] truncate"}>
                 {konumLinkMi ? "Haritada Aç" : konumTemiz}
               </span>
@@ -331,9 +331,11 @@ export default function HikayeViewerModal({
           {...olayDurdur}
         >
           {aktif.aciklama && (
-            <p className="mb-2.5 line-clamp-3 whitespace-pre-line text-xs leading-relaxed text-slate-200">
-              {aktif.aciklama}
-            </p>
+            <div className="mb-2.5 max-h-28 w-full max-w-full min-w-0 overflow-y-auto pr-1">
+              <p className="w-full break-words [overflow-wrap:anywhere] whitespace-pre-line text-left text-xs leading-snug text-slate-200">
+                {aktif.aciklama}
+              </p>
+            </div>
           )}
           <div className="flex flex-wrap gap-2">
             {aktif.telefon && (
@@ -354,16 +356,32 @@ export default function HikayeViewerModal({
                 <MessageCircle size={14} /> WhatsApp
               </a>
             )}
-            {aktif.link_url && (
-              <a
-                href={utmEkle(aktif.link_url)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-3 py-2.5 text-xs font-bold text-[#1B4332] transition-transform duration-200 active:scale-95"
-              >
-                <ExternalLink size={14} /> Detaya Git
-              </a>
-            )}
+            {aktif.link_url && (() => {
+              const instagramMi = /instagram\.com|instagr\.am/i.test(aktif.link_url);
+              return (
+                <a
+                  href={utmEkle(aktif.link_url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-3 py-2.5 text-xs font-bold text-[#1B4332] transition-transform duration-200 active:scale-95"
+                >
+                  {instagramMi ? (
+                    <>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                      </svg>{" "}
+                      Instagram
+                    </>
+                  ) : (
+                    <>
+                      <ExternalLink size={14} /> Detaya Git
+                    </>
+                  )}
+                </a>
+              );
+            })()}
           </div>
         </div>
       )}
