@@ -133,11 +133,6 @@ html.dark body {
 @keyframes sheetDismiss {
   0% {
     transform: translateY(var(--start-y, 0px));
-    animation-timing-function: ease-out;
-  }
-  14% {
-    transform: translateY(calc(var(--start-y, 0px) - 8px));
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
   100% {
     transform: translateY(100%);
@@ -145,8 +140,7 @@ html.dark body {
 }
 
 @keyframes backdropDismiss {
-  0%,
-  75% {
+  0% {
     opacity: var(--start-opacity, 1);
   }
   100% {
