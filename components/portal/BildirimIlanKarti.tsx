@@ -163,7 +163,7 @@ export default function BildirimIlanKarti({
               });
             }}
             aria-label="Fotoğrafı büyüt"
-            className="group relative flex h-[84px] w-[84px] shrink-0 cursor-pointer items-center justify-center self-start overflow-hidden rounded-xl border border-stone-200/80 bg-stone-100 transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10 dark:bg-stone-900/60"
+            className="group relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center self-start overflow-hidden rounded-xl border border-stone-200/80 bg-stone-100 transition-transform duration-200 active:scale-95 dark:border-white/10 dark:bg-stone-900/60"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -192,7 +192,7 @@ export default function BildirimIlanKarti({
           </button>
         ) : (
           yedekKutuGoster && (
-            <div className="flex h-[84px] w-[84px] shrink-0 self-start items-center justify-center rounded-xl border border-stone-200/80 bg-[#FAF8F5] text-[#1B4332] sm:h-24 sm:w-24 dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
+            <div className="flex h-16 w-16 shrink-0 self-start items-center justify-center rounded-xl border border-stone-200/80 bg-[#FAF8F5] text-[#1B4332] dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
               <TurIkon size={24} />
             </div>
           )
@@ -222,17 +222,19 @@ export default function BildirimIlanKarti({
             )}
             <span
               title={tamTarihSaat(zaman)}
-              className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300"
+              className="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-stone-300"
             >
               {bildirimZamanMetni(zaman, guncelMs, tur)}
             </span>
           </div>
-          <h3 className="mt-1 flex min-w-0 w-full items-center gap-1 break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-slate-900 dark:text-[#FAF8F5]/90">
-            <MapPin size={12} className="shrink-0 text-[#EA580C]" />{" "}
-            <span className={`min-w-0 break-words [overflow-wrap:anywhere] ${!kartAcik ? "line-clamp-2" : ""}`}>
-              {konum}
+          <div className="mt-1.5">
+            <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#e5e0d8] bg-[#f4f1ec] px-2 py-0.5 text-[12px] font-medium text-[#475569] dark:border-white/10 dark:bg-white/[0.06] dark:text-white/90">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" />
+              <span className={`min-w-0 break-words [overflow-wrap:anywhere] ${!kartAcik ? "line-clamp-2" : ""}`}>
+                {konum}
+              </span>
             </span>
-          </h3>
+          </div>
           {gorselBekliyor && (
             <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/80 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-300">
               <ImageIcon size={12} className="shrink-0" /> Fotoğraf yükleniyor...

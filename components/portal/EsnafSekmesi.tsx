@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import { esnafTiklaSay } from "@/lib/esnaf";
 import { ESNAF_ETIKET, haritaAra, instagramUrlOlustur, waLink, type Esnaf, type EsnafKategori } from "@/lib/types";
-import { PORTAL_FILTRE_SATIR, PORTAL_KART, PORTAL_PILL } from "./portalStiller";
+import { PORTAL_KART, PORTAL_PILL } from "./portalStiller";
 
 const ESNAF_IKON: Record<EsnafKategori, LucideIcon> = {
   cilingir: KeyRound,
@@ -144,7 +144,7 @@ export default function EsnafSekmesi({
   return (
     <div className="mt-4">
       <h2 className="mb-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Esnaf &amp; Acil Hizmet Rehberi</h2>
-      <div className={PORTAL_FILTRE_SATIR}>
+      <div className="mb-3 flex w-full items-center gap-1.5 overflow-x-auto py-1 [mask-image:linear-gradient(to_right,transparent,black_4px,black_calc(100%-24px),transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_4px,black_calc(100%-24px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
           onClick={() => onEsnafFiltreDegistir("tumu")}

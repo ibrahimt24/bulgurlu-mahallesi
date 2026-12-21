@@ -199,7 +199,7 @@ export default function AnaSayfaSekmesi({
       >
         Mahalle Akışı
       </h2>
-      <div className="mb-3 flex w-full items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mb-3 flex w-full items-center gap-1.5 overflow-x-auto py-1 [mask-image:linear-gradient(to_right,transparent,black_4px,black_calc(100%-24px),transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_4px,black_calc(100%-24px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {(
           [
             ["tumu", "Tümü"],

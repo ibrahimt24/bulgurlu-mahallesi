@@ -31,7 +31,6 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
   const swipe = useSwipeToDismiss(onKapat, true);
   const [baslik, setBaslik] = useState("");
   const [aciklama, setAciklama] = useState("");
-  const [telefon, setTelefon] = useState("");
   const [whatsappNo, setWhatsappNo] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [konum, setKonum] = useState("");
@@ -134,7 +133,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
         baslik: baslik.trim(),
         aciklama: aciklama.trim() || null,
         gorsel_url,
-        telefon: telefon.trim() || null,
+        telefon: null,
         whatsapp_no: whatsappNo.trim() || null,
         link_url: linkUrl.trim() || null,
         konum: konum.trim() || null,
@@ -153,7 +152,6 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
       setDurum("tamam");
       setBaslik("");
       setAciklama("");
-      setTelefon("");
       setWhatsappNo("");
       setLinkUrl("");
       setKonum("");
@@ -288,26 +286,15 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <input
-              type="tel"
-              inputMode="numeric"
-              maxLength={14}
-              className={girdi}
-              placeholder="Telefon (05XX XXX XX XX)"
-              value={telefon}
-              onChange={(e) => setTelefon(telefonMaskele(e.target.value))}
-            />
-            <input
-              type="tel"
-              inputMode="numeric"
-              maxLength={14}
-              className={girdi}
-              placeholder="WhatsApp (05XX XXX XX XX)"
-              value={whatsappNo}
-              onChange={(e) => setWhatsappNo(telefonMaskele(e.target.value))}
-            />
-          </div>
+          <input
+            type="tel"
+            inputMode="numeric"
+            maxLength={14}
+            className={girdi}
+            placeholder="WhatsApp (05XX XXX XX XX) (opsiyonel)"
+            value={whatsappNo}
+            onChange={(e) => setWhatsappNo(telefonMaskele(e.target.value))}
+          />
           <input
             className={girdi}
             placeholder="Instagram / Web Linki (opsiyonel)"
