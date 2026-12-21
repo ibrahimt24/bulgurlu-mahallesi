@@ -446,13 +446,15 @@ export default function PortalClient({
     if (sekme !== "harita") return;
     window.scrollTo(0, 0);
     const headerEl = document.querySelector("header");
+    const pwaBarWrap = headerEl?.parentElement?.previousElementSibling ?? null;
     const olc = () => {
-      const h = headerEl?.getBoundingClientRect().height;
-      if (h && h > 0) setHaritaHeaderH(Math.ceil(h));
+      const alt = headerEl?.getBoundingClientRect().bottom;
+      if (alt && alt > 0) setHaritaHeaderH(Math.ceil(alt));
     };
     olc();
-    const ro = headerEl ? new ResizeObserver(olc) : null;
-    if (headerEl && ro) ro.observe(headerEl);
+    const ro = new ResizeObserver(olc);
+    if (headerEl) ro.observe(headerEl);
+    if (pwaBarWrap) ro.observe(pwaBarWrap);
     window.addEventListener("resize", olc);
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
