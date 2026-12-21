@@ -280,14 +280,17 @@ export default function BildirimIlanKarti({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => disBaglantiTikla(e, igHref)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#DB2777] transition hover:underline dark:text-pink-300"
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs text-amber-900 transition hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/60"
             >
+              <span className="shrink-0 font-medium text-amber-800/80 dark:text-amber-300/80">
+                İlan sahibi:
+              </span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                 <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
               </svg>
-              <span>@{temizIg}</span>
+              <span className="truncate font-semibold">@{temizIg}</span>
             </a>
           </div>
         );
