@@ -192,7 +192,10 @@ export default function HaritaHikayeViewerModal({
               </button>
             </div>
             {aktif.kisa_not && (
-              <div className="pointer-events-auto w-full border-t border-white/10 bg-black/70 px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md">
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="pointer-events-auto w-full border-t border-white/10 bg-black/70 px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md"
+              >
                 <p className="break-words [overflow-wrap:anywhere] text-center text-sm font-medium leading-relaxed text-white">
                   {aktif.kisa_not}
                 </p>

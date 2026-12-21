@@ -438,7 +438,6 @@ export default function LightboxModal({
       <div
         ref={imgContainerRef}
         className="flex h-full w-full flex-col items-center justify-center overflow-hidden touch-none"
-        onClick={(e) => e.stopPropagation()}
         onDoubleClick={(e) => {
           e.stopPropagation();
           const yeni = scaleRef.current > 1 ? 1 : 2;
@@ -489,6 +488,7 @@ export default function LightboxModal({
                   loading="eager"
                   decoding="async"
                   draggable={false}
+                  onClick={(e) => e.stopPropagation()}
                   className={`max-h-[85vh] max-w-[90vw] select-none bg-transparent object-contain ${
                     scale > 1 ? "" : "rounded-lg"
                   }`}
