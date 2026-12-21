@@ -213,3 +213,15 @@ export function whatsappUrlOlustur(tel?: string | null, baslik?: string | null):
     : "Bulgurlu Mahallesi uygulamasındaki ilanınız için yazıyorum.";
   return `https://wa.me/${temiz}?text=${encodeURIComponent(mesaj)}`;
 }
+
+/** Instagram kullanıcı adı veya URL'sini temizleyip yalnızca güvenli kullanıcı adını döndürür. */
+export function instagramKullaniciTemizle(ham?: string | null): string | null {
+  let deger = (ham ?? "").trim();
+  if (!deger) return null;
+  deger = deger.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "");
+  deger = deger.replace(/^(www\.)?instagram\.com\//i, "");
+  deger = deger.split(/[/?#]/)[0]?.trim() ?? "";
+  deger = deger.replace(/^@+/, "");
+  deger = deger.replace(/[^a-zA-Z0-9._]/g, "");
+  return deger || null;
+}

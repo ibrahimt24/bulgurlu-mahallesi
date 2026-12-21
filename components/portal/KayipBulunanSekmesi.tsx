@@ -58,6 +58,7 @@ export interface KayipIlanOgesi {
   link: string | null;
   telefon: string | null;
   whatsappTel?: string | null;
+  instagramKullanici?: string | null;
   cozuldu: boolean;
   enlem: number | null;
   boylam: number | null;
@@ -282,6 +283,7 @@ export default function KayipBulunanSekmesi({
               zaman={item.zaman}
               telefon={item.telefon}
               whatsappTel={item.whatsappTel}
+              instagramKullanici={item.instagramKullanici}
               link={item.link}
               cozuldu={item.cozuldu}
               enlem={item.enlem}

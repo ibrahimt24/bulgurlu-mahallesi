@@ -64,6 +64,7 @@ export type AkisOgesi =
       boylam: number | null;
       telefon: string | null;
       whatsappTel?: string | null;
+      instagramKullanici?: string | null;
       gorselDurumu?: GorselDurumu;
       bitisZamani?: string | null;
       sonGorulme: string | null;
@@ -382,6 +383,7 @@ export default function AnaSayfaSekmesi({
                   zaman={o.zaman}
                   telefon={o.telefon}
                   whatsappTel={o.whatsappTel}
+                  instagramKullanici={o.instagramKullanici}
                   cozuldu={Boolean(o.cozuldu)}
                   enlem={o.enlem}
                   boylam={o.boylam}

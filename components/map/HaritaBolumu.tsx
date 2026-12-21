@@ -1244,10 +1244,10 @@ export default function HaritaBolumu({
             </div>
             <div className="mt-2 grid grid-cols-2 gap-1.5">
               {([
-                { tur: "etkinlik", etiket: "Etkinlik", renk: "bg-[#0D9488] hover:bg-[#0f766e]" },
                 { tur: "sahiplendirme", etiket: "Sahiplendirme", renk: "bg-[#DB2777] hover:bg-[#be185d]" },
-                { tur: "kaza", etiket: "Kaza", renk: "bg-[#E11D48] hover:bg-[#be123c]" },
+                { tur: "etkinlik", etiket: "Etkinlik", renk: "bg-[#0D9488] hover:bg-[#0f766e]" },
                 { tur: "trafik", etiket: "Trafik / Yol", renk: "bg-[#D97706] hover:bg-[#b45309]" },
+                { tur: "kaza", etiket: "Kaza", renk: "bg-[#E11D48] hover:bg-[#be123c]" },
                 { tur: "genel", etiket: "Genel / Diğer", renk: "bg-[#475569] hover:bg-[#334155]" },
               ] as const).map((b) => (
                 <button

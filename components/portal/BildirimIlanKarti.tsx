@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AlertTriangle, BadgeCheck, Calendar, Camera, Car, CheckCircle2, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
-import { bildirimZamanMetni, cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, kayipBulunanMi, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
+import { bildirimZamanMetni, cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, instagramKullaniciTemizle, kayipBulunanMi, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import UzunMetin from "@/components/portal/UzunMetin";
 
@@ -24,6 +24,7 @@ export default function BildirimIlanKarti({
   zaman,
   telefon,
   whatsappTel = null,
+  instagramKullanici = null,
   link = null,
   cozuldu,
   enlem,
@@ -53,6 +54,7 @@ export default function BildirimIlanKarti({
   zaman: string;
   telefon: string | null;
   whatsappTel?: string | null;
+  instagramKullanici?: string | null;
   link?: string | null;
   cozuldu: boolean;
   enlem: number | null;
@@ -264,6 +266,29 @@ export default function BildirimIlanKarti({
                 />
               </div>
             )}
+          </div>
+        );
+      })()}
+      {tur === "sahiplendirme" && (() => {
+        const temizIg = instagramKullaniciTemizle(instagramKullanici);
+        if (!temizIg) return null;
+        const igHref = `https://instagram.com/${temizIg}`;
+        return (
+          <div className="mt-2 w-full">
+            <a
+              href={igHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => disBaglantiTikla(e, igHref)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#DB2777] transition hover:underline dark:text-pink-300"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+              </svg>
+              <span>@{temizIg}</span>
+            </a>
           </div>
         );
       })()}

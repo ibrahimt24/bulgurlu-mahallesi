@@ -6,7 +6,7 @@ import { ImagePlus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
-import { gorselleriGetir, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
+import { gorselleriGetir, instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useScrollLock } from "@/lib/scrollLock";
 import KarakterSayaci from "@/components/KarakterSayaci";
@@ -47,6 +47,7 @@ export default function IhbarDuzenleModal({
     gonderen_ad: "",
     gonderen_iletisim: "",
     whatsapp_tel: "",
+    instagram_kullanici: "",
     telefon_paylas: false,
     is_admin: false,
   });
@@ -98,6 +99,7 @@ export default function IhbarDuzenleModal({
       gonderen_ad: ihbar.gonderen_ad ?? "",
       gonderen_iletisim: ihbar.gonderen_iletisim ? telefonMaskele(ihbar.gonderen_iletisim) : "",
       whatsapp_tel: ihbar.whatsapp_tel ? whatsappMaskele(ihbar.whatsapp_tel) : "",
+      instagram_kullanici: ihbar.instagram_kullanici ?? "",
       telefon_paylas: Boolean(ihbar.telefon_paylas),
       is_admin: Boolean(ihbar.is_admin) || resmiAdMi(ihbar.gonderen_ad ?? ""),
     });
@@ -205,6 +207,8 @@ export default function IhbarDuzenleModal({
       gonderen_ad: form.gonderen_ad.trim() || null,
       gonderen_iletisim: form.gonderen_iletisim.trim() || null,
       whatsapp_tel: whatsappIzinli ? temizWhatsappTel : null,
+      instagram_kullanici:
+        form.tur === "sahiplendirme" ? instagramKullaniciTemizle(form.instagram_kullanici) : null,
       telefon_paylas: kazaTrafikMi ? false : form.telefon_paylas,
       is_admin: form.is_admin || resmiAdMi(form.gonderen_ad),
       gorsel_url: sonUrls[0] ?? null,
@@ -365,6 +369,22 @@ export default function IhbarDuzenleModal({
                 placeholder="05XX XXX XX XX"
                 value={form.whatsapp_tel}
                 onChange={(e) => setForm({ ...form, whatsapp_tel: whatsappMaskele(e.target.value) })}
+              />
+            </div>
+          )}
+
+          {form.tur === "sahiplendirme" && (
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                Instagram (isteğe bağlı)
+              </label>
+              <input
+                className={girdi}
+                type="text"
+                maxLength={80}
+                placeholder="@kullaniciadi"
+                value={form.instagram_kullanici}
+                onChange={(e) => setForm({ ...form, instagram_kullanici: e.target.value })}
               />
             </div>
           )}

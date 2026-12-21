@@ -59,6 +59,7 @@ export interface Ihbar {
   gonderen_ad: string | null;
   gonderen_iletisim: string | null;
   whatsapp_tel?: string | null;
+  instagram_kullanici?: string | null;
   sokak_adi: string;
   aciklama: string;
   gorsel_url: string | null;
@@ -89,6 +90,7 @@ export interface OnayliIhbar {
   gonderen_ad?: string | null;
   paylasilan_iletisim?: string | null;
   whatsapp_tel?: string | null;
+  instagram_kullanici?: string | null;
   cozuldu?: boolean;
   enlem?: number | null;
   boylam?: number | null;

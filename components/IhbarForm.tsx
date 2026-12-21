@@ -6,7 +6,7 @@ import { Camera, ChevronDown, ChevronUp, Clock, Image as ImageIcon, LocateFixed,
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type GorselDurumu, type IhbarTuru } from "@/lib/types";
 import { telefonMaskele } from "@/lib/formYardimci";
-import { whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
+import { instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import FormOnayModal from "@/components/FormOnayModal";
 import KarakterSayaci from "@/components/KarakterSayaci";
@@ -85,6 +85,7 @@ export default function IhbarForm({
   const [ad, setAd] = useState("");
   const [iletisim, setIletisim] = useState("");
   const [whatsappTel, setWhatsappTel] = useState("");
+  const [instagramKullanici, setInstagramKullanici] = useState("");
   const [telefonPaylas, setTelefonPaylas] = useState(false);
   const [sokak, setSokak] = useState((varsayilanSokak ?? "").slice(0, 70));
   const [baslik, setBaslik] = useState("");
@@ -379,6 +380,8 @@ export default function IhbarForm({
         gonderen_iletisim: dogrudanYayin ? null : iletisim.trim() || null,
         telefon_paylas: dogrudanYayin ? false : telefonPaylas && Boolean(iletisim.trim()),
         whatsapp_tel: whatsappIzinli ? temizWhatsappTel : null,
+        instagram_kullanici:
+          tur === "sahiplendirme" ? instagramKullaniciTemizle(instagramKullanici) : null,
         sokak_adi: sokak,
         aciklama: tamAciklama,
         gorsel_url,
@@ -420,6 +423,7 @@ export default function IhbarForm({
       setAd("");
       setIletisim("");
       setWhatsappTel("");
+      setInstagramKullanici("");
       setTelefonPaylas(false);
       setSokak("");
       setBaslik("");
@@ -768,6 +772,19 @@ export default function IhbarForm({
           <p className="mt-1 px-1 text-[11px] text-slate-500">
             Girerseniz ilan kartında numaranız açık görünmeden &apos;WhatsApp&apos;tan Yaz&apos; butonu eklenir.
           </p>
+        </div>
+      )}
+
+      {tur === "sahiplendirme" && (
+        <div>
+          <input
+            type="text"
+            maxLength={80}
+            className={girdi}
+            placeholder="Instagram (isteğe bağlı · @kullaniciadi)"
+            value={instagramKullanici}
+            onChange={(e) => setInstagramKullanici(e.target.value)}
+          />
         </div>
       )}
 
