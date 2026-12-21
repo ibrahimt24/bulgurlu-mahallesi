@@ -238,30 +238,33 @@ export default function BildirimIlanKarti({
               <ImageIcon size={12} className="shrink-0" /> Fotoğraf yükleniyor...
             </p>
           )}
-          {gosterAciklama && (() => {
-            const satirIdx = aciklamaTemiz.indexOf("\n");
-            const ilkSatir = satirIdx !== -1 ? aciklamaTemiz.slice(0, satirIdx).trim() : "";
-            const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70;
-            const kalanMetin = baslikVar ? aciklamaTemiz.slice(satirIdx + 1).trim() : aciklamaTemiz;
-            return (
-              <>
-                {baslikVar && (
-                  <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs font-semibold leading-snug text-[#1B4332] dark:text-[#FAF8F5]">
-                    {ilkSatir}
-                  </p>
-                )}
-                {kalanMetin && (
-                  <UzunMetin
-                    metin={kalanMetin}
-                    acik={kartAcik}
-                    onDegistir={onAcikDegistir}
-                  />
-                )}
-              </>
-            );
-          })()}
         </div>
       </div>
+      {gosterAciklama && (() => {
+        const satirIdx = aciklamaTemiz.indexOf("\n");
+        const ilkSatir = satirIdx !== -1 ? aciklamaTemiz.slice(0, satirIdx).trim() : "";
+        const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70;
+        const kalanMetin = baslikVar ? aciklamaTemiz.slice(satirIdx + 1).trim() : aciklamaTemiz;
+        if (!baslikVar && !kalanMetin) return null;
+        return (
+          <div className="mt-2.5 w-full">
+            {baslikVar && (
+              <p className="min-w-0 w-full break-words [overflow-wrap:anywhere] text-[15px] font-bold leading-snug text-[#1B4332] dark:text-[#FAF8F5]">
+                {ilkSatir}
+              </p>
+            )}
+            {kalanMetin && (
+              <div className={baslikVar ? "mt-1" : ""}>
+                <UzunMetin
+                  metin={kalanMetin}
+                  acik={kartAcik}
+                  onDegistir={onAcikDegistir}
+                />
+              </div>
+            )}
+          </div>
+        );
+      })()}
       {gorulduNotlari.length > 0 ? (
         <div className="mt-2.5 w-full space-y-1.5 border-t border-amber-500/20 pt-2">
           <p className="text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:text-amber-300">

@@ -27,6 +27,7 @@ export default function HaritaHikayeGonderModal({
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState<string | null>(null);
   const [kisaNot, setKisaNot] = useState("");
+  const [gonderenAdi, setGonderenAdi] = useState("");
   const [sureSaat, setSureSaat] = useState<HaritaHikayeSureSaat>(1);
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
   const [mesaj, setMesaj] = useState("");
@@ -39,6 +40,7 @@ export default function HaritaHikayeGonderModal({
     setDurum("bos");
     setMesaj("");
     setKisaNot("");
+    setGonderenAdi("");
     setSureSaat(1);
     setDosya(null);
   }, [acik]);
@@ -114,6 +116,7 @@ export default function HaritaHikayeGonderModal({
       const { error } = await supabase.from("harita_hikayeleri").insert({
         fotograf_url,
         kisa_not: kisaNot.trim() || null,
+        gonderen_adi: gonderenAdi.trim() || null,
         enlem: Number(konum.enlem.toFixed(6)),
         boylam: Number(konum.boylam.toFixed(6)),
         sure_saat: sureSaat,
@@ -323,6 +326,17 @@ export default function HaritaHikayeGonderModal({
                   );
                 })}
               </div>
+            </div>
+
+            <div>
+              <input
+                type="text"
+                maxLength={40}
+                value={gonderenAdi}
+                onChange={(e) => setGonderenAdi(e.target.value)}
+                placeholder="Adınız (İsteğe bağlı)"
+                className="w-full rounded-xl border border-[#EAE5DC] bg-white px-3 py-2 text-base text-[#1B4332] placeholder:text-slate-400 outline-none focus:border-[#EA580C] sm:text-xs dark:border-white/10 dark:bg-white/5 dark:text-[#FAF8F5] dark:placeholder:text-stone-400"
+              />
             </div>
 
             {durum === "hata" && mesaj && (

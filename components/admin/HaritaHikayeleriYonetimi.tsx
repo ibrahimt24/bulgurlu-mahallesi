@@ -376,6 +376,11 @@ export default function HaritaHikayeleriYonetimi() {
               <p className="break-words text-xs font-medium text-lacivert">
                 {h.kisa_not?.trim() || "Not eklenmemiş"}
               </p>
+              {h.gonderen_adi?.trim() && (
+                <p className="text-[11px] text-slate-500">
+                  Gönderen: <span className="font-semibold text-slate-700">{h.gonderen_adi.trim()}</span>
+                </p>
+              )}
               <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
                 <button
                   type="button"
@@ -441,7 +446,10 @@ export default function HaritaHikayeleriYonetimi() {
                 <p className="truncate text-xs font-semibold text-lacivert">
                   {h.kisa_not?.trim() || "Anlık Fotoğraf"}
                 </p>
-                <p className="text-[11px] text-slate-500">{h.sure_saat} sa</p>
+                <p className="text-[11px] text-slate-500">
+                  {h.sure_saat} sa
+                  {h.gonderen_adi?.trim() ? ` · ${h.gonderen_adi.trim()}` : ""}
+                </p>
               </div>
               <button
                 type="button"
