@@ -268,14 +268,17 @@ export default function HaritaBolumu({
     });
   }, [ihbarlar]);
 
-  const gorunenNoktalar =
-    filtre === null
-      ? noktalar
-      : filtre === "mahalle"
-        ? noktalar.filter((n) => n.kategori !== "afet_toplanma_alani")
-        : filtre === "toplanma"
-          ? noktalar.filter((n) => n.kategori === "afet_toplanma_alani")
-          : [];
+  const gorunenNoktalar = useMemo(
+    () =>
+      filtre === null
+        ? noktalar
+        : filtre === "mahalle"
+          ? noktalar.filter((n) => n.kategori !== "afet_toplanma_alani")
+          : filtre === "toplanma"
+            ? noktalar.filter((n) => n.kategori === "afet_toplanma_alani")
+            : [],
+    [filtre, noktalar]
+  );
 
   const senkronOnemli = useMemo(() => {
     const muhtarlikMevcut =
@@ -363,12 +366,12 @@ export default function HaritaBolumu({
     setSeciliOnemli(odakEczane);
   }, [odakEczane]);
 
-  const toplanmaAlaniMi = (p: ImportantPlace) =>
-    (p.category as string) === "AFET_TOPLANMA_ALANI" ||
-    (p.category === "MUHTARLIK" && normAd(p.name).includes("toplanma"));
+  const gorunenOnemli = useMemo(() => {
+    const toplanmaAlaniMi = (p: ImportantPlace) =>
+      (p.category as string) === "AFET_TOPLANMA_ALANI" ||
+      (p.category === "MUHTARLIK" && normAd(p.name).includes("toplanma"));
 
-  const gorunenOnemli =
-    filtre === null
+    return filtre === null
       ? senkronOnemli
       : filtre === "saglik"
         ? senkronOnemli.filter((p) => p.category === "ECZANE" || p.category === "SAGLIK_OCAGI")
@@ -379,17 +382,18 @@ export default function HaritaBolumu({
           : filtre === "toplanma"
             ? senkronOnemli.filter(toplanmaAlaniMi)
             : [];
-
-  const tabanIhbarlar = filtre === null || filtre === "bildirimler" ? kayipPinleri : [];
+  }, [filtre, senkronOnemli]);
 
   const aktifOdakIhbar = odakIhbar ?? sonOdakIhbar;
 
-  const gorunenIhbarlar =
-    aktifOdakIhbar &&
-    (filtre === null || filtre === "bildirimler") &&
-    !tabanIhbarlar.some((i) => i.id === aktifOdakIhbar.id)
+  const gorunenIhbarlar = useMemo(() => {
+    const tabanIhbarlar = filtre === null || filtre === "bildirimler" ? kayipPinleri : [];
+    return aktifOdakIhbar &&
+      (filtre === null || filtre === "bildirimler") &&
+      !tabanIhbarlar.some((i) => i.id === aktifOdakIhbar.id)
       ? [aktifOdakIhbar, ...tabanIhbarlar]
       : tabanIhbarlar;
+  }, [filtre, kayipPinleri, aktifOdakIhbar]);
 
   const toplamGorunenPin =
     gorunenNoktalar.length + gorunenOnemli.length + gorunenIhbarlar.length;

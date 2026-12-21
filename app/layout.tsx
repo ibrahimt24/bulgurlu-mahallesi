@@ -23,6 +23,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="tr" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://tiles.openfreemap.org" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://tiles.openfreemap.org" />
         <link rel="preload" as="image" href="/icons/logo-header.webp" fetchPriority="high" />
         <link rel="preload" as="image" href="/splash/01_yagmurlu_cadde.webp" fetchPriority="high" />
         <script
