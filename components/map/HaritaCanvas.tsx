@@ -209,6 +209,7 @@ export default function HaritaCanvas({
       maxZoom: 18,
       pixelRatio: typeof window !== "undefined" ? Math.max(window.devicePixelRatio || 1, 2) : 2,
       dragPan: true,
+      doubleClickZoom: false,
       touchZoomRotate: true,
       touchPitch: false,
       dragRotate: false,
@@ -282,6 +283,37 @@ export default function HaritaCanvas({
     let uzunBasBaslangic: { x: number; y: number } | null = null;
     let uzunBasTetiklendi = false;
 
+    let tekParmakZoomTimer: ReturnType<typeof setTimeout> | null = null;
+    let tekParmakZoomHazir = false;
+    let tekParmakZoomAktif = false;
+    let tekParmakZoomTetiklendi = false;
+    let tekParmakZoomSifirlaTimer: ReturnType<typeof setTimeout> | null = null;
+    let zoomRafId: number | null = null;
+    let zoomDokunBaslangic: { x: number; y: number } | null = null;
+    let zoomBaslangicY = 0;
+    let zoomBaslangicDegeri = map.getZoom();
+
+    const tekParmakZoomIptal = () => {
+      if (tekParmakZoomTimer) {
+        clearTimeout(tekParmakZoomTimer);
+        tekParmakZoomTimer = null;
+      }
+      if (zoomRafId !== null) {
+        cancelAnimationFrame(zoomRafId);
+        zoomRafId = null;
+      }
+      zoomDokunBaslangic = null;
+      if (tekParmakZoomHazir || tekParmakZoomAktif) {
+        try {
+          map.dragPan.enable();
+        } catch {
+          // yoksay
+        }
+      }
+      tekParmakZoomHazir = false;
+      tekParmakZoomAktif = false;
+    };
+
     const uzunBasIptal = () => {
       if (uzunBasTimer) {
         clearTimeout(uzunBasTimer);
@@ -299,6 +331,7 @@ export default function HaritaCanvas({
       uzunBasTimer = setTimeout(() => {
         uzunBasTimer = null;
         if (!uzunBasBaslangic) return;
+        tekParmakZoomIptal();
         const rect = el.getBoundingClientRect();
         const lngLat = map.unproject([clientX - rect.left, clientY - rect.top]);
         uzunBasTetiklendi = true;
@@ -323,7 +356,88 @@ export default function HaritaCanvas({
     };
 
     const onTouchStart = (e: TouchEvent) => {
-      if (e.touches.length > 1) uzunBasIptal();
+      if (e.touches.length >= 2) {
+        uzunBasIptal();
+        tekParmakZoomIptal();
+        return;
+      }
+      const t = e.touches[0];
+      if (!t) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.(".maplibregl-marker, .maplibregl-ctrl")) return;
+
+      tekParmakZoomTetiklendi = false;
+      if (tekParmakZoomSifirlaTimer) {
+        clearTimeout(tekParmakZoomSifirlaTimer);
+        tekParmakZoomSifirlaTimer = null;
+      }
+      tekParmakZoomIptal();
+      zoomDokunBaslangic = { x: t.clientX, y: t.clientY };
+      zoomBaslangicY = t.clientY;
+      tekParmakZoomTimer = setTimeout(() => {
+        tekParmakZoomTimer = null;
+        if (!zoomDokunBaslangic) return;
+        tekParmakZoomHazir = true;
+        zoomBaslangicDegeri = map.getZoom();
+        try {
+          map.dragPan.disable();
+        } catch {
+          // yoksay
+        }
+      }, 270);
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length >= 2) {
+        uzunBasIptal();
+        tekParmakZoomIptal();
+        return;
+      }
+      const t = e.touches[0];
+      if (!t) return;
+      if (!tekParmakZoomHazir) {
+        if (
+          zoomDokunBaslangic &&
+          Math.hypot(t.clientX - zoomDokunBaslangic.x, t.clientY - zoomDokunBaslangic.y) > 9
+        ) {
+          tekParmakZoomIptal();
+        }
+        return;
+      }
+
+      if (e.cancelable) e.preventDefault();
+      const dy = zoomBaslangicY - t.clientY;
+      if (!tekParmakZoomAktif && Math.abs(dy) > 6) {
+        tekParmakZoomAktif = true;
+        uzunBasIptal();
+      }
+      if (tekParmakZoomAktif) {
+        const minZ = map.getMinZoom();
+        const maxZ = map.getMaxZoom();
+        const hedefZoom = Math.max(minZ, Math.min(maxZ, zoomBaslangicDegeri + dy * 0.012));
+        if (zoomRafId !== null) cancelAnimationFrame(zoomRafId);
+        zoomRafId = requestAnimationFrame(() => {
+          zoomRafId = null;
+          try {
+            map.setZoom(hedefZoom);
+          } catch {
+            // yoksay
+          }
+        });
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length > 0) return;
+      if (tekParmakZoomAktif) {
+        tekParmakZoomTetiklendi = true;
+        if (tekParmakZoomSifirlaTimer) clearTimeout(tekParmakZoomSifirlaTimer);
+        tekParmakZoomSifirlaTimer = setTimeout(() => {
+          tekParmakZoomTetiklendi = false;
+          tekParmakZoomSifirlaTimer = null;
+        }, 350);
+      }
+      tekParmakZoomIptal();
     };
 
     el.addEventListener("pointerdown", onPointerDown);
@@ -331,10 +445,17 @@ export default function HaritaCanvas({
     el.addEventListener("pointerup", uzunBasIptal);
     el.addEventListener("pointercancel", uzunBasIptal);
     el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    el.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
     map.on("click", (e) => {
       if (uzunBasTetiklendi) {
         uzunBasTetiklendi = false;
+        return;
+      }
+      if (tekParmakZoomTetiklendi) {
+        tekParmakZoomTetiklendi = false;
         return;
       }
       const target = e.originalEvent?.target as HTMLElement | null;
@@ -356,11 +477,16 @@ export default function HaritaCanvas({
 
     return () => {
       uzunBasIptal();
+      tekParmakZoomIptal();
+      if (tekParmakZoomSifirlaTimer) clearTimeout(tekParmakZoomSifirlaTimer);
       el.removeEventListener("pointerdown", onPointerDown);
       el.removeEventListener("pointermove", onPointerMove);
       el.removeEventListener("pointerup", uzunBasIptal);
       el.removeEventListener("pointercancel", uzunBasIptal);
       el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
       atifDugme?.removeEventListener("click", onAtifTikla);
       if (boyutTimer) clearTimeout(boyutTimer);
       gozlemci.disconnect();
