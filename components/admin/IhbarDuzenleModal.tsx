@@ -248,7 +248,7 @@ export default function IhbarDuzenleModal({
       }}
     >
       <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-2xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 pb-[calc(16px+env(safe-area-inset-bottom))] pr-3 shadow-2xl [scrollbar-gutter:stable]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between gap-2">

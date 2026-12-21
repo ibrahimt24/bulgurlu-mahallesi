@@ -423,7 +423,7 @@ export default function MahalleHaberleriHero({
                 </div>
               </div>
 
-              <div data-sheet-body="true" className="flex-1 overflow-y-auto px-5 pb-6 pt-4">
+              <div data-sheet-body="true" className="flex-1 overflow-y-auto px-5 pb-6 pr-4 pt-4 [scrollbar-gutter:stable]">
                 {seciliHaber.image_url && (
                   <div className="relative mb-4 w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden rounded-2xl bg-stone-100 dark:bg-stone-800">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

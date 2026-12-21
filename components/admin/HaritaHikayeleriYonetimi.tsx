@@ -534,7 +534,7 @@ export default function HaritaHikayeleriYonetimi() {
           <form
             onSubmit={duzenlemeKaydet}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] w-full max-w-md space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-2xl"
+            className="max-h-[85vh] w-full max-w-md space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 pb-[calc(16px+env(safe-area-inset-bottom))] pr-3 shadow-2xl [scrollbar-gutter:stable]"
           >
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-bold text-lacivert">Harita Hikayesini Düzenle</h3>

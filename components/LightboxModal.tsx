@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
@@ -13,6 +13,9 @@ export default function LightboxModal({
   alt = "Görsel önizleme",
   onKapat,
   yeniSekmedeAc = false,
+  ustKatman,
+  altKatman,
+  varsayilanSayacGizle = false,
 }: {
   url: string | null;
   urls?: string[] | null;
@@ -20,6 +23,9 @@ export default function LightboxModal({
   alt?: string;
   onKapat: () => void;
   yeniSekmedeAc?: boolean;
+  ustKatman?: (aktifIdx: number) => ReactNode;
+  altKatman?: (aktifIdx: number) => ReactNode;
+  varsayilanSayacGizle?: boolean;
 }) {
   const gorseller =
     urls && urls.length > 0 ? urls : url ? [url] : [];
@@ -377,10 +383,19 @@ export default function LightboxModal({
         }
       }}
     >
-      {coklu && (
+      {coklu && !varsayilanSayacGizle && (
         <span className="absolute left-4 top-5 z-30 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur">
           {guvenliIdx + 1} / {aktifGorseller.length}
         </span>
+      )}
+
+      {ustKatman && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 z-20"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {ustKatman(guvenliIdx)}
+        </div>
       )}
 
       <button
@@ -483,6 +498,15 @@ export default function LightboxModal({
           ))}
         </div>
       </div>
+
+      {altKatman && (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-30"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {altKatman(guvenliIdx)}
+        </div>
+      )}
 
       {yeniSekmedeAc && guvenliDisUrl(aktifUrl) && (
         <a

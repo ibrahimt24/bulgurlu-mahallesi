@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Send } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Camera, ImagePlus, Send, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
-import { DUZELTME_ON_EK, GORDUM_ON_EK } from "@/lib/ihbarYardimci";
-import type { GordumHedef } from "@/lib/types";
+import { gorselSikistir } from "@/lib/gorselSikistir";
+import { storageGorselleriSil } from "@/lib/storageSil";
+import type { GordumHedef, IlanMesajiTuru } from "@/lib/types";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import FormOnayModal from "@/components/FormOnayModal";
 
@@ -32,9 +33,27 @@ export default function GordumForm({
   const [mesaj, setMesaj] = useState("");
   const [adSoyad, setAdSoyad] = useState("");
   const [iletisim, setIletisim] = useState("");
+  const [dosyalar, setDosyalar] = useState<File[]>([]);
+  const [onizlemeler, setOnizlemeler] = useState<string[]>([]);
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
   const [hata, setHata] = useState("");
   const gonderiliyorRef = useRef(false);
+  const kameraId = useId();
+  const galeriId = useId();
+  const fotoIzinli = hedef.tur !== "sahiplendirme";
+
+  useEffect(() => {
+    const urller = dosyalar.map((d) => URL.createObjectURL(d));
+    setOnizlemeler(urller);
+    return () => {
+      for (const u of urller) URL.revokeObjectURL(u);
+    };
+  }, [dosyalar]);
+
+  const dosyaEkle = (yeni: FileList | null) => {
+    if (!yeni || yeni.length === 0) return;
+    setDosyalar((prev) => [...prev, ...Array.from(yeni)].slice(0, 3));
+  };
 
   const gonder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,32 +72,72 @@ export default function GordumForm({
     try {
       const duzeltmeMi =
         hedef.tur === "kaza" || hedef.tur === "trafik" || hedef.tur === "etkinlik";
-      const onEk = duzeltmeMi ? DUZELTME_ON_EK : GORDUM_ON_EK;
-      const adEtiket = adSoyad.trim() ? `[Gönderen: ${adSoyad.trim()}] ` : "";
-      const ozetKisa = hedef.ozet.trim().slice(0, 80);
-      const tamAciklama = `${onEk} ${adEtiket}${mesaj.trim()}${ozetKisa ? ` (İlan: ${ozetKisa})` : ""}`;
+      const mesajTuru: IlanMesajiTuru =
+        hedef.tur === "sahiplendirme"
+          ? "sahiplendirme_iletisimi"
+          : duzeltmeMi
+            ? "duzeltme_bildirimi"
+            : "gordum_bilgi";
 
-      const anaIlanId = hedef.key.startsWith("kb-") ? hedef.key.slice(3) : null;
-      const temelKayit: Record<string, unknown> = {
-        tur: hedef.tur,
-        sokak_adi: hedef.konum,
-        aciklama: tamAciklama,
-        gonderen_ad: adSoyad.trim() || null,
-        gonderen_iletisim: iletisim.trim() || null,
-        telefon_paylas: false,
-        cihaz_id: getCihazId(),
-        durum: "bekliyor",
-      };
-
+      const anaIlanId = hedef.key.startsWith("kb-") ? hedef.key.slice(3) : hedef.key;
       const supabase = createClient();
-      const kayit = anaIlanId ? { ...temelKayit, ana_ihbar_id: anaIlanId } : temelKayit;
-      let { error } = await supabase.from("ihbarlar").insert(kayit);
+      const yuklenenUrller: string[] = [];
 
-      if (error && anaIlanId && (error.code === "PGRST204" || error.message?.includes("ana_ihbar_id"))) {
-        ({ error } = await supabase.from("ihbarlar").insert(temelKayit));
+      if (fotoIzinli && dosyalar.length > 0) {
+        for (const f of dosyalar.slice(0, 3)) {
+          let sikisik = f;
+          try {
+            sikisik = await gorselSikistir(f, 1080, 0.82);
+          } catch {
+            const heicMi = /\.(heic|heif)$/i.test(f.name) || /image\/hei(c|f)/i.test(f.type);
+            if (heicMi) {
+              if (yuklenenUrller.length > 0) {
+                await storageGorselleriSil("ihbar-gorselleri", yuklenenUrller);
+              }
+              setDurum("hata");
+              setHata("Bu fotoğraf formatı desteklenmiyor, lütfen JPG veya PNG seçin.");
+              return;
+            }
+          }
+          const uzanti = sikisik.name.split(".").pop() || "webp";
+          const benzersizId =
+            typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+              ? crypto.randomUUID()
+              : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+          const yol = `mesajlar/${benzersizId}.${uzanti}`;
+          const { error: yukleHata } = await supabase.storage
+            .from("ihbar-gorselleri")
+            .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
+          if (yukleHata) {
+            if (yuklenenUrller.length > 0) {
+              await storageGorselleriSil("ihbar-gorselleri", yuklenenUrller);
+            }
+            setDurum("hata");
+            setHata("Fotoğraf yüklenemedi, lütfen tekrar deneyin.");
+            return;
+          }
+          yuklenenUrller.push(
+            supabase.storage.from("ihbar-gorselleri").getPublicUrl(yol).data.publicUrl
+          );
+        }
       }
 
+      const { error } = await supabase.from("ilan_mesajlari").insert({
+        ana_ihbar_id: anaIlanId,
+        ilan_turu: hedef.tur,
+        mesaj_turu: mesajTuru,
+        mesaj: mesaj.trim(),
+        gonderen_ad: adSoyad.trim() || null,
+        gonderen_iletisim: iletisim.trim() || null,
+        fotograflar: yuklenenUrller,
+        cihaz_id: getCihazId(),
+        okundu_mu: false,
+      });
+
       if (error) {
+        if (yuklenenUrller.length > 0) {
+          await storageGorselleriSil("ihbar-gorselleri", yuklenenUrller);
+        }
         setDurum("hata");
         setHata("Bilgi gönderilemedi, lütfen tekrar deneyin.");
         return;
@@ -88,33 +147,58 @@ export default function GordumForm({
       setMesaj("");
       setAdSoyad("");
       setIletisim("");
+      setDosyalar([]);
     } finally {
       gonderiliyorRef.current = false;
     }
   };
 
-  const girdi = "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2 text-sm text-[#1B4332] outline-none focus:border-[#EA580C]";
+  const girdi = "w-full rounded-2xl border border-[#EAE5DC] bg-white px-3.5 py-2.5 text-base text-[#1B4332] outline-none focus:border-[#EA580C] sm:text-sm dark:border-white/10 dark:bg-white/5 dark:text-[#FAF8F5]";
 
   const duzeltmeMi =
     hedef.tur === "kaza" || hedef.tur === "trafik" || hedef.tur === "etkinlik";
   const placeholderMetni =
-    hedef.tur === "bulunan_hayvan"
-      ? "Ayırt edici özellik, isim veya tasma bilgisi yazın... *"
-      : hedef.tur === "bulunan_esya"
-        ? "Eşyanın size ait olduğunu gösteren detayları yazın... *"
-        : duzeltmeMi
-          ? "Düzeltme notu yazın (ör. Saat 19:00 yerine 20:00 olacak veya iptal)... *"
-          : "Nerede, ne zaman gördünüz? Kısa bilgi yazın... *";
+    hedef.tur === "sahiplendirme"
+      ? "Kendinizden ve yaşam koşullarınızdan kısaca bahsedin... *"
+      : hedef.tur === "bulunan_hayvan"
+        ? "Ayırt edici özellik, isim veya tasma bilgisi yazın... *"
+        : hedef.tur === "bulunan_esya"
+          ? "Eşyanın size ait olduğunu gösteren detayları yazın... *"
+          : duzeltmeMi
+            ? "Düzeltme notu yazın (ör. Saat 19:00 yerine 20:00 olacak veya iptal)... *"
+            : "Nerede, ne zaman gördünüz? Kısa bilgi yazın... *";
+
+  const konumTemiz = (hedef.konum ?? "").trim();
+  const ozetTemiz = (hedef.ozet ?? "").trim();
+  const ozetGoster = Boolean(ozetTemiz && ozetTemiz !== konumTemiz);
+  const satirIdx = ozetGoster ? ozetTemiz.indexOf("\n") : -1;
+  const ilkSatir = satirIdx !== -1 ? ozetTemiz.slice(0, satirIdx).trim() : "";
+  const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70;
+  const ozetBaslik = baslikVar ? ilkSatir : "";
+  const ozetDevam = baslikVar ? ozetTemiz.slice(satirIdx + 1).trim() : ozetTemiz;
 
   return (
     <>
-      <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
-        <div className="rounded-2xl bg-[#FAF8F5] p-3 text-xs text-slate-600">
-          <p className="font-bold text-[#1B4332]">{hedef.konum}</p>
-          {hedef.ozet.trim() && hedef.ozet.trim() !== hedef.konum.trim() && (
-            <p className="mt-1 max-h-24 overflow-y-auto whitespace-pre-line break-words [overflow-wrap:anywhere]">{hedef.ozet}</p>
-          )}
-        </div>
+      <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
+        {(konumTemiz || ozetGoster) && (
+          <div className="rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] p-3.5 text-sm leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
+            {konumTemiz && (
+              <p className="text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">{konumTemiz}</p>
+            )}
+            {ozetGoster && (
+              <div className="mt-1.5 max-h-28 overflow-y-auto break-words [overflow-wrap:anywhere] pr-3 [scrollbar-gutter:stable]">
+                {ozetBaslik && (
+                  <p className="font-semibold text-slate-900 dark:text-[#FAF8F5]">{ozetBaslik}</p>
+                )}
+                {ozetDevam && (
+                  <p className={`${ozetBaslik ? "mt-0.5 " : ""}whitespace-pre-line text-slate-700 dark:text-stone-300`}>
+                    {ozetDevam}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
         <div>
           <textarea
             className={girdi}
@@ -127,6 +211,82 @@ export default function GordumForm({
           />
           <KarakterSayaci uzunluk={mesaj.length} sinir={400} />
         </div>
+        {fotoIzinli && (
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-[#1B4332] dark:text-[#FAF8F5]">
+              Fotoğraf Ekle (Opsiyonel)
+            </p>
+            <input
+              id={kameraId}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              disabled={dosyalar.length >= 3}
+              className="sr-only"
+              onChange={(e) => {
+                dosyaEkle(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <input
+              id={galeriId}
+              type="file"
+              accept="image/*"
+              multiple
+              disabled={dosyalar.length >= 3}
+              className="sr-only"
+              onChange={(e) => {
+                dosyaEkle(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <div className="grid grid-cols-2 gap-2.5">
+              <label
+                htmlFor={kameraId}
+                className={`btn-bevel-light flex min-w-0 items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-white px-2.5 py-2.5 text-[13px] font-semibold text-[#1B4332] hover:bg-stone-50 dark:border-white/12 dark:bg-white/8 dark:text-[#FAF8F5] dark:hover:bg-white/12 ${
+                  dosyalar.length >= 3 ? "pointer-events-none opacity-50" : "cursor-pointer"
+                }`}
+              >
+                <Camera size={15} className="shrink-0 text-[#EA580C]" />
+                <span className="truncate whitespace-nowrap">Kamera ile Çek</span>
+              </label>
+              <label
+                htmlFor={galeriId}
+                className={`btn-bevel-light flex min-w-0 items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-white px-2.5 py-2.5 text-[13px] font-semibold text-[#1B4332] hover:bg-stone-50 dark:border-white/12 dark:bg-white/8 dark:text-[#FAF8F5] dark:hover:bg-white/12 ${
+                  dosyalar.length >= 3 ? "pointer-events-none opacity-50" : "cursor-pointer"
+                }`}
+              >
+                <ImagePlus size={15} className="shrink-0 text-[#1B4332] dark:text-emerald-300" />
+                <span className="truncate whitespace-nowrap">Galeriden Seç</span>
+              </label>
+            </div>
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-stone-400">
+              <span>En fazla 3 fotoğraf ekleyebilirsiniz.</span>
+              <span className="shrink-0 tabular-nums">{dosyalar.length} / 3</span>
+            </div>
+            {onizlemeler.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {onizlemeler.map((src, i) => (
+                  <div
+                    key={src}
+                    className="relative h-16 w-16 overflow-hidden rounded-xl border border-[#EAE5DC] bg-stone-100 dark:border-white/10 dark:bg-white/5"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`Seçilen ${i + 1}`} className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      aria-label="Fotoğrafı kaldır"
+                      onClick={() => setDosyalar((prev) => prev.filter((_, idx) => idx !== i))}
+                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-black"
+                    >
+                      <X size={11} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <input
           type="text"
           maxLength={50}
@@ -150,7 +310,7 @@ export default function GordumForm({
         >
           <Send size={15} /> {durum === "gonderiliyor" ? "Gönderiliyor…" : "Yöneticiye İlet"}
         </button>
-        {durum === "hata" && <p className="text-xs font-medium text-acil">{hata}</p>}
+        {durum === "hata" && <p className="text-sm font-medium text-acil">{hata}</p>}
       </form>
       <FormOnayModal
         acik={durum === "tamam"}

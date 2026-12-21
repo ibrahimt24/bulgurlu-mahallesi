@@ -341,10 +341,27 @@ export default function BildirimIlanKarti({
                     onClick={gordumAc}
                     className={`${
                       konumVar ? "" : "col-span-2 "
-                    }btn-bevel-light inline-flex h-10 w-full min-w-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-sky-300 bg-sky-100 px-2.5 text-[11px] font-semibold leading-none text-sky-800 hover:bg-sky-200/80 sm:gap-1.5 sm:px-3 sm:text-xs dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25`}
+                    }btn-bevel-light inline-flex h-10 w-full min-w-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border px-2.5 text-[11px] font-semibold leading-none sm:gap-1.5 sm:px-3 sm:text-xs ${
+                      tur === "sahiplendirme"
+                        ? "border-pink-300 bg-pink-50 text-pink-700 hover:bg-pink-100 dark:border-pink-500/30 dark:bg-pink-500/15 dark:text-pink-300 dark:hover:bg-pink-500/25"
+                        : "border-sky-300 bg-sky-100 text-sky-800 hover:bg-sky-200/80 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25"
+                    }`}
                   >
-                    <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                    <span className="truncate whitespace-nowrap">{gordumButonEtiketi(tur)}</span>
+                    {tur === "sahiplendirme" ? (
+                      <Heart className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                    )}
+                    {tur === "sahiplendirme" && konumVar ? (
+                      <>
+                        <span className="truncate whitespace-nowrap sm:hidden">İletişime Geç</span>
+                        <span className="hidden truncate whitespace-nowrap sm:inline">
+                          {gordumButonEtiketi(tur)}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="truncate whitespace-nowrap">{gordumButonEtiketi(tur)}</span>
+                    )}
                   </button>
                 )}
                 {konumVar && ihbarId && (

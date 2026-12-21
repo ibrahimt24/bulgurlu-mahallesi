@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Search, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { anaIlanGorseliBul, gorselleriGetir, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { anaIlanGorseliBul, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useListe } from "@/hooks/useAdminListe";
-import type { Ihbar } from "@/lib/types";
-import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
+import type { Ihbar, IlanMesaji } from "@/lib/types";
+import { AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { IhbarKarti } from "./AdminOzet";
 import IhbarDuzenleModal from "./IhbarDuzenleModal";
+import { ADMIN_GIRDI, ADMIN_KART } from "./types";
 
 type IhbarFiltre =
   | "tumu"
@@ -22,12 +24,15 @@ type IhbarFiltre =
   | "sahiplendirme"
   | "genel";
 
-const IHBAR_FILTRELER: { kod: IhbarFiltre; etiket: string }[] = [
+const DURUM_FILTRELER: { kod: IhbarFiltre; etiket: string }[] = [
   { kod: "tumu", etiket: "Tümü" },
   { kod: "bekleyen", etiket: "Bekleyen" },
   { kod: "onayli", etiket: "Onaylı" },
   { kod: "reddedilen", etiket: "Reddedilen" },
   { kod: "cozulen", etiket: "Çözülen" },
+];
+
+const KATEGORI_FILTRELER: { kod: IhbarFiltre; etiket: string }[] = [
   { kod: "kayip_bulunan", etiket: "Kayıp / Bulunan" },
   { kod: "kaza_trafik", etiket: "Kaza / Trafik" },
   { kod: "etkinlik", etiket: "Etkinlik" },
@@ -35,7 +40,7 @@ const IHBAR_FILTRELER: { kod: IhbarFiltre; etiket: string }[] = [
   { kod: "genel", etiket: "Genel" },
 ];
 
-export default function IhbarlarYonetimi() {
+export default function IhbarlarYonetimi({ onSayacDegisti }: { onSayacDegisti?: () => void }) {
   const [liste, yenile] = useListe<Ihbar>("ihbarlar", "created_at");
   const [duzenlenen, setDuzenlenen] = useState<Ihbar | null>(null);
   const [arama, setArama] = useState("");
@@ -44,6 +49,21 @@ export default function IhbarlarYonetimi() {
   const [seciliIdler, setSeciliIdler] = useState<string[]>([]);
   const [topluSiliniyor, setTopluSiliniyor] = useState(false);
   const [mesaj, setMesaj] = useState("");
+  const [ilanMesajlari, setIlanMesajlari] = useState<IlanMesaji[]>([]);
+
+  const mesajlariYukle = useCallback(async () => {
+    const { data, error } = await createClient()
+      .from("ilan_mesajlari")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (!error && Array.isArray(data)) {
+      setIlanMesajlari(data as IlanMesaji[]);
+    }
+  }, []);
+
+  useEffect(() => {
+    mesajlariYukle();
+  }, [mesajlariYukle]);
 
   useEffect(() => {
     setGorunenAdet(5);
@@ -51,26 +71,90 @@ export default function IhbarlarYonetimi() {
   }, [filtre, arama]);
 
   useEffect(() => {
+    let iptal = false;
     const supabase = createClient();
-    const channel = supabase
-      .channel("admin-ihbarlar-changes")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "ihbarlar" },
-        () => {
-          yenile();
+    let ihbarChannel: ReturnType<typeof supabase.channel> | null = null;
+    let mesajChannel: ReturnType<typeof supabase.channel> | null = null;
+
+    const baglan = async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data.session?.access_token) {
+          supabase.realtime.setAuth(data.session.access_token);
         }
-      )
-      .subscribe();
+      } catch {
+        // yoksay
+      }
+      if (iptal) return;
+
+      ihbarChannel = supabase
+        .channel("admin-ihbarlar-changes")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "ihbarlar" },
+          () => {
+            yenile();
+          }
+        )
+        .subscribe();
+
+      mesajChannel = supabase
+        .channel("admin-ilan-mesajlari-realtime")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "ilan_mesajlari" },
+          () => {
+            mesajlariYukle();
+            onSayacDegisti?.();
+          }
+        )
+        .subscribe();
+    };
+
+    baglan();
 
     return () => {
-      supabase.removeChannel(channel);
+      iptal = true;
+      if (ihbarChannel) supabase.removeChannel(ihbarChannel);
+      if (mesajChannel) supabase.removeChannel(mesajChannel);
     };
-  }, [yenile]);
+  }, [yenile, mesajlariYukle]);
+
+  const mesajHaritasi = useMemo(() => {
+    const map: Record<string, IlanMesaji[]> = {};
+    for (const m of ilanMesajlari) {
+      if (!map[m.ana_ihbar_id]) map[m.ana_ihbar_id] = [];
+      map[m.ana_ihbar_id].push(m);
+    }
+    return map;
+  }, [ilanMesajlari]);
+
+  const mesajOkunduDegistir = async (mesajId: string, okundu: boolean) => {
+    const { error } = await createClient()
+      .from("ilan_mesajlari")
+      .update({ okundu_mu: okundu })
+      .eq("id", mesajId);
+    if (!error) {
+      setIlanMesajlari((prev) =>
+        prev.map((m) => (m.id === mesajId ? { ...m, okundu_mu: okundu } : m))
+      );
+      onSayacDegisti?.();
+    }
+  };
+
+  const mesajSil = async (mesajId: string) => {
+    if (!confirm("Mesaj silinsin mi?")) return;
+    const { error } = await createClient().from("ilan_mesajlari").delete().eq("id", mesajId);
+    if (!error) {
+      setIlanMesajlari((prev) => prev.filter((m) => m.id !== mesajId));
+      onSayacDegisti?.();
+    }
+  };
 
   const filtrelenmisListe = useMemo(() => {
     const q = arama.trim().toLocaleLowerCase("tr-TR");
     return liste.filter((i) => {
+      if (gordumBilgisiMi(i.aciklama) || duzeltmeTalebiMi(i.aciklama)) return false;
       const tur = i.tur ?? "genel";
       if (filtre === "bekleyen" && i.durum !== "bekliyor" && i.gorsel_durumu !== "bekliyor") return false;
       if (filtre === "onayli" && i.durum !== "onaylandi") return false;
@@ -106,11 +190,12 @@ export default function IhbarlarYonetimi() {
     }
   };
 
-  const durum = async (id: string, d: Ihbar["durum"]) => { await createClient().from("ihbarlar").update({ durum: d }).eq("id", id); yenile(); };
-  const cozulduDegistir = async (id: string, cozuldu: boolean) => { await createClient().from("ihbarlar").update({ cozuldu }).eq("id", id); yenile(); };
+  const durum = async (id: string, d: Ihbar["durum"]) => { await createClient().from("ihbarlar").update({ durum: d }).eq("id", id); yenile(); onSayacDegisti?.(); };
+  const cozulduDegistir = async (id: string, cozuldu: boolean) => { await createClient().from("ihbarlar").update({ cozuldu }).eq("id", id); yenile(); onSayacDegisti?.(); };
   const gorselOnayla = async (id: string) => {
     await createClient().from("ihbarlar").update({ gorsel_durumu: "onaylandi" }).eq("id", id);
     yenile();
+    onSayacDegisti?.();
   };
   const gorselReddet = async (kayit: Ihbar) => {
     const db = createClient();
@@ -123,6 +208,7 @@ export default function IhbarlarYonetimi() {
     }
     await storageGorselleriSil("ihbar-gorselleri", gorselleriGetir(kayit));
     yenile();
+    onSayacDegisti?.();
   };
   const sil = async (id: string) => {
     if (confirm("Silinsin mi?")) {
@@ -132,6 +218,7 @@ export default function IhbarlarYonetimi() {
         await storageGorselleriSil("ihbar-gorselleri", gorselleriGetir(kayit));
       }
       yenile();
+      onSayacDegisti?.();
     }
   };
 
@@ -162,20 +249,91 @@ export default function IhbarlarYonetimi() {
 
   return (
     <>
-      <AdminListeKontrol
-        arama={arama}
-        onAramaDegistir={setArama}
-        aramaPlaceholder="Sokak, açıklama veya gönderen ara..."
-        filtre={filtre}
-        onFiltreDegistir={setFiltre}
-        filtreler={IHBAR_FILTRELER}
-        gorunenAdet={gorunenListe.length}
-        tumuSecili={tumuSecili}
-        onTumunuSecDegistir={tumunuSecDegistir}
-        seciliAdet={seciliIdler.length}
-        onTopluSil={topluSil}
-        topluSiliniyor={topluSiliniyor}
-      />
+      <div className={`${ADMIN_KART} space-y-2.5 p-3.5`}>
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              size={14}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              type="search"
+              className={`${ADMIN_GIRDI} pl-8`}
+              placeholder="Sokak, açıklama veya gönderen ara..."
+              value={arama}
+              onChange={(e) => setArama(e.target.value)}
+            />
+          </div>
+          {gorunenListe.length > 0 && (
+            <button
+              type="button"
+              onClick={tumunuSecDegistir}
+              className="shrink-0 whitespace-nowrap rounded-xl border border-slate-200 bg-gumus px-3 py-2 text-xs font-semibold text-lacivert transition hover:bg-slate-100 active:scale-95"
+            >
+              {tumuSecili ? "Seçimi Kaldır" : "Tümünü Seç"}
+              {seciliIdler.length > 0 ? ` (${seciliIdler.length})` : ""}
+            </button>
+          )}
+        </div>
+
+        <div className="space-y-1">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Durum
+          </span>
+          <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100/90 p-1">
+            {DURUM_FILTRELER.map((opt) => (
+              <button
+                key={opt.kod}
+                type="button"
+                onClick={() => setFiltre(opt.kod)}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                  filtre === opt.kod
+                    ? "bg-vurgu text-white shadow-sm"
+                    : "text-slate-600 hover:bg-white/70 hover:text-lacivert"
+                }`}
+              >
+                {opt.etiket}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Kategori
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {KATEGORI_FILTRELER.map((opt) => (
+              <button
+                key={opt.kod}
+                type="button"
+                onClick={() => setFiltre(opt.kod)}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  filtre === opt.kod
+                    ? "border-lacivert/40 bg-lacivert/10 text-lacivert"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                {opt.etiket}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {seciliIdler.length > 0 && (
+          <div className="flex justify-end pt-0.5">
+            <button
+              type="button"
+              disabled={topluSiliniyor}
+              onClick={topluSil}
+              className="inline-flex items-center gap-1 rounded-full bg-acil px-3 py-1 text-[11px] font-bold text-white transition active:scale-95 disabled:opacity-50"
+            >
+              <Trash2 size={12} />
+              {topluSiliniyor ? "Siliniyor…" : `Seçilenleri Sil (${seciliIdler.length})`}
+            </button>
+          </div>
+        )}
+      </div>
       {mesaj && <p className="text-xs font-semibold text-lacivert">{mesaj}</p>}
       {filtrelenmisListe.length === 0 && <p className="text-sm text-slate-500">Bu filtreye uygun ihbar yok.</p>}
       {gorunenListe.map((i) => {
@@ -195,6 +353,9 @@ export default function IhbarlarYonetimi() {
             onAsilSil={asilKayit ? () => sil(asilKayit.id) : undefined}
             onSil={sil}
             yedekGorselUrl={anaIlanGorseliBul(i, liste)}
+            mesajlar={mesajHaritasi[i.id]}
+            onMesajOkundu={mesajOkunduDegistir}
+            onMesajSil={mesajSil}
           />
         );
       })}

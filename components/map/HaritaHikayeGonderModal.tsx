@@ -157,7 +157,7 @@ export default function HaritaHikayeGonderModal({
         aria-modal="true"
         aria-label="Haritada Anlık Fotoğraf Paylaş"
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 max-h-[85vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-stone-900 shadow-2xl sm:rounded-3xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+        className="relative z-10 max-h-[85vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-[calc(16px+env(safe-area-inset-bottom))] pr-3 text-stone-900 shadow-2xl [scrollbar-gutter:stable] sm:rounded-3xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
       >
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
         <div className="mb-3 flex items-start justify-between gap-2">

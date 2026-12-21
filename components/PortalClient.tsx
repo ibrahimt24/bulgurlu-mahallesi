@@ -86,6 +86,7 @@ function aktifNobetTarihiIstanbul(simdiMs = Date.now()): string {
 }
 
 function gordumModalBasligi(tur?: KayipBulunanTuru): string {
+  if (tur === "sahiplendirme") return "Sahiplendirme İletişimi";
   if (tur === "bulunan_esya") return "Bana Ait / Haber Ver";
   if (tur === "bulunan_hayvan") return "Benim / Sahibi Benim";
   return "Görüldü / Bilgi Ver";
@@ -1123,7 +1124,7 @@ export default function PortalClient({
               opacity: acilModalActive ? 1 : 0,
               transform: acilModalActive ? "scale(1)" : "scale(0.92)",
             }}
-            className="flex max-h-[85vh] w-full max-w-md flex-col overflow-y-auto rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+            className="flex max-h-[85vh] w-full max-w-md flex-col overflow-y-auto rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl [scrollbar-gutter:stable] dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="shrink-0 border-b border-[#EAE5DC]/60 px-5 pb-3 pt-4 dark:border-white/10">
@@ -1154,7 +1155,7 @@ export default function PortalClient({
               </div>
             </div>
 
-            <div data-sheet-body="true" className="flex-1 overflow-y-auto px-5 pb-6 pt-4">
+            <div data-sheet-body="true" className="flex-1 overflow-y-auto px-5 pb-6 pr-4 pt-4 [scrollbar-gutter:stable]">
               {seciliAcilDuyuru.gorsel_url && (
                 <button
                   type="button"
@@ -1220,7 +1221,7 @@ export default function PortalClient({
           />
           <div
             {...formModalSwipe.sheetProps}
-            className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[#FAF8F5] p-4 pb-8 shadow-2xl"
+            className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[#FAF8F5] p-4 pb-8 pr-3 shadow-2xl [scrollbar-gutter:stable]"
             onClick={(e) => e.stopPropagation()}
           >
             <DragHandle onClick={formModalSwipe.handleClick} />
@@ -1274,14 +1275,18 @@ export default function PortalClient({
             role="dialog"
             aria-modal="true"
             aria-label={gordumModalBasligi(gordumHedef.tur)}
-            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-8 shadow-2xl sm:rounded-3xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-8 pr-3 shadow-2xl [scrollbar-gutter:stable] sm:rounded-3xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
             onClick={(e) => e.stopPropagation()}
           >
             <DragHandle onClick={gordumModalSwipe.handleClick} className="sm:hidden" />
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-[#1B4332]">{gordumModalBasligi(gordumHedef.tur)}</h2>
-                <p className="text-xs text-slate-500">Notunuz yönetici paneline iletilir.</p>
+                <h2 className="text-lg font-bold text-[#1B4332] dark:text-[#FAF8F5]">{gordumModalBasligi(gordumHedef.tur)}</h2>
+                <p className="mt-0.5 text-sm leading-snug text-slate-600 dark:text-stone-300">
+                  {gordumHedef.tur === "sahiplendirme"
+                    ? "Mesajınız yöneticiye iletilir, ilan sahibiyle dönüş yapılır."
+                    : "Notunuz yönetici paneline iletilir."}
+                </p>
               </div>
               <button
                 type="button"
@@ -1292,7 +1297,7 @@ export default function PortalClient({
                 <X size={18} />
               </button>
             </div>
-            <GordumForm hedef={gordumHedef} onBasariliKapat={gordumModalSwipe.dismiss} />
+            <GordumForm key={gordumHedef.key} hedef={gordumHedef} onBasariliKapat={gordumModalSwipe.dismiss} />
           </div>
         </div>
       )}

@@ -672,7 +672,7 @@ export default function HaritaBolumu({
             />
             <div
               {...seciliSwipe.sheetProps}
-              className="relative z-10 left-0 right-0 mx-auto max-h-[85vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] pb-[calc(78px+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:pb-0 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              className="relative z-10 left-0 right-0 mx-auto max-h-[85vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border-t border-[#EAE5DC] bg-[#FAF8F5] pb-[calc(78px+env(safe-area-inset-bottom))] shadow-2xl [scrollbar-gutter:stable] sm:rounded-3xl sm:pb-0 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={seciliSwipe.handleClick} className="sm:hidden" />
@@ -719,7 +719,6 @@ export default function HaritaBolumu({
                       <div className="mt-2 space-y-1.5 text-sm text-slate-700 dark:text-stone-300">
                         {secili.calisma_saatleri && <p className="flex gap-2"><Clock size={16} className="mt-0.5 shrink-0 text-vurgu" /><span>{secili.calisma_saatleri}</span></p>}
                         {secili.adres && <p className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-vurgu" /><span>{secili.adres}</span></p>}
-                        {secili.aciklama && <p className="whitespace-pre-line text-slate-600 dark:text-stone-300">{secili.aciklama}</p>}
                       </div>
                     </div>
                   </div>
@@ -729,9 +728,14 @@ export default function HaritaBolumu({
                     <div className="mt-3 space-y-2 text-sm text-slate-700 dark:text-stone-300">
                       {secili.calisma_saatleri && <p className="flex gap-2"><Clock size={16} className="mt-0.5 shrink-0 text-vurgu" />{secili.calisma_saatleri}</p>}
                       {secili.adres && <p className="flex gap-2"><MapPin size={16} className="mt-0.5 shrink-0 text-vurgu" />{secili.adres}</p>}
-                      {secili.aciklama && <p className="whitespace-pre-line text-slate-600 dark:text-stone-300">{secili.aciklama}</p>}
                     </div>
                   </>
+                )}
+
+                {secili.aciklama && (
+                  <p className="mt-2.5 max-h-28 w-full min-w-0 overflow-y-auto whitespace-pre-line break-words [overflow-wrap:anywhere] pr-3 [scrollbar-gutter:stable] text-sm leading-relaxed text-slate-600 dark:text-stone-300">
+                    {secili.aciklama}
+                  </p>
                 )}
 
                 <div className="mt-5 flex gap-2">
@@ -973,33 +977,35 @@ export default function HaritaBolumu({
                 ) : null}
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                       <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${rozetRenk}`}>
                         <KutuIkon size={11} /> {bilgi.kisa}
                       </span>
-                      {seciliIhbar.created_at && (
-                        <span
-                          title={tamTarihSaat(seciliIhbar.created_at)}
-                          className="shrink-0 whitespace-nowrap text-[11px] font-medium text-slate-500"
-                        >
-                          {bildirimZamanMetni(seciliIhbar.created_at, Date.now(), tur)}
-                        </span>
-                      )}
                       {kalanSure && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
                           <Clock size={10} /> {kalanSure}
                         </span>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={ihbarSwipe.dismiss}
-                      aria-label="Kapat"
-                      className="rounded-full bg-gumus p-1.5 text-lacivert dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/15"
-                    >
-                      <X size={16} />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {seciliIhbar.created_at && (
+                        <span
+                          title={tamTarihSaat(seciliIhbar.created_at)}
+                          className="whitespace-nowrap text-xs font-medium text-slate-500"
+                        >
+                          {bildirimZamanMetni(seciliIhbar.created_at, Date.now(), tur)}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={ihbarSwipe.dismiss}
+                        aria-label="Kapat"
+                        className="rounded-full bg-gumus p-1.5 text-lacivert dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/15"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
                   </div>
                   <div className="mt-1.5">
                     <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#e5e0d8] bg-[#f4f1ec] px-2 py-0.5 text-[12px] font-medium text-[#475569] dark:border-white/10 dark:bg-white/[0.06] dark:text-white/90">
@@ -1012,37 +1018,39 @@ export default function HaritaBolumu({
                       <ImageIcon size={12} className="shrink-0" /> Fotoğraf yükleniyor...
                     </p>
                   )}
-                  {seciliIhbar.aciklama && (() => {
-                    const ham = seciliIhbar.aciklama.trim();
-                    const satirIdx = ham.indexOf("\n");
-                    const ilkSatir = satirIdx !== -1 ? ham.slice(0, satirIdx).trim() : "";
-                    const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70 && !gordumBilgisiMi(ham);
-                    const kalanAciklama = baslikVar ? ham.slice(satirIdx + 1).trim() : seciliIhbar.aciklama;
-                    return (
-                      <>
-                        {baslikVar && (
-                          <p className="mt-1.5 min-w-0 w-full break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-[#1B4332]">
-                            {ilkSatir}
-                          </p>
-                        )}
-                        {kalanAciklama && (
-                          <p className="mt-1 max-h-24 min-w-0 w-full overflow-y-auto whitespace-pre-line break-words [overflow-wrap:anywhere] pr-3 text-sm font-normal leading-relaxed text-slate-600 dark:text-stone-300">
-                            {kalanAciklama}
-                          </p>
-                        )}
-                      </>
-                    );
-                  })()}
-                  {seciliIhbar.gonderen_ad?.trim() && (
-                    <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1 text-[13px] font-medium leading-snug text-slate-500">
-                      <span className="min-w-0 break-words">Gönderen: {seciliIhbar.gonderen_ad.trim()}</span>
-                      {seciliIhbar.is_admin === true && (
-                        <BadgeCheck className="h-4 w-4 shrink-0 text-[#EA580C]" aria-label="Onaylı yönetici" />
-                      )}
-                    </p>
-                  )}
                 </div>
               </div>
+
+              {seciliIhbar.aciklama && (() => {
+                const ham = seciliIhbar.aciklama.trim();
+                const satirIdx = ham.indexOf("\n");
+                const ilkSatir = satirIdx !== -1 ? ham.slice(0, satirIdx).trim() : "";
+                const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70 && !gordumBilgisiMi(ham);
+                const kalanAciklama = baslikVar ? ham.slice(satirIdx + 1).trim() : seciliIhbar.aciklama;
+                if (!baslikVar && !kalanAciklama) return null;
+                return (
+                  <div className="mt-2.5 w-full">
+                    {baslikVar && (
+                      <p className="min-w-0 w-full break-words [overflow-wrap:anywhere] text-[15px] font-bold leading-snug text-[#1B4332] dark:text-[#FAF8F5]">
+                        {ilkSatir}
+                      </p>
+                    )}
+                    {kalanAciklama && (
+                      <p className={`${baslikVar ? "mt-1 " : ""}max-h-24 min-w-0 w-full overflow-y-auto whitespace-pre-line break-words [overflow-wrap:anywhere] pr-3 [scrollbar-gutter:stable] text-sm font-normal leading-relaxed text-slate-600 dark:text-stone-300`}>
+                        {kalanAciklama}
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
+              {seciliIhbar.gonderen_ad?.trim() && (
+                <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1 text-[13px] font-medium leading-snug text-slate-500">
+                  <span className="min-w-0 break-words">Gönderen: {seciliIhbar.gonderen_ad.trim()}</span>
+                  {seciliIhbar.is_admin === true && (
+                    <BadgeCheck className="h-4 w-4 shrink-0 text-[#EA580C]" aria-label="Onaylı yönetici" />
+                  )}
+                </p>
+              )}
 
               {gorulduNotlari.length > 0 && (
                 <div className="mt-3 border-t border-[#EAE5DC] pt-3">

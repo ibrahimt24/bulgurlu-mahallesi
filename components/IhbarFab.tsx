@@ -41,7 +41,7 @@ export default function IhbarFab() {
           />
           <div
             {...swipe.sheetProps}
-            className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-gumus p-4 pb-8 shadow-2xl"
+            className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-gumus p-4 pb-8 pr-3 shadow-2xl [scrollbar-gutter:stable]"
             onClick={(e) => e.stopPropagation()}
           >
             <DragHandle onClick={swipe.handleClick} />

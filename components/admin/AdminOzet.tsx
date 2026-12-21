@@ -1,17 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, Heart, MessageSquare, RefreshCw, type LucideIcon } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ChevronDown, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, Heart, MessageSquare, Phone, RefreshCw, Trash2, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
-import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar } from "@/lib/types";
+import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar, type IlanMesaji } from "@/lib/types";
 import LightboxModal from "@/components/LightboxModal";
 import IhbarDuzenleModal from "./IhbarDuzenleModal";
 
 /** Kompakt ihbar kartı: solda foto önizleme, sağda yeşil ONAYLA / kırmızı REDDET ve çözüldü butonu. */
 export function IhbarKarti({
-  i, onDurum, onSil, onCozuldu, onDuzenle, onGorselOnayla, onGorselReddet, onAsilDuzenle, onAsilSil, yedekGorselUrl, secili, onSecimDegistir, tazeUyari, onKartDokun,
+  i, onDurum, onSil, onCozuldu, onDuzenle, onGorselOnayla, onGorselReddet, onAsilDuzenle, onAsilSil, yedekGorselUrl, secili, onSecimDegistir, tazeUyari, onKartDokun, mesajlar, onMesajOkundu, onMesajSil,
 }: {
   i: Ihbar;
   onDurum: (id: string, d: Ihbar["durum"]) => void;
@@ -27,6 +27,9 @@ export function IhbarKarti({
   onSecimDegistir?: () => void;
   tazeUyari?: boolean;
   onKartDokun?: () => void;
+  mesajlar?: IlanMesaji[];
+  onMesajOkundu?: (mesajId: string, okundu: boolean) => void;
+  onMesajSil?: (mesajId: string) => void;
 }) {
   const rozet =
     i.durum === "onaylandi" ? "bg-green-100 text-green-700" : i.durum === "reddedildi" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700";
@@ -47,7 +50,9 @@ export function IhbarKarti({
       })
     : null;
   const [selectedImageIdx, setSelectedImageIdx] = useState<number | null>(null);
+  const [mesajLightbox, setMesajLightbox] = useState<{ urls: string[]; idx: number } | null>(null);
   const [gorselHata, setGorselHata] = useState(false);
+  const [mesajlarAcik, setMesajlarAcik] = useState(false);
   const kayitGorselleri = gorselleriGetir(i);
   const tumGorseller = kayitGorselleri.length > 0 ? kayitGorselleri : yedekGorselUrl ? [yedekGorselUrl] : [];
   const gorselUrl = tumGorseller[0] ?? null;
@@ -307,6 +312,150 @@ export function IhbarKarti({
           )}
           {onSil && <button onClick={() => onSil(i.id)} className="ml-auto text-[11px] font-semibold text-slate-400 underline">Sil</button>}
         </div>
+
+        {mesajlar && mesajlar.length > 0 && (() => {
+          const okunmamisSayi = mesajlar.filter((m) => !m.okundu_mu).length;
+          const uyariAktif = okunmamisSayi > 0 && !mesajlarAcik;
+          return (
+            <div className="mt-2.5 border-t border-slate-200/80 pt-2">
+              <button
+                type="button"
+                onClick={() => setMesajlarAcik((v) => !v)}
+                className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs font-bold transition-colors ${
+                  uyariAktif
+                    ? "animate-pulse border-red-300 bg-red-50/80 text-red-800 hover:bg-red-100/80"
+                    : "border-transparent bg-slate-50 text-lacivert hover:bg-slate-100"
+                }`}
+              >
+                <span className="flex items-center gap-1.5">
+                  <MessageSquare size={13} className="text-[#EA580C]" />
+                  <span>İlana Gelen Mesajlar ({mesajlar.length})</span>
+                  {okunmamisSayi > 0 && (
+                    <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                      {okunmamisSayi} yeni
+                    </span>
+                  )}
+                </span>
+                <ChevronDown
+                  size={14}
+                  className={`shrink-0 transition-transform duration-200 ${mesajlarAcik ? "rotate-180" : ""}`}
+                />
+              </button>
+
+              {mesajlarAcik && (
+                <div className="mt-2 space-y-2">
+                  {mesajlar.map((m) => {
+                    const rozetBilgi =
+                      m.mesaj_turu === "sahiplendirme_iletisimi"
+                        ? { etiket: "Sahiplendirme İletişimi", sinif: "border-pink-200 bg-pink-50 text-pink-700" }
+                        : m.mesaj_turu === "duzeltme_bildirimi"
+                          ? { etiket: "Düzeltme", sinif: "border-orange-200 bg-orange-50 text-orange-800" }
+                          : { etiket: "Görüldü / Bilgi", sinif: "border-sky-200 bg-sky-50 text-sky-800" };
+                    const telHref = m.gonderen_iletisim
+                      ? `tel:${m.gonderen_iletisim.replace(/\s+/g, "")}`
+                      : null;
+                    const tarihStr = new Date(m.created_at).toLocaleString("tr-TR", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    });
+                    return (
+                      <div
+                        key={m.id}
+                        onClick={() => {
+                          if (!m.okundu_mu) onMesajOkundu?.(m.id, true);
+                        }}
+                        className={`rounded-xl border p-2.5 text-xs transition-colors ${
+                          m.okundu_mu
+                            ? "border-slate-200 bg-white"
+                            : "cursor-pointer border-red-200 bg-red-50/70"
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${rozetBilgi.sinif}`}>
+                            {rozetBilgi.etiket}
+                          </span>
+                          <span className="text-[10px] font-medium text-slate-400">{tarihStr}</span>
+                        </div>
+                        <p className="mt-1.5 whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-800">
+                          {m.mesaj}
+                        </p>
+                        {m.fotograflar && m.fotograflar.length > 0 && (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {m.fotograflar.map((fotoUrl, fIdx) => (
+                              <button
+                                key={`${m.id}-foto-${fIdx}`}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setMesajLightbox({ urls: m.fotograflar!, idx: fIdx });
+                                }}
+                                aria-label={`Mesaj fotoğrafı ${fIdx + 1}`}
+                                className="h-14 w-14 overflow-hidden rounded-lg border border-slate-200 bg-slate-100 transition hover:opacity-90 active:scale-95"
+                              >
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={fotoUrl}
+                                  alt={`Mesaj fotoğrafı ${fIdx + 1}`}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="h-full w-full object-cover"
+                                />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                          <span className="font-semibold text-lacivert">
+                            {m.gonderen_ad?.trim() || "İsimsiz"}
+                          </span>
+                          {telHref && m.gonderen_iletisim && (
+                            <a
+                              href={telHref}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 font-semibold text-emerald-700 underline decoration-emerald-300 shadow-sm"
+                            >
+                              <Phone size={11} /> {m.gonderen_iletisim}
+                            </a>
+                          )}
+                          <div className="ml-auto flex items-center gap-1.5">
+                            {onMesajOkundu && !m.okundu_mu && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onMesajOkundu(m.id, true);
+                                }}
+                                className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 transition active:scale-95"
+                              >
+                                <CheckCircle2 size={11} />
+                                Okundu İşaretle
+                              </button>
+                            )}
+                            {onMesajSil && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onMesajSil(m.id);
+                                }}
+                                aria-label="Mesajı sil"
+                                className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 transition active:scale-95"
+                              >
+                                <Trash2 size={11} /> Sil
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </div>
     </div>
 
@@ -316,6 +465,14 @@ export function IhbarKarti({
       baslangicIdx={selectedImageIdx ?? 0}
       alt="İhbar fotoğrafı"
       onKapat={() => setSelectedImageIdx(null)}
+      yeniSekmedeAc
+    />
+    <LightboxModal
+      url={mesajLightbox ? mesajLightbox.urls[mesajLightbox.idx] ?? null : null}
+      urls={mesajLightbox ? mesajLightbox.urls : null}
+      baslangicIdx={mesajLightbox?.idx ?? 0}
+      alt="Mesaj fotoğrafı"
+      onKapat={() => setMesajLightbox(null)}
       yeniSekmedeAc
     />
     </>
@@ -340,7 +497,7 @@ function Istatistik({ deger, etiket, vurgu }: { deger: number | string; etiket: 
 type Hedef = "duyurular" | "ihbarlar" | "eczaneler" | "esnaf" | "harita" | "hikayeler";
 
 /** Yönetici özet ekranı: 3'lü istatistik, hızlı aksiyonlar, onay bekleyen ihbarlar, aktif duyurular. */
-export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
+export default function AdminOzet({ git, onSayacDegisti }: { git: (s: Hedef) => void; onSayacDegisti?: () => void }) {
   const [say, setSay] = useState({ duyuru: 0, ihbar: 0, nokta: 0, esnaf: 0 });
   const [bekleyen, setBekleyen] = useState<Ihbar[]>([]);
   const [aktifler, setAktifler] = useState<Duyuru[]>([]);
@@ -348,6 +505,7 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
   const [gorulenIhbarIdler, setGorulenIhbarIdler] = useState<string[]>([]);
   const [duzenlenen, setDuzenlenen] = useState<Ihbar | null>(null);
   const [yedekGorseller, setYedekGorseller] = useState<Record<string, string>>({});
+  const [ilanMesajlari, setIlanMesajlari] = useState<IlanMesaji[]>([]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -376,7 +534,7 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
       if (kosul) q = q.eq(kosul[0], kosul[1]);
       return q;
     };
-    const [d, ih, n, e, bl, ad, gr] = await Promise.all([
+    const [d, ih, n, e, bl, ad, gr, msj] = await Promise.all([
       sayim("duyurular", ["aktif_mi", true]),
       db.from("ihbarlar").select("*", { count: "exact", head: true }).or("durum.eq.bekliyor,gorsel_durumu.eq.bekliyor"),
       sayim("harita_noktalari"),
@@ -384,7 +542,11 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
       db.from("ihbarlar").select("*").or("durum.eq.bekliyor,gorsel_durumu.eq.bekliyor").order("created_at", { ascending: false }),
       db.from("duyurular").select("*").eq("aktif_mi", true).order("created_at", { ascending: false }).limit(5),
       db.from("ihbarlar").select("id, sokak_adi, tur, aciklama, gorsel_url").not("gorsel_url", "is", null).order("created_at", { ascending: false }).limit(60),
+      db.from("ilan_mesajlari").select("*").order("created_at", { ascending: false }),
     ]);
+    if (!msj.error && Array.isArray(msj.data)) {
+      setIlanMesajlari(msj.data as IlanMesaji[]);
+    }
     const gMap: Record<string, string> = {};
     for (const row of (gr.data ?? []) as Pick<Ihbar, "id" | "sokak_adi" | "tur" | "aciklama" | "gorsel_url">[]) {
       if (!row.gorsel_url || gordumBilgisiMi(row.aciklama)) continue;
@@ -394,15 +556,21 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
       if (!gMap[turKey]) gMap[turKey] = row.gorsel_url;
     }
     setYedekGorseller(gMap);
-    setSay({ duyuru: d.count ?? 0, ihbar: ih.count ?? 0, nokta: n.count ?? 0, esnaf: e.count ?? 0 });
-    setBekleyen((bl.data ?? []) as Ihbar[]);
+    const bekleyenTemiz = ((bl.data ?? []) as Ihbar[]).filter(
+      (i) => !gordumBilgisiMi(i.aciklama) && !duzeltmeTalebiMi(i.aciklama)
+    );
+    setSay({ duyuru: d.count ?? 0, ihbar: bekleyenTemiz.length, nokta: n.count ?? 0, esnaf: e.count ?? 0 });
+    setBekleyen(bekleyenTemiz);
     setAktifler((ad.data ?? []) as Duyuru[]);
   }, []);
   useEffect(() => { yukle(); }, [yukle]);
 
   useEffect(() => {
+    let iptal = false;
     const supabase = createClient();
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let kanal: ReturnType<typeof supabase.channel> | null = null;
+    let mesajKanal: ReturnType<typeof supabase.channel> | null = null;
 
     const sessizYenile = () => {
       if (debounceTimer) clearTimeout(debounceTimer);
@@ -412,20 +580,76 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
       }, 400);
     };
 
-    const kanal = supabase
-      .channel("admin-ozet-ihbarlar-canli")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "ihbarlar" },
-        () => sessizYenile()
-      )
-      .subscribe();
+    const baglan = async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data.session?.access_token) {
+          supabase.realtime.setAuth(data.session.access_token);
+        }
+      } catch {
+        // yoksay
+      }
+      if (iptal) return;
+
+      kanal = supabase
+        .channel("admin-ozet-ihbarlar-canli")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "ihbarlar" },
+          () => sessizYenile()
+        )
+        .subscribe();
+
+      mesajKanal = supabase
+        .channel("admin-ozet-ilan-mesajlari-realtime")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "ilan_mesajlari" },
+          () => sessizYenile()
+        )
+        .subscribe();
+    };
+
+    baglan();
 
     return () => {
+      iptal = true;
       if (debounceTimer) clearTimeout(debounceTimer);
-      supabase.removeChannel(kanal);
+      if (kanal) supabase.removeChannel(kanal);
+      if (mesajKanal) supabase.removeChannel(mesajKanal);
     };
   }, [yukle]);
+
+  const mesajHaritasi = useMemo(() => {
+    const map: Record<string, IlanMesaji[]> = {};
+    for (const m of ilanMesajlari) {
+      if (!map[m.ana_ihbar_id]) map[m.ana_ihbar_id] = [];
+      map[m.ana_ihbar_id].push(m);
+    }
+    return map;
+  }, [ilanMesajlari]);
+
+  const mesajOkunduDegistir = async (mesajId: string, okundu: boolean) => {
+    const { error } = await createClient()
+      .from("ilan_mesajlari")
+      .update({ okundu_mu: okundu })
+      .eq("id", mesajId);
+    if (!error) {
+      setIlanMesajlari((prev) =>
+        prev.map((m) => (m.id === mesajId ? { ...m, okundu_mu: okundu } : m))
+      );
+      onSayacDegisti?.();
+    }
+  };
+
+  const mesajSil = async (mesajId: string) => {
+    if (!confirm("Mesaj silinsin mi?")) return;
+    const { error } = await createClient().from("ilan_mesajlari").delete().eq("id", mesajId);
+    if (!error) {
+      setIlanMesajlari((prev) => prev.filter((m) => m.id !== mesajId));
+      onSayacDegisti?.();
+    }
+  };
 
   const [yenileniyor, setYenileniyor] = useState(false);
   const yenile = async () => {
@@ -441,10 +665,12 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
   const durum = async (id: string, d: Ihbar["durum"]) => {
     await createClient().from("ihbarlar").update({ durum: d }).eq("id", id);
     yukle();
+    onSayacDegisti?.();
   };
   const gorselOnayla = async (id: string) => {
     await createClient().from("ihbarlar").update({ gorsel_durumu: "onaylandi" }).eq("id", id);
     yukle();
+    onSayacDegisti?.();
   };
   const gorselReddet = async (kayit: Ihbar) => {
     const db = createClient();
@@ -457,6 +683,7 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
     }
     await storageGorselleriSil("ihbar-gorselleri", gorselleriGetir(kayit));
     yukle();
+    onSayacDegisti?.();
   };
   const sil = async (id: string) => {
     if (confirm("Silinsin mi?")) {
@@ -466,6 +693,7 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
         await storageGorselleriSil("ihbar-gorselleri", gorselleriGetir(kayit));
       }
       yukle();
+      onSayacDegisti?.();
     }
   };
 
@@ -541,6 +769,9 @@ export default function AdminOzet({ git }: { git: (s: Hedef) => void }) {
                 onGorselReddet={gorselReddet}
                 onSil={sil}
                 yedekGorselUrl={yedekGorselUrl}
+                mesajlar={mesajHaritasi[i.id]}
+                onMesajOkundu={mesajOkunduDegistir}
+                onMesajSil={mesajSil}
                 tazeUyari={!gorulenIhbarIdler.includes(i.id)}
                 onKartDokun={() =>
                   setGorulenIhbarIdler((prev) => (prev.includes(i.id) ? prev : [...prev, i.id]))

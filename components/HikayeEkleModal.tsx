@@ -192,7 +192,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
             role="dialog"
             aria-modal="true"
             aria-label="Mahalle Hikayesi Ekle"
-            className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-8 text-stone-900 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+            className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-8 pr-3 text-stone-900 shadow-2xl [scrollbar-gutter:stable] sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
             onClick={(e) => e.stopPropagation()}
           >
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />

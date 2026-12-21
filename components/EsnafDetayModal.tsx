@@ -53,7 +53,7 @@ export default function EsnafDetayModal({
       />
       <div
         {...swipe.sheetProps}
-        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C]"
+        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl [scrollbar-gutter:stable] sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C]"
         onClick={(e) => e.stopPropagation()}
       >
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />

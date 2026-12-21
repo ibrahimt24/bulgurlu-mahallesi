@@ -446,3 +446,22 @@ export interface HaritaHikayesi {
   expires_at?: string | null;
   created_at: string;
 }
+
+export type IlanMesajiTuru =
+  | "sahiplendirme_iletisimi"
+  | "gordum_bilgi"
+  | "duzeltme_bildirimi";
+
+export interface IlanMesaji {
+  id: string;
+  ana_ihbar_id: string;
+  ilan_turu: string;
+  mesaj_turu: IlanMesajiTuru;
+  mesaj: string;
+  gonderen_ad?: string | null;
+  gonderen_iletisim?: string | null;
+  fotograflar?: string[];
+  cihaz_id?: string | null;
+  okundu_mu: boolean;
+  created_at: string;
+}
