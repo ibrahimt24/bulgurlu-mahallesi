@@ -349,8 +349,8 @@ export default function HikayeViewerModal({
             : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
-      {/* Üst Kısım: Segmentli İlerleme Çubukları + Başlık + Kapat */}
-      <div className="relative z-20 mx-auto w-full max-w-lg shrink-0 px-3 pt-3" {...olayDurdur}>
+      {/* Üst Kısım: Segmentli İlerleme Çubukları + Başlık + Kapat (Görsel Üzerinde Sabit Overlay) */}
+      <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 mx-auto w-full max-w-lg bg-gradient-to-b from-black/55 via-black/25 to-transparent px-3 pb-4 pt-3">
         <div className="flex gap-1">
           {hikayeler.map((h, i) => {
             const genislik = i < idx ? 100 : i === idx ? Math.round(ilerleme * 100) : 0;
@@ -383,8 +383,8 @@ export default function HikayeViewerModal({
               />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold leading-tight text-white">{aktif.baslik}</p>
-              <p className="flex items-center gap-1 text-[11px] text-slate-300">
+              <p className="truncate text-sm font-bold leading-tight text-white drop-shadow-sm">{aktif.baslik}</p>
+              <p className="flex items-center gap-1 text-[11px] text-slate-200 drop-shadow-sm">
                 <Clock size={11} className="text-orange-400" />
                 {kalanSureMetni(aktif.yayin_bitis)}
                 {duraklatildi && <span className="ml-1 text-orange-300">· Duraklatıldı</span>}
@@ -396,7 +396,8 @@ export default function HikayeViewerModal({
             type="button"
             onClick={onKapat}
             aria-label="Hikayeyi kapat"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition-transform duration-200 active:scale-95"
+            {...olayDurdur}
+            className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition-transform duration-200 active:scale-95"
           >
             <X size={20} />
           </button>
@@ -409,7 +410,8 @@ export default function HikayeViewerModal({
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => disBaglantiTikla(e, konumHref)}
-              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-medium text-white shadow-sm backdrop-blur-md transition hover:bg-white/25 active:scale-95"
+              {...olayDurdur}
+              className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-medium text-white shadow-sm backdrop-blur-md transition hover:bg-white/25 active:scale-95"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-orange-400" />
               <span className={konumLinkMi ? "whitespace-nowrap" : "max-w-[220px] truncate"}>
@@ -422,7 +424,7 @@ export default function HikayeViewerModal({
 
       {/* Orta Kısım: Dikey Afiş / Fotoğraf (Tam Genişlikte Kaydırma & Çıkış Geçişi) */}
       <div
-        className="relative flex min-h-0 w-full flex-1 items-center justify-center px-3 py-2"
+        className="relative flex h-full min-h-0 w-full flex-1 items-center justify-center px-3 py-2"
         style={{
           transform:
             cikisYon === "right"

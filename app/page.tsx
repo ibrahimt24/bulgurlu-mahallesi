@@ -147,7 +147,7 @@ export default async function Home() {
               .select("*")
               .eq("onayli", true)
               .gt("yayin_bitis", simdi)
-              .order("created_at", { ascending: false })
+              .order("created_at", { ascending: true })
           ),
           guvenli<NeighborhoodNews>(
             "neighborhood_news",
