@@ -734,24 +734,33 @@ export default function HaritaCanvas({
 
       const wrap = document.createElement("div");
       wrap.className = "cursor-pointer select-none";
-      wrap.style.width = "28px";
-      wrap.style.height = "33px";
+      wrap.style.width = "34px";
+      wrap.style.height = "44px";
 
       const ic = document.createElement("div");
       ic.style.position = "relative";
-      ic.style.width = "28px";
-      ic.style.height = "33px";
+      ic.style.width = "34px";
+      ic.style.height = "44px";
+      ic.style.filter = "drop-shadow(0 2px 6px rgba(0,0,0,0.34))";
+
+      const damlaSvg = document.createElement("div");
+      damlaSvg.style.position = "absolute";
+      damlaSvg.style.inset = "0";
+      damlaSvg.style.pointerEvents = "none";
+      damlaSvg.innerHTML =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="44" viewBox="0 0 34 44" fill="none" style="display:block" aria-hidden="true"><path d="M17 2C8.716 2 2 8.716 2 17C2 26.4 12.6 35.8 16.05 40.65C16.52 41.3 17.48 41.3 17.95 40.65C21.4 35.8 32 26.4 32 17C32 8.716 25.284 2 17 2Z" fill="#EA580C" stroke="#FAF8F5" stroke-width="2" stroke-linejoin="round"/></svg>';
+      ic.appendChild(damlaSvg);
 
       const daire = document.createElement("div");
-      daire.style.width = "28px";
-      daire.style.height = "28px";
+      daire.style.width = "26px";
+      daire.style.height = "26px";
       daire.style.borderRadius = "9999px";
       daire.style.border = "2px solid #EA580C";
-      daire.style.boxShadow = "0 0 0 2px #FFFFFF, 0 2px 6px rgba(0,0,0,0.32)";
+      daire.style.boxSizing = "border-box";
       daire.style.overflow = "hidden";
       daire.style.position = "absolute";
-      daire.style.top = "0";
-      daire.style.left = "0";
+      daire.style.top = "4px";
+      daire.style.left = "4px";
       daire.style.backgroundColor = "#1B4332";
 
       const img = document.createElement("img");
@@ -779,25 +788,12 @@ export default function HaritaCanvas({
       daire.appendChild(img);
       ic.appendChild(daire);
 
-      const ok = document.createElement("div");
-      ok.style.position = "absolute";
-      ok.style.left = "50%";
-      ok.style.bottom = "0";
-      ok.style.transform = "translateX(-50%)";
-      ok.style.width = "12px";
-      ok.style.height = "6px";
-      ok.style.pointerEvents = "none";
-      ok.style.filter = "drop-shadow(0 1px 2px rgba(0,0,0,0.35))";
-      ok.innerHTML =
-        '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="6" viewBox="0 0 12 6" style="display:block" aria-hidden="true"><path d="M1 0L6 5.5L11 0Z" fill="#EA580C"/><path d="M1 0L6 5.5L11 0" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/></svg>';
-      ic.appendChild(ok);
-
       if (grup.length > 1) {
         const rozet = document.createElement("span");
         rozet.textContent = `+${grup.length - 1}`;
         rozet.style.position = "absolute";
-        rozet.style.top = "-4px";
-        rozet.style.right = "-5px";
+        rozet.style.top = "-2px";
+        rozet.style.right = "-4px";
         rozet.style.background = "#EA580C";
         rozet.style.color = "#FFFFFF";
         rozet.style.fontSize = "9px";
