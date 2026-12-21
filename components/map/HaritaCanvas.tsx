@@ -197,6 +197,8 @@ export default function HaritaCanvas({
   onUzunBasRef.current = onUzunBas;
   const onHaritaHikayeSecRef = useRef(onHaritaHikayeSec);
   onHaritaHikayeSecRef.current = onHaritaHikayeSec;
+  const hikayeKonumModuRef = useRef(hikayeKonumModu);
+  hikayeKonumModuRef.current = hikayeKonumModu;
 
   const [kullaniciKonum, setKullaniciKonum] = useState<[number, number] | null>(null);
   const [konumAliniyor, setKonumAliniyor] = useState(false);
@@ -329,7 +331,7 @@ export default function HaritaCanvas({
     };
 
     const uzunBaslat = (clientX: number, clientY: number, target: HTMLElement | null) => {
-      if (!onUzunBasRef.current) return;
+      if (!hikayeKonumModuRef.current || !onUzunBasRef.current) return;
       if (target?.closest?.(".maplibregl-marker, .maplibregl-ctrl")) return;
       uzunBasIptal();
       uzunBasTetiklendi = false;

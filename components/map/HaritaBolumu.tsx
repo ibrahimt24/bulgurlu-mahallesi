@@ -592,6 +592,7 @@ export default function HaritaBolumu({
           setSeciliHikayeGrubu(grup);
         }}
         onUzunBas={(enlem, boylam) => {
+          if (!hikayeKonumModu) return;
           setSecilenNokta(null);
           setSecili(null);
           setSeciliOnemli(null);
