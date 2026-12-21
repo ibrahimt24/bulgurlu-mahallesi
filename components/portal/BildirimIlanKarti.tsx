@@ -341,7 +341,7 @@ export default function BildirimIlanKarti({
                     onClick={gordumAc}
                     className={`${
                       konumVar ? "" : "col-span-2 "
-                    }inline-flex h-10 w-full min-w-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-sky-300 bg-sky-100 px-2.5 text-[11px] font-semibold leading-none text-sky-800 transition-all duration-200 hover:bg-sky-200/80 active:scale-95 sm:gap-1.5 sm:px-3 sm:text-xs dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300`}
+                    }btn-bevel-light inline-flex h-10 w-full min-w-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-sky-300 bg-sky-100 px-2.5 text-[11px] font-semibold leading-none text-sky-800 hover:bg-sky-200/80 sm:gap-1.5 sm:px-3 sm:text-xs dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300`}
                   >
                     <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                     <span className="truncate whitespace-nowrap">{gordumButonEtiketi(tur)}</span>
@@ -353,7 +353,7 @@ export default function BildirimIlanKarti({
                     onClick={() => onKonumuGor(ihbarId)}
                     className={`${
                       gordumButonVar ? "" : "col-span-2 "
-                    }inline-flex h-10 w-full min-w-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2.5 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:gap-1.5 sm:px-3 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
+                    }btn-bevel-light inline-flex h-10 w-full min-w-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2.5 text-[11px] font-semibold text-stone-700 hover:bg-stone-50 sm:gap-1.5 sm:px-3 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
                   >
                     <MapPin className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate whitespace-nowrap">Konumu Gör</span>
@@ -372,7 +372,7 @@ export default function BildirimIlanKarti({
                     onClick={(e) => disBaglantiTikla(e, waHedef)}
                     className={`${
                       telefonHedef ? "" : "col-span-2 "
-                    }inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 transition-all duration-200 hover:bg-emerald-100 active:scale-95 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300`}
+                    }btn-bevel-light inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300`}
                   >
                     <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate whitespace-nowrap">
@@ -386,7 +386,7 @@ export default function BildirimIlanKarti({
                     onClick={(e) => disBaglantiTikla(e, telefonHedef)}
                     className={`${
                       waHedef ? "" : "col-span-2 "
-                    }inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 text-xs font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300`}
+                    }btn-bevel-light inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 text-xs font-semibold text-orange-800 hover:bg-orange-200/80 dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300`}
                   >
                     <Phone className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate whitespace-nowrap">Ara</span>
@@ -401,7 +401,7 @@ export default function BildirimIlanKarti({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => disBaglantiTikla(e, detayHedef)}
-                className={`${PILL} h-10 w-full border border-[#d5d0c8] bg-white px-4 text-[#1B4332] shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
+                className={`${PILL} btn-bevel-light h-10 w-full border border-[#d5d0c8] bg-white px-4 text-[#1B4332] hover:bg-stone-50 dark:border-white/10 dark:bg-white/10 dark:text-stone-200`}
               >
                 <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
               </a>

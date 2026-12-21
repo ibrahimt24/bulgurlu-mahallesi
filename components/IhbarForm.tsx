@@ -835,7 +835,7 @@ export default function IhbarForm({
             type="button"
             disabled={dosyalar.length >= 3}
             onClick={() => kameraRef.current?.click()}
-            className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-bevel-light flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Camera size={15} className="text-[#EA580C]" /> Kamera ile Çek
           </button>
@@ -843,7 +843,7 @@ export default function IhbarForm({
             type="button"
             disabled={dosyalar.length >= 3}
             onClick={() => galeriRef.current?.click()}
-            className="flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-bevel-light flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ImageIcon size={15} className="text-[#1B4332]" /> Galeriden Seç
           </button>
@@ -878,7 +878,7 @@ export default function IhbarForm({
 
       <button
         disabled={durum === "gonderiliyor"}
-        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#EA580C] py-2.5 text-sm font-semibold text-white transition-transform duration-200 active:scale-95 disabled:opacity-60"
+        className="btn-bevel-solid flex w-full items-center justify-center gap-2 rounded-full bg-[#EA580C] py-2.5 text-sm font-semibold text-white disabled:opacity-60"
       >
         <Send size={15} />{" "}
         {durum === "gonderiliyor"

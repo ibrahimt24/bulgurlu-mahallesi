@@ -328,3 +328,21 @@ html.dark .maplibregl-map {
 [role="dialog"][aria-label="Fotoğraf önizleme"][data-closing="true"] img {
   animation: lightboxZoomOut 350ms cubic-bezier(0.45, 0, 0.55, 1) forwards;
 }
+
+.btn-bevel-light {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out, opacity 150ms ease-out;
+}
+.btn-bevel-light:active:not(:disabled) {
+  transform: translateY(1.5px) scale(0.96);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-bevel-solid {
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.14);
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out, opacity 150ms ease-out;
+}
+.btn-bevel-solid:active:not(:disabled) {
+  transform: translateY(1.5px) scale(0.96);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14), inset 0 2px 4px rgba(0, 0, 0, 0.12);
+}

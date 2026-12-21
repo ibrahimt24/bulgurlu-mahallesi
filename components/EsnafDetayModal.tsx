@@ -44,14 +44,16 @@ export default function EsnafDetayModal({
   );
 
   return (
-    <div
-      style={swipe.backdropStyle}
-      className="fixed inset-0 z-[3300] flex items-end justify-center bg-black/55 sm:items-center"
-      onClick={swipe.dismiss}
-    >
+    <div className="fixed inset-0 z-[3300] flex items-end justify-center sm:items-center sm:p-3">
+      <div
+        aria-hidden="true"
+        style={swipe.backdropStyle}
+        className="fixed inset-0 bg-black/50"
+        onClick={swipe.dismiss}
+      />
       <div
         {...swipe.sheetProps}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C]"
         onClick={(e) => e.stopPropagation()}
       >
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />

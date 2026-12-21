@@ -234,7 +234,7 @@ export default function HaberlerYonetimi() {
           <KarakterSayaci uzunluk={f.title.length} sinir={70} />
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <select
             className={ADMIN_GIRDI}
             value={f.category}

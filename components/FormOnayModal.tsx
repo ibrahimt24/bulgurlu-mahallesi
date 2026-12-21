@@ -43,7 +43,7 @@ export default function FormOnayModal({
         <button
           type="button"
           onClick={onKapat}
-          className="mt-4 w-full rounded-full bg-[#EA580C] py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#DC4C06] active:scale-95"
+          className="btn-bevel-solid mt-4 w-full rounded-full bg-[#EA580C] py-2.5 text-sm font-semibold text-white hover:bg-[#DC4C06]"
         >
           Tamam
         </button>

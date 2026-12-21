@@ -6,10 +6,10 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Crosshair, LocateFixed } from "lucide-react";
+import { Camera, Crosshair, LocateFixed } from "lucide-react";
 import {
   BULGURLU_MERKEZ, haritaKategoriBilgi, IMPORTANT_PLACE_BILGI,
-  type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type OnayliIhbar,
+  type HaritaHikayesi, type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type OnayliIhbar,
 } from "@/lib/types";
 import { OPENFREEMAP_POSITRON, OSM_YEDEK_STIL, uberStilUygula } from "./uberStilUygula";
 
@@ -147,6 +147,11 @@ export default function HaritaCanvas({
   nobetciButonGoster = true,
   seciliKonumPin = null,
   onBosTikla,
+  onUzunBas,
+  haritaHikayeleri = [],
+  onHaritaHikayeSec,
+  hikayelerGoster = true,
+  onHikayelerToggle,
 }: {
   noktalar: HaritaNoktasi[];
   onSec: (n: HaritaNoktasi) => void;
@@ -161,10 +166,16 @@ export default function HaritaCanvas({
   nobetciButonGoster?: boolean;
   seciliKonumPin?: [number, number] | null;
   onBosTikla?: (enlem: number, boylam: number) => void;
+  onUzunBas?: (enlem: number, boylam: number) => void;
+  haritaHikayeleri?: HaritaHikayesi[];
+  onHaritaHikayeSec?: (grup: HaritaHikayesi[]) => void;
+  hikayelerGoster?: boolean;
+  onHikayelerToggle?: () => void;
 }) {
   const kapsayiciRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerlarRef = useRef<maplibregl.Marker[]>([]);
+  const hikayeMarkerlarRef = useRef<maplibregl.Marker[]>([]);
   const kullaniciMarkerRef = useRef<maplibregl.Marker | null>(null);
   const secimMarkerRef = useRef<maplibregl.Marker | null>(null);
 
@@ -176,6 +187,10 @@ export default function HaritaCanvas({
   onIhbarSecRef.current = onIhbarSec;
   const onBosTiklaRef = useRef(onBosTikla);
   onBosTiklaRef.current = onBosTikla;
+  const onUzunBasRef = useRef(onUzunBas);
+  onUzunBasRef.current = onUzunBas;
+  const onHaritaHikayeSecRef = useRef(onHaritaHikayeSec);
+  onHaritaHikayeSecRef.current = onHaritaHikayeSec;
 
   const [kullaniciKonum, setKullaniciKonum] = useState<[number, number] | null>(null);
   const [konumAliniyor, setKonumAliniyor] = useState(false);
@@ -263,7 +278,65 @@ export default function HaritaCanvas({
       }
     });
 
+    let uzunBasTimer: ReturnType<typeof setTimeout> | null = null;
+    let uzunBasBaslangic: { x: number; y: number } | null = null;
+    let uzunBasTetiklendi = false;
+
+    const uzunBasIptal = () => {
+      if (uzunBasTimer) {
+        clearTimeout(uzunBasTimer);
+        uzunBasTimer = null;
+      }
+      uzunBasBaslangic = null;
+    };
+
+    const uzunBaslat = (clientX: number, clientY: number, target: HTMLElement | null) => {
+      if (!onUzunBasRef.current) return;
+      if (target?.closest?.(".maplibregl-marker, .maplibregl-ctrl")) return;
+      uzunBasIptal();
+      uzunBasTetiklendi = false;
+      uzunBasBaslangic = { x: clientX, y: clientY };
+      uzunBasTimer = setTimeout(() => {
+        uzunBasTimer = null;
+        if (!uzunBasBaslangic) return;
+        const rect = el.getBoundingClientRect();
+        const lngLat = map.unproject([clientX - rect.left, clientY - rect.top]);
+        uzunBasTetiklendi = true;
+        uzunBasBaslangic = null;
+        onUzunBasRef.current?.(lngLat.lat, lngLat.lng);
+      }, 550);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (!e.isPrimary || e.button > 0) {
+        uzunBasIptal();
+        return;
+      }
+      uzunBaslat(e.clientX, e.clientY, e.target as HTMLElement | null);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!uzunBasBaslangic || !e.isPrimary) return;
+      if (Math.hypot(e.clientX - uzunBasBaslangic.x, e.clientY - uzunBasBaslangic.y) > 8) {
+        uzunBasIptal();
+      }
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length > 1) uzunBasIptal();
+    };
+
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", uzunBasIptal);
+    el.addEventListener("pointercancel", uzunBasIptal);
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+
     map.on("click", (e) => {
+      if (uzunBasTetiklendi) {
+        uzunBasTetiklendi = false;
+        return;
+      }
       const target = e.originalEvent?.target as HTMLElement | null;
       if (target?.closest?.(".maplibregl-marker, .maplibregl-ctrl")) return;
       onBosTiklaRef.current?.(e.lngLat.lat, e.lngLat.lng);
@@ -282,6 +355,12 @@ export default function HaritaCanvas({
     mapRef.current = map;
 
     return () => {
+      uzunBasIptal();
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", uzunBasIptal);
+      el.removeEventListener("pointercancel", uzunBasIptal);
+      el.removeEventListener("touchstart", onTouchStart);
       atifDugme?.removeEventListener("click", onAtifTikla);
       if (boyutTimer) clearTimeout(boyutTimer);
       gozlemci.disconnect();
@@ -291,6 +370,12 @@ export default function HaritaCanvas({
         // yoksay
       }
       markerlarRef.current = [];
+      try {
+        hikayeMarkerlarRef.current.forEach((m) => m.remove());
+      } catch {
+        // yoksay
+      }
+      hikayeMarkerlarRef.current = [];
       try {
         kullaniciMarkerRef.current?.remove();
       } catch {
@@ -493,6 +578,122 @@ export default function HaritaCanvas({
     if (wrapper) wrapper.style.zIndex = "1000";
   }, [kullaniciKonum]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    hikayeMarkerlarRef.current.forEach((m) => m.remove());
+    hikayeMarkerlarRef.current = [];
+
+    if (!hikayelerGoster || haritaHikayeleri.length === 0) return;
+
+    const gruplar = new Map<string, HaritaHikayesi[]>();
+    for (const h of haritaHikayeleri) {
+      if (!Number.isFinite(h.enlem) || !Number.isFinite(h.boylam)) continue;
+      const key = `${h.enlem.toFixed(4)},${h.boylam.toFixed(4)}`;
+      const mevcut = gruplar.get(key);
+      if (mevcut) mevcut.push(h);
+      else gruplar.set(key, [h]);
+    }
+
+    gruplar.forEach((grup) => {
+      const ilk = grup[0];
+      if (!ilk) return;
+
+      const wrap = document.createElement("div");
+      wrap.className = "cursor-pointer select-none";
+      wrap.style.width = "28px";
+      wrap.style.height = "33px";
+
+      const ic = document.createElement("div");
+      ic.style.position = "relative";
+      ic.style.width = "28px";
+      ic.style.height = "33px";
+
+      const daire = document.createElement("div");
+      daire.style.width = "28px";
+      daire.style.height = "28px";
+      daire.style.borderRadius = "9999px";
+      daire.style.border = "2px solid #EA580C";
+      daire.style.boxShadow = "0 0 0 2px #FFFFFF, 0 2px 6px rgba(0,0,0,0.32)";
+      daire.style.overflow = "hidden";
+      daire.style.position = "absolute";
+      daire.style.top = "0";
+      daire.style.left = "0";
+      daire.style.backgroundColor = "#1B4332";
+
+      const img = document.createElement("img");
+      img.src = ilk.fotograf_url;
+      img.alt = ilk.kisa_not || "Anlık mahalle fotoğrafı";
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.objectFit = "cover";
+      img.style.display = "block";
+      img.addEventListener("error", () => {
+        img.style.display = "none";
+        if (!daire.querySelector("[data-fallback]")) {
+          const yedek = document.createElement("div");
+          yedek.setAttribute("data-fallback", "true");
+          yedek.style.width = "100%";
+          yedek.style.height = "100%";
+          yedek.style.display = "flex";
+          yedek.style.alignItems = "center";
+          yedek.style.justifyContent = "center";
+          yedek.innerHTML =
+            '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
+          daire.appendChild(yedek);
+        }
+      });
+      daire.appendChild(img);
+      ic.appendChild(daire);
+
+      const ok = document.createElement("div");
+      ok.style.position = "absolute";
+      ok.style.left = "50%";
+      ok.style.bottom = "0";
+      ok.style.transform = "translateX(-50%)";
+      ok.style.width = "12px";
+      ok.style.height = "6px";
+      ok.style.pointerEvents = "none";
+      ok.style.filter = "drop-shadow(0 1px 2px rgba(0,0,0,0.35))";
+      ok.innerHTML =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="6" viewBox="0 0 12 6" style="display:block" aria-hidden="true"><path d="M1 0L6 5.5L11 0Z" fill="#EA580C"/><path d="M1 0L6 5.5L11 0" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+      ic.appendChild(ok);
+
+      if (grup.length > 1) {
+        const rozet = document.createElement("span");
+        rozet.textContent = `+${grup.length - 1}`;
+        rozet.style.position = "absolute";
+        rozet.style.top = "-4px";
+        rozet.style.right = "-5px";
+        rozet.style.background = "#EA580C";
+        rozet.style.color = "#FFFFFF";
+        rozet.style.fontSize = "9px";
+        rozet.style.fontWeight = "800";
+        rozet.style.lineHeight = "1";
+        rozet.style.padding = "2px 4px";
+        rozet.style.borderRadius = "9999px";
+        rozet.style.border = "1.5px solid #FFFFFF";
+        rozet.style.boxShadow = "0 1px 3px rgba(0,0,0,0.25)";
+        ic.appendChild(rozet);
+      }
+
+      wrap.appendChild(ic);
+
+      wrap.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        onHaritaHikayeSecRef.current?.(grup);
+      });
+
+      const marker = new maplibregl.Marker({ element: wrap, anchor: "bottom" })
+        .setLngLat([ilk.boylam, ilk.enlem])
+        .addTo(map);
+      const markerEl = marker.getElement();
+      if (markerEl) markerEl.style.zIndex = "650";
+      hikayeMarkerlarRef.current.push(marker);
+    });
+  }, [haritaHikayeleri, hikayelerGoster]);
+
   // Seçilen ilana yumuşak odaklanma (zoom 17, alt kartın üstünde kalacak şekilde yukarı kaydırılmış)
   useEffect(() => {
     const map = mapRef.current;
@@ -601,7 +802,7 @@ export default function HaritaCanvas({
         <button
           type="button"
           onClick={nobetciyeOdaklan}
-          className="absolute left-3 top-3 z-[1100] flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-red-600/80 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-sm transition-transform active:scale-95 hover:bg-red-600/90"
+          className="btn-bevel-solid absolute left-3 top-3 z-[1100] flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/30 bg-red-600/80 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm hover:bg-red-600/90"
         >
           <span className="h-2 w-2 animate-pulse rounded-full bg-red-100" />
           <span>Nöbetçi Eczane</span>
@@ -618,10 +819,35 @@ export default function HaritaCanvas({
           onMerkezeDon?.();
           mapRef.current?.flyTo({ center: HARITA_MERKEZ_LNGLAT, zoom: 14, duration: 700 });
         }}
-        className="absolute right-3 top-3 z-[1100] flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-[#1B4332]/80 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-sm transition-transform duration-200 active:scale-95 hover:bg-[#1B4332]/90"
+        className="btn-bevel-solid absolute right-3 top-3 z-[1100] flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-[#1B4332]/80 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm hover:bg-[#1B4332]/90"
       >
         <Crosshair size={13} /> Mahalleye Odaklan
       </button>
+      {onHikayelerToggle && (
+        <button
+          type="button"
+          onClick={onHikayelerToggle}
+          aria-pressed={hikayelerGoster}
+          title={hikayelerGoster ? "Mahalleden hikayeleri gizle" : "Mahalleden hikayeleri göster"}
+          className={`absolute bottom-2.5 left-2.5 z-[1100] flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold backdrop-blur-md transition-all duration-150 ease-out active:translate-y-[1.5px] active:scale-[0.96] active:shadow-[0_2px_6px_rgba(0,0,0,0.14),inset_0_2px_4px_rgba(0,0,0,0.12)] ${
+            hikayelerGoster
+              ? "border-white/30 bg-[#EA580C]/75 text-white shadow-[0_6px_18px_rgba(234,88,12,0.35),inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(0,0,0,0.12)] hover:bg-[#EA580C]/85"
+              : "border-white/80 bg-white/60 text-[#1B4332] shadow-[0_6px_18px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_0_rgba(0,0,0,0.06)] hover:bg-white/75 dark:border-white/15 dark:bg-zinc-900/60 dark:text-[#FAF8F5]"
+          }`}
+        >
+          <Camera size={13} className={hikayelerGoster ? "text-white" : "text-[#EA580C]"} />
+          <span>Mahalleden</span>
+          {haritaHikayeleri.length > 0 && (
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
+                hikayelerGoster ? "bg-white text-[#EA580C]" : "bg-[#EA580C] text-white"
+              }`}
+            >
+              {haritaHikayeleri.length}
+            </span>
+          )}
+        </button>
+      )}
       <button
         type="button"
         onClick={konumaGit}

@@ -424,6 +424,7 @@ export default function PortalClient({
   const formModalSwipe = useSwipeToDismiss(() => setModalMod(null), Boolean(modalMod));
   const gordumModalSwipe = useSwipeToDismiss(() => setGordumHedef(null), Boolean(gordumHedef));
   const [odakIlanId, setOdakIlanId] = useState<string | null>(null);
+  const [geldigiSekme, setGeldigiSekme] = useState<"ana" | "kayip" | null>(null);
   const [vurgulananIlanId, setVurgulananIlanId] = useState<string | null>(null);
   const [hizliIlanOnDoldur, setHizliIlanOnDoldur] = useState<{
     tur: IhbarTuru;
@@ -641,6 +642,7 @@ export default function PortalClient({
   };
 
   const konumuGor = (ihbarId: string) => {
+    setGeldigiSekme(sekme === "ana" || sekme === "kayip" ? sekme : null);
     setOdakIlanId(ihbarId);
     setSekme("harita");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -913,6 +915,8 @@ export default function PortalClient({
             onBuyukGorsel={setBuyukGorsel}
             onKonumuGor={konumuGor}
             onGordumAc={setGordumHedef}
+            vurgulananIlanId={vurgulananIlanId}
+            onVurguTemizle={() => setVurgulananIlanId(null)}
             guncelMs={guncelMs}
             canliEczaneler={canliEczaneler}
             eczaneIdx={eczaneIdx}
@@ -964,6 +968,7 @@ export default function PortalClient({
                 nobetciEczaneler={canliEczaneler}
                 ihbarlar={aktifIhbarlar}
                 odakIlanId={odakIlanId}
+                geldigiSekme={geldigiSekme}
                 odakEczaneId={odakEczaneId}
                 onPinSayisi={setHaritaPinSayisi}
                 yenileAnahtari={haritaYenileSayac}
@@ -975,6 +980,7 @@ export default function PortalClient({
                 onOdakTemizle={() => {
                   setOdakIlanId(null);
                   setOdakEczaneId(null);
+                  setGeldigiSekme(null);
                 }}
                 onDuzeltmeBildir={(i) => {
                   if (i.tur === "kaza" || i.tur === "trafik" || i.tur === "etkinlik") {
@@ -986,25 +992,21 @@ export default function PortalClient({
                     });
                   }
                 }}
-                onIlanaGit={(i) => {
+                onIlanaGit={(i, kaynak) => {
                   setOdakIlanId(null);
-                  setKayipFiltre("tumu");
+                  setGeldigiSekme(null);
                   setVurgulananIlanId(i.id);
-                  setSekme("kayip");
-                  const tur = i.tur;
-                  if (
-                    !i.paylasilan_iletisim &&
-                    (tur === "kayip_hayvan" ||
-                      tur === "bulunan_hayvan" ||
-                      tur === "kayip_esya" ||
-                      tur === "bulunan_esya")
-                  ) {
-                    setGordumHedef({
-                      key: `kb-${i.id}`,
-                      konum: i.sokak_adi,
-                      tur,
-                      ozet: i.aciklama,
-                    });
+                  setAcikAkisKartlar((prev) => ({
+                    ...prev,
+                    [`kb-${i.id}`]: true,
+                    [`ihbar-${i.id}`]: true,
+                  }));
+                  if (kaynak === "ana") {
+                    setAkisFiltre("tumu");
+                    setSekme("ana");
+                  } else {
+                    setKayipFiltre("tumu");
+                    setSekme("kayip");
                   }
                 }}
                 tamEkran
@@ -1255,13 +1257,22 @@ export default function PortalClient({
 
       {/* "Gördüm / Haber Ver" Hızlı Geri Bildirim Modalı */}
       {gordumHedef && (
-        <div style={gordumModalSwipe.backdropStyle} className="pointer-events-auto fixed inset-0 z-[3200] flex items-end justify-center overscroll-none bg-black/50" onClick={gordumModalSwipe.dismiss}>
+        <div className="pointer-events-auto fixed inset-0 z-[3200] flex items-end justify-center overscroll-none sm:items-center sm:p-3">
+          <div
+            aria-hidden="true"
+            style={gordumModalSwipe.backdropStyle}
+            className="fixed inset-0 bg-black/50"
+            onClick={gordumModalSwipe.dismiss}
+          />
           <div
             {...gordumModalSwipe.sheetProps}
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl bg-[#FAF8F5] p-4 pb-8 shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label={gordumModalBasligi(gordumHedef.tur)}
+            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-8 shadow-2xl sm:rounded-3xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
             onClick={(e) => e.stopPropagation()}
           >
-            <DragHandle onClick={gordumModalSwipe.handleClick} />
+            <DragHandle onClick={gordumModalSwipe.handleClick} className="sm:hidden" />
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-[#1B4332]">{gordumModalBasligi(gordumHedef.tur)}</h2>

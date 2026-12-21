@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function UzunMetin({
   metin,
@@ -16,14 +16,28 @@ export default function UzunMetin({
   satirSiniri?: 2 | 4;
 }) {
   const [icAcik, setIcAcik] = useState(false);
+  const [tasiyor, setTasiyor] = useState(false);
+  const pRef = useRef<HTMLParagraphElement>(null);
   const acik = disAcik !== undefined ? disAcik : icAcik;
-  const uzunMu =
-    satirSiniri === 2
-      ? metin.length > 85 || metin.split("\n").length > 2
-      : metin.length > 160 || metin.split("\n").length > 4;
+
+  useEffect(() => {
+    const el = pRef.current;
+    if (!el || acik) return;
+    const olc = () => {
+      setTasiyor(el.scrollHeight > el.clientHeight + 1);
+    };
+    olc();
+    if (typeof ResizeObserver === "undefined") return;
+    const obs = new ResizeObserver(olc);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [metin, satirSiniri, acik]);
+
+  const uzunMu = acik || tasiyor;
   return (
     <div className="min-w-0 w-full">
       <p
+        ref={pRef}
         className={`min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600 dark:text-stone-300 ${
           !acik ? (satirSiniri === 2 ? "line-clamp-2" : "line-clamp-4") : ""
         } ${sinif}`}

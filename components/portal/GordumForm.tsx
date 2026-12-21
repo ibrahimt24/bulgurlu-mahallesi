@@ -112,7 +112,7 @@ export default function GordumForm({
         <div className="rounded-2xl bg-[#FAF8F5] p-3 text-xs text-slate-600">
           <p className="font-bold text-[#1B4332]">{hedef.konum}</p>
           {hedef.ozet.trim() && hedef.ozet.trim() !== hedef.konum.trim() && (
-            <p className="mt-1 line-clamp-3 whitespace-pre-line">{hedef.ozet}</p>
+            <p className="mt-1 max-h-24 overflow-y-auto whitespace-pre-line break-words [overflow-wrap:anywhere]">{hedef.ozet}</p>
           )}
         </div>
         <div>
@@ -146,7 +146,7 @@ export default function GordumForm({
         />
         <button
           disabled={durum === "gonderiliyor"}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:bg-[#143326] active:scale-95 disabled:opacity-60"
+          className="btn-bevel-solid flex w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] py-2.5 text-sm font-semibold text-white hover:bg-[#143326] disabled:opacity-60"
         >
           <Send size={15} /> {durum === "gonderiliyor" ? "Gönderiliyor…" : "Yöneticiye İlet"}
         </button>

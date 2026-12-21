@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpDown, Check } from "lucide-react";
 import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru } from "@/lib/types";
@@ -135,7 +135,7 @@ export default function KayipBulunanSekmesi({
     setGorunenAdet(10);
   }, [kayipFiltre, siralama]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!vurgulananIlanId) {
       sonKaydirilanIdRef.current = null;
       return;
@@ -146,14 +146,11 @@ export default function KayipBulunanSekmesi({
       return;
     }
     if (sonKaydirilanIdRef.current === vurgulananIlanId) return;
-    const raf = requestAnimationFrame(() => {
-      const el = document.getElementById(`kayip-ilan-${vurgulananIlanId}`);
-      if (el) {
-        sonKaydirilanIdRef.current = vurgulananIlanId;
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    });
-    return () => cancelAnimationFrame(raf);
+    const el = document.getElementById(`kayip-ilan-${vurgulananIlanId}`);
+    if (el) {
+      sonKaydirilanIdRef.current = vurgulananIlanId;
+      el.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
+    }
   }, [vurgulananIlanId, siraliListe, gorunenAdet]);
 
   const gorunenListe = siraliListe.slice(0, gorunenAdet);

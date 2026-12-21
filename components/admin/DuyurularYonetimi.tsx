@@ -219,7 +219,7 @@ export default function DuyurularYonetimi() {
         <h2 className="font-bold text-lacivert">{duzenlenenId ? "Duyuruyu Düzenle" : "Yeni Duyuru Ekle"}</h2>
         <div>
           <span className="mb-1 block text-xs font-semibold text-slate-600">Kategori Seçimi</span>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button
               type="button"
               onClick={() => setF({ ...f, kategori: "acil_kesinti" })}

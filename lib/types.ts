@@ -429,3 +429,20 @@ export interface BuyukGorsel {
   rozetStil: string;
   aciklama?: string | null;
 }
+
+export type HaritaHikayeSureSaat = 1 | 3 | 6 | 12;
+export type HaritaHikayeDurum = "beklemede" | "onaylandi" | "reddedildi";
+
+export interface HaritaHikayesi {
+  id: string;
+  fotograf_url: string;
+  kisa_not?: string | null;
+  enlem: number;
+  boylam: number;
+  sure_saat: HaritaHikayeSureSaat;
+  durum: HaritaHikayeDurum;
+  cihaz_id?: string | null;
+  onay_tarihi?: string | null;
+  expires_at?: string | null;
+  created_at: string;
+}

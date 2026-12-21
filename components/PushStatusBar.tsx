@@ -212,17 +212,19 @@ export default function PushStatusBar() {
         Notification.permission === 'denied' &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div
-            style={swipe.backdropStyle}
-            className="fixed inset-0 z-[9998] flex items-end justify-center bg-black/55 p-4 backdrop-blur-sm sm:items-center"
-            onClick={swipe.dismiss}
-          >
+          <div className="fixed inset-0 z-[9998] flex items-end justify-center sm:items-center sm:p-4">
+            <div
+              aria-hidden="true"
+              style={swipe.backdropStyle}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+              onClick={swipe.dismiss}
+            />
             <div
               {...swipe.sheetProps}
               role="dialog"
               aria-modal="true"
               aria-labelledby="bildirim-rehber-baslik"
-              className="w-full max-w-md rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              className="relative z-10 w-full max-w-md rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 text-[#1B4332] shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={swipe.handleClick} className="sm:hidden" />

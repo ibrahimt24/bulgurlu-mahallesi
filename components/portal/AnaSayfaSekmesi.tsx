@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Camera, ChevronRight, MapPin, Navigation, Phone, Pill, Pin, Share, ZoomIn } from "lucide-react";
 import { iosSafariStandaloneDegilMi } from "@/components/IosInstallBanner";
 import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
@@ -92,6 +92,8 @@ export interface AnaSayfaSekmesiProps {
   onBuyukGorsel: (g: BuyukGorsel) => void;
   onKonumuGor: (ihbarId: string) => void;
   onGordumAc: (hedef: GordumHedef) => void;
+  vurgulananIlanId?: string | null;
+  onVurguTemizle?: () => void;
   guncelMs: number;
   canliEczaneler: NobetciEczane[];
   eczaneIdx: number;
@@ -122,6 +124,8 @@ export default function AnaSayfaSekmesi({
   onBuyukGorsel,
   onKonumuGor,
   onGordumAc,
+  vurgulananIlanId = null,
+  onVurguTemizle,
   guncelMs,
   canliEczaneler,
   eczaneIdx,
@@ -132,6 +136,7 @@ export default function AnaSayfaSekmesi({
   const [gorunenAkisAdet, setGorunenAkisAdet] = useState(5);
   const [iosKurulumGoster, setIosKurulumGoster] = useState(false);
   const akisBasRef = useRef<HTMLHeadingElement>(null);
+  const sonKaydirilanIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     setIosKurulumGoster(iosSafariStandaloneDegilMi());
@@ -140,6 +145,26 @@ export default function AnaSayfaSekmesi({
   useEffect(() => {
     setGorunenAkisAdet(5);
   }, [akisFiltre]);
+
+  useLayoutEffect(() => {
+    if (!vurgulananIlanId) {
+      sonKaydirilanIdRef.current = null;
+      return;
+    }
+    const hedefIdx = gorunenAkis.findIndex(
+      (item) => item.kaynak === "ihbar" && item.ihbarId === vurgulananIlanId
+    );
+    if (hedefIdx >= gorunenAkisAdet) {
+      setGorunenAkisAdet(hedefIdx + 1);
+      return;
+    }
+    if (sonKaydirilanIdRef.current === vurgulananIlanId) return;
+    const el = document.getElementById(`kayip-ilan-${vurgulananIlanId}`);
+    if (el) {
+      sonKaydirilanIdRef.current = vurgulananIlanId;
+      el.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
+    }
+  }, [vurgulananIlanId, gorunenAkis, gorunenAkisAdet]);
 
   const gosterilenAkis = gorunenAkis.slice(0, gorunenAkisAdet);
   const kalanAkis = gorunenAkis.length - gosterilenAkis.length;
@@ -325,6 +350,8 @@ export default function AnaSayfaSekmesi({
                   onBuyukGorsel={onBuyukGorsel}
                   onKonumuGor={onKonumuGor}
                   onGordumAc={onGordumAc}
+                  vurgulu={Boolean(vurgulananIlanId && o.ihbarId === vurgulananIlanId)}
+                  onVurguTemizle={onVurguTemizle}
                 />
               );
             })}

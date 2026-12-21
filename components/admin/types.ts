@@ -27,7 +27,7 @@ export const SEKMELER: [Sekme, string][] = [
 ];
 
 export const ADMIN_GIRDI =
-  "w-full rounded-lg border border-gumus-koyu bg-white px-3 py-2 text-sm text-lacivert outline-none focus:border-vurgu";
+  "w-full rounded-lg border border-gumus-koyu bg-white px-3 py-2 text-base text-lacivert outline-none focus:border-vurgu sm:text-sm";
 export const ADMIN_BTN =
   "rounded-lg bg-vurgu px-4 py-2 text-sm font-semibold text-white disabled:opacity-60";
 export const ADMIN_KART =

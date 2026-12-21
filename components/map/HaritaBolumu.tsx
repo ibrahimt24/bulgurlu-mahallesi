@@ -6,16 +6,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { AlertTriangle, BadgeCheck, Calendar, Car, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BadgeCheck, Calendar, Car, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
+import { createClient } from "@/lib/supabase/client";
+import HaritaHikayeGonderModal from "./HaritaHikayeGonderModal";
+import HaritaHikayeViewerModal from "./HaritaHikayeViewerModal";
 import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
   BULGURLU_MERKEZ, haritaKategoriBilgi, haritaNoktaFotograflari, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, WHATSAPP_IZINLI_TURLER, yolTarifi,
-  type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
+  type HaritaHikayesi, type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
 } from "@/lib/types";
 import { HaritaKategoriIkon } from "@/lib/haritaKategorileri";
 
@@ -78,6 +81,7 @@ export default function HaritaBolumu({
   onIlanaGit,
   onDuzeltmeBildir,
   odakIlanId = null,
+  geldigiSekme = null,
   odakEczaneId = null,
   onOdakTemizle,
   onPinSayisi,
@@ -90,9 +94,10 @@ export default function HaritaBolumu({
   onemliNoktalar?: ImportantPlace[];
   nobetciEczaneler?: NobetciEczane[];
   ihbarlar?: OnayliIhbar[];
-  onIlanaGit?: (i: OnayliIhbar) => void;
+  onIlanaGit?: (i: OnayliIhbar, geldigiSekme?: "ana" | "kayip" | null) => void;
   onDuzeltmeBildir?: (i: OnayliIhbar) => void;
   odakIlanId?: string | null;
+  geldigiSekme?: "ana" | "kayip" | null;
   odakEczaneId?: string | null;
   onOdakTemizle?: () => void;
   onPinSayisi?: (sayi: number) => void;
@@ -136,9 +141,66 @@ export default function HaritaBolumu({
   const [secili, setSecili] = useState<HaritaNoktasi | null>(null);
   const [seciliOnemli, setSeciliOnemli] = useState<ImportantPlace | null>(null);
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
+  const [sayfaGecisKapaniyor, setSayfaGecisKapaniyor] = useState(false);
+  const sayfaGecisTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [karttanGeldiId, setKarttanGeldiId] = useState<string | null>(null);
+  const [karttanGeldiKaynak, setKarttanGeldiKaynak] = useState<"ana" | "kayip" | null>(null);
   const [sonOdakIhbar, setSonOdakIhbar] = useState<OnayliIhbar | null>(null);
   const [kirikPinGorsel, setKirikPinGorsel] = useState<Record<string, boolean>>({});
   const [buyukGorsel, setBuyukGorsel] = useState<{ url: string; urls?: string[]; alt: string } | null>(null);
+  const [haritaHikayeleri, setHaritaHikayeleri] = useState<HaritaHikayesi[]>([]);
+  const [hikayelerGoster, setHikayelerGoster] = useState(true);
+  const [hikayeGonderKonum, setHikayeGonderKonum] = useState<{ enlem: number; boylam: number } | null>(null);
+  const [seciliHikayeGrubu, setSeciliHikayeGrubu] = useState<HaritaHikayesi[] | null>(null);
+
+  useEffect(() => {
+    let iptal = false;
+    const supabase = createClient();
+
+    const yukle = () => {
+      const simdiIso = new Date().toISOString();
+      supabase
+        .from("harita_hikayeleri")
+        .select("*")
+        .eq("durum", "onaylandi")
+        .gt("expires_at", simdiIso)
+        .order("onay_tarihi", { ascending: false })
+        .then(({ data, error }) => {
+          if (error) {
+            console.error("[harita_hikayeleri]", error);
+            return;
+          }
+          if (!iptal && Array.isArray(data)) {
+            setHaritaHikayeleri(data as HaritaHikayesi[]);
+          }
+        });
+    };
+
+    yukle();
+
+    const channel = supabase
+      .channel("harita-hikayeleri-canli")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "harita_hikayeleri" },
+        () => {
+          yukle();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      iptal = true;
+      supabase.removeChannel(channel);
+    };
+  }, [yenileAnahtari]);
+
+  const aktifHaritaHikayeleri = useMemo(() => {
+    const simdi = Date.now();
+    return haritaHikayeleri.filter(
+      (h) => h.durum === "onaylandi" && h.expires_at && new Date(h.expires_at).getTime() > simdi
+    );
+  }, [haritaHikayeleri]);
   const [secilenNokta, setSecilenNokta] = useState<{
     enlem: number;
     boylam: number;
@@ -198,7 +260,14 @@ export default function HaritaBolumu({
 
   useEffect(() => {
     setBuyukGorsel(null);
+    setSayfaGecisKapaniyor(false);
   }, [seciliIhbar?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (sayfaGecisTimerRef.current) clearTimeout(sayfaGecisTimerRef.current);
+    };
+  }, []);
 
   const seciliSwipe = useSwipeToDismiss(() => setSecili(null), Boolean(secili));
   const onemliSwipe = useSwipeToDismiss(() => {
@@ -207,6 +276,8 @@ export default function HaritaBolumu({
   }, Boolean(seciliOnemli));
   const ihbarSwipe = useSwipeToDismiss(() => {
     setSeciliIhbar(null);
+    setKarttanGeldiId(null);
+    setKarttanGeldiKaynak(null);
     onOdakTemizle?.();
   }, Boolean(seciliIhbar));
 
@@ -224,9 +295,11 @@ export default function HaritaBolumu({
     if (!odakIhbar) return;
     setFiltre((prev) => (prev !== null && prev !== "bildirimler" ? "bildirimler" : prev));
     setSecili(null);
+    setKarttanGeldiId(odakIhbar.id);
+    setKarttanGeldiKaynak(geldigiSekme ?? "kayip");
     setSonOdakIhbar(odakIhbar);
     setSeciliIhbar(odakIhbar);
-  }, [odakIhbar]);
+  }, [odakIhbar, geldigiSekme]);
 
   useEffect(() => {
     setSeciliIhbar((prev) => {
@@ -459,6 +532,8 @@ export default function HaritaBolumu({
         onSec={(n) => {
           setSecilenNokta(null);
           setSeciliIhbar(null);
+          setKarttanGeldiId(null);
+          setKarttanGeldiKaynak(null);
           setSeciliOnemli(null);
           setSecili(n);
         }}
@@ -467,6 +542,8 @@ export default function HaritaBolumu({
           setSecilenNokta(null);
           setSecili(null);
           setSeciliIhbar(null);
+          setKarttanGeldiId(null);
+          setKarttanGeldiKaynak(null);
           setSeciliOnemli(p);
         }}
         ihbarPinleri={gorunenIhbarlar}
@@ -474,15 +551,40 @@ export default function HaritaBolumu({
           setSecilenNokta(null);
           setSecili(null);
           setSeciliOnemli(null);
+          setKarttanGeldiId(null);
+          setKarttanGeldiKaynak(null);
           const gercek = ihbarlar.find((x) => x.id === i.id);
           setSeciliIhbar(
             gercek ? { ...gercek, enlem: gercek.enlem ?? i.enlem, boylam: gercek.boylam ?? i.boylam } : i
           );
         }}
         seciliKonumPin={secilenNokta ? [secilenNokta.enlem, secilenNokta.boylam] : null}
+        haritaHikayeleri={aktifHaritaHikayeleri}
+        hikayelerGoster={hikayelerGoster}
+        onHikayelerToggle={() => setHikayelerGoster((v) => !v)}
+        onHaritaHikayeSec={(grup) => {
+          setSecilenNokta(null);
+          setSecili(null);
+          setSeciliOnemli(null);
+          setSeciliIhbar(null);
+          setKarttanGeldiId(null);
+          setKarttanGeldiKaynak(null);
+          setSeciliHikayeGrubu(grup);
+        }}
+        onUzunBas={(enlem, boylam) => {
+          setSecilenNokta(null);
+          setSecili(null);
+          setSeciliOnemli(null);
+          setSeciliIhbar(null);
+          setKarttanGeldiId(null);
+          setKarttanGeldiKaynak(null);
+          setHikayeGonderKonum({ enlem, boylam });
+        }}
         onBosTikla={(enlem, boylam) => {
           if (seciliIhbar) {
             setSeciliIhbar(null);
+            setKarttanGeldiId(null);
+            setKarttanGeldiKaynak(null);
             onOdakTemizle?.();
             return;
           }
@@ -613,11 +715,11 @@ export default function HaritaBolumu({
 
                 <div className="mt-5 flex gap-2">
                   {secili.telefon && (
-                    <a href={`tel:${secili.telefon}`} className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30">
+                    <a href={`tel:${secili.telefon}`} className="btn-bevel-light flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-semibold text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30">
                       <Phone size={16} className="shrink-0" /> Ara
                     </a>
                   )}
-                  <a href={yolTarifi(secili.enlem, secili.boylam)} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10">
+                  <a href={yolTarifi(secili.enlem, secili.boylam)} target="_blank" rel="noopener noreferrer" className="btn-bevel-light flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-semibold text-stone-700 hover:bg-stone-50 dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10">
                     <Navigation size={16} className="shrink-0" /> Yol Tarifi Al
                   </a>
                 </div>
@@ -683,7 +785,7 @@ export default function HaritaBolumu({
                 {seciliOnemli.phone && (
                   <a
                     href={`tel:${seciliOnemli.phone}`}
-                    className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-2.5 text-xs font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30"
+                    className="btn-bevel-light flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-2.5 text-xs font-bold text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30"
                   >
                     <Phone size={14} className="shrink-0" /> Ara
                   </a>
@@ -692,7 +794,7 @@ export default function HaritaBolumu({
                   href={yolTarifi(seciliOnemli.lat, seciliOnemli.lng)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-2.5 text-xs font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10"
+                  className="btn-bevel-light flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-2.5 text-xs font-bold text-stone-700 hover:bg-stone-50 dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10"
                 >
                   <Navigation size={14} className="shrink-0" /> Yol Tarifi Al
                 </a>
@@ -775,19 +877,40 @@ export default function HaritaBolumu({
 
         const ihbarKapat = () => {
           setSeciliIhbar(null);
+          setKarttanGeldiId(null);
+          setKarttanGeldiKaynak(null);
           onOdakTemizle?.();
         };
 
         return createPortal(
-          <div className="pointer-events-none fixed inset-0 z-30 flex items-end justify-center sm:z-[99990] sm:px-3 sm:pb-4">
+          <div className="fixed inset-0 z-30 flex items-end justify-center sm:z-[99990] sm:px-3 sm:pb-4">
             <div
               aria-hidden="true"
-              style={ihbarSwipe.backdropStyle}
-              className="pointer-events-none fixed inset-0"
+              style={
+                sayfaGecisKapaniyor
+                  ? {
+                      opacity: 0,
+                      transition: "opacity 400ms cubic-bezier(0.45, 0, 0.55, 1)",
+                      pointerEvents: "none",
+                    }
+                  : ihbarSwipe.backdropStyle
+              }
+              className="fixed inset-0 bg-black/50"
+              onClick={ihbarSwipe.dismiss}
             />
             <div
               {...ihbarSwipe.sheetProps}
-              className="relative z-10 pointer-events-auto left-0 right-0 mx-auto w-full max-w-lg rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] px-4 pb-[calc(78px+env(safe-area-inset-bottom))] pt-3 shadow-2xl sm:rounded-3xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              style={
+                sayfaGecisKapaniyor
+                  ? {
+                      transform: "translateY(100%)",
+                      opacity: 0,
+                      transition:
+                        "transform 400ms cubic-bezier(0.45, 0, 0.55, 1), opacity 400ms cubic-bezier(0.45, 0, 0.55, 1)",
+                    }
+                  : ihbarSwipe.sheetProps.style
+              }
+              className="relative z-10 left-0 right-0 mx-auto w-full max-w-lg rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] px-4 pb-[calc(78px+env(safe-area-inset-bottom))] pt-3 shadow-2xl sm:rounded-3xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <DragHandle onClick={ihbarSwipe.handleClick} className="sm:hidden" />
@@ -882,7 +1005,7 @@ export default function HaritaBolumu({
                           </p>
                         )}
                         {kalanAciklama && (
-                          <p className="mt-1 min-w-0 w-full line-clamp-2 break-words [overflow-wrap:anywhere] text-sm font-normal leading-relaxed text-slate-600 dark:text-stone-300">
+                          <p className="mt-1 max-h-24 min-w-0 w-full overflow-y-auto whitespace-pre-line break-words [overflow-wrap:anywhere] pr-3 text-sm font-normal leading-relaxed text-slate-600 dark:text-stone-300">
                             {kalanAciklama}
                           </p>
                         )}
@@ -937,6 +1060,7 @@ export default function HaritaBolumu({
                     seciliIhbar.tur !== "kaza" &&
                     seciliIhbar.tur !== "trafik"
                 );
+                const geriDonMi = karttanGeldiId === seciliIhbar.id;
                 return (
                   <div className="mt-4 flex w-full flex-col gap-2">
                     <div className="grid w-full grid-cols-2 gap-2">
@@ -944,13 +1068,29 @@ export default function HaritaBolumu({
                         <button
                           type="button"
                           onClick={() => {
+                            if (sayfaGecisKapaniyor) return;
                             const hedef = seciliIhbar;
-                            ihbarKapat();
-                            onIlanaGit(hedef);
+                            const kaynak = geriDonMi ? karttanGeldiKaynak : null;
+                            setSayfaGecisKapaniyor(true);
+                            if (sayfaGecisTimerRef.current) clearTimeout(sayfaGecisTimerRef.current);
+                            sayfaGecisTimerRef.current = setTimeout(() => {
+                              sayfaGecisTimerRef.current = null;
+                              setSayfaGecisKapaniyor(false);
+                              ihbarKapat();
+                              onIlanaGit(hedef, kaynak);
+                            }, 400);
                           }}
-                          className="flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10"
+                          className="btn-bevel-light flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 hover:bg-stone-50 sm:text-sm dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10"
                         >
-                          <Eye size={14} className="shrink-0" /> Detayı Gör
+                          {geriDonMi ? (
+                            <>
+                              <ArrowLeft size={14} className="shrink-0" /> Geri Dön
+                            </>
+                          ) : (
+                            <>
+                              <Eye size={14} className="shrink-0" /> Detayı Gör
+                            </>
+                          )}
                         </button>
                       )}
                       <a
@@ -959,7 +1099,7 @@ export default function HaritaBolumu({
                         rel="noopener noreferrer"
                         className={`${
                           onIlanaGit ? "" : "col-span-2 "
-                        }flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-sm dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10`}
+                        }btn-bevel-light flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 hover:bg-stone-50 sm:text-sm dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/10`}
                       >
                         <Navigation size={14} className="shrink-0" /> Yol Tarifi
                       </a>
@@ -973,7 +1113,7 @@ export default function HaritaBolumu({
                             rel="noopener noreferrer"
                             className={`${
                               araVar ? "" : "col-span-2 "
-                            }flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-[13px] font-bold leading-none text-emerald-800 shadow-sm transition-all duration-200 hover:bg-emerald-100 active:scale-[0.98] sm:text-sm`}
+                            }btn-bevel-light flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-[13px] font-bold leading-none text-emerald-800 hover:bg-emerald-100 sm:text-sm`}
                           >
                             <MessageCircle size={15} className="shrink-0" />
                             <span>{araVar ? "WhatsApp" : "WhatsApp'tan Yaz"}</span>
@@ -984,7 +1124,7 @@ export default function HaritaBolumu({
                             href={`tel:${seciliIhbar.paylasilan_iletisim}`}
                             className={`${
                               waUrl ? "" : "col-span-2 "
-                            }flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[13px] font-bold leading-none text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-sm dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30`}
+                            }btn-bevel-light flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[13px] font-bold leading-none text-orange-800 hover:bg-orange-200/80 sm:text-sm dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30`}
                           >
                             <Phone size={14} className="shrink-0" /> Ara
                           </a>
@@ -1113,6 +1253,14 @@ export default function HaritaBolumu({
         </div>,
         document.body
       )}
+      <HaritaHikayeGonderModal
+        konum={hikayeGonderKonum}
+        onKapat={() => setHikayeGonderKonum(null)}
+      />
+      <HaritaHikayeViewerModal
+        hikayeler={seciliHikayeGrubu}
+        onKapat={() => setSeciliHikayeGrubu(null)}
+      />
     </div>
   );
 }

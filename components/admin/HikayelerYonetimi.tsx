@@ -10,6 +10,7 @@ import { useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import { kalanSureMetni, type MahalleHikayesi } from "@/lib/types";
 import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
+import HaritaHikayeleriYonetimi from "./HaritaHikayeleriYonetimi";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
 type HikayeFiltre = "tumu" | "aktif" | "bekleyen" | "dolan";
@@ -208,6 +209,7 @@ export default function HikayelerYonetimi() {
 
   return (
     <>
+      <HaritaHikayeleriYonetimi />
       <form onSubmit={ekle} className={`${ADMIN_KART} space-y-2.5`}>
         <h2 className="font-bold text-lacivert">Yeni Mahalle Hikayesi Ekle</h2>
         <div>
@@ -326,7 +328,7 @@ export default function HikayelerYonetimi() {
                   {h.whatsapp_no && <span className="shrink-0 whitespace-nowrap">{h.whatsapp_no}</span>}
                   {h.link_url && <span className="min-w-0 break-words [overflow-wrap:anywhere] text-sky-700">{h.link_url}</span>}
                   {h.konum && (
-                    <span className="inline-flex max-w-[200px] items-center truncate rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                    <span className="inline-flex min-w-0 max-w-full items-center truncate rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
                       📍 {/^https?:\/\//i.test(h.konum.trim()) ? "Haritada Aç" : h.konum.trim()}
                     </span>
                   )}
@@ -392,10 +394,10 @@ export default function HikayelerYonetimi() {
                   {(h.link_url || h.konum) && (
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">
                       {h.link_url && (
-                        <span className="min-w-0 max-w-[200px] truncate text-sky-700">{h.link_url}</span>
+                        <span className="min-w-0 max-w-full truncate text-sky-700">{h.link_url}</span>
                       )}
                       {h.konum && (
-                        <span className="inline-flex max-w-[200px] items-center truncate rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                        <span className="inline-flex min-w-0 max-w-full items-center truncate rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
                           📍 {/^https?:\/\//i.test(h.konum.trim()) ? "Haritada Aç" : h.konum.trim()}
                         </span>
                       )}
@@ -433,7 +435,7 @@ export default function HikayelerYonetimi() {
 
       {duzenlenen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center"
+          className="fixed inset-0 z-[1200] flex items-end justify-center bg-black/50 p-3 sm:items-center"
           onMouseDown={(e) => {
             backdropMouseDownRef.current = e.target === e.currentTarget;
           }}
@@ -445,7 +447,7 @@ export default function HikayelerYonetimi() {
           }}
         >
           <div
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between gap-2">

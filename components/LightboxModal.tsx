@@ -34,6 +34,7 @@ export default function LightboxModal({
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const touchBasRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const kapanisTimerRef = useRef<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const imgContainerRef = useRef<HTMLDivElement | null>(null);
   const seritRef = useRef<HTMLDivElement | null>(null);
   const surukleXRef = useRef(0);
@@ -135,6 +136,27 @@ export default function LightboxModal({
   }, [acik, gorseller]);
 
   useEffect(() => {
+    const el = dialogRef.current;
+    if (!el || !acik) return;
+    const onNativeTouchMove = (e: TouchEvent) => {
+      if (e.touches.length >= 2) {
+        e.preventDefault();
+      }
+    };
+    const onGesture = (e: Event) => {
+      e.preventDefault();
+    };
+    el.addEventListener("touchmove", onNativeTouchMove, { passive: false });
+    el.addEventListener("gesturestart", onGesture, { passive: false });
+    el.addEventListener("gesturechange", onGesture, { passive: false });
+    return () => {
+      el.removeEventListener("touchmove", onNativeTouchMove);
+      el.removeEventListener("gesturestart", onGesture);
+      el.removeEventListener("gesturechange", onGesture);
+    };
+  }, [acik]);
+
+  useEffect(() => {
     if (!acik) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") kapatBaslat();
@@ -160,12 +182,13 @@ export default function LightboxModal({
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Fotoğraf önizleme"
       data-no-swipe="true"
       data-closing={kapaniyor ? "true" : undefined}
-      className="fixed inset-0 z-[100000] flex touch-none overscroll-none flex-col items-center justify-center bg-black/95 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100000] flex touch-none overscroll-none flex-col items-center justify-center bg-black/95 backdrop-blur-sm"
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => kapatBaslat(e, true)}
       onTouchStart={(e) => {
@@ -353,7 +376,7 @@ export default function LightboxModal({
       }}
     >
       {coklu && (
-        <span className="absolute left-4 top-5 z-10 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur">
+        <span className="absolute left-4 top-5 z-30 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur">
           {guvenliIdx + 1} / {aktifGorseller.length}
         </span>
       )}
@@ -362,7 +385,7 @@ export default function LightboxModal({
         type="button"
         onClick={(e) => kapatBaslat(e)}
         aria-label="Fotoğrafı kapat"
-        className="absolute right-4 top-4 z-10 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/15 p-2.5 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
+        className="absolute right-4 top-4 z-30 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/15 p-2.5 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
       >
         <X size={22} />
       </button>
@@ -376,7 +399,7 @@ export default function LightboxModal({
               onceki();
             }}
             aria-label="Önceki fotoğraf"
-            className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
+            className="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
           >
             <ChevronLeft size={22} />
           </button>
@@ -387,7 +410,7 @@ export default function LightboxModal({
               sonraki();
             }}
             aria-label="Sonraki fotoğraf"
-            className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
+            className="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
           >
             <ChevronRight size={22} />
           </button>
@@ -397,7 +420,7 @@ export default function LightboxModal({
       {/* DOKUNULMAZ (MASTER_SPEC): LightboxModal yumusak foto gecisi ve swipe animasyonu. */}
       <div
         ref={imgContainerRef}
-        className="flex w-full max-w-full flex-col items-center overflow-hidden touch-none"
+        className="flex h-full w-full flex-col items-center justify-center overflow-hidden touch-none"
         onClick={(e) => e.stopPropagation()}
         onDoubleClick={(e) => {
           e.stopPropagation();
@@ -422,14 +445,14 @@ export default function LightboxModal({
       >
         <div
           ref={seritRef}
-          className="flex w-full items-center will-change-transform"
+          className="flex h-full w-full items-center will-change-transform"
           style={{
             transform: `translate3d(-${guvenliIdx * 100}%, 0, 0)`,
             transition: surukleniyor ? "none" : "transform 700ms cubic-bezier(0.32, 0.72, 0, 1)",
           }}
         >
           {aktifGorseller.map((gorselUrl, i) => (
-            <div key={`${gorselUrl}-${i}`} className="flex w-full shrink-0 items-center justify-center bg-transparent">
+            <div key={`${gorselUrl}-${i}`} className="flex h-full w-full shrink-0 items-center justify-center bg-transparent">
               <div
                 style={
                   i === guvenliIdx && (scale !== 1 || pan.x !== 0 || pan.y !== 0 || pinchBasRef.current || panBasRef.current)
@@ -449,24 +472,27 @@ export default function LightboxModal({
                   loading="eager"
                   decoding="async"
                   draggable={false}
-                  className="max-h-[85vh] max-w-[90vw] select-none rounded-lg bg-transparent object-contain"
+                  className={`max-h-[85vh] max-w-[90vw] select-none bg-transparent object-contain ${
+                    scale > 1 ? "" : "rounded-lg"
+                  }`}
                 />
               </div>
             </div>
           ))}
         </div>
-        {yeniSekmedeAc && guvenliDisUrl(aktifUrl) && (
-          <a
-            href={guvenliDisUrl(aktifUrl)!}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => disBaglantiTikla(e, aktifUrl)}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
-          >
-            <ExternalLink size={13} /> Yeni sekmede aç
-          </a>
-        )}
       </div>
+
+      {yeniSekmedeAc && guvenliDisUrl(aktifUrl) && (
+        <a
+          href={guvenliDisUrl(aktifUrl)!}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => disBaglantiTikla(e, aktifUrl)}
+          className="absolute bottom-5 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/25"
+        >
+          <ExternalLink size={13} /> Yeni sekmede aç
+        </a>
+      )}
     </div>,
     document.body
   );

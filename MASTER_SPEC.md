@@ -133,3 +133,22 @@ Bu bölümdeki kilitli davranışlar **açıkça istenmedikçe** değiştirileme
   - `IosInstallBanner` kapatıldığında `localStorage` (`bulgurlu_ios_install_dismissed = "1"`) kalıcılığı korunur.
 - **`PortalClient` & `IhbarFab` (`components/PortalClient.tsx`, `components/IhbarFab.tsx`):**
   - Alt çekmece modallarında (`Bildirim Yap` / `Mahallende Ne Var?`) arka plan karartma katmanı (`backdropStyle`) ile beyaz kart (`sheetProps`, `relative z-10`, `opacity: 1`) birbirinden bağımsız kardeş katmanlarda tutulur; kart hiçbir zaman yarı saydamlaşmaz.
+
+---
+
+## 5. UI / Modal Standartları
+
+Bundan sonra eklenecek veya güncellenecek tüm alt çekmece (bottom sheet) ve bilgi/form modalları aşağıdaki ortak standarda uymalıdır:
+
+- **Ortak Kanca & Zamanlama (`lib/useSwipeToDismiss.ts`):**
+  - Açılış / kapanış: Kart **`950ms cubic-bezier(0.45, 0, 0.55, 1) both`**, arka plan perdesi **`950ms ease-in-out both`** (kart hiçbir zaman yarı saydamlaşmaz).
+- **Katman ve Çerçeve Yapısı:**
+  - Arka plan perdesi (`<div aria-hidden="true" style={swipe.backdropStyle} className="fixed inset-0 bg-black/50" onClick={swipe.dismiss} />`) ile kart (`{...swipe.sheetProps}`, `relative z-10`) **bağımsız kardeş katmanlar** olarak yerleştirilir.
+  - Kart stili: `rounded-t-3xl sm:rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl` (koyu tema: `dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]`), mobilde üstte `<DragHandle onClick={swipe.handleClick} className="sm:hidden" />`.
+- **Metin Taşma Kuralı (`...` Kesilmesi Yok):**
+  - Modal içi özet/açıklama alanlarında kısa veya orta metinleri kesen `line-clamp-*` kullanılmaz; `max-h-24 overflow-y-auto whitespace-pre-line break-words [overflow-wrap:anywhere]` kullanılır.
+  - Liste/akış kartlarında ise sabit karakter tahmini yerine gerçek DOM taşmasını (`ResizeObserver`) ölçen `components/portal/UzunMetin.tsx` kullanılır.
+- **Ortak Aksiyon Butonları (Bevel + Basma Efekti):**
+  - Ana ve ikincil aksiyon butonlarında mevcut renk düzeni korunarak `app/globals.css` içindeki `.btn-bevel-light` (açık/pastel butonlar) ve `.btn-bevel-solid` (dolu koyu/turuncu/yeşil butonlar) yardımcı sınıflarıyla üst kenar parlak bevel, yumuşak alt gölge ve `150ms ease-out` fiziksel basma (`translateY(1.5px) scale(0.96)`) efekti uygulanır.
+- **İstisnalar (Bilerek Ayrı Tutulanlar):**
+  - Tam ekran medya görüntüleyiciler (`LightboxModal.tsx`, `HikayeViewerModal.tsx`, `HaritaHikayeViewerModal.tsx`), küçük onay/admin dialogları (`FormOnayModal.tsx`, `IhbarDuzenleModal.tsx`) ve harita konum şeridi (`HaritaBolumu` `renderNokta`) kendi amacına uygun hızlı geçişleri korur.

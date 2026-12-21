@@ -341,14 +341,18 @@ export default function MahalleHaberleriHero({
         createPortal(
           <div
             data-no-swipe="true"
-            style={modalDismiss.backdropStyle}
-            className="fixed inset-0 z-[99999] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
-            onClick={modalDismiss.dismiss}
+            className="fixed inset-0 z-[99999] flex items-end justify-center sm:items-center sm:p-4"
             onTouchStart={(e) => e.stopPropagation()}
             onTouchMove={(e) => e.stopPropagation()}
             onTouchEnd={(e) => e.stopPropagation()}
             onTouchCancel={(e) => e.stopPropagation()}
           >
+            <div
+              aria-hidden="true"
+              style={modalDismiss.backdropStyle}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+              onClick={modalDismiss.dismiss}
+            />
             <div
               ref={modalDismiss.sheetRef}
               style={modalDismiss.sheetProps.style}
@@ -377,7 +381,7 @@ export default function MahalleHaberleriHero({
                 modalDokunSonRef.current = null;
                 modalDismiss.sheetProps.onTouchCancel();
               }}
-              className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden overscroll-x-contain rounded-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              className="relative z-10 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden overscroll-x-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <div data-drag-handle="true" className="shrink-0 border-b border-[#EAE5DC]/60 px-4 pb-2.5 pt-1 dark:border-white/10">

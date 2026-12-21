@@ -19,7 +19,7 @@ export default function IhbarFab() {
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(84px+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-lg justify-end px-4">
         <button
           onClick={() => setAcik(true)}
-          className="group pointer-events-auto flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#1e3d32]/80 py-2 pl-2 pr-3.5 text-left text-white shadow-lg backdrop-blur-md transition-all duration-200 ease-out hover:scale-105 hover:shadow-xl hover:brightness-105 active:scale-95"
+          className="btn-bevel-solid group pointer-events-auto flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#1e3d32]/80 py-2 pl-2 pr-3.5 text-left text-white backdrop-blur-md hover:scale-105 hover:brightness-105"
         >
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f97316]/90">
             <Plus size={16} className="transition-transform duration-200 group-hover:rotate-90" />
