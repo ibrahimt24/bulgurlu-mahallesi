@@ -22,9 +22,14 @@ export default function UzunMetin({
 
   useEffect(() => {
     const el = pRef.current;
-    if (!el || acik) return;
+    if (!el) return;
     const olc = () => {
-      setTasiyor(el.scrollHeight > el.clientHeight + 1);
+      if (!acik) {
+        setTasiyor(el.scrollHeight > el.clientHeight + 1);
+      } else {
+        const lh = parseFloat(getComputedStyle(el).lineHeight) || 19.5;
+        setTasiyor(el.scrollHeight > lh * satirSiniri + 2);
+      }
     };
     olc();
     if (typeof ResizeObserver === "undefined") return;
@@ -33,7 +38,6 @@ export default function UzunMetin({
     return () => obs.disconnect();
   }, [metin, satirSiniri, acik]);
 
-  const uzunMu = acik || tasiyor;
   return (
     <div className="min-w-0 w-full">
       <p
@@ -44,7 +48,7 @@ export default function UzunMetin({
       >
         {metin}
       </p>
-      {uzunMu && (
+      {tasiyor && (
         <button
           type="button"
           onClick={(e) => {

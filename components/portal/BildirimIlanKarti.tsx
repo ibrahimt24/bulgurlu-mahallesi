@@ -108,7 +108,7 @@ export default function BildirimIlanKarti({
   const cokluButon = [Boolean(link), Boolean(waUrl), konumButonVar, sagButonVar].filter(Boolean).length > 1;
   const [notlarAcik, setNotlarAcik] = useState(false);
   const gosterilecekNotlar = notlarAcik ? gorulduNotlari : gorulduNotlari.slice(0, 1);
-  const notToggleVar = gorulduNotlari.length > 1 || (gorulduNotlari[0]?.metin.length ?? 0) > 90;
+  const notToggleVar = gorulduNotlari.length > 1;
   const kalanSure = ihbarKalanSureMetni(bitisZamani, guncelMs);
   const gorselBekliyor = gorselDurumu === "bekliyor";
   const tumGorseller =
@@ -316,15 +316,23 @@ export default function BildirimIlanKarti({
                   {zamanOnce(not.created_at, guncelMs)}
                 </span>
               </div>
-              <p
-                className={
-                  notlarAcik
-                    ? "whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed"
-                    : "line-clamp-2 break-words [overflow-wrap:anywhere] leading-relaxed"
-                }
-              >
-                {not.metin}
-              </p>
+              {gorulduNotlari.length === 1 ? (
+                <UzunMetin
+                  metin={not.metin}
+                  satirSiniri={2}
+                  sinif="!text-[11px] !text-amber-900 dark:!text-amber-200"
+                />
+              ) : (
+                <p
+                  className={
+                    notlarAcik
+                      ? "whitespace-pre-wrap break-words [overflow-wrap:anywhere] leading-relaxed"
+                      : "line-clamp-2 break-words [overflow-wrap:anywhere] leading-relaxed"
+                  }
+                >
+                  {not.metin}
+                </p>
+              )}
             </div>
           ))}
           {notToggleVar && (

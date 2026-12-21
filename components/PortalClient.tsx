@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MapPin, Plus, TriangleAlert, X, ExternalLink, RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarSuresiDolduMu, ilanGordumNotlariBul, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import DragHandle from "@/components/DragHandle";
@@ -1197,11 +1198,12 @@ export default function PortalClient({
                 </p>
               )}
 
-              {seciliAcilDuyuru.instagram_url && (
+              {seciliAcilDuyuru.instagram_url && guvenliDisUrl(seciliAcilDuyuru.instagram_url) && (
                 <a
-                  href={seciliAcilDuyuru.instagram_url}
+                  href={guvenliDisUrl(seciliAcilDuyuru.instagram_url)!}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={(e) => disBaglantiTikla(e, seciliAcilDuyuru.instagram_url)}
                   className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] py-2.5 text-xs font-bold text-white shadow-sm transition active:scale-95"
                 >
                   <ExternalLink size={14} /> Bağlantıyı Aç
