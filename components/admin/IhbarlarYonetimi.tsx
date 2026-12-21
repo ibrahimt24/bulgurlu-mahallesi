@@ -144,8 +144,16 @@ export default function IhbarlarYonetimi({ onSayacDegisti }: { onSayacDegisti?: 
 
   const mesajSil = async (mesajId: string) => {
     if (!confirm("Mesaj silinsin mi?")) return;
+    const kayit = ilanMesajlari.find((m) => m.id === mesajId);
     const { error } = await createClient().from("ilan_mesajlari").delete().eq("id", mesajId);
     if (!error) {
+      if (kayit?.fotograflar && kayit.fotograflar.length > 0) {
+        try {
+          await storageGorselleriSil("ihbar-gorselleri", kayit.fotograflar);
+        } catch {
+          // yoksay
+        }
+      }
       setIlanMesajlari((prev) => prev.filter((m) => m.id !== mesajId));
       onSayacDegisti?.();
     }

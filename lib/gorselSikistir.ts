@@ -44,7 +44,12 @@ export async function gorselSikistir(
 
     const ad = dosya.name.replace(/\.[^.]+$/, "") || "hikaye";
     return new File([blob], `${ad}.${uzanti}`, { type: blob.type });
-  } catch {
+  } catch (err) {
+    const heicMi =
+      /\.(heic|heif)$/i.test(dosya.name) || /image\/hei(c|f)/i.test(dosya.type);
+    if (heicMi) {
+      throw err instanceof Error ? err : new Error("HEIC görsel formatı desteklenmiyor.");
+    }
     return dosya;
   } finally {
     URL.revokeObjectURL(kaynakUrl);

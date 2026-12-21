@@ -699,6 +699,7 @@ export default function HaritaCanvas({
       daire.style.backgroundColor = "#1B4332";
 
       const img = document.createElement("img");
+      img.decoding = "async";
       img.src = ilk.fotograf_url;
       img.alt = ilk.kisa_not || "Anlık mahalle fotoğrafı";
       img.style.width = "100%";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Clock, Heart, MapPin, User } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import LightboxModal from "@/components/LightboxModal";
@@ -32,6 +32,7 @@ export default function HaritaHikayeViewerModal({
 
   const [begenilenler, setBegenilenler] = useState<Record<string, boolean>>({});
   const [begeniSayilari, setBegeniSayilari] = useState<Record<string, number>>({});
+  const islemdeRef = useRef<Record<string, boolean>>({});
 
   useEffect(() => {
     try {
@@ -47,22 +48,38 @@ export default function HaritaHikayeViewerModal({
     }
   }, []);
 
+  useEffect(() => {
+    setBegeniSayilari((prev) => {
+      const yeni: Record<string, number> = {};
+      for (const [id, sayi] of Object.entries(prev)) {
+        if (islemdeRef.current[id]) {
+          yeni[id] = sayi;
+        }
+      }
+      return yeni;
+    });
+  }, [hikayeler]);
+
   const begeniDegistir = async (aktif: HaritaHikayesi) => {
+    if (islemdeRef.current[aktif.id]) return;
+    islemdeRef.current[aktif.id] = true;
+
     const oncekiBegendi = Boolean(begenilenler[aktif.id]);
     const delta = oncekiBegendi ? -1 : 1;
     const mevcutSayi = begeniSayilari[aktif.id] ?? (aktif.begeni_sayisi ?? 0);
     const yeniSayi = Math.max(0, mevcutSayi + delta);
 
-    const yeniBegenilenler = { ...begenilenler, [aktif.id]: !oncekiBegendi };
-    if (!yeniBegenilenler[aktif.id]) delete yeniBegenilenler[aktif.id];
-
-    setBegenilenler(yeniBegenilenler);
+    setBegenilenler((prev) => {
+      const guncel = { ...prev, [aktif.id]: !oncekiBegendi };
+      if (!guncel[aktif.id]) delete guncel[aktif.id];
+      try {
+        localStorage.setItem(BEGENI_STORAGE_KEY, JSON.stringify(guncel));
+      } catch {
+        // yoksay
+      }
+      return guncel;
+    });
     setBegeniSayilari((prev) => ({ ...prev, [aktif.id]: yeniSayi }));
-    try {
-      localStorage.setItem(BEGENI_STORAGE_KEY, JSON.stringify(yeniBegenilenler));
-    } catch {
-      // yoksay
-    }
 
     try {
       const { data, error } = await createClient().rpc("harita_hikaye_begeni_guncelle", {
@@ -74,13 +91,19 @@ export default function HaritaHikayeViewerModal({
         setBegeniSayilari((prev) => ({ ...prev, [aktif.id]: data }));
       }
     } catch {
-      setBegenilenler(begenilenler);
+      setBegenilenler((prev) => {
+        const geri = { ...prev, [aktif.id]: oncekiBegendi };
+        if (!oncekiBegendi) delete geri[aktif.id];
+        try {
+          localStorage.setItem(BEGENI_STORAGE_KEY, JSON.stringify(geri));
+        } catch {
+          // yoksay
+        }
+        return geri;
+      });
       setBegeniSayilari((prev) => ({ ...prev, [aktif.id]: mevcutSayi }));
-      try {
-        localStorage.setItem(BEGENI_STORAGE_KEY, JSON.stringify(begenilenler));
-      } catch {
-        // yoksay
-      }
+    } finally {
+      islemdeRef.current[aktif.id] = false;
     }
   };
 
