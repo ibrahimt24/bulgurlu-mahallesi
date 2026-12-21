@@ -138,7 +138,7 @@ export default function LightboxModal({
   useEffect(() => {
     const el = dialogRef.current;
     if (!el || !acik) return;
-    const onNativeTouchMove = (e: TouchEvent) => {
+    const onNativeTouch = (e: TouchEvent) => {
       if (e.touches.length >= 2) {
         e.preventDefault();
       }
@@ -146,11 +146,13 @@ export default function LightboxModal({
     const onGesture = (e: Event) => {
       e.preventDefault();
     };
-    el.addEventListener("touchmove", onNativeTouchMove, { passive: false });
+    el.addEventListener("touchstart", onNativeTouch, { passive: false });
+    el.addEventListener("touchmove", onNativeTouch, { passive: false });
     el.addEventListener("gesturestart", onGesture, { passive: false });
     el.addEventListener("gesturechange", onGesture, { passive: false });
     return () => {
-      el.removeEventListener("touchmove", onNativeTouchMove);
+      el.removeEventListener("touchstart", onNativeTouch);
+      el.removeEventListener("touchmove", onNativeTouch);
       el.removeEventListener("gesturestart", onGesture);
       el.removeEventListener("gesturechange", onGesture);
     };

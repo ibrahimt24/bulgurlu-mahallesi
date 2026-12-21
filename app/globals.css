@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
+body {
+  touch-action: pan-x pan-y;
+}
+
 body {
   background: #FAF8F5;
   color: #1B4332;
