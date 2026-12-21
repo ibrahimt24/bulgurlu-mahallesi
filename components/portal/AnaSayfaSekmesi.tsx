@@ -240,71 +240,82 @@ export default function AnaSayfaSekmesi({
                 return (
                   <article
                     key={o.key}
-                    className="flex items-start gap-3 rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]"
+                    className="flex flex-col rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]"
                   >
-                    {o.gorsel && !kirikGorseller[o.key] && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onBuyukGorsel({
-                            url: o.gorsel!,
-                            baslik: o.baslik,
-                            rozet: KATEGORI_ETIKET[o.duyuruKat],
-                            rozetStil: "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]",
-                            aciklama: o.aciklama,
-                          });
-                        }}
-                        aria-label="Fotoğrafı büyüt"
-                        className="group relative h-[84px] w-[84px] shrink-0 self-start cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-[#FAF8F5] transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={o.gorsel}
-                          alt={o.baslik}
-                          loading="lazy"
-                          onError={() => onGorselHata(o.key)}
-                          className="block h-full w-full object-cover object-center"
-                        />
-                        <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
-                          <ZoomIn size={11} />
-                        </span>
-                      </button>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        {!o.isPinned && (
-                          <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${st.rozet}`}>
-                            <st.Ikon size={12} /> {KATEGORI_ETIKET[o.duyuruKat]}
+                    <div className="flex items-start gap-3">
+                      {o.gorsel && !kirikGorseller[o.key] && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onBuyukGorsel({
+                              url: o.gorsel!,
+                              baslik: o.baslik,
+                              rozet: KATEGORI_ETIKET[o.duyuruKat],
+                              rozetStil: "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]",
+                              aciklama: o.aciklama,
+                            });
+                          }}
+                          aria-label="Fotoğrafı büyüt"
+                          className="group relative h-[84px] w-[84px] shrink-0 self-start cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-[#FAF8F5] transition-transform duration-200 active:scale-95 sm:h-24 sm:w-24 dark:border-white/10"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={o.gorsel}
+                            alt={o.baslik}
+                            loading="lazy"
+                            onError={() => onGorselHata(o.key)}
+                            className="block h-full w-full object-cover object-center"
+                          />
+                          <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+                            <ZoomIn size={11} />
                           </span>
-                        )}
-                        <div className={`flex items-center gap-1.5 ${o.isPinned ? "w-full" : "shrink-0"}`}>
-                          {o.isPinned && (
-                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#1B4332]/25 bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#1B4332] dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-300">
-                              <Pin size={10} /> Sabitlendi
+                        </button>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          {!o.isPinned && (
+                            <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${st.rozet}`}>
+                              <st.Ikon size={12} /> {KATEGORI_ETIKET[o.duyuruKat]}
                             </span>
                           )}
-                          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
-                            {zamanOnce(o.zaman, guncelMs)}
-                          </span>
-                          {o.isPinned && (
-                            <span
-                              aria-label="Sabitlenmiş bildirim"
-                              className="ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-orange-200/80 bg-orange-100 text-orange-700 dark:border-orange-800/60 dark:bg-orange-950/50 dark:text-orange-300"
-                            >
-                              <Pin className="h-3.5 w-3.5 rotate-45" />
+                          <div className={`flex items-center gap-1.5 ${o.isPinned ? "w-full" : "shrink-0"}`}>
+                            {o.isPinned && (
+                              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#1B4332]/25 bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#1B4332] dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                <Pin size={10} /> Sabitlendi
+                              </span>
+                            )}
+                            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-white/10 dark:text-stone-300">
+                              {zamanOnce(o.zaman, guncelMs)}
                             </span>
-                          )}
+                            {o.isPinned && (
+                              <span
+                                aria-label="Sabitlenmiş bildirim"
+                                className="ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-orange-200/80 bg-orange-100 text-orange-700 dark:border-orange-800/60 dark:bg-orange-950/50 dark:text-orange-300"
+                              >
+                                <Pin className="h-3.5 w-3.5 rotate-45" />
+                              </span>
+                            )}
+                          </div>
                         </div>
+                        {o.yer && (
+                          <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-stone-300">
+                            <MapPin size={12} className="shrink-0 text-[#EA580C]" />
+                            <span className="min-w-0 break-words [overflow-wrap:anywhere]">{o.yer}</span>
+                          </p>
+                        )}
                       </div>
-                      <h3 className={`mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-[#1B4332] dark:text-[#FAF8F5] ${!kartAcik ? "line-clamp-2" : ""}`}>{o.baslik}</h3>
-                      <UzunMetin
-                        metin={o.aciklama}
-                        acik={kartAcik}
-                        satirSiniri={o.isPinned ? 2 : 4}
-                        onDegistir={(v) => onAcikAkisKartDegistir(o.key, v)}
-                      />
-                      {o.yer && <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-slate-500 dark:text-stone-300"><MapPin size={11} />{o.yer}</p>}
+                    </div>
+                    <div className="mt-2.5 w-full">
+                      <h3 className={`min-w-0 w-full break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-[#1B4332] dark:text-[#FAF8F5] ${!kartAcik ? "line-clamp-2" : ""}`}>{o.baslik}</h3>
+                      <div className="mt-1">
+                        <UzunMetin
+                          metin={o.aciklama}
+                          acik={kartAcik}
+                          satirSiniri={o.isPinned ? 2 : 4}
+                          onDegistir={(v) => onAcikAkisKartDegistir(o.key, v)}
+                        />
+                      </div>
                       {o.link && guvenliDisUrl(o.link) && (
                         <a
                           href={guvenliDisUrl(o.link)!}

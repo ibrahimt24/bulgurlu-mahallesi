@@ -198,7 +198,7 @@ export default function BildirimIlanKarti({
           )
         )}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex items-center justify-between gap-2">
             {cozuldu ? (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-200/80 bg-stone-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
@@ -355,16 +355,7 @@ export default function BildirimIlanKarti({
                     ) : (
                       <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                     )}
-                    {tur === "sahiplendirme" && konumVar ? (
-                      <>
-                        <span className="truncate whitespace-nowrap sm:hidden">İletişime Geç</span>
-                        <span className="hidden truncate whitespace-nowrap sm:inline">
-                          {gordumButonEtiketi(tur)}
-                        </span>
-                      </>
-                    ) : (
-                      <span className="truncate whitespace-nowrap">{gordumButonEtiketi(tur)}</span>
-                    )}
+                    <span className="truncate whitespace-nowrap">{gordumButonEtiketi(tur)}</span>
                   </button>
                 )}
                 {konumVar && ihbarId && (
