@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Camera, ChevronRight, MapPin, Navigation, Phone, Pill, Pin, Share, ZoomIn } from "lucide-react";
 import { iosSafariStandaloneDegilMi } from "@/components/IosInstallBanner";
 import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
@@ -136,6 +136,35 @@ export default function AnaSayfaSekmesi({
   const [gorunenAkisAdet, setGorunenAkisAdet] = useState(5);
   const [iosKurulumGoster, setIosKurulumGoster] = useState(false);
   const akisBasRef = useRef<HTMLHeadingElement>(null);
+  const filtreRef = useRef<HTMLDivElement>(null);
+  const [filtreKayma, setFiltreKayma] = useState({ sol: false, sag: false });
+
+  const filtreKaymaOlc = useCallback(() => {
+    const el = filtreRef.current;
+    if (!el) return;
+    const sol = el.scrollLeft > 2;
+    const sag = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    setFiltreKayma((prev) => (prev.sol === sol && prev.sag === sag ? prev : { sol, sag }));
+  }, []);
+
+  useEffect(() => {
+    const el = filtreRef.current;
+    if (!el) return;
+    filtreKaymaOlc();
+    const ro = new ResizeObserver(filtreKaymaOlc);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [filtreKaymaOlc]);
+
+  const filtreMaskStil =
+    filtreKayma.sol || filtreKayma.sag
+      ? (() => {
+          const solDurak = filtreKayma.sol ? "transparent 0px, black 20px" : "black 0px";
+          const sagDurak = filtreKayma.sag ? "black calc(100% - 20px), transparent 100%" : "black 100%";
+          const grad = `linear-gradient(to right, ${solDurak}, ${sagDurak})`;
+          return { maskImage: grad, WebkitMaskImage: grad };
+        })()
+      : undefined;
   const sonKaydirilanIdRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -199,7 +228,12 @@ export default function AnaSayfaSekmesi({
       >
         Mahalle Akışı
       </h2>
-      <div className="mb-3 flex w-full items-center gap-1.5 overflow-x-auto py-1 [mask-image:linear-gradient(to_right,transparent,black_4px,black_calc(100%-24px),transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_4px,black_calc(100%-24px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        ref={filtreRef}
+        onScroll={filtreKaymaOlc}
+        style={filtreMaskStil}
+        className="mb-3 flex w-full items-center gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {(
           [
             ["tumu", "Tümü"],

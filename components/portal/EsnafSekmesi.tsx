@@ -3,7 +3,7 @@
 // DOKUNULMAZ (MASTER_SPEC): Esnaf kategori filtrelerinde "Tümü" başta, "Diğer" sonda, diğerleri Türkçe A–Z (localeCompare("tr")) sıralı kalır.
 // Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import {
   ArrowUpDown,
@@ -110,6 +110,35 @@ export default function EsnafSekmesi({
   const [gorunenStandartAdet, setGorunenStandartAdet] = useState(10);
   const menuRef = useRef<HTMLDivElement>(null);
   const standartBasRef = useRef<HTMLDivElement>(null);
+  const filtreRef = useRef<HTMLDivElement>(null);
+  const [filtreKayma, setFiltreKayma] = useState({ sol: false, sag: false });
+
+  const filtreKaymaOlc = useCallback(() => {
+    const el = filtreRef.current;
+    if (!el) return;
+    const sol = el.scrollLeft > 2;
+    const sag = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    setFiltreKayma((prev) => (prev.sol === sol && prev.sag === sag ? prev : { sol, sag }));
+  }, []);
+
+  useEffect(() => {
+    const el = filtreRef.current;
+    if (!el) return;
+    filtreKaymaOlc();
+    const ro = new ResizeObserver(filtreKaymaOlc);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [filtreKaymaOlc]);
+
+  const filtreMaskStil =
+    filtreKayma.sol || filtreKayma.sag
+      ? (() => {
+          const solDurak = filtreKayma.sol ? "transparent 0px, black 20px" : "black 0px";
+          const sagDurak = filtreKayma.sag ? "black calc(100% - 20px), transparent 100%" : "black 100%";
+          const grad = `linear-gradient(to right, ${solDurak}, ${sagDurak})`;
+          return { maskImage: grad, WebkitMaskImage: grad };
+        })()
+      : undefined;
 
   useEffect(() => {
     setGorunenStandartAdet(10);
@@ -144,7 +173,12 @@ export default function EsnafSekmesi({
   return (
     <div className="mt-4">
       <h2 className="mb-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Esnaf &amp; Acil Hizmet Rehberi</h2>
-      <div className="mb-3 flex w-full items-center gap-1.5 overflow-x-auto py-1 [mask-image:linear-gradient(to_right,transparent,black_4px,black_calc(100%-24px),transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_4px,black_calc(100%-24px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        ref={filtreRef}
+        onScroll={filtreKaymaOlc}
+        style={filtreMaskStil}
+        className="mb-3 flex w-full items-center gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         <button
           type="button"
           onClick={() => onEsnafFiltreDegistir("tumu")}
