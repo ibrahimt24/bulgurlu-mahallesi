@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
-import { Camera, CheckCircle2, Clock, MapPin, Send, X } from "lucide-react";
+import { Camera, CheckCircle2, Clock, ImagePlus, MapPin, Send, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import { storageGorselSil } from "@/lib/storageSil";
@@ -31,7 +31,8 @@ export default function HaritaHikayeGonderModal({
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
   const [mesaj, setMesaj] = useState("");
 
-  const dosyaRef = useRef<HTMLInputElement>(null);
+  const kameraInputId = useId();
+  const galeriInputId = useId();
 
   useEffect(() => {
     if (!acik) return;
@@ -156,7 +157,7 @@ export default function HaritaHikayeGonderModal({
         aria-modal="true"
         aria-label="Haritada Anlık Fotoğraf Paylaş"
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 max-h-[92vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-8 text-stone-900 shadow-2xl sm:rounded-3xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+        className="relative z-10 max-h-[85vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-stone-900 shadow-2xl sm:rounded-3xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
       >
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
         <div className="mb-3 flex items-start justify-between gap-2">
@@ -200,11 +201,26 @@ export default function HaritaHikayeGonderModal({
         ) : (
           <form onSubmit={gonder} className="space-y-3">
             <input
-              ref={dosyaRef}
+              id={kameraInputId}
               type="file"
               accept="image/*"
               capture="environment"
-              className="hidden"
+              className="sr-only"
+              onChange={(e) => {
+                const secilen = e.target.files?.[0] ?? null;
+                e.target.value = "";
+                if (secilen) {
+                  setDosya(secilen);
+                  setDurum("bos");
+                  setMesaj("");
+                }
+              }}
+            />
+            <input
+              id={galeriInputId}
+              type="file"
+              accept="image/*"
+              className="sr-only"
               onChange={(e) => {
                 const secilen = e.target.files?.[0] ?? null;
                 e.target.value = "";
@@ -224,13 +240,20 @@ export default function HaritaHikayeGonderModal({
                   alt="Seçilen fotoğraf"
                   className="h-56 w-full object-cover object-center"
                 />
-                <button
-                  type="button"
-                  onClick={() => dosyaRef.current?.click()}
-                  className="absolute right-2.5 top-2.5 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm transition hover:bg-black/80"
-                >
-                  Değiştir
-                </button>
+                <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
+                  <label
+                    htmlFor={kameraInputId}
+                    className="cursor-pointer rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm transition hover:bg-black/80 active:scale-95"
+                  >
+                    Kamera
+                  </label>
+                  <label
+                    htmlFor={galeriInputId}
+                    className="cursor-pointer rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm transition hover:bg-black/80 active:scale-95"
+                  >
+                    Galeri
+                  </label>
+                </div>
                 <div className="absolute inset-x-0 bottom-0 bg-black/65 px-3 py-2 backdrop-blur-sm">
                   <input
                     type="text"
@@ -238,7 +261,7 @@ export default function HaritaHikayeGonderModal({
                     value={kisaNot}
                     onChange={(e) => setKisaNot(e.target.value)}
                     placeholder="Kısa not ekle… (isteğe bağlı, maks. 90 karakter)"
-                    className="w-full bg-transparent text-xs font-medium text-white placeholder:text-white/70 outline-none"
+                    className="w-full bg-transparent text-base font-medium text-white placeholder:text-white/70 outline-none sm:text-xs"
                   />
                   <div className="mt-0.5 text-right text-[10px] tabular-nums text-white/65">
                     {kisaNot.length}/90
@@ -246,19 +269,31 @@ export default function HaritaHikayeGonderModal({
                 </div>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => dosyaRef.current?.click()}
-                className="flex h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#1B4332]/25 bg-white text-[#1B4332] transition hover:border-[#EA580C]/60 hover:bg-orange-50/40 active:scale-[0.99] dark:border-white/20 dark:bg-white/5 dark:text-[#FAF8F5]"
-              >
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EA580C]/15 text-[#EA580C]">
-                  <Camera size={22} />
-                </span>
-                <span className="text-xs font-bold">Fotoğraf Çek veya Galeriden Seç</span>
-                <span className="text-[11px] text-slate-500 dark:text-stone-400">
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <label
+                    htmlFor={kameraInputId}
+                    className="flex min-h-[116px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#1B4332]/25 bg-white p-3 text-center text-[#1B4332] transition hover:border-[#EA580C]/60 hover:bg-orange-50/40 active:scale-[0.98] dark:border-white/20 dark:bg-white/5 dark:text-[#FAF8F5]"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EA580C]/15 text-[#EA580C]">
+                      <Camera size={20} />
+                    </span>
+                    <span className="text-xs font-bold">Kameradan Ekle</span>
+                  </label>
+                  <label
+                    htmlFor={galeriInputId}
+                    className="flex min-h-[116px] cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#1B4332]/25 bg-white p-3 text-center text-[#1B4332] transition hover:border-[#EA580C]/60 hover:bg-orange-50/40 active:scale-[0.98] dark:border-white/20 dark:bg-white/5 dark:text-[#FAF8F5]"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1B4332]/10 text-[#1B4332] dark:bg-white/10 dark:text-[#FAF8F5]">
+                      <ImagePlus size={20} />
+                    </span>
+                    <span className="text-xs font-bold">Galeriden Ekle</span>
+                  </label>
+                </div>
+                <p className="text-center text-[11px] text-slate-500 dark:text-stone-400">
                   Otomatik sıkıştırılır (maks. 1080px)
-                </span>
-              </button>
+                </p>
+              </div>
             )}
 
             <div>
