@@ -2,15 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlus, X } from "lucide-react";
+import { ExternalLink, ImagePlus, MapPin, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { tersGeocodeAdresGetir } from "@/lib/esnaf";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import { gorselleriGetir, instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useScrollLock } from "@/lib/scrollLock";
 import KarakterSayaci from "@/components/KarakterSayaci";
-import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type Ihbar, type IhbarTuru } from "@/lib/types";
+import { BULGURLU_MERKEZ, IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type Ihbar, type IhbarTuru } from "@/lib/types";
+import { MiniKonumHaritasi } from "./HaritaHikayeleriYonetimi";
 
 const girdi =
   "w-full rounded-lg border border-gumus-koyu bg-white px-3 py-2 text-sm text-lacivert outline-none focus:border-vurgu";
@@ -54,6 +56,11 @@ export default function IhbarDuzenleModal({
   const resmiAdMi = (ad: string) => ad.trim().toLocaleLowerCase("tr-TR") === "bulgurlu mahallesi";
   const [kaydediliyor, setKaydediliyor] = useState(false);
   const [hata, setHata] = useState("");
+  const [duzenEnlem, setDuzenEnlem] = useState<number | null>(null);
+  const [duzenBoylam, setDuzenBoylam] = useState<number | null>(null);
+  const [haritaAcik, setHaritaAcik] = useState(false);
+  const [duzenAdres, setDuzenAdres] = useState("");
+  const [adresYukleniyor, setAdresYukleniyor] = useState(false);
   const [gorselOgeleri, setGorselOgeleri] = useState<DuzenGorselOgesi[]>([]);
   const backdropMouseDownRef = useRef(false);
   const dosyaInputRef = useRef<HTMLInputElement>(null);
@@ -103,7 +110,37 @@ export default function IhbarDuzenleModal({
       telefon_paylas: Boolean(ihbar.telefon_paylas),
       is_admin: Boolean(ihbar.is_admin) || resmiAdMi(ihbar.gonderen_ad ?? ""),
     });
+    setDuzenEnlem(ihbar.enlem ?? null);
+    setDuzenBoylam(ihbar.boylam ?? null);
+    setHaritaAcik(false);
   }, [ihbar]);
+
+  useEffect(() => {
+    if (!ihbar || duzenEnlem === null || duzenBoylam === null) {
+      setDuzenAdres("");
+      setAdresYukleniyor(false);
+      return;
+    }
+    const controller = new AbortController();
+    setAdresYukleniyor(true);
+    tersGeocodeAdresGetir(duzenEnlem, duzenBoylam, controller.signal)
+      .then((adres) => {
+        if (!controller.signal.aborted) {
+          setDuzenAdres(adres);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setDuzenAdres("");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setAdresYukleniyor(false);
+        }
+      });
+    return () => controller.abort();
+  }, [ihbar, duzenEnlem, duzenBoylam]);
 
   if (!ihbar) return null;
 
@@ -213,6 +250,8 @@ export default function IhbarDuzenleModal({
       is_admin: form.is_admin || resmiAdMi(form.gonderen_ad),
       gorsel_url: sonUrls[0] ?? null,
       gorsel_urls: sonUrls,
+      enlem: duzenEnlem !== null ? Number(duzenEnlem.toFixed(6)) : null,
+      boylam: duzenBoylam !== null ? Number(duzenBoylam.toFixed(6)) : null,
     };
     if (onayla) {
       guncelle.durum = "onaylandi";
@@ -319,6 +358,58 @@ export default function IhbarDuzenleModal({
               onChange={(e) => setForm({ ...form, sokak_adi: e.target.value })}
             />
             <KarakterSayaci uzunluk={form.sokak_adi.length} sinir={70} />
+          </div>
+
+          <div className="space-y-2">
+            <span className="block text-xs font-semibold text-slate-600">Konum / Adres</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+              <span className="flex min-w-0 flex-1 items-center gap-1.5 text-slate-700">
+                <MapPin size={14} className="shrink-0 text-amber-600" />
+                <span className="truncate">
+                  {duzenEnlem === null || duzenBoylam === null
+                    ? "Konum seçilmemiş"
+                    : adresYukleniyor
+                      ? "Adres alınıyor..."
+                      : duzenAdres || `${duzenEnlem.toFixed(5)}, ${duzenBoylam.toFixed(5)}`}
+                </span>
+              </span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {duzenEnlem !== null && duzenBoylam !== null && (
+                  <a
+                    href={`https://www.google.com/maps?q=${duzenEnlem},${duzenBoylam}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-lacivert transition hover:bg-slate-100"
+                  >
+                    <ExternalLink size={12} /> Haritada Gör
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setHaritaAcik((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-lacivert transition hover:bg-slate-100"
+                >
+                  <MapPin size={12} />
+                  {haritaAcik ? "Konum Seçimini Kapat" : "Konumu Değiştir"}
+                </button>
+              </div>
+            </div>
+            {haritaAcik && (
+              <div className="space-y-1">
+                <MiniKonumHaritasi
+                  key={ihbar.id}
+                  baslangicEnlem={duzenEnlem ?? BULGURLU_MERKEZ.lat}
+                  baslangicBoylam={duzenBoylam ?? BULGURLU_MERKEZ.lng}
+                  onSec={(lat, lng) => {
+                    setDuzenEnlem(lat);
+                    setDuzenBoylam(lng);
+                  }}
+                />
+                <p className="text-[11px] text-slate-500">
+                  Haritayı kaydırarak pini yeni konuma getirin.
+                </p>
+              </div>
+            )}
           </div>
 
           <div>

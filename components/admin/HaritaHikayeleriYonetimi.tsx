@@ -20,7 +20,7 @@ if (typeof window !== "undefined") {
   maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
 }
 
-function MiniKonumHaritasi({
+export function MiniKonumHaritasi({
   baslangicEnlem,
   baslangicBoylam,
   onSec,
