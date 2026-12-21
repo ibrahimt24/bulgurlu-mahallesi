@@ -307,6 +307,10 @@ export default function HaritaHikayeGonderModal({
                     <button
                       key={s}
                       type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onPointerDown={(e) => {
+                        if (e.pointerType === "touch") e.preventDefault();
+                      }}
                       onClick={() => setSureSaat(s)}
                       className={`rounded-full border py-1.5 text-xs font-bold transition active:scale-95 ${
                         secili
