@@ -27,7 +27,7 @@ export default function HaritaHikayeGonderModal({
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState<string | null>(null);
   const [kisaNot, setKisaNot] = useState("");
-  const [sureSaat, setSureSaat] = useState<HaritaHikayeSureSaat>(3);
+  const [sureSaat, setSureSaat] = useState<HaritaHikayeSureSaat>(1);
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
   const [mesaj, setMesaj] = useState("");
 
@@ -39,7 +39,7 @@ export default function HaritaHikayeGonderModal({
     setDurum("bos");
     setMesaj("");
     setKisaNot("");
-    setSureSaat(3);
+    setSureSaat(1);
     setDosya(null);
   }, [acik]);
 
