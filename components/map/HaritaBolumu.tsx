@@ -150,6 +150,7 @@ export default function HaritaBolumu({
   const [buyukGorsel, setBuyukGorsel] = useState<{ url: string; urls?: string[]; alt: string } | null>(null);
   const [haritaHikayeleri, setHaritaHikayeleri] = useState<HaritaHikayesi[]>([]);
   const [hikayelerGoster, setHikayelerGoster] = useState(true);
+  const [hikayeKonumModu, setHikayeKonumModu] = useState(false);
   const [hikayeGonderKonum, setHikayeGonderKonum] = useState<{ enlem: number; boylam: number } | null>(null);
   const [seciliHikayeGrubu, setSeciliHikayeGrubu] = useState<HaritaHikayesi[] | null>(null);
 
@@ -569,7 +570,18 @@ export default function HaritaBolumu({
         seciliKonumPin={secilenNokta ? [secilenNokta.enlem, secilenNokta.boylam] : null}
         haritaHikayeleri={aktifHaritaHikayeleri}
         hikayelerGoster={hikayelerGoster}
-        onHikayelerToggle={() => setHikayelerGoster((v) => !v)}
+        hikayeKonumModu={hikayeKonumModu}
+        onHikayelerToggle={() => {
+          setSecilenNokta(null);
+          setSecili(null);
+          setSeciliOnemli(null);
+          setSeciliIhbar(null);
+          setHikayeKonumModu((v) => !v);
+        }}
+        onHikayeKonumSec={(enlem, boylam) => {
+          setHikayeGonderKonum({ enlem, boylam });
+        }}
+        onHikayeKonumIptal={() => setHikayeKonumModu(false)}
         onHaritaHikayeSec={(grup) => {
           setSecilenNokta(null);
           setSecili(null);
@@ -589,6 +601,7 @@ export default function HaritaBolumu({
           setHikayeGonderKonum({ enlem, boylam });
         }}
         onBosTikla={(enlem, boylam) => {
+          if (hikayeKonumModu) return;
           if (seciliIhbar) {
             setSeciliIhbar(null);
             setKarttanGeldiId(null);
@@ -1264,6 +1277,7 @@ export default function HaritaBolumu({
       <HaritaHikayeGonderModal
         konum={hikayeGonderKonum}
         onKapat={() => setHikayeGonderKonum(null)}
+        onBasarili={() => setHikayeKonumModu(false)}
       />
       <HaritaHikayeViewerModal
         hikayeler={seciliHikayeGrubu}

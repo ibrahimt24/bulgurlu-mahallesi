@@ -124,11 +124,11 @@ function kullaniciNoktasiOlustur(): HTMLDivElement {
 
 function secimPinElemaniOlustur(): HTMLDivElement {
   const dis = document.createElement("div");
-  dis.style.cssText = "width:28px;height:28px;pointer-events:none;";
+  dis.style.cssText = "width:34px;height:44px;pointer-events:none;";
   const ic = document.createElement("div");
   ic.style.cssText =
-    "width:100%;height:100%;border-radius:9999px;background:#EA580C;border:3px solid #FAF8F5;box-shadow:0 0 0 5px rgba(234,88,12,0.25),0 4px 12px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;";
-  ic.innerHTML = `<span style="width:8px;height:8px;border-radius:9999px;background:#FAF8F5;display:block"></span>`;
+    "width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.28));";
+  ic.innerHTML = `<svg width="34" height="44" viewBox="0 0 34 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="17" cy="41.5" rx="6" ry="2.2" fill="rgba(234,88,12,0.3)"/><path d="M17 3C9.268 3 3 9.268 3 17C3 26.2 12.6 35.6 16.05 40.35C16.52 41 17.48 41 17.95 40.35C21.4 35.6 31 26.2 31 17C31 9.268 24.732 3 17 3Z" fill="#EA580C" stroke="#FAF8F5" stroke-width="2.5" stroke-linejoin="round"/><circle cx="17" cy="17" r="4.5" fill="#FAF8F5"/></svg>`;
   dis.appendChild(ic);
   return dis;
 }
@@ -152,6 +152,9 @@ export default function HaritaCanvas({
   onHaritaHikayeSec,
   hikayelerGoster = true,
   onHikayelerToggle,
+  hikayeKonumModu = false,
+  onHikayeKonumSec,
+  onHikayeKonumIptal,
 }: {
   noktalar: HaritaNoktasi[];
   onSec: (n: HaritaNoktasi) => void;
@@ -171,6 +174,9 @@ export default function HaritaCanvas({
   onHaritaHikayeSec?: (grup: HaritaHikayesi[]) => void;
   hikayelerGoster?: boolean;
   onHikayelerToggle?: () => void;
+  hikayeKonumModu?: boolean;
+  onHikayeKonumSec?: (enlem: number, boylam: number) => void;
+  onHikayeKonumIptal?: () => void;
 }) {
   const kapsayiciRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -674,7 +680,7 @@ export default function HaritaCanvas({
     if (!secimMarkerRef.current) {
       secimMarkerRef.current = new maplibregl.Marker({
         element: secimPinElemaniOlustur(),
-        anchor: "center",
+        anchor: "bottom",
       })
         .setLngLat([seciliKonumPin[1], seciliKonumPin[0]])
         .addTo(map);
@@ -985,27 +991,96 @@ export default function HaritaCanvas({
       {onHikayelerToggle && (
         <button
           type="button"
-          onClick={onHikayelerToggle}
-          aria-pressed={hikayelerGoster}
-          title={hikayelerGoster ? "Mahalleden hikayeleri gizle" : "Mahalleden hikayeleri göster"}
+          onClick={(e) => {
+            e.stopPropagation();
+            onHikayelerToggle();
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          aria-pressed={hikayeKonumModu}
+          title={hikayeKonumModu ? "Konum seçimini iptal et" : "Haritada anlık fotoğraf paylaş"}
           className={`absolute bottom-2.5 left-2.5 z-[1100] flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11px] font-semibold backdrop-blur-md transition-all duration-150 ease-out active:translate-y-[1.5px] active:scale-[0.96] active:shadow-[0_2px_6px_rgba(0,0,0,0.14),inset_0_2px_4px_rgba(0,0,0,0.12)] ${
-            hikayelerGoster
-              ? "border-white/30 bg-[#EA580C]/75 text-white shadow-[0_6px_18px_rgba(234,88,12,0.35),inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(0,0,0,0.12)] hover:bg-[#EA580C]/85"
+            hikayeKonumModu
+              ? "border-white/30 bg-[#EA580C]/85 text-white shadow-[0_6px_18px_rgba(234,88,12,0.38),inset_0_1px_0_rgba(255,255,255,0.45),inset_0_-1px_0_rgba(0,0,0,0.12)] hover:bg-[#EA580C]/95"
               : "border-white/80 bg-white/60 text-[#1B4332] shadow-[0_6px_18px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-1px_0_rgba(0,0,0,0.06)] hover:bg-white/75 dark:border-white/15 dark:bg-zinc-900/60 dark:text-[#FAF8F5]"
           }`}
         >
-          <Camera size={13} className={hikayelerGoster ? "text-white" : "text-[#EA580C]"} />
+          <Camera size={13} className={hikayeKonumModu ? "text-white" : "text-[#EA580C]"} />
           <span>Mahalleden</span>
           {haritaHikayeleri.length > 0 && (
             <span
               className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
-                hikayelerGoster ? "bg-white text-[#EA580C]" : "bg-[#EA580C] text-white"
+                hikayeKonumModu ? "bg-white text-[#EA580C]" : "bg-[#EA580C] text-white"
               }`}
             >
               {haritaHikayeleri.length}
             </span>
           )}
         </button>
+      )}
+      {hikayeKonumModu && (
+        <>
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 z-[1150]"
+            style={{ transform: "translate(-50%, calc(-100% + 3px))" }}
+          >
+            <button
+              type="button"
+              aria-label="Bu konuma hikaye ekle"
+              title="Bu konumu seç"
+              onPointerDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                const merkez = mapRef.current?.getCenter();
+                if (merkez) onHikayeKonumSec?.(merkez.lat, merkez.lng);
+              }}
+              className="pointer-events-auto block cursor-pointer text-[#1B4332] transition-transform duration-150 hover:scale-105 active:scale-95 dark:text-[#FAF8F5]"
+            >
+              <svg
+                width="34"
+                height="48"
+                viewBox="0 0 34 48"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="drop-shadow-[0_3px_6px_rgba(0,0,0,0.3)]"
+                aria-hidden="true"
+              >
+                <ellipse cx="17" cy="45" rx="4.5" ry="2" fill="rgba(0,0,0,0.32)" />
+                <circle cx="17" cy="45" r="1.8" fill="#EF4444" />
+                <line
+                  x1="17"
+                  y1="20"
+                  x2="17"
+                  y2="44"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+                <circle cx="17" cy="11" r="9.5" fill="#EF4444" stroke="#FFFFFF" strokeWidth="2" />
+                <circle cx="14.2" cy="8.2" r="2.2" fill="rgba(255,255,255,0.45)" />
+              </svg>
+            </button>
+          </div>
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            className="pointer-events-auto absolute bottom-14 left-1/2 z-[1150] flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-black/10 bg-white/90 py-1.5 pl-3 pr-1.5 text-[11px] font-semibold text-[#1B4332] shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/90 dark:text-[#FAF8F5]"
+          >
+            <span>Haritayı kaydırıp pine dokun</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onHikayeKonumIptal?.();
+              }}
+              className="rounded-full bg-stone-200/80 px-2.5 py-0.5 text-[11px] font-bold text-stone-700 transition hover:bg-stone-300/80 active:scale-95 dark:bg-white/15 dark:text-stone-100 dark:hover:bg-white/25"
+            >
+              İptal
+            </button>
+          </div>
+        </>
       )}
       <button
         type="button"
