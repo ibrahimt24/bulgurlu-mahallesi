@@ -591,16 +591,6 @@ export default function HaritaBolumu({
           setKarttanGeldiKaynak(null);
           setSeciliHikayeGrubu(grup);
         }}
-        onUzunBas={(enlem, boylam) => {
-          if (!hikayeKonumModu) return;
-          setSecilenNokta(null);
-          setSecili(null);
-          setSeciliOnemli(null);
-          setSeciliIhbar(null);
-          setKarttanGeldiId(null);
-          setKarttanGeldiKaynak(null);
-          setHikayeGonderKonum({ enlem, boylam });
-        }}
         onBosTikla={(enlem, boylam) => {
           if (hikayeKonumModu) return;
           if (seciliIhbar) {

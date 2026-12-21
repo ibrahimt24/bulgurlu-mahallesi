@@ -6,7 +6,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Crosshair, LocateFixed, Minus, Plus } from "lucide-react";
+import { Camera, Crosshair, LocateFixed, MapPin, Minus, Plus } from "lucide-react";
 import {
   BULGURLU_MERKEZ, haritaKategoriBilgi, IMPORTANT_PLACE_BILGI,
   type HaritaHikayesi, type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type OnayliIhbar,
@@ -147,7 +147,6 @@ export default function HaritaCanvas({
   nobetciButonGoster = true,
   seciliKonumPin = null,
   onBosTikla,
-  onUzunBas,
   haritaHikayeleri = [],
   onHaritaHikayeSec,
   hikayelerGoster = true,
@@ -169,7 +168,6 @@ export default function HaritaCanvas({
   nobetciButonGoster?: boolean;
   seciliKonumPin?: [number, number] | null;
   onBosTikla?: (enlem: number, boylam: number) => void;
-  onUzunBas?: (enlem: number, boylam: number) => void;
   haritaHikayeleri?: HaritaHikayesi[];
   onHaritaHikayeSec?: (grup: HaritaHikayesi[]) => void;
   hikayelerGoster?: boolean;
@@ -193,12 +191,8 @@ export default function HaritaCanvas({
   onIhbarSecRef.current = onIhbarSec;
   const onBosTiklaRef = useRef(onBosTikla);
   onBosTiklaRef.current = onBosTikla;
-  const onUzunBasRef = useRef(onUzunBas);
-  onUzunBasRef.current = onUzunBas;
   const onHaritaHikayeSecRef = useRef(onHaritaHikayeSec);
   onHaritaHikayeSecRef.current = onHaritaHikayeSec;
-  const hikayeKonumModuRef = useRef(hikayeKonumModu);
-  hikayeKonumModuRef.current = hikayeKonumModu;
 
   const [kullaniciKonum, setKullaniciKonum] = useState<[number, number] | null>(null);
   const [konumAliniyor, setKonumAliniyor] = useState(false);
@@ -287,10 +281,6 @@ export default function HaritaCanvas({
       }
     });
 
-    let uzunBasTimer: ReturnType<typeof setTimeout> | null = null;
-    let uzunBasBaslangic: { x: number; y: number } | null = null;
-    let uzunBasTetiklendi = false;
-
     let tekParmakZoomTimer: ReturnType<typeof setTimeout> | null = null;
     let tekParmakZoomHazir = false;
     let tekParmakZoomAktif = false;
@@ -322,50 +312,8 @@ export default function HaritaCanvas({
       tekParmakZoomAktif = false;
     };
 
-    const uzunBasIptal = () => {
-      if (uzunBasTimer) {
-        clearTimeout(uzunBasTimer);
-        uzunBasTimer = null;
-      }
-      uzunBasBaslangic = null;
-    };
-
-    const uzunBaslat = (clientX: number, clientY: number, target: HTMLElement | null) => {
-      if (!hikayeKonumModuRef.current || !onUzunBasRef.current) return;
-      if (target?.closest?.(".maplibregl-marker, .maplibregl-ctrl")) return;
-      uzunBasIptal();
-      uzunBasTetiklendi = false;
-      uzunBasBaslangic = { x: clientX, y: clientY };
-      uzunBasTimer = setTimeout(() => {
-        uzunBasTimer = null;
-        if (!uzunBasBaslangic) return;
-        tekParmakZoomIptal();
-        const rect = el.getBoundingClientRect();
-        const lngLat = map.unproject([clientX - rect.left, clientY - rect.top]);
-        uzunBasTetiklendi = true;
-        uzunBasBaslangic = null;
-        onUzunBasRef.current?.(lngLat.lat, lngLat.lng);
-      }, 550);
-    };
-
-    const onPointerDown = (e: PointerEvent) => {
-      if (!e.isPrimary || e.button > 0) {
-        uzunBasIptal();
-        return;
-      }
-      uzunBaslat(e.clientX, e.clientY, e.target as HTMLElement | null);
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (!uzunBasBaslangic || !e.isPrimary) return;
-      if (Math.hypot(e.clientX - uzunBasBaslangic.x, e.clientY - uzunBasBaslangic.y) > 8) {
-        uzunBasIptal();
-      }
-    };
-
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length >= 2) {
-        uzunBasIptal();
         tekParmakZoomIptal();
         return;
       }
@@ -397,7 +345,6 @@ export default function HaritaCanvas({
 
     const onTouchMove = (e: TouchEvent) => {
       if (e.touches.length >= 2) {
-        uzunBasIptal();
         tekParmakZoomIptal();
         return;
       }
@@ -417,7 +364,6 @@ export default function HaritaCanvas({
       const dy = zoomBaslangicY - t.clientY;
       if (!tekParmakZoomAktif && Math.abs(dy) > 6) {
         tekParmakZoomAktif = true;
-        uzunBasIptal();
       }
       if (tekParmakZoomAktif) {
         const minZ = map.getMinZoom();
@@ -448,20 +394,12 @@ export default function HaritaCanvas({
       tekParmakZoomIptal();
     };
 
-    el.addEventListener("pointerdown", onPointerDown);
-    el.addEventListener("pointermove", onPointerMove);
-    el.addEventListener("pointerup", uzunBasIptal);
-    el.addEventListener("pointercancel", uzunBasIptal);
     el.addEventListener("touchstart", onTouchStart, { passive: true });
     el.addEventListener("touchmove", onTouchMove, { passive: false });
     el.addEventListener("touchend", onTouchEnd, { passive: true });
     el.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
     map.on("click", (e) => {
-      if (uzunBasTetiklendi) {
-        uzunBasTetiklendi = false;
-        return;
-      }
       if (tekParmakZoomTetiklendi) {
         tekParmakZoomTetiklendi = false;
         return;
@@ -484,13 +422,8 @@ export default function HaritaCanvas({
     mapRef.current = map;
 
     return () => {
-      uzunBasIptal();
       tekParmakZoomIptal();
       if (tekParmakZoomSifirlaTimer) clearTimeout(tekParmakZoomSifirlaTimer);
-      el.removeEventListener("pointerdown", onPointerDown);
-      el.removeEventListener("pointermove", onPointerMove);
-      el.removeEventListener("pointerup", uzunBasIptal);
-      el.removeEventListener("pointercancel", uzunBasIptal);
       el.removeEventListener("touchstart", onTouchStart);
       el.removeEventListener("touchmove", onTouchMove);
       el.removeEventListener("touchend", onTouchEnd);
@@ -1064,8 +997,9 @@ export default function HaritaCanvas({
             onPointerDown={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
-            className="pointer-events-auto absolute bottom-14 left-1/2 z-[1150] flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-black/10 bg-white/90 py-1.5 pl-3 pr-1.5 text-[11px] font-semibold text-[#1B4332] shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-zinc-900/90 dark:text-[#FAF8F5]"
+            className="pointer-events-auto absolute bottom-24 left-1/2 z-[1150] flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-[#1B4332]/70 py-1.5 pl-3.5 pr-1.5 text-[13px] font-semibold text-white shadow-md backdrop-blur-sm"
           >
+            <MapPin size={14} className="shrink-0 text-[#EA580C]" />
             <span>Haritayı kaydırıp pine dokun</span>
             <button
               type="button"
@@ -1073,7 +1007,7 @@ export default function HaritaCanvas({
                 e.stopPropagation();
                 onHikayeKonumIptal?.();
               }}
-              className="rounded-full bg-stone-200/80 px-2.5 py-0.5 text-[11px] font-bold text-stone-700 transition hover:bg-stone-300/80 active:scale-95 dark:bg-white/15 dark:text-stone-100 dark:hover:bg-white/25"
+              className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-bold text-white transition hover:bg-white/25 active:scale-95"
             >
               İptal
             </button>
