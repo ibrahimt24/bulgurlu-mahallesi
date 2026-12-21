@@ -670,6 +670,9 @@ export default function PortalClient({
   // "[GÖRÜLDÜ / BİLGİ]" bildirimlerini ana akışta ayrı kart olarak gösterme; ilgili ana ilanın altında tüm onaylı notları listele
   // Süresi dolan (bitis_zamani <= şimdi) süreli bildirimleri istemci tarafında da anında gizle
   const aktifIhbarlar = canliIhbarlar.filter((i) => !ihbarSuresiDolduMu(i.bitis_zamani, guncelMs));
+  const aktifHikayeler = hikayeler.filter(
+    (h) => !h.yayin_bitis || new Date(h.yayin_bitis).getTime() > guncelMs
+  );
   const gorulduKaynak = canliIhbarlar;
 
   // Mahalle Akışı: duyurular + onaylı ihbarlar (Görüldü bildirimleri hariç)
@@ -893,7 +896,7 @@ export default function PortalClient({
         {/* ==================== 1. ANA SAYFA ==================== */}
         {sekme === "ana" && (
           <AnaSayfaSekmesi
-            hikayeler={hikayeler}
+            hikayeler={aktifHikayeler}
             onHikayeAc={(idx) => setAktifHikayeIdx(idx)}
             onHikayeEkleAc={() => setHikayeEkleAcik(true)}
             acilDuyurular={acilDuyurular}
@@ -1317,7 +1320,7 @@ export default function PortalClient({
       {/* 24 Saatlik Hikaye Oynatıcı */}
       {aktifHikayeIdx !== null && (
         <HikayeViewerModal
-          hikayeler={hikayeler}
+          hikayeler={aktifHikayeler}
           baslangicIdx={aktifHikayeIdx}
           onKapat={() => setAktifHikayeIdx(null)}
         />

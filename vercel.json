@@ -1,6 +1,7 @@
 {
   "crons": [
     { "path": "/api/import-mahalle-places", "schedule": "0 4 1 * *" },
-    { "path": "/api/nobetci-eczane", "schedule": "30 5 * * *" }
+    { "path": "/api/nobetci-eczane", "schedule": "30 5 * * *" },
+    { "path": "/api/cron/hikaye-temizle", "schedule": "0 3 * * *" }
   ]
 }

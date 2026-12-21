@@ -195,12 +195,20 @@ export default function HaritaBolumu({
     };
   }, [yenileAnahtari]);
 
+  const [simdiMs, setSimdiMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (haritaHikayeleri.length === 0) return;
+    setSimdiMs(Date.now());
+    const id = window.setInterval(() => setSimdiMs(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, [haritaHikayeleri.length]);
+
   const aktifHaritaHikayeleri = useMemo(() => {
-    const simdi = Date.now();
     return haritaHikayeleri.filter(
-      (h) => h.durum === "onaylandi" && h.expires_at && new Date(h.expires_at).getTime() > simdi
+      (h) => h.durum === "onaylandi" && h.expires_at && new Date(h.expires_at).getTime() > simdiMs
     );
-  }, [haritaHikayeleri]);
+  }, [haritaHikayeleri, simdiMs]);
   const [secilenNokta, setSecilenNokta] = useState<{
     enlem: number;
     boylam: number;

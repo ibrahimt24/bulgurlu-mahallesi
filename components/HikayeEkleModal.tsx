@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { Camera, Image as ImageIcon, LocateFixed, MapPin, Send, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
+import { storageGorselSil } from "@/lib/storageSil";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
@@ -141,6 +142,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
       });
 
       if (error) {
+        await storageGorselSil("hikaye-gorselleri", gorsel_url);
         console.error("[HikayeEkle] Supabase INSERT hatası:", error.message, error);
         setDurum("hata");
         setMesaj("Hikaye gönderilemedi, lütfen tekrar deneyin.");

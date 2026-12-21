@@ -40,6 +40,7 @@ export async function GET(request: Request) {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  const simdiIso = new Date().toISOString();
   const esikIso = new Date(Date.now() - YEDI_GUN_MS).toISOString();
 
   const { data: eskiKayitlar, error: sorguHatasi } = await supabase
@@ -55,41 +56,90 @@ export async function GET(request: Request) {
     );
   }
 
-  if (!eskiKayitlar || eskiKayitlar.length === 0) {
-    return NextResponse.json({ silinenKayit: 0, silinenGorsel: 0 });
-  }
-
-  const dosyaYollari = eskiKayitlar
-    .map((k) => storageYoluCikar(BUCKET, k.gorsel_url))
-    .filter((yol): yol is string => Boolean(yol));
-
+  let silinenKayit = 0;
   let silinenGorsel = 0;
-  if (dosyaYollari.length > 0) {
-    const { data: silinenDosyalar, error: storageHatasi } = await supabase.storage
-      .from(BUCKET)
-      .remove(dosyaYollari);
-    if (!storageHatasi && Array.isArray(silinenDosyalar)) {
-      silinenGorsel = silinenDosyalar.length;
-    } else if (storageHatasi) {
-      console.error("[cron/hikaye-temizle] Storage silme hatası:", storageHatasi.message);
+
+  if (eskiKayitlar && eskiKayitlar.length > 0) {
+    const dosyaYollari = eskiKayitlar
+      .map((k) => storageYoluCikar(BUCKET, k.gorsel_url))
+      .filter((yol): yol is string => Boolean(yol));
+
+    if (dosyaYollari.length > 0) {
+      const { data: silinenDosyalar, error: storageHatasi } = await supabase.storage
+        .from(BUCKET)
+        .remove(dosyaYollari);
+      if (!storageHatasi && Array.isArray(silinenDosyalar)) {
+        silinenGorsel = silinenDosyalar.length;
+      } else if (storageHatasi) {
+        console.error("[cron/hikaye-temizle] Storage silme hatası:", storageHatasi.message);
+      }
     }
+
+    const idler = eskiKayitlar.map((k) => k.id);
+    const { error: silmeHatasi, count } = await supabase
+      .from("mahalle_hikayeleri")
+      .delete({ count: "exact" })
+      .in("id", idler);
+
+    if (silmeHatasi) {
+      return NextResponse.json(
+        { error: `Silme hatası: ${silmeHatasi.message}` },
+        { status: 500 }
+      );
+    }
+    silinenKayit = count ?? idler.length;
   }
 
-  const idler = eskiKayitlar.map((k) => k.id);
-  const { error: silmeHatasi, count } = await supabase
-    .from("mahalle_hikayeleri")
-    .delete({ count: "exact" })
-    .in("id", idler);
+  const { data: eskiHaritaKayitlar, error: haritaSorguHatasi } = await supabase
+    .from("harita_hikayeleri")
+    .select("id, fotograf_url")
+    .or(`expires_at.lt.${simdiIso},and(durum.eq.reddedildi,created_at.lt.${esikIso})`);
 
-  if (silmeHatasi) {
+  if (haritaSorguHatasi) {
     return NextResponse.json(
-      { error: `Silme hatası: ${silmeHatasi.message}` },
+      { error: `Harita hikaye sorgu hatası: ${haritaSorguHatasi.message}` },
       { status: 500 }
     );
   }
 
+  let haritaSilinenKayit = 0;
+  let haritaSilinenGorsel = 0;
+
+  if (eskiHaritaKayitlar && eskiHaritaKayitlar.length > 0) {
+    const haritaDosyaYollari = eskiHaritaKayitlar
+      .map((k) => storageYoluCikar(BUCKET, k.fotograf_url))
+      .filter((yol): yol is string => Boolean(yol));
+
+    if (haritaDosyaYollari.length > 0) {
+      const { data: silinenHaritaDosyalar, error: haritaStorageHatasi } = await supabase.storage
+        .from(BUCKET)
+        .remove(haritaDosyaYollari);
+      if (!haritaStorageHatasi && Array.isArray(silinenHaritaDosyalar)) {
+        haritaSilinenGorsel = silinenHaritaDosyalar.length;
+      } else if (haritaStorageHatasi) {
+        console.error("[cron/hikaye-temizle] Harita storage silme hatası:", haritaStorageHatasi.message);
+      }
+    }
+
+    const haritaIdler = eskiHaritaKayitlar.map((k) => k.id);
+    const { error: haritaSilmeHatasi, count: haritaCount } = await supabase
+      .from("harita_hikayeleri")
+      .delete({ count: "exact" })
+      .in("id", haritaIdler);
+
+    if (haritaSilmeHatasi) {
+      return NextResponse.json(
+        { error: `Harita hikaye silme hatası: ${haritaSilmeHatasi.message}` },
+        { status: 500 }
+      );
+    }
+    haritaSilinenKayit = haritaCount ?? haritaIdler.length;
+  }
+
   return NextResponse.json({
-    silinenKayit: count ?? idler.length,
+    silinenKayit,
     silinenGorsel,
+    haritaSilinenKayit,
+    haritaSilinenGorsel,
   });
 }
