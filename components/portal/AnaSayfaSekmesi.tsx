@@ -363,7 +363,7 @@ export default function AnaSayfaSekmesi({
               <button
                 type="button"
                 onClick={() => setGorunenAkisAdet((n) => n + 5)}
-                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
               >
                 Daha Fazla Göster ({kalanAkis})
               </button>
@@ -375,7 +375,7 @@ export default function AnaSayfaSekmesi({
                   setGorunenAkisAdet(5);
                   akisBasRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
-                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
               >
                 Daha Az Göster
               </button>
@@ -432,7 +432,7 @@ export default function AnaSayfaSekmesi({
                   <a
                     href={eczaneTel}
                     onClick={(e) => disBaglantiTikla(e, eczaneTel)}
-                    className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:px-2.5 sm:text-xs dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-300"
+                    className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:px-2.5 sm:text-xs dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                   >
                     <Phone size={12} className="shrink-0" /> Ara
                   </a>
@@ -443,7 +443,7 @@ export default function AnaSayfaSekmesi({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => disBaglantiTikla(e, eczaneHarita)}
-                    className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
+                    className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:px-2.5 sm:text-xs dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
                   >
                     <Navigation size={12} className="shrink-0" /> Yol Tarifi
                   </a>
@@ -451,7 +451,7 @@ export default function AnaSayfaSekmesi({
                 <button
                   type="button"
                   onClick={() => onEczaneHaritadaGor(aktifEczane.id)}
-                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-stone-200"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:px-2.5 sm:text-xs dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
                 >
                   <MapPin size={12} className="shrink-0" /> Haritada Gör
                 </button>

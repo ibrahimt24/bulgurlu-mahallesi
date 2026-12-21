@@ -351,3 +351,17 @@ html.dark .maplibregl-map {
   transform: translateY(1.5px) scale(0.96);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14), inset 0 2px 4px rgba(0, 0, 0, 0.12);
 }
+
+html.dark .btn-bevel-light {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+}
+html.dark .btn-bevel-light:active:not(:disabled) {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .btn-bevel-solid {
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.36);
+}
+html.dark .btn-bevel-solid:active:not(:disabled) {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(0, 0, 0, 0.28);
+}

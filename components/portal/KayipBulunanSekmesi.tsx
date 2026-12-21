@@ -306,7 +306,7 @@ export default function KayipBulunanSekmesi({
                 <button
                   type="button"
                   onClick={() => setGorunenAdet((n) => n + 10)}
-                  className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                  className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
                 >
                   Daha Fazla Göster ({kalanAdet})
                 </button>
@@ -318,7 +318,7 @@ export default function KayipBulunanSekmesi({
                     setGorunenAdet(10);
                     listeBasRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }}
-                  className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                  className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-emerald-900 shadow-sm transition hover:bg-slate-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
                 >
                   Daha Az Göster
                 </button>

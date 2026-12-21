@@ -6,7 +6,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Crosshair, LocateFixed } from "lucide-react";
+import { Camera, Crosshair, LocateFixed, Minus, Plus } from "lucide-react";
 import {
   BULGURLU_MERKEZ, haritaKategoriBilgi, IMPORTANT_PLACE_BILGI,
   type HaritaHikayesi, type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type OnayliIhbar,
@@ -949,6 +949,39 @@ export default function HaritaCanvas({
       >
         <Crosshair size={13} /> Mahalleye Odaklan
       </button>
+      <div
+        onPointerDown={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+        onDoubleClick={(e) => e.stopPropagation()}
+        className="absolute right-3 top-14 z-[1100] flex flex-col overflow-hidden rounded-xl border border-white/45 bg-white/50 text-[#1B4332] shadow-[0_4px_14px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-md dark:border-white/15 dark:bg-slate-900/45 dark:text-[#FAF8F5]"
+      >
+        <button
+          type="button"
+          aria-label="Yakınlaştır"
+          title="Yakınlaştır"
+          onClick={(e) => {
+            e.stopPropagation();
+            mapRef.current?.zoomIn({ duration: 220 });
+          }}
+          className="flex h-9 w-9 items-center justify-center transition-colors hover:bg-white/75 active:bg-white/85 dark:hover:bg-white/15 dark:active:bg-white/25"
+        >
+          <Plus size={16} strokeWidth={2.2} />
+        </button>
+        <div className="h-px w-full bg-[#1B4332]/15 dark:bg-white/15" aria-hidden="true" />
+        <button
+          type="button"
+          aria-label="Uzaklaştır"
+          title="Uzaklaştır"
+          onClick={(e) => {
+            e.stopPropagation();
+            mapRef.current?.zoomOut({ duration: 220 });
+          }}
+          className="flex h-9 w-9 items-center justify-center transition-colors hover:bg-white/75 active:bg-white/85 dark:hover:bg-white/15 dark:active:bg-white/25"
+        >
+          <Minus size={16} strokeWidth={2.2} />
+        </button>
+      </div>
       {onHikayelerToggle && (
         <button
           type="button"

@@ -835,7 +835,7 @@ export default function IhbarForm({
             type="button"
             disabled={dosyalar.length >= 3}
             onClick={() => kameraRef.current?.click()}
-            className="btn-bevel-light flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-bevel-light flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
           >
             <Camera size={15} className="text-[#EA580C]" /> Kamera ile Çek
           </button>
@@ -843,7 +843,7 @@ export default function IhbarForm({
             type="button"
             disabled={dosyalar.length >= 3}
             onClick={() => galeriRef.current?.click()}
-            className="btn-bevel-light flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-bevel-light flex items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] py-2.5 text-xs font-semibold text-[#1B4332] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
           >
             <ImageIcon size={15} className="text-[#1B4332]" /> Galeriden Seç
           </button>

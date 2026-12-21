@@ -152,7 +152,7 @@ export default function EsnafDetayModal({
                   esnafTiklaSay(esnaf.id);
                   window.open(`${wa}?text=${waMesaj}`, "_blank", "noopener,noreferrer");
                 }}
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15"
+                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
               >
                 <MessageCircle size={16} /> WhatsApp&apos;tan Sipariş
               </button>
@@ -168,7 +168,7 @@ export default function EsnafDetayModal({
                     esnafTiklaSay(esnaf.id);
                     disBaglantiTikla(e, telHref);
                   }}
-                  className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-orange-400/35 dark:bg-orange-500/15 dark:text-orange-200 dark:hover:bg-orange-500/25"
+                  className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                 >
                   <Phone size={16} className="shrink-0" /> Hemen Ara
                 </a>
@@ -184,7 +184,7 @@ export default function EsnafDetayModal({
                   esnafTiklaSay(esnaf.id);
                   disBaglantiTikla(e, ig);
                 }}
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/10 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15"
+                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -204,7 +204,7 @@ export default function EsnafDetayModal({
                   esnafTiklaSay(esnaf.id);
                   disBaglantiTikla(e, haritaHref);
                 }}
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2 dark:border-slate-500/60 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-slate-800/70"
+                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
               >
                 <MapPin size={16} className="shrink-0" /> Haritada konumu gör
               </a>
@@ -217,7 +217,7 @@ export default function EsnafDetayModal({
                     onKapat();
                     onHaritaGit();
                   }}
-                  className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2 dark:border-slate-500/60 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-slate-800/70"
+                  className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
                 >
                   <MapPin size={16} className="shrink-0" /> Haritada konumu gör
                 </button>
