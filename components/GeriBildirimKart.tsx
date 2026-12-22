@@ -106,12 +106,20 @@ export default function GeriBildirimKart() {
 
   return (
     <section
-      className={`mt-6 rounded-3xl border p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-colors ${
+      className={`relative mt-6 rounded-3xl border p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-colors ${
         sikayetMi
           ? 'border-rose-200 bg-rose-50/90 dark:border-rose-500/30 dark:bg-rose-950/30'
           : 'border-sky-200 bg-sky-50/90 dark:border-sky-500/30 dark:bg-sky-950/30'
       }`}
     >
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-[5px] rounded-[19px] border ${
+          sikayetMi
+            ? 'border-rose-200/70 dark:border-rose-500/25'
+            : 'border-sky-200/70 dark:border-sky-500/25'
+        }`}
+      />
       <div className="mb-3">
         <h3 className="text-sm font-semibold text-[#1B4332] dark:text-[#FAF8F5]">
           Şikayet &amp; Öneri Bildir

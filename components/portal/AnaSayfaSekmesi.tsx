@@ -437,7 +437,11 @@ export default function AnaSayfaSekmesi({
           Bugün Bulgurlu
         </h2>
         <div className="grid grid-cols-1">
-          <div className="flex w-full min-w-0 flex-col justify-between rounded-3xl border border-red-200/60 bg-[#FEF2F2]/80 p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-red-900/40 dark:bg-[#16221C]">
+          <div className="relative flex w-full min-w-0 flex-col justify-between rounded-3xl border border-red-200/60 bg-[#FEF2F2]/80 p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-red-900/40 dark:bg-[#16221C]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[5px] rounded-[19px] border border-red-200/60 dark:border-red-900/35"
+            />
             <div>
               <div className="flex items-center justify-between gap-2">
                 <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-acil">
