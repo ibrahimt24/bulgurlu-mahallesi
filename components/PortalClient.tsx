@@ -1101,7 +1101,7 @@ export default function PortalClient({
           <button
             type="button"
             onClick={() => setModalMod("kayip")}
-            className="pointer-events-auto inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#EA580C] px-4 text-xs font-bold text-white shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl active:scale-95"
+            className="pointer-events-auto inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#EA580C]/40 bg-[#EA580C]/85 px-4 text-xs font-bold text-white shadow-[0_6px_18px_rgba(234,88,12,0.38)] backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-[#EA580C]/95 hover:shadow-xl active:scale-95"
           >
             <Plus size={16} /> Bildirim Yap
           </button>

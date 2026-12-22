@@ -378,3 +378,15 @@ html.dark .btn-bevel-solid {
 html.dark .btn-bevel-solid:active:not(:disabled) {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(0, 0, 0, 0.28);
 }
+
+@media (max-width: 768px) {
+  html,
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+}
