@@ -179,19 +179,19 @@ export default function GordumForm({
 
   return (
     <>
-      <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
+      <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-3 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
         {(konumTemiz || ozetGoster) && (
-          <div className="rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] p-3.5 text-sm leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
+          <div className="rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-2.5 text-sm leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
             {konumTemiz && (
               <p className="text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">{konumTemiz}</p>
             )}
             {ozetGoster && (
-              <div className="mt-1.5 max-h-28 overflow-y-auto break-words [overflow-wrap:anywhere] pr-3 [scrollbar-gutter:stable]">
+              <div className="mt-1.5 max-h-28 overflow-y-auto break-words [overflow-wrap:anywhere] pr-1.5 [scrollbar-gutter:stable]">
                 {ozetBaslik && (
-                  <p className="font-semibold text-slate-900 dark:text-[#FAF8F5]">{ozetBaslik}</p>
+                  <p className="w-full font-semibold text-slate-900 dark:text-[#FAF8F5]">{ozetBaslik}</p>
                 )}
                 {ozetDevam && (
-                  <p className={`${ozetBaslik ? "mt-0.5 " : ""}whitespace-pre-line text-slate-700 dark:text-stone-300`}>
+                  <p className={`${ozetBaslik ? "mt-0.5 " : ""}w-full whitespace-pre-line text-[13px] leading-snug text-slate-700 dark:text-stone-300`}>
                     {ozetDevam}
                   </p>
                 )}
