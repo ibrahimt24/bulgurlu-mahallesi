@@ -8,7 +8,6 @@ import {
 } from "@/lib/types";
 import PushButton from "@/components/PushButton";
 import ThemeToggle from "@/components/ThemeToggle";
-import CanliSaat from "@/components/CanliSaat";
 import HeaderGreeting from "@/components/HeaderGreeting";
 import PortalClient from "@/components/PortalClient";
 
@@ -192,14 +191,7 @@ export default async function Home() {
 
   const tarih = new Intl.DateTimeFormat("tr-TR", {
     day: "numeric",
-    month: "short",
-    timeZone: "Europe/Istanbul",
-  }).format(new Date(simdiMs));
-
-  const saat = new Intl.DateTimeFormat("tr-TR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
+    month: "long",
     timeZone: "Europe/Istanbul",
   }).format(new Date(simdiMs));
 
@@ -208,9 +200,9 @@ export default async function Home() {
   return (
     <div className="mx-auto min-h-screen w-full max-w-lg bg-[#FAF8F5] dark:bg-[#0f1a15]">
       {/* Kompakt Mobil Üst Bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-2.5 rounded-b-3xl bg-[#1B4332] px-4 py-3 text-white shadow-[0_6px_24px_rgba(27,67,50,0.22)]">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2.5 rounded-b-3xl bg-[#1B4332] px-4 py-2 text-white shadow-[0_6px_24px_rgba(27,67,50,0.22)]">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/icons/logo-header.webp"
@@ -224,7 +216,7 @@ export default async function Home() {
             </h1>
             <div
               suppressHydrationWarning
-              className="mt-1 inline-flex h-6 w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium leading-none tracking-tight text-[#FAF8F5]/85"
+              className="mt-0.5 inline-flex h-[22px] w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium leading-none tracking-tight text-[#FAF8F5]/85"
             >
               {hava ? (
                 <span className="flex items-center gap-1 font-semibold tabular-nums">
@@ -236,10 +228,6 @@ export default async function Home() {
               )}
               <span className="text-white/40">·</span>
               <span className="tabular-nums">{tarih}</span>
-              <span className="text-white/40">·</span>
-              <span className="tabular-nums">
-                <CanliSaat baslangicSaat={saat} />
-              </span>
             </div>
           </div>
         </div>
