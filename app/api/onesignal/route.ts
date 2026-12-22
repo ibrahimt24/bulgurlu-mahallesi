@@ -30,7 +30,7 @@ export async function POST(req: Request) {
 
   const acil = d.kategori === "acil_kesinti";
   const baslik = `${acil ? "🚨 " : ""}${KATEGORI_ETIKET[d.kategori as DuyuruKategori]}: ${d.baslik}`;
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://bulgurlu-mahallesi.vercel.app").replace(/\/$/, "");
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://bulgurlumahallesi.com").replace(/\/$/, "");
   const webUrl = duyuru_id
     ? `${siteUrl}/?tab=duyurular&duyuru=${encodeURIComponent(String(duyuru_id))}`
     : `${siteUrl}/?tab=duyurular`;

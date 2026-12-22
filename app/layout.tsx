@@ -8,10 +8,21 @@ import WhatsNewModal from "@/components/WhatsNewModal";
 import PushPromptSheet from "@/components/PushPromptSheet";
 import SwUpdateBanner from "@/components/SwUpdateBanner";
 import UpdatePrompt from "@/components/UpdatePrompt";
+import InstagramBrowserBanner from "@/components/InstagramBrowserBanner";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://bulgurlumahallesi.com"),
   title: "Bulgurlu Mobil",
   description: "Bulgurlu Mahallesi Mobil Uygulaması",
+  alternates: { canonical: "/" },
+  openGraph: {
+    url: "https://bulgurlumahallesi.com",
+    siteName: "Bulgurlu Mahallesi",
+    title: "Bulgurlu Mobil",
+    description: "Bulgurlu Mahallesi Mobil Uygulaması",
+    locale: "tr_TR",
+    type: "website",
+  },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Bulgurlu", statusBarStyle: "black-translucent" },
   icons: { icon: "/app-icon.png", apple: "/app-icon.png" },
@@ -43,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         suppressHydrationWarning
         className="min-h-screen overflow-x-hidden antialiased"
       >
+        <InstagramBrowserBanner />
         <SplashScreen />
         <WhatsNewModal />
         <PushPromptSheet />
