@@ -223,13 +223,13 @@ export default function HaritaHikayeViewerModal({
             setAktifIdx((i) => (i < aktifListe.length - 1 ? i + 1 : 0));
           }
         }}
-        className="relative h-[100dvh] w-full overflow-hidden sm:aspect-[9/16] sm:h-[92dvh] sm:w-auto sm:max-w-[480px] sm:rounded-3xl sm:shadow-2xl"
+        className="relative aspect-[9/16] h-[88dvh] max-h-[820px] max-w-[92vw] overflow-hidden rounded-3xl bg-neutral-900 shadow-2xl"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={aktif.fotograf_url}
           alt={aktif.kisa_not || "Anlık mahalle fotoğrafı"}
-          className="block h-full w-full select-none object-cover"
+          className="block h-full w-full select-none object-cover object-center"
         />
 
         {aktifListe.length > 1 && (
@@ -267,14 +267,14 @@ export default function HaritaHikayeViewerModal({
         <div
           className={`absolute left-4 z-10 flex max-w-[calc(100%-80px)] flex-col items-start gap-3.5 sm:left-5 ${
             aktifListe.length > 1
-              ? "top-[calc(28px+env(safe-area-inset-top))] sm:top-7"
-              : "top-[calc(20px+env(safe-area-inset-top))] sm:top-5"
+              ? "top-[calc(24px+env(safe-area-inset-top))] sm:top-6"
+              : "top-[calc(16px+env(safe-area-inset-top))] sm:top-5"
           }`}
         >
           <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/35 bg-black/25 py-1.5 pl-2 pr-4 text-white shadow-sm backdrop-blur-md">
-            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-slate-800 ring-2 ring-orange-500">
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-orange-500">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={aktif.fotograf_url} alt="" className="h-full w-full object-cover" />
+              <img src={aktif.fotograf_url} alt="" className="h-full w-full scale-105 object-cover" />
             </div>
             <div className="min-w-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]">
               <p className="truncate text-sm font-bold leading-tight text-white">
@@ -301,15 +301,15 @@ export default function HaritaHikayeViewerModal({
           aria-label="Fotoğrafı kapat"
           className={`absolute right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/25 text-white shadow-sm backdrop-blur-md transition hover:bg-white/35 active:scale-95 sm:right-5 ${
             aktifListe.length > 1
-              ? "top-[calc(28px+env(safe-area-inset-top))] sm:top-7"
-              : "top-[calc(20px+env(safe-area-inset-top))] sm:top-5"
+              ? "top-[calc(24px+env(safe-area-inset-top))] sm:top-6"
+              : "top-[calc(16px+env(safe-area-inset-top))] sm:top-5"
           }`}
         >
           <X size={18} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]" />
         </button>
 
         {/* Alt cam rozetler (sol: açıklama, sağ: beğeni) */}
-        <div className="absolute inset-x-3 bottom-[calc(14px+env(safe-area-inset-bottom))] z-10 flex items-end justify-between gap-2">
+        <div className="absolute inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-10 flex items-end justify-between gap-2 sm:inset-x-5 sm:bottom-5">
           <div className="flex min-w-0 max-w-[78%] flex-col items-start">
             {aktif.kisa_not && (
               <p className="max-w-full break-words [overflow-wrap:anywhere] rounded-2xl border border-white/30 bg-black/25 px-3.5 py-1.5 text-left text-sm font-medium leading-snug text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
