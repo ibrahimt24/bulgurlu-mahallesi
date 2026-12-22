@@ -5,9 +5,11 @@ import { ChevronDown, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Pac
 import { createClient } from "@/lib/supabase/client";
 import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
+import { useMesajSilGeriAl } from "@/hooks/useMesajSilGeriAl";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar, type IlanMesaji } from "@/lib/types";
 import LightboxModal from "@/components/LightboxModal";
 import IhbarDuzenleModal from "./IhbarDuzenleModal";
+import MesajSilGeriAlBar from "./MesajSilGeriAlBar";
 
 /** Kompakt ihbar kartı: solda foto önizleme, sağda yeşil ONAYLA / kırmızı REDDET ve çözüldü butonu. */
 export function IhbarKarti({
@@ -642,22 +644,11 @@ export default function AdminOzet({ git, onSayacDegisti }: { git: (s: Hedef) => 
     }
   };
 
-  const mesajSil = async (mesajId: string) => {
-    if (!confirm("Mesaj silinsin mi?")) return;
-    const kayit = ilanMesajlari.find((m) => m.id === mesajId);
-    const { error } = await createClient().from("ilan_mesajlari").delete().eq("id", mesajId);
-    if (!error) {
-      if (kayit?.fotograflar && kayit.fotograflar.length > 0) {
-        try {
-          await storageGorselleriSil("ihbar-gorselleri", kayit.fotograflar);
-        } catch {
-          // yoksay
-        }
-      }
-      setIlanMesajlari((prev) => prev.filter((m) => m.id !== mesajId));
-      onSayacDegisti?.();
-    }
-  };
+  const { bekleyenId, mesajSil, geriAl } = useMesajSilGeriAl(
+    ilanMesajlari,
+    setIlanMesajlari,
+    onSayacDegisti
+  );
 
   const [yenileniyor, setYenileniyor] = useState(false);
   const yenile = async () => {
@@ -815,6 +806,8 @@ export default function AdminOzet({ git, onSayacDegisti }: { git: (s: Hedef) => 
           ))}
         </div>
       </div>
+
+      <MesajSilGeriAlBar bekleyenId={bekleyenId} onGeriAl={geriAl} />
     </>
   );
 }

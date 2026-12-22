@@ -6,10 +6,12 @@ import { createClient } from "@/lib/supabase/client";
 import { anaIlanGorseliBul, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useListe } from "@/hooks/useAdminListe";
+import { useMesajSilGeriAl } from "@/hooks/useMesajSilGeriAl";
 import type { Ihbar, IlanMesaji } from "@/lib/types";
 import { AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { IhbarKarti } from "./AdminOzet";
 import IhbarDuzenleModal from "./IhbarDuzenleModal";
+import MesajSilGeriAlBar from "./MesajSilGeriAlBar";
 import { ADMIN_GIRDI, ADMIN_KART } from "./types";
 
 type IhbarFiltre =
@@ -142,22 +144,11 @@ export default function IhbarlarYonetimi({ onSayacDegisti }: { onSayacDegisti?: 
     }
   };
 
-  const mesajSil = async (mesajId: string) => {
-    if (!confirm("Mesaj silinsin mi?")) return;
-    const kayit = ilanMesajlari.find((m) => m.id === mesajId);
-    const { error } = await createClient().from("ilan_mesajlari").delete().eq("id", mesajId);
-    if (!error) {
-      if (kayit?.fotograflar && kayit.fotograflar.length > 0) {
-        try {
-          await storageGorselleriSil("ihbar-gorselleri", kayit.fotograflar);
-        } catch {
-          // yoksay
-        }
-      }
-      setIlanMesajlari((prev) => prev.filter((m) => m.id !== mesajId));
-      onSayacDegisti?.();
-    }
-  };
+  const { bekleyenId, mesajSil, geriAl } = useMesajSilGeriAl(
+    ilanMesajlari,
+    setIlanMesajlari,
+    onSayacDegisti
+  );
 
   const filtrelenmisListe = useMemo(() => {
     const q = arama.trim().toLocaleLowerCase("tr-TR");
@@ -379,6 +370,8 @@ export default function IhbarlarYonetimi({ onSayacDegisti }: { onSayacDegisti?: 
         onKapat={() => setDuzenlenen(null)}
         onKaydedildi={yenile}
       />
+
+      <MesajSilGeriAlBar bekleyenId={bekleyenId} onGeriAl={geriAl} />
     </>
   );
 }
