@@ -29,32 +29,94 @@ export default function HaritaHikayeViewerModal({
   onKapat: () => void;
 }) {
   const liste = hikayeler ?? [];
+  const acik = liste.length > 0;
+  const listeKey = liste.map((h) => h.id).join("\n");
 
   const [begenilenler, setBegenilenler] = useState<Record<string, boolean>>({});
   const [begeniSayilari, setBegeniSayilari] = useState<Record<string, number>>({});
   const [aktifIdx, setAktifIdx] = useState(0);
+  const [kapaniyor, setKapaniyor] = useState(false);
+  const [gorunenListe, setGorunenListe] = useState<HaritaHikayesi[]>(liste);
   const islemdeRef = useRef<Record<string, boolean>>({});
   const touchBasXRef = useRef<number | null>(null);
+  const kapanisTimerRef = useRef<number | null>(null);
 
-  useScrollLock(liste.length > 0);
+  const aktifListe = acik ? liste : gorunenListe;
+  useScrollLock(aktifListe.length > 0);
+
+  useEffect(() => {
+    return () => {
+      if (kapanisTimerRef.current !== null) {
+        window.clearTimeout(kapanisTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (acik) {
+      if (kapanisTimerRef.current !== null) {
+        window.clearTimeout(kapanisTimerRef.current);
+        kapanisTimerRef.current = null;
+      }
+      setKapaniyor(false);
+      setGorunenListe(liste);
+    } else if (gorunenListe.length > 0 && !kapaniyor) {
+      const azaltilmis = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      if (azaltilmis) {
+        setGorunenListe([]);
+        return;
+      }
+      setKapaniyor(true);
+      kapanisTimerRef.current = window.setTimeout(() => {
+        kapanisTimerRef.current = null;
+        setKapaniyor(false);
+        setGorunenListe([]);
+      }, 350);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [acik, listeKey]);
+
+  const kapatBaslat = () => {
+    if (kapaniyor) return;
+    if (kapanisTimerRef.current !== null) {
+      window.clearTimeout(kapanisTimerRef.current);
+    }
+    const azaltilmis =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (azaltilmis) {
+      setKapaniyor(false);
+      setGorunenListe([]);
+      onKapat();
+      return;
+    }
+    setKapaniyor(true);
+    kapanisTimerRef.current = window.setTimeout(() => {
+      kapanisTimerRef.current = null;
+      setKapaniyor(false);
+      setGorunenListe([]);
+      onKapat();
+    }, 350);
+  };
 
   useEffect(() => {
     setAktifIdx(0);
   }, [hikayeler]);
 
   useEffect(() => {
-    if (liste.length === 0) return;
+    if (aktifListe.length === 0) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onKapat();
-      else if (e.key === "ArrowLeft" && liste.length > 1) {
-        setAktifIdx((i) => (i > 0 ? i - 1 : liste.length - 1));
-      } else if (e.key === "ArrowRight" && liste.length > 1) {
-        setAktifIdx((i) => (i < liste.length - 1 ? i + 1 : 0));
+      if (e.key === "Escape") kapatBaslat();
+      else if (e.key === "ArrowLeft" && aktifListe.length > 1) {
+        setAktifIdx((i) => (i > 0 ? i - 1 : aktifListe.length - 1));
+      } else if (e.key === "ArrowRight" && aktifListe.length > 1) {
+        setAktifIdx((i) => (i < aktifListe.length - 1 ? i + 1 : 0));
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [liste.length, onKapat]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aktifListe.length, kapaniyor, onKapat]);
 
   useEffect(() => {
     try {
@@ -129,10 +191,10 @@ export default function HaritaHikayeViewerModal({
     }
   };
 
-  if (liste.length === 0 || typeof document === "undefined") return null;
+  if (aktifListe.length === 0 || typeof document === "undefined") return null;
 
-  const guvenliIdx = Math.min(aktifIdx, liste.length - 1);
-  const aktif = liste[guvenliIdx];
+  const guvenliIdx = Math.min(aktifIdx, aktifListe.length - 1);
+  const aktif = aktifListe[guvenliIdx];
   const gonderen = aktif.gonderen_adi?.trim();
   const begendi = Boolean(begenilenler[aktif.id]);
   const sayi = begeniSayilari[aktif.id] ?? (aktif.begeni_sayisi ?? 0);
@@ -142,8 +204,9 @@ export default function HaritaHikayeViewerModal({
       role="dialog"
       aria-modal="true"
       aria-label="Anlık Mahalle Fotoğrafı"
-      onClick={onKapat}
-      className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/50 p-3 backdrop-blur-md"
+      data-closing={kapaniyor ? "true" : undefined}
+      onClick={kapatBaslat}
+      className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/45 backdrop-blur-md sm:p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -151,122 +214,126 @@ export default function HaritaHikayeViewerModal({
           touchBasXRef.current = e.touches[0]?.clientX ?? null;
         }}
         onTouchEnd={(e) => {
-          if (touchBasXRef.current === null || liste.length <= 1) return;
+          if (touchBasXRef.current === null || aktifListe.length <= 1) return;
           const fark = (e.changedTouches[0]?.clientX ?? touchBasXRef.current) - touchBasXRef.current;
           touchBasXRef.current = null;
           if (fark > 48) {
-            setAktifIdx((i) => (i > 0 ? i - 1 : liste.length - 1));
+            setAktifIdx((i) => (i > 0 ? i - 1 : aktifListe.length - 1));
           } else if (fark < -48) {
-            setAktifIdx((i) => (i < liste.length - 1 ? i + 1 : 0));
+            setAktifIdx((i) => (i < aktifListe.length - 1 ? i + 1 : 0));
           }
         }}
-        className="relative max-h-[88dvh] max-w-[92vw] overflow-hidden rounded-3xl shadow-2xl sm:max-w-[440px]"
+        className="relative h-[100dvh] w-full overflow-hidden sm:aspect-[9/16] sm:h-[92dvh] sm:w-auto sm:max-w-[480px] sm:rounded-3xl sm:shadow-2xl"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={aktif.fotograf_url}
           alt={aktif.kisa_not || "Anlık mahalle fotoğrafı"}
-          className="block h-auto max-h-[88dvh] w-full select-none object-contain"
+          className="block h-full w-full select-none object-cover"
         />
 
-        {liste.length > 1 && (
+        {aktifListe.length > 1 && (
           <>
-            <div className="absolute inset-x-3 top-2 z-20 flex gap-1">
-              {liste.map((h, i) => (
+            <div className="absolute inset-x-3 top-[calc(8px+env(safe-area-inset-top))] z-20 flex gap-1">
+              {aktifListe.map((h, i) => (
                 <span
                   key={h.id}
                   className={`h-1 flex-1 rounded-full transition-colors ${
-                    i === guvenliIdx ? "bg-white" : i < guvenliIdx ? "bg-white/75" : "bg-white/30"
+                    i === guvenliIdx ? "bg-white" : i < guvenliIdx ? "bg-white/75" : "bg-white/35"
                   }`}
                 />
               ))}
             </div>
             <button
               type="button"
-              onClick={() => setAktifIdx((i) => (i > 0 ? i - 1 : liste.length - 1))}
+              onClick={() => setAktifIdx((i) => (i > 0 ? i - 1 : aktifListe.length - 1))}
               aria-label="Önceki fotoğraf"
-              className="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition hover:bg-black/65 active:scale-95"
+              className="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/25 text-white shadow-sm backdrop-blur-md transition hover:bg-white/35 active:scale-95"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={20} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]" />
             </button>
             <button
               type="button"
-              onClick={() => setAktifIdx((i) => (i < liste.length - 1 ? i + 1 : 0))}
+              onClick={() => setAktifIdx((i) => (i < aktifListe.length - 1 ? i + 1 : 0))}
               aria-label="Sonraki fotoğraf"
-              className="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition hover:bg-black/65 active:scale-95"
+              className="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/25 text-white shadow-sm backdrop-blur-md transition hover:bg-white/35 active:scale-95"
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={20} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]" />
             </button>
           </>
         )}
 
-        {/* Üst sol rozet */}
+        {/* Üst sol grup */}
         <div
-          className={`absolute left-3 z-10 inline-flex max-w-[calc(100%-64px)] items-center gap-2 rounded-full bg-black/50 py-1 pl-1.5 pr-3 text-white shadow-sm backdrop-blur-md ${
-            liste.length > 1 ? "top-5" : "top-3"
+          className={`absolute left-4 z-10 flex max-w-[calc(100%-80px)] flex-col items-start gap-3.5 sm:left-5 ${
+            aktifListe.length > 1
+              ? "top-[calc(28px+env(safe-area-inset-top))] sm:top-7"
+              : "top-[calc(20px+env(safe-area-inset-top))] sm:top-5"
           }`}
         >
-          <div className="h-7 w-7 shrink-0 overflow-hidden rounded-full border border-[#EA580C] bg-slate-800">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={aktif.fotograf_url} alt="" className="h-full w-full object-cover" />
+          <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/35 bg-black/25 py-1.5 pl-2 pr-4 text-white shadow-sm backdrop-blur-md">
+            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-slate-800 ring-2 ring-orange-500">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={aktif.fotograf_url} alt="" className="h-full w-full object-cover" />
+            </div>
+            <div className="min-w-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]">
+              <p className="truncate text-sm font-bold leading-tight text-white">
+                Anlık Mahalle Fotoğrafı
+              </p>
+              <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-white/95">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-orange-400" />
+                <span className="truncate">{kalanSureMetni(aktif.expires_at)}</span>
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="truncate text-xs font-bold leading-tight text-white">
-              Anlık Mahalle Fotoğrafı
-            </p>
-            <p className="flex items-center gap-1 text-[10px] text-white/85">
-              <Clock size={10} className="shrink-0 text-orange-400" />
-              <span className="truncate">{kalanSureMetni(aktif.expires_at)}</span>
-            </p>
-          </div>
+          {gonderen && (
+            <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/30 bg-black/25 px-4 py-1.5 text-sm font-semibold text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
+              <User className="h-4 w-4 shrink-0 text-orange-400" />
+              <span className="truncate">{gonderen}</span>
+            </span>
+          )}
         </div>
 
         {/* Üst sağ kapatma rozeti */}
         <button
           type="button"
-          onClick={onKapat}
+          onClick={kapatBaslat}
           aria-label="Fotoğrafı kapat"
-          className={`absolute right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white shadow-sm backdrop-blur-md transition hover:bg-black/65 active:scale-95 ${
-            liste.length > 1 ? "top-5" : "top-3"
+          className={`absolute right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/25 text-white shadow-sm backdrop-blur-md transition hover:bg-white/35 active:scale-95 sm:right-5 ${
+            aktifListe.length > 1
+              ? "top-[calc(28px+env(safe-area-inset-top))] sm:top-7"
+              : "top-[calc(20px+env(safe-area-inset-top))] sm:top-5"
           }`}
         >
-          <X size={18} />
+          <X size={18} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]" />
         </button>
 
-        {/* Alt cam rozetler */}
-        <div className="absolute inset-x-3 bottom-3 z-10 flex flex-col gap-2">
-          {aktif.kisa_not && (
-            <p className="max-w-[95%] self-center break-words [overflow-wrap:anywhere] rounded-2xl bg-black/55 px-3.5 py-1.5 text-center text-sm font-medium leading-snug text-white shadow-sm backdrop-blur-md">
-              {aktif.kisa_not}
-            </p>
-          )}
-          <div className="flex items-center justify-between gap-2">
-            {gonderen ? (
-              <span className="inline-flex max-w-[75%] items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 text-sm font-semibold text-white shadow-sm backdrop-blur-md">
-                <User className="h-4 w-4 shrink-0 text-orange-400" />
-                <span className="truncate">{gonderen}</span>
-              </span>
-            ) : (
-              <span />
+        {/* Alt cam rozetler (sol: açıklama, sağ: beğeni) */}
+        <div className="absolute inset-x-3 bottom-[calc(14px+env(safe-area-inset-bottom))] z-10 flex items-end justify-between gap-2">
+          <div className="flex min-w-0 max-w-[78%] flex-col items-start">
+            {aktif.kisa_not && (
+              <p className="max-w-full break-words [overflow-wrap:anywhere] rounded-2xl border border-white/30 bg-black/25 px-3.5 py-1.5 text-left text-sm font-medium leading-snug text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
+                {aktif.kisa_not}
+              </p>
             )}
-            <button
-              type="button"
-              onClick={() => begeniDegistir(aktif)}
-              aria-label={begendi ? "Beğeniyi kaldır" : "Fotoğrafı beğen"}
-              aria-pressed={begendi}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 text-xs font-bold tabular-nums text-white shadow-sm backdrop-blur-md transition hover:bg-black/65 active:scale-95"
-            >
-              <Heart
-                size={15}
-                className={
-                  begendi
-                    ? "scale-110 fill-[#EF4444] text-[#EF4444] transition-transform"
-                    : "text-white transition-transform"
-                }
-              />
-              <span>{sayi}</span>
-            </button>
           </div>
+          <button
+            type="button"
+            onClick={() => begeniDegistir(aktif)}
+            aria-label={begendi ? "Beğeniyi kaldır" : "Fotoğrafı beğen"}
+            aria-pressed={begendi}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/30 bg-black/25 px-3 text-sm font-semibold tabular-nums text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition hover:bg-black/35 active:scale-95"
+          >
+            <Heart
+              size={15}
+              className={
+                begendi
+                  ? "scale-110 fill-[#EF4444] text-[#EF4444] transition-transform"
+                  : "text-white transition-transform"
+              }
+            />
+            <span>{sayi}</span>
+          </button>
         </div>
       </div>
     </div>,

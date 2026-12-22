@@ -293,11 +293,13 @@ html.dark .maplibregl-map {
   }
 }
 
-[role="dialog"][aria-label="Fotoğraf önizleme"] {
+[role="dialog"][aria-label="Fotoğraf önizleme"],
+[role="dialog"][aria-label="Anlık Mahalle Fotoğrafı"] {
   animation: lightboxFadeIn 400ms cubic-bezier(0.45, 0, 0.55, 1) both;
 }
 
-[role="dialog"][aria-label="Fotoğraf önizleme"] img {
+[role="dialog"][aria-label="Fotoğraf önizleme"] img,
+[role="dialog"][aria-label="Anlık Mahalle Fotoğrafı"] > div {
   animation: lightboxZoomIn 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -326,12 +328,23 @@ html.dark .maplibregl-map {
   }
 }
 
-[role="dialog"][aria-label="Fotoğraf önizleme"][data-closing="true"] {
+[role="dialog"][aria-label="Fotoğraf önizleme"][data-closing="true"],
+[role="dialog"][aria-label="Anlık Mahalle Fotoğrafı"][data-closing="true"] {
   animation: lightboxFadeOut 350ms cubic-bezier(0.45, 0, 0.55, 1) forwards;
 }
 
-[role="dialog"][aria-label="Fotoğraf önizleme"][data-closing="true"] img {
+[role="dialog"][aria-label="Fotoğraf önizleme"][data-closing="true"] img,
+[role="dialog"][aria-label="Anlık Mahalle Fotoğrafı"][data-closing="true"] > div {
   animation: lightboxZoomOut 350ms cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [role="dialog"][aria-label="Fotoğraf önizleme"],
+  [role="dialog"][aria-label="Fotoğraf önizleme"] img,
+  [role="dialog"][aria-label="Anlık Mahalle Fotoğrafı"],
+  [role="dialog"][aria-label="Anlık Mahalle Fotoğrafı"] > div {
+    animation: none !important;
+  }
 }
 
 .btn-bevel-light {
