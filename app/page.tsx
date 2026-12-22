@@ -201,13 +201,13 @@ export default async function Home() {
     <div className="mx-auto min-h-screen w-full max-w-lg bg-[#FAF8F5] dark:bg-[#0f1a15]">
       {/* Kompakt Mobil Üst Bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-2.5 rounded-b-3xl bg-[#1B4332] px-4 py-2 text-white shadow-[0_6px_24px_rgba(27,67,50,0.22)]">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-3.5">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/icons/logo-header.webp"
               alt="Bulgurlu Mahallesi"
-              className="h-full w-full object-contain"
+              className="h-full w-full scale-[1.2] object-contain"
             />
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
