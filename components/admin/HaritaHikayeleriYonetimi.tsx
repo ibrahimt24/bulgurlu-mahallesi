@@ -211,6 +211,46 @@ export default function HaritaHikayeleriYonetimi() {
   const [buyukGorsel, setBuyukGorsel] = useState<string | null>(null);
 
   useEffect(() => {
+    let iptal = false;
+    const supabase = createClient();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let kanal: ReturnType<typeof supabase.channel> | null = null;
+
+    const tetikle = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        if (!iptal) yenile();
+      }, 300);
+    };
+
+    const baglan = async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data.session?.access_token) {
+          await supabase.realtime.setAuth(data.session.access_token);
+        }
+      } catch {
+        // yoksay
+      }
+      if (iptal) return;
+
+      kanal = supabase
+        .channel("admin-harita-hikayeleri-realtime")
+        .on("postgres_changes", { event: "*", schema: "public", table: "harita_hikayeleri" }, tetikle)
+        .subscribe();
+    };
+
+    baglan();
+
+    return () => {
+      iptal = true;
+      if (timer) clearTimeout(timer);
+      if (kanal) supabase.removeChannel(kanal);
+    };
+  }, [yenile]);
+
+  useEffect(() => {
     if (!duzenlenen) {
       setDuzenAdres("");
       setAdresYukleniyor(false);

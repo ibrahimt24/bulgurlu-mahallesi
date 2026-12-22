@@ -30,6 +30,46 @@ export default function HikayelerYonetimi() {
   const [mesgul, setMesgul] = useState(false);
   const backdropMouseDownRef = useRef(false);
 
+  useEffect(() => {
+    let iptal = false;
+    const supabase = createClient();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let kanal: ReturnType<typeof supabase.channel> | null = null;
+
+    const tetikle = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        if (!iptal) yenile();
+      }, 300);
+    };
+
+    const baglan = async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data.session?.access_token) {
+          await supabase.realtime.setAuth(data.session.access_token);
+        }
+      } catch {
+        // yoksay
+      }
+      if (iptal) return;
+
+      kanal = supabase
+        .channel("admin-mahalle-hikayeleri-realtime")
+        .on("postgres_changes", { event: "*", schema: "public", table: "mahalle_hikayeleri" }, tetikle)
+        .subscribe();
+    };
+
+    baglan();
+
+    return () => {
+      iptal = true;
+      if (timer) clearTimeout(timer);
+      if (kanal) supabase.removeChannel(kanal);
+    };
+  }, [yenile]);
+
   const yirmiDortSaatSonra = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
   const ekle = async (e: React.FormEvent) => {

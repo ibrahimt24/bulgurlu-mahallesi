@@ -81,7 +81,10 @@ export default function AdminPanel({ email }: { email: string }) {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
         timer = null;
-        if (!iptal) rozetleriYenile();
+        if (!iptal) {
+          rozetleriYenile();
+          bildirimSayisiYenile();
+        }
       }, 250);
     };
 
@@ -102,6 +105,7 @@ export default function AdminPanel({ email }: { email: string }) {
         .on("postgres_changes", { event: "*", schema: "public", table: "ilan_mesajlari" }, tetikle)
         .on("postgres_changes", { event: "*", schema: "public", table: "mahalle_hikayeleri" }, tetikle)
         .on("postgres_changes", { event: "*", schema: "public", table: "harita_hikayeleri" }, tetikle)
+        .on("postgres_changes", { event: "*", schema: "public", table: "geri_bildirimler" }, tetikle)
         .subscribe();
     };
 
@@ -124,7 +128,7 @@ export default function AdminPanel({ email }: { email: string }) {
       authSub.subscription.unsubscribe();
       if (kanal) supabase.removeChannel(kanal);
     };
-  }, [rozetleriYenile]);
+  }, [rozetleriYenile, bildirimSayisiYenile]);
 
   const cikis = async () => {
     await createClient().auth.signOut();
