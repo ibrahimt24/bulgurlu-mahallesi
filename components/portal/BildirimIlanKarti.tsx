@@ -4,11 +4,22 @@ import { useState } from "react";
 import { AlertTriangle, BadgeCheck, Calendar, Camera, Car, CheckCircle2, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
-import { bildirimZamanMetni, cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, instagramKullaniciTemizle, kayipBulunanMi, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
+import { cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, instagramKullaniciTemizle, kayipBulunanMi, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import UzunMetin from "@/components/portal/UzunMetin";
 
 const PILL = "inline-flex items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-transform duration-200 active:scale-95";
+
+function kartTarihMetni(iso: string): string {
+  const tarih = new Date(iso);
+  if (!Number.isFinite(tarih.getTime())) return "";
+  return tarih.toLocaleDateString("tr-TR", {
+    timeZone: "Europe/Istanbul",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
 
 /** Ana Sayfa (Mahalle Akışı) ve Kayıp & Bulunan sekmesi için ortak bildirim/ilan kartı. */
 export default function BildirimIlanKarti({
@@ -134,7 +145,7 @@ export default function BildirimIlanKarti({
     <article
       id={ihbarId ? `kayip-ilan-${ihbarId}` : undefined}
       onClick={vurgulu ? onVurguTemizle : undefined}
-      className={`flex flex-col rounded-2xl border p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-colors duration-300 ${
+      className={`relative flex flex-col rounded-2xl border p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-colors duration-300 ${
         vurgulu
           ? "border-red-200 bg-red-50/80 ring-1 ring-red-200/70 dark:border-red-800/60 dark:bg-red-950/35 dark:ring-red-800/40"
           : cozuldu
@@ -142,6 +153,14 @@ export default function BildirimIlanKarti({
             : "border-stone-200/80 bg-white dark:border-white/10 dark:bg-[#16221C]"
       }`}
     >
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-[5px] rounded-[11px] border ${
+          cozuldu
+            ? "border-emerald-200/80 dark:border-emerald-500/20"
+            : "border-stone-200/80 dark:border-white/10"
+        }`}
+      />
       <div className="flex items-start gap-3">
         {gorselGoster ? (
           <button
@@ -226,7 +245,7 @@ export default function BildirimIlanKarti({
               title={tamTarihSaat(zaman)}
               className="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-stone-300"
             >
-              {bildirimZamanMetni(zaman, guncelMs, tur)}
+              {kartTarihMetni(zaman)}
             </span>
           </div>
           <div className="mt-1.5">

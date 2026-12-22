@@ -133,6 +133,7 @@ export function gordumModalBasligi(tur?: KayipBulunanTuru): string {
 export function cozulenDurumEtiketi(tur?: IhbarTuru): string {
   if (tur === "kayip_hayvan" || tur === "kayip_esya") return "BULUNDU";
   if (tur === "bulunan_hayvan" || tur === "bulunan_esya") return "SAHİBİ BULUNMUŞTUR";
+  if (tur === "sahiplendirme") return "SAHİPLENDİRİLDİ";
   return "ÇÖZÜLDÜ";
 }
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, Heart, MessageCircle, MessageSquare, Phone, RefreshCw, Trash2, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
+import { cozulenDurumEtiketi, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useMesajSilGeriAl } from "@/hooks/useMesajSilGeriAl";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar, type IlanMesaji } from "@/lib/types";
@@ -185,7 +185,7 @@ export function IhbarKarti({
               ) : null}
               {cozuldu && (
                 <span className="inline-flex items-center gap-0.5 rounded-full border border-green-300 bg-green-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-green-800">
-                  <CheckCircle2 size={10} /> {bulunanMi ? "SAHİBİ BULUNMUŞTUR" : kayipMi ? "BULUNDU" : "ÇÖZÜLDÜ"}
+                  <CheckCircle2 size={10} /> {cozulenDurumEtiketi(tur)}
                 </span>
               )}
               {gorselBekliyor && (
@@ -297,7 +297,7 @@ export function IhbarKarti({
                 onClick={() => onCozuldu(i.id, false)}
                 className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 active:scale-95"
               >
-                Çözüldü Geri Al
+                {tur === "sahiplendirme" ? "Sahiplendirildi Geri Al" : "Çözüldü Geri Al"}
               </button>
             ) : (
               <button
@@ -305,9 +305,11 @@ export function IhbarKarti({
                 className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-white active:scale-95"
               >
                 <CheckCircle2 size={12} />{" "}
-                {tur === "kaza" || tur === "trafik" || tur === "etkinlik"
-                  ? "Çözüldü İşaretle"
-                  : "Bulundu / Çözüldü İşaretle"}
+                {tur === "sahiplendirme"
+                  ? "Sahiplendirildi İşaretle"
+                  : tur === "kaza" || tur === "trafik" || tur === "etkinlik"
+                    ? "Çözüldü İşaretle"
+                    : "Bulundu / Çözüldü İşaretle"}
               </button>
             )
           )}
