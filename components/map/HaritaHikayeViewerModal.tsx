@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, Clock, Heart, User, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Heart, MapPin, User, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useScrollLock } from "@/lib/scrollLock";
 import type { HaritaHikayesi } from "@/lib/types";
@@ -272,9 +272,12 @@ export default function HaritaHikayeViewerModal({
           }`}
         >
           <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/35 bg-black/25 py-1.5 pl-2 pr-4 text-white shadow-sm backdrop-blur-md">
-            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-orange-500">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={aktif.fotograf_url} alt="" className="h-full w-full scale-105 object-cover" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-orange-500 bg-orange-500/20 text-base font-bold text-white">
+              {gonderen ? (
+                gonderen.charAt(0).toLocaleUpperCase("tr-TR")
+              ) : (
+                <MapPin className="h-4 w-4 text-orange-400" />
+              )}
             </div>
             <div className="min-w-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]">
               <p className="truncate text-sm font-bold leading-tight text-white">
