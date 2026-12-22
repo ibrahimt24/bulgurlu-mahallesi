@@ -6,7 +6,10 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Crosshair, LocateFixed, MapPin, Minus, Plus } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Camera, Crosshair, LocateFixed, MapPin, Minus, Plus, X } from "lucide-react";
+import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
+import DragHandle from "@/components/DragHandle";
 import {
   BULGURLU_MERKEZ, haritaKategoriBilgi, IMPORTANT_PLACE_BILGI,
   type HaritaHikayesi, type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type OnayliIhbar,
@@ -197,6 +200,8 @@ export default function HaritaCanvas({
   const [kullaniciKonum, setKullaniciKonum] = useState<[number, number] | null>(null);
   const [konumAliniyor, setKonumAliniyor] = useState(false);
   const [konumUyari, setKonumUyari] = useState<string | null>(null);
+  const [konumIzinRehberiAcik, setKonumIzinRehberiAcik] = useState(false);
+  const izinSwipe = useSwipeToDismiss(() => setKonumIzinRehberiAcik(false), konumIzinRehberiAcik);
 
   useEffect(() => {
     const el = kapsayiciRef.current;
@@ -787,7 +792,7 @@ export default function HaritaCanvas({
     return () => clearTimeout(t);
   }, [konumUyari]);
 
-  const konumaGit = () => {
+  const konumaGit = async () => {
     if (typeof window === "undefined" || !("geolocation" in navigator)) {
       setKonumUyari("Tarayıcınız konum özelliğini desteklemiyor.");
       return;
@@ -796,6 +801,13 @@ export default function HaritaCanvas({
       setKonumUyari("Konum izni için HTTPS bağlantısı gerekiyor.");
       return;
     }
+    try {
+      if ("permissions" in navigator && typeof navigator.permissions.query === "function") {
+        await navigator.permissions.query({ name: "geolocation" as PermissionName });
+      }
+    } catch {
+      // permissions API desteklenmiyorsa yoksay
+    }
     setKonumUyari(null);
     setKonumAliniyor(true);
     navigator.geolocation.getCurrentPosition(
@@ -803,16 +815,15 @@ export default function HaritaCanvas({
         const k: [number, number] = [pos.coords.latitude, pos.coords.longitude];
         setKullaniciKonum(k);
         setKonumAliniyor(false);
+        setKonumIzinRehberiAcik(false);
         mapRef.current?.flyTo({ center: [k[1], k[0]], zoom: 16, duration: 800 });
       },
       (err) => {
         setKonumAliniyor(false);
-        if (err.code === err.PERMISSION_DENIED) {
-          setKonumUyari("Konum izni kapalı veya HTTPS bağlantısı gerekiyor.");
-        } else if (err.code === err.TIMEOUT) {
-          setKonumUyari("Konum alma zaman aşımına uğradı, tekrar deneyin.");
+        if (err.code === 1 || err.code === err.PERMISSION_DENIED) {
+          setKonumIzinRehberiAcik(true);
         } else {
-          setKonumUyari("Konumunuz alınamadı; cihaz konum servisini kontrol edin.");
+          setKonumUyari("Konum alınamadı, telefonunuzun GPS ayarını kontrol edin.");
         }
       },
       { enableHighAccuracy: true, timeout: 8000 }
@@ -1035,6 +1046,95 @@ export default function HaritaCanvas({
           {konumUyari}
         </div>
       )}
+
+      {konumIzinRehberiAcik &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            data-no-swipe="true"
+            className="fixed inset-0 z-[100000] flex items-end justify-center sm:items-center sm:p-3"
+          >
+            <div
+              aria-hidden="true"
+              style={izinSwipe.backdropStyle}
+              className="fixed inset-0 bg-black/50"
+            />
+            <div
+              {...izinSwipe.sheetProps}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Konum İzni Kapalı"
+              onClick={(e) => e.stopPropagation()}
+              className="relative z-10 w-full max-w-md rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-stone-900 shadow-2xl sm:rounded-2xl sm:pb-4 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+            >
+              <DragHandle onClick={izinSwipe.handleClick} className="sm:hidden" />
+              <div className="mb-2.5 flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+                    Konum İzni Kapalı
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-stone-300">
+                    Konumunuza odaklanmak için{" "}
+                    <span className="font-semibold text-[#1B4332] dark:text-[#FAF8F5]">
+                      bulgurlumahallesi.com
+                    </span>{" "}
+                    konum iznini açmanız gerekiyor.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={izinSwipe.dismiss}
+                  aria-label="Kapat"
+                  className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition active:scale-95 dark:bg-white/10 dark:text-[#FAF8F5]"
+                >
+                  <X size={17} />
+                </button>
+              </div>
+
+              <div className="space-y-2 rounded-2xl border border-[#EAE5DC] bg-white p-3 text-xs leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
+                <p>
+                  <span className="font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+                    Android (Chrome / Uygulama):
+                  </span>{" "}
+                  Adres çubuğundaki kilit/ayar simgesi → <span className="font-semibold">İzinler</span> →{" "}
+                  <span className="font-semibold">Konum → İzin ver</span> (veya uygulama simgesine basılı tutup{" "}
+                  <span className="font-semibold">Uygulama bilgileri → İzinler → Konum</span>).
+                </p>
+                <p className="border-t border-[#EAE5DC] pt-2 dark:border-white/10">
+                  <span className="font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+                    iPhone (Safari / Uygulama):
+                  </span>{" "}
+                  <span className="font-semibold">
+                    Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri → Safari Web Siteleri → Uygulamayı Kullanırken
+                  </span>.
+                </p>
+              </div>
+
+              <p className="mt-2.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-center text-xs font-medium text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-200">
+                İzni açtıktan sonra bu ekrana dönüp Tekrar Dene butonuna basın.
+              </p>
+
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={izinSwipe.dismiss}
+                  className="btn-bevel-light rounded-full border border-[#d5d0c8] bg-white py-2.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 active:scale-95 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
+                >
+                  Kapat
+                </button>
+                <button
+                  type="button"
+                  onClick={konumaGit}
+                  disabled={konumAliniyor}
+                  className="btn-bevel-solid rounded-full bg-[#EA580C] py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#d44d08] active:scale-95 disabled:opacity-60"
+                >
+                  {konumAliniyor ? "Kontrol Ediliyor…" : "Tekrar Dene"}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
