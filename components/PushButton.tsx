@@ -149,6 +149,7 @@ export default function PushButton({ sonDuyuruTarihi = null }: { sonDuyuruTarihi
       try {
         await OneSignal.init({
           appId,
+          safari_web_id: "web.onesignal.auto.2cd5950f-b486-4c84-8005-0f30059d0b0c",
           serviceWorkerPath: "/sw.js",
           serviceWorkerParam: { scope: "/" },
           allowLocalhostAsSecureOrigin: true,
