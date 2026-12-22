@@ -25,6 +25,13 @@ import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
 type HaritaNoktaFiltre = "tumu" | "aktif" | "pasif" | HaritaKategori;
+
+interface NominatimSonuc {
+  place_id: number;
+  lat: string;
+  lon: string;
+  display_name: string;
+}
 type GorselOgesi =
   | { id: string; tip: "mevcut"; url: string }
   | { id: string; tip: "yeni"; file: File; preview: string };
@@ -55,11 +62,16 @@ export default function HaritaNoktalariYonetimi() {
   const [seciliIdler, setSeciliIdler] = useState<string[]>([]);
   const [topluSiliniyor, setTopluSiliniyor] = useState(false);
   const [adresYukleniyor, setAdresYukleniyor] = useState(false);
+  const [adresAramaMetni, setAdresAramaMetni] = useState("");
+  const [adresAraniyor, setAdresAraniyor] = useState(false);
+  const [adresAramaHata, setAdresAramaHata] = useState("");
+  const [aramaSonuclari, setAramaSonuclari] = useState<NominatimSonuc[]>([]);
   const [duzenlenenId, setDuzenlenenId] = useState<string | null>(null);
   const [mesgul, setMesgul] = useState(false);
   const [gorselOgeleri, setGorselOgeleri] = useState<GorselOgesi[]>([]);
   const dosyaInputRef = useRef<HTMLInputElement>(null);
   const adresIstekRef = useRef<AbortController | null>(null);
+  const adresAramaRef = useRef<AbortController | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -171,7 +183,12 @@ export default function HaritaNoktalariYonetimi() {
 
   const formuSifirla = () => {
     adresIstekRef.current?.abort();
+    adresAramaRef.current?.abort();
     setAdresYukleniyor(false);
+    setAdresAraniyor(false);
+    setAdresAramaMetni("");
+    setAdresAramaHata("");
+    setAramaSonuclari([]);
     setDuzenlenenId(null);
     setF(bos);
     setGorselOgeleri((prev) => {
@@ -182,7 +199,12 @@ export default function HaritaNoktalariYonetimi() {
 
   const duzenleAc = (n: HaritaNoktasi) => {
     adresIstekRef.current?.abort();
+    adresAramaRef.current?.abort();
     setAdresYukleniyor(false);
+    setAdresAraniyor(false);
+    setAdresAramaMetni("");
+    setAdresAramaHata("");
+    setAramaSonuclari([]);
     setDuzenlenenId(n.id);
     setF({
       ad: n.ad,
@@ -209,7 +231,7 @@ export default function HaritaNoktalariYonetimi() {
   const kaydet = async (e: React.FormEvent) => {
     e.preventDefault();
     if (enlem == null || boylam == null || Number.isNaN(enlem) || Number.isNaN(boylam)) {
-      return setMesaj("Haritaya tıklayarak veya elle geçerli enlem/boylam girin.");
+      return setMesaj("Lütfen haritadan veya adres arayarak geçerli bir konum seçin.");
     }
     if (gorselOgeleri.length > 3) {
       return setMesaj("En fazla 3 fotoğraf ekleyebilirsiniz.");
@@ -314,16 +336,143 @@ export default function HaritaNoktalariYonetimi() {
     }
   };
 
+  const aramaSonucuSec = (sonuc: NominatimSonuc) => {
+    const la = Number(sonuc.lat);
+    const lo = Number(sonuc.lon);
+    if (Number.isNaN(la) || Number.isNaN(lo)) return;
+    const kisaAdres = sonuc.display_name.split(",").slice(0, 3).map((s) => s.trim()).filter(Boolean).join(", ");
+    setF((p) => ({
+      ...p,
+      enlem: la.toFixed(6),
+      boylam: lo.toFixed(6),
+      adres: p.adres.trim() ? p.adres : kisaAdres,
+    }));
+    setAramaSonuclari([]);
+    setAdresAramaHata("");
+  };
+
+  const adresAra = async () => {
+    const ham = adresAramaMetni.trim();
+    if (!ham || adresAraniyor) return;
+
+    adresAramaRef.current?.abort();
+    const controller = new AbortController();
+    adresAramaRef.current = controller;
+    setAdresAraniyor(true);
+    setAdresAramaHata("");
+    setAramaSonuclari([]);
+
+    const sorguYap = async (q: string): Promise<NominatimSonuc[]> => {
+      const params = new URLSearchParams({
+        q,
+        format: "json",
+        addressdetails: "1",
+        countrycodes: "tr",
+        limit: "5",
+        viewbox: "29.04,41.04,29.11,40.99",
+      });
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
+        signal: controller.signal,
+        headers: { "Accept-Language": "tr" },
+      });
+      if (!res.ok) throw new Error("Arama başarısız");
+      return (await res.json()) as NominatimSonuc[];
+    };
+
+    try {
+      const kucuk = ham.toLocaleLowerCase("tr-TR");
+      const bolgeVar =
+        kucuk.includes("bulgurlu") ||
+        kucuk.includes("üsküdar") ||
+        kucuk.includes("uskudar") ||
+        kucuk.includes("istanbul");
+
+      let sonuclar = bolgeVar
+        ? await sorguYap(ham)
+        : await sorguYap(`${ham}, Bulgurlu, Üsküdar, İstanbul`);
+
+      if (sonuclar.length === 0 && !bolgeVar) {
+        sonuclar = await sorguYap(ham);
+      }
+
+      if (controller.signal.aborted) return;
+
+      if (sonuclar.length === 0) {
+        setAdresAramaHata("Adres bulunamadı, haritadan dokunarak seçebilirsiniz.");
+      } else if (sonuclar.length === 1) {
+        aramaSonucuSec(sonuclar[0]);
+      } else {
+        setAramaSonuclari(sonuclar);
+      }
+    } catch {
+      if (!controller.signal.aborted) {
+        setAdresAramaHata("Adres bulunamadı, haritadan dokunarak seçebilirsiniz.");
+      }
+    } finally {
+      if (adresAramaRef.current === controller) {
+        setAdresAraniyor(false);
+      }
+    }
+  };
+
   return (
     <>
       <form ref={formRef} onSubmit={kaydet} className={`${ADMIN_KART} space-y-2`}>
         <h2 className="font-bold text-lacivert">{duzenlenenId ? "Harita Noktasını Düzenle" : "Yeni Harita Noktası"}</h2>
-        <p className="text-xs text-slate-500">Haritaya dokunarak konumu seçin (varsayılan merkez: {BULGURLU_MERKEZ.lat}, {BULGURLU_MERKEZ.lng}).</p>
-        <MapPicker enlem={enlem} boylam={boylam} onSec={konumSecildi} />
-        <div className="grid grid-cols-2 gap-2">
-          <input className={ADMIN_GIRDI} placeholder="Enlem *" inputMode="decimal" value={f.enlem} onChange={(e) => setF({ ...f, enlem: e.target.value })} />
-          <input className={ADMIN_GIRDI} placeholder="Boylam *" inputMode="decimal" value={f.boylam} onChange={(e) => setF({ ...f, boylam: e.target.value })} />
+        <p className="text-xs text-slate-500">Adres arayın veya haritaya dokunarak konumu seçin (varsayılan merkez: {BULGURLU_MERKEZ.lat}, {BULGURLU_MERKEZ.lng}).</p>
+
+        <div className="space-y-1.5">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              className={`${ADMIN_GIRDI} flex-1`}
+              placeholder="Adres ara veya yapıştır (ör. Libadiye Cd. No: 12)"
+              value={adresAramaMetni}
+              onChange={(e) => {
+                setAdresAramaMetni(e.target.value);
+                if (adresAramaHata) setAdresAramaHata("");
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  adresAra();
+                }
+              }}
+            />
+            <button
+              type="button"
+              onClick={adresAra}
+              disabled={adresAraniyor || !adresAramaMetni.trim()}
+              className={`${ADMIN_BTN} shrink-0`}
+            >
+              {adresAraniyor ? "Aranıyor…" : "Bul"}
+            </button>
+          </div>
+          {adresAramaHata && (
+            <p className="text-xs font-medium text-amber-700">{adresAramaHata}</p>
+          )}
+          {aramaSonuclari.length > 0 && (
+            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
+              {aramaSonuclari.map((s) => (
+                <button
+                  key={s.place_id}
+                  type="button"
+                  onClick={() => aramaSonucuSec(s)}
+                  className="block w-full px-3 py-2 text-left text-xs text-slate-700 transition hover:bg-slate-50"
+                >
+                  {s.display_name}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
+
+        <MapPicker enlem={enlem} boylam={boylam} onSec={konumSecildi} />
+        <p className="text-[11px] font-medium text-slate-500">
+          {enlem != null && boylam != null && !Number.isNaN(enlem) && !Number.isNaN(boylam)
+            ? `Seçilen konum: ${enlem.toFixed(4)}, ${boylam.toFixed(4)}`
+            : "Henüz konum seçilmedi"}
+        </p>
         <input className={ADMIN_GIRDI} placeholder="Mekan adı *" required maxLength={70} value={f.ad} onChange={(e) => setF({ ...f, ad: e.target.value })} />
         <select className={ADMIN_GIRDI} value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value })}>
           {HARITA_KATEGORI_LISTESI.map((k) => (
