@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS public.harita_hikayeleri (
   durum TEXT NOT NULL DEFAULT 'beklemede' CHECK (durum IN ('beklemede', 'onaylandi', 'reddedildi')),
   gonderen_adi TEXT,
   begeni_sayisi INTEGER NOT NULL DEFAULT 0,
+  goruntuleme_sayisi INTEGER NOT NULL DEFAULT 0,
   cihaz_id TEXT,
   onay_tarihi TIMESTAMPTZ,
   expires_at TIMESTAMPTZ,
@@ -77,3 +78,24 @@ END;
 $$;
 
 GRANT EXECUTE ON FUNCTION public.harita_hikaye_begeni_guncelle(UUID, INTEGER) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.increment_hikaye_goruntuleme(
+  p_hikaye_id UUID
+)
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+  v_yeni INTEGER;
+BEGIN
+  UPDATE public.harita_hikayeleri
+  SET goruntuleme_sayisi = goruntuleme_sayisi + 1
+  WHERE id = p_hikaye_id
+  RETURNING goruntuleme_sayisi INTO v_yeni;
+
+  RETURN COALESCE(v_yeni, 0);
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.increment_hikaye_goruntuleme(UUID) TO anon, authenticated;

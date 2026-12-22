@@ -445,6 +445,7 @@ export interface HaritaHikayesi {
   durum: HaritaHikayeDurum;
   gonderen_adi?: string | null;
   begeni_sayisi?: number;
+  goruntuleme_sayisi?: number;
   cihaz_id?: string | null;
   onay_tarihi?: string | null;
   expires_at?: string | null;

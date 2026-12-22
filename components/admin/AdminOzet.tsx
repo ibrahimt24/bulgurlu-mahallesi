@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, Heart, MessageSquare, Phone, RefreshCw, Trash2, type LucideIcon } from "lucide-react";
+import { ChevronDown, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, Heart, MessageCircle, MessageSquare, Phone, RefreshCw, Trash2, type LucideIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useMesajSilGeriAl } from "@/hooks/useMesajSilGeriAl";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar, type IlanMesaji } from "@/lib/types";
@@ -62,6 +62,14 @@ export function IhbarKarti({
   useEffect(() => {
     setGorselHata(false);
   }, [gorselUrl]);
+
+  const aciklamaTemiz = (i.aciklama ?? "").trim();
+  const satirIdx = aciklamaTemiz.indexOf("\n");
+  const ilkSatir = satirIdx !== -1 ? aciklamaTemiz.slice(0, satirIdx).trim() : "";
+  const ilanBasligi =
+    satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70
+      ? ilkSatir
+      : i.sokak_adi;
 
   const esyaMi = tur === "kayip_esya" || tur === "bulunan_esya";
   const hayvanMi = tur === "kayip_hayvan" || tur === "bulunan_hayvan";
@@ -356,6 +364,12 @@ export function IhbarKarti({
                     const telHref = m.gonderen_iletisim
                       ? `tel:${m.gonderen_iletisim.replace(/\s+/g, "")}`
                       : null;
+                    const waTemiz = whatsappNumaraTemizle(m.gonderen_iletisim);
+                    const gonderenAd = m.gonderen_ad?.trim() || "";
+                    const waMesaj = `Merhaba${gonderenAd ? ` ${gonderenAd}` : ""}, Bulgurlu Mahallesi uygulamasındaki "${ilanBasligi}" ilanına yazdığınız mesaj için ulaşıyoruz.`;
+                    const waHref = waTemiz
+                      ? `https://wa.me/${waTemiz}?text=${encodeURIComponent(waMesaj)}`
+                      : null;
                     const tarihStr = new Date(m.created_at).toLocaleString("tr-TR", {
                       day: "2-digit",
                       month: "2-digit",
@@ -419,6 +433,17 @@ export function IhbarKarti({
                               className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 font-semibold text-emerald-700 underline decoration-emerald-300 shadow-sm"
                             >
                               <Phone size={11} /> {m.gonderen_iletisim}
+                            </a>
+                          )}
+                          {waHref && (
+                            <a
+                              href={waHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100 active:scale-95"
+                            >
+                              <MessageCircle size={11} /> WhatsApp
                             </a>
                           )}
                           <div className="ml-auto flex items-center gap-1.5">

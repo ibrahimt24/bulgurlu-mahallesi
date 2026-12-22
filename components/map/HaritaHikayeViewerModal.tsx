@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, Clock, Heart, MapPin, User, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Eye, Heart, MapPin, User, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useScrollLock } from "@/lib/scrollLock";
 import type { HaritaHikayesi } from "@/lib/types";
 
 const BEGENI_STORAGE_KEY = "bulgurlu_harita_hikaye_begeniler";
+const GORUNTULEME_STORAGE_KEY = "goruntulenen_hikayeler";
 
 function kalanSureMetni(expiresAt?: string | null): string {
   if (!expiresAt) return "Süreli";
@@ -34,10 +35,12 @@ export default function HaritaHikayeViewerModal({
 
   const [begenilenler, setBegenilenler] = useState<Record<string, boolean>>({});
   const [begeniSayilari, setBegeniSayilari] = useState<Record<string, number>>({});
+  const [goruntulemeSayilari, setGoruntulemeSayilari] = useState<Record<string, number>>({});
   const [aktifIdx, setAktifIdx] = useState(0);
   const [kapaniyor, setKapaniyor] = useState(false);
   const [gorunenListe, setGorunenListe] = useState<HaritaHikayesi[]>(liste);
   const islemdeRef = useRef<Record<string, boolean>>({});
+  const goruntulendiRef = useRef<Record<string, boolean>>({});
   const touchBasXRef = useRef<number | null>(null);
   const kapanisTimerRef = useRef<number | null>(null);
 
@@ -130,6 +133,23 @@ export default function HaritaHikayeViewerModal({
     } catch {
       // yoksay
     }
+    try {
+      const hamGor = localStorage.getItem(GORUNTULEME_STORAGE_KEY);
+      if (hamGor) {
+        const parsed = JSON.parse(hamGor);
+        if (Array.isArray(parsed)) {
+          const map: Record<string, boolean> = {};
+          for (const id of parsed) {
+            if (typeof id === "string") map[id] = true;
+          }
+          goruntulendiRef.current = map;
+        } else if (parsed && typeof parsed === "object") {
+          goruntulendiRef.current = parsed as Record<string, boolean>;
+        }
+      }
+    } catch {
+      // yoksay
+    }
   }, []);
 
   useEffect(() => {
@@ -191,6 +211,40 @@ export default function HaritaHikayeViewerModal({
     }
   };
 
+  const aktifHikayeId =
+    acik && !kapaniyor && aktifListe.length > 0
+      ? aktifListe[Math.min(aktifIdx, aktifListe.length - 1)]?.id ?? null
+      : null;
+
+  useEffect(() => {
+    if (!aktifHikayeId || goruntulendiRef.current[aktifHikayeId]) return;
+
+    const timer = window.setTimeout(async () => {
+      if (goruntulendiRef.current[aktifHikayeId]) return;
+      goruntulendiRef.current[aktifHikayeId] = true;
+      try {
+        localStorage.setItem(
+          GORUNTULEME_STORAGE_KEY,
+          JSON.stringify(Object.keys(goruntulendiRef.current))
+        );
+      } catch {
+        // yoksay
+      }
+      try {
+        const { data, error } = await createClient().rpc("increment_hikaye_goruntuleme", {
+          p_hikaye_id: aktifHikayeId,
+        });
+        if (!error && typeof data === "number") {
+          setGoruntulemeSayilari((prev) => ({ ...prev, [aktifHikayeId]: data }));
+        }
+      } catch {
+        // RPC henüz kurulmamışsa veya ağ hatası olursa sessizce geç
+      }
+    }, 1500);
+
+    return () => window.clearTimeout(timer);
+  }, [aktifHikayeId]);
+
   if (aktifListe.length === 0 || typeof document === "undefined") return null;
 
   const guvenliIdx = Math.min(aktifIdx, aktifListe.length - 1);
@@ -198,6 +252,8 @@ export default function HaritaHikayeViewerModal({
   const gonderen = aktif.gonderen_adi?.trim();
   const begendi = Boolean(begenilenler[aktif.id]);
   const sayi = begeniSayilari[aktif.id] ?? (aktif.begeni_sayisi ?? 0);
+  const goruntulemeSayisi =
+    goruntulemeSayilari[aktif.id] ?? (aktif.goruntuleme_sayisi ?? 0);
 
   return createPortal(
     <div
@@ -320,23 +376,32 @@ export default function HaritaHikayeViewerModal({
               </p>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => begeniDegistir(aktif)}
-            aria-label={begendi ? "Beğeniyi kaldır" : "Fotoğrafı beğen"}
-            aria-pressed={begendi}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/30 bg-black/25 px-3 text-sm font-semibold tabular-nums text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition hover:bg-black/35 active:scale-95"
-          >
-            <Heart
-              size={15}
-              className={
-                begendi
-                  ? "scale-110 fill-[#EF4444] text-[#EF4444] transition-transform"
-                  : "text-white transition-transform"
-              }
-            />
-            <span>{sayi}</span>
-          </button>
+          <div className="flex shrink-0 flex-col items-end gap-1.5">
+            <button
+              type="button"
+              onClick={() => begeniDegistir(aktif)}
+              aria-label={begendi ? "Beğeniyi kaldır" : "Fotoğrafı beğen"}
+              aria-pressed={begendi}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/30 bg-black/25 px-3 text-sm font-semibold tabular-nums text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition hover:bg-black/35 active:scale-95"
+            >
+              <Heart
+                size={15}
+                className={
+                  begendi
+                    ? "scale-110 fill-[#EF4444] text-[#EF4444] transition-transform"
+                    : "text-white transition-transform"
+                }
+              />
+              <span>{sayi}</span>
+            </button>
+            <span
+              aria-label={`${goruntulemeSayisi} görüntülenme`}
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-white/30 bg-black/25 px-3 text-xs font-semibold tabular-nums text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]"
+            >
+              <Eye size={14} className="shrink-0 text-white" />
+              <span>{goruntulemeSayisi}</span>
+            </span>
+          </div>
         </div>
       </div>
     </div>,
