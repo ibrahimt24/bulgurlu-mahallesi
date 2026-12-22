@@ -313,7 +313,7 @@ export default function HikayeViewerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 w-screen select-none overflow-hidden overscroll-contain touch-none text-white"
+      className="fixed inset-0 z-50 flex w-screen select-none items-center justify-center overflow-hidden overscroll-contain touch-none text-white sm:p-4"
       style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }}
       onContextMenu={(e) => e.preventDefault()}
       onTouchStart={onTouchStart}
@@ -326,7 +326,7 @@ export default function HikayeViewerModal({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-slate-950"
+        className="pointer-events-none fixed inset-0 bg-black/45 backdrop-blur-md"
         style={{
           opacity:
             cikisYon === "down"
@@ -336,7 +336,7 @@ export default function HikayeViewerModal({
         }}
       />
       <div
-        className="relative z-10 flex h-full w-full flex-col"
+        className="relative z-10 flex aspect-[9/16] h-[88dvh] max-h-[820px] w-full max-w-[92vw] flex-col overflow-hidden rounded-3xl bg-neutral-900 shadow-2xl"
         style={{
           transform:
             cikisYon === "down"
@@ -350,12 +350,12 @@ export default function HikayeViewerModal({
         }}
       >
       {/* Üst Kısım: Segmentli İlerleme Çubukları + Başlık + Kapat (Görsel Üzerinde Sabit Overlay) */}
-      <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 mx-auto w-full max-w-lg bg-gradient-to-b from-black/55 via-black/25 to-transparent px-3 pb-4 pt-3">
+      <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 px-4 pb-4 pt-3">
         <div className="flex gap-1">
           {hikayeler.map((h, i) => {
             const genislik = i < idx ? 100 : i === idx ? Math.round(ilerleme * 100) : 0;
             return (
-              <div key={h.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
+              <div key={h.id} className="h-1 flex-1 overflow-hidden rounded-full bg-white/30">
                 <div
                   className="h-full rounded-full bg-white transition-[width] duration-75"
                   style={{ width: `${genislik}%` }}
@@ -366,14 +366,14 @@ export default function HikayeViewerModal({
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-orange-500 bg-slate-800">
+          <div className="inline-flex min-w-0 max-w-[calc(100%-48px)] items-center gap-2.5 rounded-full border border-white/35 bg-black/25 py-1.5 pl-2 pr-4 text-white shadow-sm backdrop-blur-md">
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-orange-500">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={aktif.gorsel_url}
                 alt={aktif.baslik}
                 draggable={false}
-                className="pointer-events-none h-full w-full select-none object-cover"
+                className="pointer-events-none h-full w-full scale-105 select-none object-cover"
                 style={{
                   WebkitTouchCallout: "none",
                   WebkitUserSelect: "none",
@@ -382,10 +382,10 @@ export default function HikayeViewerModal({
                 } as React.CSSProperties}
               />
             </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold leading-tight text-white drop-shadow-sm">{aktif.baslik}</p>
-              <p className="flex items-center gap-1 text-[11px] text-slate-200 drop-shadow-sm">
-                <Clock size={11} className="text-orange-400" />
+            <div className="min-w-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]">
+              <p className="truncate text-sm font-bold leading-tight text-white">{aktif.baslik}</p>
+              <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-white/95">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-orange-400" />
                 {kalanSureMetni(aktif.yayin_bitis)}
                 {duraklatildi && <span className="ml-1 text-orange-300">· Duraklatıldı</span>}
               </p>
@@ -397,21 +397,21 @@ export default function HikayeViewerModal({
             onClick={onKapat}
             aria-label="Hikayeyi kapat"
             {...olayDurdur}
-            className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition-transform duration-200 active:scale-95"
+            className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/25 text-white shadow-sm backdrop-blur-md transition hover:bg-white/35 active:scale-95"
           >
-            <X size={20} />
+            <X size={18} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]" />
           </button>
         </div>
 
         {konumTemiz && guvenliDisUrl(konumHref) && (
-          <div className="mt-2 flex">
+          <div className="mt-2.5 flex">
             <a
               href={guvenliDisUrl(konumHref)!}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => disBaglantiTikla(e, konumHref)}
               {...olayDurdur}
-              className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-medium text-white shadow-sm backdrop-blur-md transition hover:bg-white/25 active:scale-95"
+              className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/30 bg-black/25 px-3 py-1.5 text-xs font-medium text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition hover:bg-black/35 active:scale-95"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-orange-400" />
               <span className={konumLinkMi ? "whitespace-nowrap" : "max-w-[220px] truncate"}>
@@ -422,9 +422,9 @@ export default function HikayeViewerModal({
         )}
       </div>
 
-      {/* Orta Kısım: Dikey Afiş / Fotoğraf (Tam Genişlikte Kaydırma & Çıkış Geçişi) */}
+      {/* Orta Kısım: Dikey Afiş / Fotoğraf (9:16 Kartta Tam Boy Kaydırma & Çıkış Geçişi) */}
       <div
-        className="relative flex h-full min-h-0 w-full flex-1 items-center justify-center px-3 py-2"
+        className="relative flex h-full min-h-0 w-full flex-1 items-center justify-center overflow-hidden p-0"
         style={{
           transform:
             cikisYon === "right"
@@ -444,7 +444,7 @@ export default function HikayeViewerModal({
           src={aktif.gorsel_url}
           alt={aktif.baslik}
           draggable={false}
-          className="animate-fade-slide-up pointer-events-none max-h-full max-w-full select-none rounded-xl object-contain"
+          className="animate-fade-slide-up pointer-events-none block h-full w-full select-none object-cover object-center"
           style={{
             WebkitTouchCallout: "none",
             WebkitUserSelect: "none",
@@ -457,7 +457,7 @@ export default function HikayeViewerModal({
       {/* Alt Aksiyon Çubuğu */}
       {(aktif.aciklama || aktif.telefon || wa || aktif.link_url) && (
         <div
-          className="relative z-20 mx-auto w-full max-w-lg shrink-0 border-t border-white/10 bg-slate-950/90 px-4 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 backdrop-blur"
+          className="relative z-20 w-full shrink-0 border-t border-white/15 bg-black/55 px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:pb-4"
           {...olayDurdur}
         >
           {aktif.aciklama && (

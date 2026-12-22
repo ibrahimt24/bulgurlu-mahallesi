@@ -271,16 +271,20 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
             </div>
 
             {onizleme && (
-              <div className="relative mt-2.5 overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5]">
+              <div className="relative mt-2.5 flex items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-[#0F1419] p-2.5 shadow-inner">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={onizleme} alt="Hikaye önizlemesi" className="mx-auto max-h-56 w-auto object-contain" />
+                <img
+                  src={onizleme}
+                  alt="Hikaye önizlemesi"
+                  className="mx-auto h-auto max-h-64 w-auto max-w-full rounded-xl object-contain"
+                />
                 <button
                   type="button"
                   onClick={() => dosyaSec(null)}
                   aria-label="Fotoğrafı kaldır"
-                  className="absolute right-2 top-2 rounded-full bg-[#1B4332]/85 p-1.5 text-white shadow transition-transform duration-200 active:scale-95"
+                  className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-white/25 active:scale-95"
                 >
-                  <X size={14} />
+                  <X size={16} />
                 </button>
               </div>
             )}
