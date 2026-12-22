@@ -31,6 +31,77 @@ interface NominatimSonuc {
   lat: string;
   lon: string;
   display_name: string;
+  address?: {
+    road?: string;
+    pedestrian?: string;
+    footway?: string;
+    house_number?: string;
+    neighbourhood?: string;
+    suburb?: string;
+    quarter?: string;
+    town?: string;
+    city_district?: string;
+    district?: string;
+    county?: string;
+    province?: string;
+    city?: string;
+  };
+}
+
+function koordinatCozumle(metin: string): { lat: number; lng: number } | null {
+  const kaliplar = [
+    /@(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/,
+    /[?&](?:q|ll)=(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/,
+    /^\s*(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)\s*$/,
+  ];
+  for (const kalip of kaliplar) {
+    const m = metin.match(kalip);
+    if (m) {
+      const lat = Number(m[1]);
+      const lng = Number(m[2]);
+      if (
+        Number.isFinite(lat) &&
+        Number.isFinite(lng) &&
+        lat >= -90 &&
+        lat <= 90 &&
+        lng >= -180 &&
+        lng <= 180
+      ) {
+        return { lat, lng };
+      }
+    }
+  }
+  return null;
+}
+
+function kisaAdresOlustur(sonuc: NominatimSonuc): string {
+  const a = sonuc.address;
+  if (a) {
+    const yol = a.road || a.pedestrian || a.footway;
+    const sokak = yol && a.house_number ? `${yol} No: ${a.house_number}` : yol;
+    const mahalle = a.neighbourhood || a.suburb || a.quarter;
+    const ilce = a.city_district || a.town || a.district || a.county;
+    const parcalar = [sokak, mahalle].filter(Boolean);
+    if (ilce) {
+      parcalar.push(`${ilce} / İstanbul`);
+    } else if (parcalar.length > 0) {
+      parcalar.push("İstanbul");
+    }
+    if (parcalar.length > 0) return parcalar.join(", ");
+  }
+
+  return sonuc.display_name
+    .split(",")
+    .map((s) => s.trim())
+    .filter(
+      (s) =>
+        s.length > 0 &&
+        !/^\d{5}$/.test(s) &&
+        !/marmara bölgesi/i.test(s) &&
+        !/türkiye/i.test(s)
+    )
+    .slice(0, 3)
+    .join(", ");
 }
 type GorselOgesi =
   | { id: string; tip: "mevcut"; url: string }
@@ -340,13 +411,14 @@ export default function HaritaNoktalariYonetimi() {
     const la = Number(sonuc.lat);
     const lo = Number(sonuc.lon);
     if (Number.isNaN(la) || Number.isNaN(lo)) return;
-    const kisaAdres = sonuc.display_name.split(",").slice(0, 3).map((s) => s.trim()).filter(Boolean).join(", ");
+    const kisaAdres = kisaAdresOlustur(sonuc);
     setF((p) => ({
       ...p,
       enlem: la.toFixed(6),
       boylam: lo.toFixed(6),
-      adres: p.adres.trim() ? p.adres : kisaAdres,
+      adres: kisaAdres || p.adres,
     }));
+    setAdresAramaMetni(kisaAdres);
     setAramaSonuclari([]);
     setAdresAramaHata("");
   };
@@ -354,6 +426,14 @@ export default function HaritaNoktalariYonetimi() {
   const adresAra = async () => {
     const ham = adresAramaMetni.trim();
     if (!ham || adresAraniyor) return;
+
+    const dogrudanKoordinat = koordinatCozumle(ham);
+    if (dogrudanKoordinat) {
+      setAramaSonuclari([]);
+      setAdresAramaHata("");
+      await konumSecildi(dogrudanKoordinat.lat, dogrudanKoordinat.lng);
+      return;
+    }
 
     adresAramaRef.current?.abort();
     const controller = new AbortController();
@@ -368,45 +448,55 @@ export default function HaritaNoktalariYonetimi() {
         format: "json",
         addressdetails: "1",
         countrycodes: "tr",
-        limit: "5",
-        viewbox: "29.04,41.04,29.11,40.99",
+        limit: "8",
+        viewbox: "28.45,41.35,29.65,40.80",
+        bounded: "1",
       });
       const res = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
         signal: controller.signal,
         headers: { "Accept-Language": "tr" },
       });
       if (!res.ok) throw new Error("Arama başarısız");
-      return (await res.json()) as NominatimSonuc[];
+      const veri = (await res.json()) as NominatimSonuc[];
+      return veri.filter((s) => {
+        const il = (s.address?.province || s.address?.city || "").toLocaleLowerCase("tr-TR");
+        return !il || il.includes("istanbul");
+      });
     };
 
     try {
-      const kucuk = ham.toLocaleLowerCase("tr-TR");
-      const bolgeVar =
-        kucuk.includes("bulgurlu") ||
-        kucuk.includes("üsküdar") ||
-        kucuk.includes("uskudar") ||
-        kucuk.includes("istanbul");
+      const ilkSonuclar = await sorguYap(ham);
+      const birlesik = new Map<number, NominatimSonuc>();
+      for (const s of ilkSonuclar) birlesik.set(s.place_id, s);
 
-      let sonuclar = bolgeVar
-        ? await sorguYap(ham)
-        : await sorguYap(`${ham}, Bulgurlu, Üsküdar, İstanbul`);
+      if (birlesik.size < 8) {
+        const varyant = ham
+          .replace(/\b(sokak|sok\.?|sk\.?)\b/gi, "sokağı")
+          .replace(/\b(cadde|cad\.?|cd\.?)\b/gi, "caddesi");
 
-      if (sonuclar.length === 0 && !bolgeVar) {
-        sonuclar = await sorguYap(ham);
+        if (varyant.toLocaleLowerCase("tr-TR") !== ham.toLocaleLowerCase("tr-TR")) {
+          const ekSonuclar = await sorguYap(varyant);
+          for (const s of ekSonuclar) {
+            if (!birlesik.has(s.place_id)) birlesik.set(s.place_id, s);
+          }
+        }
       }
 
       if (controller.signal.aborted) return;
 
+      const sonuclar = Array.from(birlesik.values()).slice(0, 8);
       if (sonuclar.length === 0) {
-        setAdresAramaHata("Adres bulunamadı, haritadan dokunarak seçebilirsiniz.");
-      } else if (sonuclar.length === 1) {
-        aramaSonucuSec(sonuclar[0]);
+        setAdresAramaHata(
+          "İstanbul genelinde bulunamadı. Haritadan dokunarak seçebilir veya Google Maps koordinatı yapıştırabilirsiniz."
+        );
       } else {
         setAramaSonuclari(sonuclar);
       }
     } catch {
       if (!controller.signal.aborted) {
-        setAdresAramaHata("Adres bulunamadı, haritadan dokunarak seçebilirsiniz.");
+        setAdresAramaHata(
+          "İstanbul genelinde bulunamadı. Haritadan dokunarak seçebilir veya Google Maps koordinatı yapıştırabilirsiniz."
+        );
       }
     } finally {
       if (adresAramaRef.current === controller) {
