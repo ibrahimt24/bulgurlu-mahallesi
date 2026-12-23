@@ -34,9 +34,11 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
   const [whatsappNo, setWhatsappNo] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [konum, setKonum] = useState("");
+  const [konumMapsUrl, setKonumMapsUrl] = useState("");
   const [enlem, setEnlem] = useState<number | null>(null);
   const [boylam, setBoylam] = useState<number | null>(null);
   const [haritaAcik, setHaritaAcik] = useState(false);
+  const [haritaYuklendi, setHaritaYuklendi] = useState(false);
   const [konumAliniyor, setKonumAliniyor] = useState(false);
   const [konumHata, setKonumHata] = useState("");
   const [dosya, setDosya] = useState<File | null>(null);
@@ -46,6 +48,79 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
 
   const kameraRef = useRef<HTMLInputElement>(null);
   const galeriRef = useRef<HTMLInputElement>(null);
+  const geocodeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const geocodeAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (geocodeTimerRef.current) clearTimeout(geocodeTimerRef.current);
+      if (geocodeAbortRef.current) geocodeAbortRef.current.abort();
+    };
+  }, []);
+
+  const tersGeokodla = (lat: number, lng: number) => {
+    const mapsUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+    setKonumMapsUrl(mapsUrl);
+    setKonum("Adres alınıyor...");
+
+    if (geocodeTimerRef.current) clearTimeout(geocodeTimerRef.current);
+    if (geocodeAbortRef.current) geocodeAbortRef.current.abort();
+
+    geocodeTimerRef.current = setTimeout(async () => {
+      const controller = new AbortController();
+      geocodeAbortRef.current = controller;
+      const fallback = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(
+            lat
+          )}&lon=${encodeURIComponent(lng)}&accept-language=tr`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) throw new Error("Nominatim HTTP hatası");
+        const data = (await res.json()) as {
+          display_name?: string;
+          address?: {
+            road?: string;
+            pedestrian?: string;
+            footway?: string;
+            path?: string;
+            neighbourhood?: string;
+            suburb?: string;
+            quarter?: string;
+            city_district?: string;
+            town?: string;
+            county?: string;
+          };
+        };
+        if (controller.signal.aborted) return;
+        const addr = data?.address;
+        const parcalar = [
+          addr?.road || addr?.pedestrian || addr?.footway || addr?.path,
+          addr?.neighbourhood || addr?.suburb || addr?.quarter,
+          addr?.city_district || addr?.town || addr?.county,
+        ].filter((p): p is string => Boolean(p && p.trim()));
+
+        const benzersiz = Array.from(new Set(parcalar.map((p) => p.trim())));
+        if (benzersiz.length > 0) {
+          setKonum(benzersiz.join(", "));
+        } else if (data?.display_name) {
+          const kisa = data.display_name
+            .split(",")
+            .slice(0, 3)
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .join(", ");
+          setKonum(kisa || fallback);
+        } else {
+          setKonum(fallback);
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setKonum(fallback);
+      }
+    }, 450);
+  };
 
   useEffect(() => {
     if (!dosya) {
@@ -76,7 +151,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
         const lng = Number(pos.coords.longitude.toFixed(6));
         setEnlem(lat);
         setBoylam(lng);
-        setKonum(`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`);
+        tersGeokodla(lat, lng);
         setHaritaAcik(false);
         setKonumAliniyor(false);
       },
@@ -136,7 +211,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
         telefon: null,
         whatsapp_no: whatsappNo.trim() || null,
         link_url: linkUrl.trim() || null,
-        konum: konum.trim() || null,
+        konum: konumMapsUrl.trim() || konum.trim() || null,
         onayli: false,
       });
 
@@ -155,6 +230,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
       setWhatsappNo("");
       setLinkUrl("");
       setKonum("");
+      setKonumMapsUrl("");
       setEnlem(null);
       setBoylam(null);
       setHaritaAcik(false);
@@ -194,7 +270,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
             onClick={(e) => e.stopPropagation()}
           >
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex items-center justify-between px-4">
           <div>
             <h2 className="text-lg font-bold text-[#1B4332] dark:text-[#FAF8F5]">Mahalle Hikayesi Ekle</h2>
             <p className="text-xs text-slate-500 dark:text-stone-300">Onaylandıktan sonra 24 saat boyunca yayında kalır.</p>
@@ -311,7 +387,12 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
               placeholder="Adres veya Maps linki (opsiyonel)"
               maxLength={150}
               value={konum}
-              onChange={(e) => setKonum(e.target.value)}
+              onChange={(e) => {
+                if (geocodeTimerRef.current) clearTimeout(geocodeTimerRef.current);
+                if (geocodeAbortRef.current) geocodeAbortRef.current.abort();
+                setKonumMapsUrl("");
+                setKonum(e.target.value);
+              }}
             />
             <div className="flex gap-2">
               <button
@@ -327,6 +408,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
                 type="button"
                 onClick={() => {
                   setKonumHata("");
+                  setHaritaYuklendi(true);
                   setHaritaAcik((v) => !v);
                 }}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#1B4332] transition-transform duration-200 active:scale-95 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
@@ -338,43 +420,54 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
             {konumHata && (
               <p className="text-[11px] font-medium text-acil">{konumHata}</p>
             )}
-            {haritaAcik && (
-              <div className="space-y-2 rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] p-2.5 dark:border-white/10 dark:bg-[#16221C]">
-                <div className="flex items-center justify-between gap-2 px-0.5">
-                  <p className="text-[11px] text-slate-600 dark:text-stone-300">
-                    Haritayı kaydırarak kırmızı iğneyi konumun üzerine getirin.
-                  </p>
-                </div>
-                <MapPicker
-                  enlem={enlem}
-                  boylam={boylam}
-                  yukseklik="h-48"
-                  merkezPinModu
-                  onSec={(la, lo) => {
-                    const lat = Number(la.toFixed(6));
-                    const lng = Number(lo.toFixed(6));
-                    setEnlem(lat);
-                    setBoylam(lng);
-                    setKonum(`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`);
-                    setKonumHata("");
-                  }}
-                />
-                <div className="flex items-center justify-between gap-2 px-0.5">
-                  <span className="text-[11px] font-medium text-slate-500 dark:text-stone-400">
-                    {enlem != null && boylam != null
-                      ? `Seçilen: ${enlem.toFixed(4)}, ${boylam.toFixed(4)}`
-                      : "Konum seçmek için haritayı kaydırın"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setHaritaAcik(false)}
-                    className="rounded-full bg-[#1B4332] px-3 py-1 text-[11px] font-semibold text-white transition active:scale-95"
-                  >
-                    Tamam
-                  </button>
-                </div>
+            <div
+              aria-hidden={!haritaAcik}
+              className={`grid transition-all duration-300 ease-in-out ${
+                haritaAcik
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "pointer-events-none !mt-0 grid-rows-[0fr] opacity-0"
+              }`}
+            >
+              <div className="overflow-hidden">
+                {haritaYuklendi && (
+                  <div className="space-y-2 rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] p-2.5 dark:border-white/10 dark:bg-[#16221C]">
+                    <div className="flex items-center justify-between gap-2 px-0.5">
+                      <p className="text-[11px] text-slate-600 dark:text-stone-300">
+                        Haritayı kaydırarak kırmızı iğneyi konumun üzerine getirin.
+                      </p>
+                    </div>
+                    <MapPicker
+                      enlem={enlem}
+                      boylam={boylam}
+                      yukseklik="h-48"
+                      merkezPinModu
+                      onSec={(la, lo) => {
+                        const lat = Number(la.toFixed(6));
+                        const lng = Number(lo.toFixed(6));
+                        setEnlem(lat);
+                        setBoylam(lng);
+                        tersGeokodla(lat, lng);
+                        setKonumHata("");
+                      }}
+                    />
+                    <div className="flex items-center justify-between gap-2 px-0.5">
+                      <span className="text-[11px] font-medium text-slate-500 dark:text-stone-400">
+                        {enlem != null && boylam != null
+                          ? `Seçilen: ${enlem.toFixed(4)}, ${boylam.toFixed(4)}`
+                          : "Konum seçmek için haritayı kaydırın"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setHaritaAcik(false)}
+                        className="rounded-full bg-[#1B4332] px-3 py-1 text-[11px] font-semibold text-white transition active:scale-95"
+                      >
+                        Tamam
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
 
           <button
