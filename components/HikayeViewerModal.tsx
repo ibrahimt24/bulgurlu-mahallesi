@@ -612,25 +612,20 @@ export default function HikayeViewerModal({
       className="fixed inset-0 z-50 flex w-screen select-none items-center justify-center overflow-hidden overscroll-contain touch-none text-white sm:p-4"
       style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }}
       onContextMenu={(e) => e.preventDefault()}
-      onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
-      onTouchCancel={onTouchCancel}
-      onPointerDown={dokunmaBaslat}
-      onPointerMove={dokunmaHareket}
-      onPointerUp={dokunmaBitir}
-      onPointerCancel={() => {
-        setDuraklatildi(false);
-        setZoomAktif(false);
-        panBasRef.current = null;
+      onPointerDown={(e) => {
+        if (e.target === e.currentTarget) e.stopPropagation();
       }}
-      onDoubleClick={(e) => {
-        e.stopPropagation();
-        if (tapTimerRef.current) {
-          clearTimeout(tapTimerRef.current);
-          tapTimerRef.current = null;
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) e.stopPropagation();
+      }}
+      onTouchStart={(e) => {
+        if (e.target === e.currentTarget) e.stopPropagation();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          e.stopPropagation();
+          onKapat();
         }
-        ciftDokunZoom(e.clientX, e.clientY);
       }}
     >
       <div
@@ -645,6 +640,27 @@ export default function HikayeViewerModal({
         }}
       />
       <div
+        onClick={(e) => e.stopPropagation()}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={onTouchCancel}
+        onPointerDown={dokunmaBaslat}
+        onPointerMove={dokunmaHareket}
+        onPointerUp={dokunmaBitir}
+        onPointerCancel={() => {
+          setDuraklatildi(false);
+          setZoomAktif(false);
+          panBasRef.current = null;
+        }}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          if (tapTimerRef.current) {
+            clearTimeout(tapTimerRef.current);
+            tapTimerRef.current = null;
+          }
+          ciftDokunZoom(e.clientX, e.clientY);
+        }}
         className="relative z-10 flex aspect-[9/16] h-[88dvh] max-h-[820px] w-full max-w-[92vw] touch-none select-none flex-col overflow-hidden rounded-3xl bg-neutral-900 shadow-2xl sm:max-w-[440px]"
         style={{
           transform:
