@@ -509,7 +509,7 @@ export default function HaritaNoktalariYonetimi() {
     <>
       <form ref={formRef} onSubmit={kaydet} className={`${ADMIN_KART} space-y-2`}>
         <h2 className="font-bold text-lacivert">{duzenlenenId ? "Harita Noktasını Düzenle" : "Yeni Harita Noktası"}</h2>
-        <p className="text-xs text-slate-500">Adres arayın veya haritaya dokunarak konumu seçin (varsayılan merkez: {BULGURLU_MERKEZ.lat}, {BULGURLU_MERKEZ.lng}).</p>
+        <p className="text-xs text-slate-500">Adres arayın veya haritayı kaydırarak kırmızı iğneyi konumun üzerine getirin.</p>
 
         <div className="space-y-1.5">
           <div className="flex gap-2">
@@ -557,7 +557,7 @@ export default function HaritaNoktalariYonetimi() {
           )}
         </div>
 
-        <MapPicker enlem={enlem} boylam={boylam} onSec={konumSecildi} />
+        <MapPicker enlem={enlem} boylam={boylam} onSec={konumSecildi} merkezPinModu />
         <p className="text-[11px] font-medium text-slate-500">
           {enlem != null && boylam != null && !Number.isNaN(enlem) && !Number.isNaN(boylam)
             ? `Seçilen konum: ${enlem.toFixed(4)}, ${boylam.toFixed(4)}`

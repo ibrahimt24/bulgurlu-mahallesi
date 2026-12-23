@@ -17,17 +17,22 @@ export default function MapPicker({
   boylam,
   onSec,
   yukseklik = "h-64",
+  merkezPinModu = false,
 }: {
   enlem: number | null;
   boylam: number | null;
   onSec: (lat: number, lng: number) => void;
   yukseklik?: string;
+  merkezPinModu?: boolean;
 }) {
   const kapsayiciRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
   const onSecRef = useRef(onSec);
   onSecRef.current = onSec;
+  const merkezPinRef = useRef(merkezPinModu);
+  merkezPinRef.current = merkezPinModu;
+  const sonMerkezRef = useRef<{ lat: number; lng: number } | null>(null);
 
   useEffect(() => {
     const el = kapsayiciRef.current;
@@ -91,7 +96,25 @@ export default function MapPicker({
 
     // MapLibre click olayı yalnızca sürükleme olmadan parmak/fare dokunup bırakıldığında tetiklenir
     map.on("click", (e: maplibregl.MapMouseEvent) => {
+      if (merkezPinRef.current) {
+        map.panTo([e.lngLat.lng, e.lngLat.lat], { duration: 250 });
+        return;
+      }
       onSecRef.current(e.lngLat.lat, e.lngLat.lng);
+    });
+
+    map.on("moveend", () => {
+      if (!merkezPinRef.current) return;
+      const merkez = map.getCenter();
+      if (
+        sonMerkezRef.current &&
+        Math.abs(sonMerkezRef.current.lat - merkez.lat) < 1e-6 &&
+        Math.abs(sonMerkezRef.current.lng - merkez.lng) < 1e-6
+      ) {
+        return;
+      }
+      sonMerkezRef.current = { lat: merkez.lat, lng: merkez.lng };
+      onSecRef.current(merkez.lat, merkez.lng);
     });
 
     const gozlemci = new ResizeObserver(() => {
@@ -129,6 +152,26 @@ export default function MapPicker({
     const map = mapRef.current;
     if (!map) return;
 
+    if (merkezPinModu) {
+      try {
+        markerRef.current?.remove();
+      } catch {
+        // yoksay
+      }
+      markerRef.current = null;
+      if (enlem == null || boylam == null) return;
+      if (
+        sonMerkezRef.current &&
+        Math.abs(sonMerkezRef.current.lat - enlem) < 1e-5 &&
+        Math.abs(sonMerkezRef.current.lng - boylam) < 1e-5
+      ) {
+        return;
+      }
+      sonMerkezRef.current = { lat: enlem, lng: boylam };
+      map.panTo([boylam, enlem], { duration: 400 });
+      return;
+    }
+
     if (enlem == null || boylam == null) {
       try {
         markerRef.current?.remove();
@@ -151,11 +194,41 @@ export default function MapPicker({
       markerRef.current.setLngLat([boylam, enlem]);
     }
     map.panTo([boylam, enlem], { duration: 400 });
-  }, [enlem, boylam]);
+  }, [enlem, boylam, merkezPinModu]);
 
   return (
-    <div className={`${yukseklik} min-h-[192px] overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#EAF0EC]`}>
+    <div className={`relative ${yukseklik} min-h-[192px] overflow-hidden rounded-2xl border border-[#EAE5DC] bg-[#EAF0EC]`}>
       <div ref={kapsayiciRef} className="h-full min-h-[192px] w-full" />
+      {merkezPinModu && (
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 z-10 text-[#1B4332]"
+          style={{ transform: "translate(-50%, calc(-100% + 3px))" }}
+        >
+          <svg
+            width="34"
+            height="48"
+            viewBox="0 0 34 48"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="drop-shadow-[0_3px_6px_rgba(0,0,0,0.3)]"
+            aria-hidden="true"
+          >
+            <ellipse cx="17" cy="45" rx="4.5" ry="2" fill="rgba(0,0,0,0.32)" />
+            <circle cx="17" cy="45" r="1.8" fill="#EF4444" />
+            <line
+              x1="17"
+              y1="20"
+              x2="17"
+              y2="44"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+            <circle cx="17" cy="11" r="9.5" fill="#EF4444" stroke="#FFFFFF" strokeWidth="2" />
+            <circle cx="14.2" cy="8.2" r="2.2" fill="rgba(255,255,255,0.45)" />
+          </svg>
+        </div>
+      )}
     </div>
   );
 }
