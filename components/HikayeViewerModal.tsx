@@ -41,6 +41,9 @@ export default function HikayeViewerModal({
   const [suruklemeY, setSuruklemeY] = useState(0);
   const [surukleniyor, setSurukleniyor] = useState(false);
   const [cikisYon, setCikisYon] = useState<"left" | "right" | "down" | null>(null);
+  const [scale, setScale] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [zoomAktif, setZoomAktif] = useState(false);
 
   const gecenRef = useRef(0);
   const basimZamaniRef = useRef(0);
@@ -48,15 +51,71 @@ export default function HikayeViewerModal({
   const touchStartYRef = useRef<number | null>(null);
   const eksenRef = useRef<"horizontal" | "vertical" | null>(null);
   const cikisTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const poppedRef = useRef(false);
   const onKapatRef = useRef(onKapat);
   onKapatRef.current = onKapat;
 
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const imgBoxRef = useRef<HTMLDivElement | null>(null);
+  const scaleRef = useRef(1);
+  const panRef = useRef({ x: 0, y: 0 });
+  const pinchBasRef = useRef<{ dist: number; startScale: number } | null>(null);
+  const panBasRef = useRef<{ x: number; y: number; startX: number; startY: number; moved: boolean } | null>(null);
+  const sonTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
+
+  const sinirliPan = useCallback((nx: number, ny: number, s: number) => {
+    if (s <= 1) return { x: 0, y: 0 };
+    const rect = imgBoxRef.current?.getBoundingClientRect();
+    const maxX = ((rect?.width ?? window.innerWidth) * (s - 1)) / 2;
+    const maxY = ((rect?.height ?? window.innerHeight) * (s - 1)) / 2;
+    return {
+      x: Math.max(-maxX, Math.min(maxX, nx)),
+      y: Math.max(-maxY, Math.min(maxY, ny)),
+    };
+  }, []);
+
+  const zoomSifirla = useCallback(() => {
+    scaleRef.current = 1;
+    panRef.current = { x: 0, y: 0 };
+    pinchBasRef.current = null;
+    panBasRef.current = null;
+    setZoomAktif(false);
+    setScale(1);
+    setPan({ x: 0, y: 0 });
+  }, []);
+
+  const ciftDokunZoom = useCallback(
+    (clientX: number, clientY: number) => {
+      if (scaleRef.current > 1.05) {
+        zoomSifirla();
+        return;
+      }
+      const yeniScale = 2;
+      scaleRef.current = yeniScale;
+      setScale(yeniScale);
+      const rect = imgBoxRef.current?.getBoundingClientRect();
+      if (rect) {
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const sinirli = sinirliPan((cx - clientX) * (yeniScale - 1), (cy - clientY) * (yeniScale - 1), yeniScale);
+        panRef.current = sinirli;
+        setPan(sinirli);
+      } else {
+        panRef.current = { x: 0, y: 0 };
+        setPan({ x: 0, y: 0 });
+      }
+    },
+    [sinirliPan, zoomSifirla]
+  );
+
   useEffect(() => {
     return () => {
       if (cikisTimerRef.current) clearTimeout(cikisTimerRef.current);
+      if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+      zoomSifirla();
     };
-  }, []);
+  }, [zoomSifirla]);
 
   const aktif = hikayeler[idx];
 
@@ -115,15 +174,36 @@ export default function HikayeViewerModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [sonraki, onceki]);
 
-  // Hikaye değiştiğinde sayacı sıfırla
+  // Hikaye değiştiğinde sayacı ve yakınlaştırmayı sıfırla
   useEffect(() => {
     gecenRef.current = 0;
     setIlerleme(0);
-  }, [idx]);
+    zoomSifirla();
+  }, [idx, zoomSifirla]);
 
-  // 5 saniyelik akıcı zamanlayıcı (duraklatılınca dondurulur)
+  // Tarayıcının yerleşik pinch-zoom hareketini engelle
   useEffect(() => {
-    if (!aktif || duraklatildi) return;
+    const el = dialogRef.current;
+    if (!el) return;
+    const onNativeTouch = (e: TouchEvent) => {
+      if (e.touches.length >= 2) e.preventDefault();
+    };
+    const onGesture = (e: Event) => e.preventDefault();
+    el.addEventListener("touchstart", onNativeTouch, { passive: false });
+    el.addEventListener("touchmove", onNativeTouch, { passive: false });
+    el.addEventListener("gesturestart", onGesture, { passive: false });
+    el.addEventListener("gesturechange", onGesture, { passive: false });
+    return () => {
+      el.removeEventListener("touchstart", onNativeTouch);
+      el.removeEventListener("touchmove", onNativeTouch);
+      el.removeEventListener("gesturestart", onGesture);
+      el.removeEventListener("gesturechange", onGesture);
+    };
+  }, []);
+
+  // 5 saniyelik akıcı zamanlayıcı (duraklatılınca veya yakınlaştırılınca dondurulur)
+  useEffect(() => {
+    if (!aktif || duraklatildi || scale > 1) return;
     let frameId = 0;
     let sonTs = performance.now();
 
@@ -156,24 +236,92 @@ export default function HikayeViewerModal({
     ? konumTemiz
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(konumTemiz)}`;
 
-  // Mobil dokunma (Swipe Right / Swipe Left / Swipe Down + Tap + Basılı Tutma)
+  // Mobil dokunma (Pinch-to-zoom / Pan / Double-tap + Swipe Right / Left / Down + Tap)
   const onTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     e.stopPropagation();
     if (cikisYon) return;
+    if (e.touches.length >= 2) {
+      if (tapTimerRef.current) {
+        clearTimeout(tapTimerRef.current);
+        tapTimerRef.current = null;
+      }
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      pinchBasRef.current = { dist: Math.max(1, dist), startScale: scaleRef.current };
+      panBasRef.current = null;
+      touchStartXRef.current = null;
+      touchStartYRef.current = null;
+      eksenRef.current = null;
+      setSurukleniyor(false);
+      setSuruklemeX(0);
+      setSuruklemeY(0);
+      setZoomAktif(true);
+      setDuraklatildi(true);
+      return;
+    }
+
     const t = e.touches[0];
     if (!t) return;
+    basimZamaniRef.current = Date.now();
+    setDuraklatildi(true);
+
+    if (scaleRef.current > 1.01) {
+      panBasRef.current = {
+        x: t.clientX,
+        y: t.clientY,
+        startX: panRef.current.x,
+        startY: panRef.current.y,
+        moved: false,
+      };
+      touchStartXRef.current = null;
+      touchStartYRef.current = null;
+      setZoomAktif(true);
+      return;
+    }
+
+    panBasRef.current = null;
     touchStartXRef.current = t.clientX;
     touchStartYRef.current = t.clientY;
     eksenRef.current = null;
-    basimZamaniRef.current = Date.now();
-    setDuraklatildi(true);
   };
 
   const onTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
     e.stopPropagation();
     if (cikisYon) return;
+
+    if (e.touches.length >= 2 && pinchBasRef.current) {
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      const yeniScale = Math.max(
+        1,
+        Math.min(3, Number((pinchBasRef.current.startScale * (dist / pinchBasRef.current.dist)).toFixed(3)))
+      );
+      scaleRef.current = yeniScale;
+      setScale(yeniScale);
+      const sinirli = sinirliPan(panRef.current.x, panRef.current.y, yeniScale);
+      panRef.current = sinirli;
+      setPan(sinirli);
+      return;
+    }
+
     const t = e.touches[0];
-    if (!t || touchStartXRef.current == null || touchStartYRef.current == null) return;
+    if (!t) return;
+
+    if (scaleRef.current > 1.01 && panBasRef.current) {
+      const dx = t.clientX - panBasRef.current.x;
+      const dy = t.clientY - panBasRef.current.y;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        panBasRef.current.moved = true;
+      }
+      const sinirli = sinirliPan(panBasRef.current.startX + dx, panBasRef.current.startY + dy, scaleRef.current);
+      panRef.current = sinirli;
+      setPan(sinirli);
+      return;
+    }
+
+    if (touchStartXRef.current == null || touchStartYRef.current == null) return;
     const dx = t.clientX - touchStartXRef.current;
     const dy = t.clientY - touchStartYRef.current;
 
@@ -202,9 +350,41 @@ export default function HikayeViewerModal({
     e.stopPropagation();
     setDuraklatildi(false);
     setSurukleniyor(false);
+    setZoomAktif(false);
     if (cikisYon) return;
+
+    if (pinchBasRef.current) {
+      pinchBasRef.current = null;
+      if (scaleRef.current < 1.05) {
+        zoomSifirla();
+      }
+      return;
+    }
+
+    if (scaleRef.current > 1.01) {
+      const panInfo = panBasRef.current;
+      panBasRef.current = null;
+      const t = e.changedTouches[0];
+      const basiliSure = Date.now() - basimZamaniRef.current;
+      if (t && panInfo && !panInfo.moved && basiliSure <= 250) {
+        const simdi = Date.now();
+        if (
+          sonTapRef.current &&
+          simdi - sonTapRef.current.time < 280 &&
+          Math.hypot(t.clientX - sonTapRef.current.x, t.clientY - sonTapRef.current.y) < 40
+        ) {
+          sonTapRef.current = null;
+          zoomSifirla();
+        } else {
+          sonTapRef.current = { time: simdi, x: t.clientX, y: t.clientY };
+        }
+      }
+      return;
+    }
+
     const startX = touchStartXRef.current;
     const endX = e.changedTouches[0]?.clientX ?? startX;
+    const endY = e.changedTouches[0]?.clientY ?? 0;
     const eksen = eksenRef.current;
     touchStartXRef.current = null;
     touchStartYRef.current = null;
@@ -261,13 +441,34 @@ export default function HikayeViewerModal({
 
     setSuruklemeX(0);
 
-    // Hızlı dokunuş (< 250ms ve belirgin kaydırma yoksa)
+    // Hızlı dokunuş (< 250ms ve belirgin kaydırma yoksa): Çift dokunma zoom veya tek dokunma ilerleme
     const basiliSure = Date.now() - basimZamaniRef.current;
     if (basiliSure <= 250 && Math.abs(dx) <= 15) {
+      const simdi = Date.now();
+      if (
+        sonTapRef.current &&
+        simdi - sonTapRef.current.time < 280 &&
+        Math.hypot(endX - sonTapRef.current.x, endY - sonTapRef.current.y) < 40
+      ) {
+        if (tapTimerRef.current) {
+          clearTimeout(tapTimerRef.current);
+          tapTimerRef.current = null;
+        }
+        sonTapRef.current = null;
+        ciftDokunZoom(endX, endY);
+        return;
+      }
+
+      sonTapRef.current = { time: simdi, x: endX, y: endY };
       const rect = e.currentTarget.getBoundingClientRect();
       const xOrani = (endX - rect.left) / Math.max(1, rect.width);
-      if (xOrani <= 0.35) onceki();
-      else sonraki();
+      if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+      tapTimerRef.current = setTimeout(() => {
+        tapTimerRef.current = null;
+        if (scaleRef.current > 1.01) return;
+        if (xOrani <= 0.35) onceki();
+        else sonraki();
+      }, 230);
     }
   };
 
@@ -276,31 +477,62 @@ export default function HikayeViewerModal({
     touchStartXRef.current = null;
     touchStartYRef.current = null;
     eksenRef.current = null;
+    pinchBasRef.current = null;
+    panBasRef.current = null;
+    setZoomAktif(false);
     setSurukleniyor(false);
     setSuruklemeX(0);
     setSuruklemeY(0);
     setDuraklatildi(false);
   };
 
-  // Masaüstü fare tıklama / basılı tutma (dokunmatik cihazlarda touch olaylarıyla çakışmaz)
+  // Masaüstü fare tıklama / basılı tutma / pan (dokunmatik cihazlarda touch olaylarıyla çakışmaz)
   const dokunmaBaslat = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "touch") return;
     e.stopPropagation();
     basimZamaniRef.current = Date.now();
     setDuraklatildi(true);
+    if (scaleRef.current > 1.01) {
+      panBasRef.current = {
+        x: e.clientX,
+        y: e.clientY,
+        startX: panRef.current.x,
+        startY: panRef.current.y,
+        moved: false,
+      };
+      setZoomAktif(true);
+    }
+  };
+
+  const dokunmaHareket = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch" || scaleRef.current <= 1.01 || !panBasRef.current) return;
+    const dx = e.clientX - panBasRef.current.x;
+    const dy = e.clientY - panBasRef.current.y;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) panBasRef.current.moved = true;
+    const sinirli = sinirliPan(panBasRef.current.startX + dx, panBasRef.current.startY + dy, scaleRef.current);
+    panRef.current = sinirli;
+    setPan(sinirli);
   };
 
   const dokunmaBitir = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "touch") return;
     e.stopPropagation();
     setDuraklatildi(false);
+    setZoomAktif(false);
+    const panInfo = panBasRef.current;
+    panBasRef.current = null;
     const basiliSure = Date.now() - basimZamaniRef.current;
-    if (basiliSure > 250) return;
+    if (basiliSure > 250 || panInfo?.moved || scaleRef.current > 1.01) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
     const xOrani = (e.clientX - rect.left) / Math.max(1, rect.width);
-    if (xOrani <= 0.35) onceki();
-    else sonraki();
+    if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+    tapTimerRef.current = setTimeout(() => {
+      tapTimerRef.current = null;
+      if (scaleRef.current > 1.01) return;
+      if (xOrani <= 0.35) onceki();
+      else sonraki();
+    }, 230);
   };
 
   const olayDurdur = {
@@ -313,6 +545,7 @@ export default function HikayeViewerModal({
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 flex w-screen select-none items-center justify-center overflow-hidden overscroll-contain touch-none text-white sm:p-4"
       style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }}
       onContextMenu={(e) => e.preventDefault()}
@@ -321,8 +554,21 @@ export default function HikayeViewerModal({
       onTouchEnd={onTouchEnd}
       onTouchCancel={onTouchCancel}
       onPointerDown={dokunmaBaslat}
+      onPointerMove={dokunmaHareket}
       onPointerUp={dokunmaBitir}
-      onPointerCancel={() => setDuraklatildi(false)}
+      onPointerCancel={() => {
+        setDuraklatildi(false);
+        setZoomAktif(false);
+        panBasRef.current = null;
+      }}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        if (tapTimerRef.current) {
+          clearTimeout(tapTimerRef.current);
+          tapTimerRef.current = null;
+        }
+        ciftDokunZoom(e.clientX, e.clientY);
+      }}
     >
       <div
         aria-hidden="true"
@@ -424,6 +670,7 @@ export default function HikayeViewerModal({
 
       {/* Orta Kısım: Dikey Afiş / Fotoğraf (9:16 Kartta Tam Boy Kaydırma & Çıkış Geçişi) */}
       <div
+        ref={imgBoxRef}
         className="relative flex h-full min-h-0 w-full flex-1 items-center justify-center overflow-hidden p-0"
         style={{
           transform:
@@ -444,8 +691,11 @@ export default function HikayeViewerModal({
           src={aktif.gorsel_url}
           alt={aktif.baslik}
           draggable={false}
-          className="animate-fade-slide-up pointer-events-none block h-full w-full select-none object-cover object-center"
+          className="animate-fade-slide-up pointer-events-none block h-full w-full select-none object-cover object-center will-change-transform"
           style={{
+            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
+            transition: zoomAktif ? "none" : "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)",
+            transformOrigin: "center center",
             WebkitTouchCallout: "none",
             WebkitUserSelect: "none",
             userSelect: "none",
