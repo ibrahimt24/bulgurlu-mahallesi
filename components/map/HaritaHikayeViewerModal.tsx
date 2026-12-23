@@ -297,30 +297,43 @@ export default function HaritaHikayeViewerModal({
   useEffect(() => {
     if (!aktifHikayeId || goruntulendiRef.current[aktifHikayeId]) return;
 
+    let iptal = false;
     const timer = window.setTimeout(async () => {
-      if (goruntulendiRef.current[aktifHikayeId]) return;
-      goruntulendiRef.current[aktifHikayeId] = true;
-      try {
-        localStorage.setItem(
-          GORUNTULEME_STORAGE_KEY,
-          JSON.stringify(Object.keys(goruntulendiRef.current))
-        );
-      } catch {
-        // yoksay
-      }
+      if (iptal || goruntulendiRef.current[aktifHikayeId]) return;
       try {
         const { data, error } = await createClient().rpc("increment_hikaye_goruntuleme", {
           p_hikaye_id: aktifHikayeId,
         });
-        if (!error && typeof data === "number") {
-          setGoruntulemeSayilari((prev) => ({ ...prev, [aktifHikayeId]: data }));
+        if (error) {
+          console.error("[HaritaHikayeViewer] increment_hikaye_goruntuleme hatası:", error);
+          return;
         }
-      } catch {
-        // RPC henüz kurulmamışsa veya ağ hatası olursa sessizce geç
+        const yeniSayi = typeof data === "number" ? data : Number(data);
+        if (!Number.isFinite(yeniSayi)) {
+          console.error("[HaritaHikayeViewer] increment_hikaye_goruntuleme beklenmeyen yanıt:", data);
+          return;
+        }
+        goruntulendiRef.current[aktifHikayeId] = true;
+        try {
+          localStorage.setItem(
+            GORUNTULEME_STORAGE_KEY,
+            JSON.stringify(Object.keys(goruntulendiRef.current))
+          );
+        } catch {
+          // yoksay
+        }
+        if (!iptal) {
+          setGoruntulemeSayilari((prev) => ({ ...prev, [aktifHikayeId]: yeniSayi }));
+        }
+      } catch (err) {
+        console.error("[HaritaHikayeViewer] increment_hikaye_goruntuleme istisnası:", err);
       }
     }, 1500);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      iptal = true;
+      window.clearTimeout(timer);
+    };
   }, [aktifHikayeId]);
 
   if (aktifListe.length === 0 || typeof document === "undefined") return null;
