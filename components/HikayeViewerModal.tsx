@@ -201,6 +201,31 @@ export default function HikayeViewerModal({
     };
   }, []);
 
+  // Sekme/uygulama arka plana alınırsa duraklatma kilidini temizle
+  useEffect(() => {
+    const temizle = () => {
+      touchStartXRef.current = null;
+      touchStartYRef.current = null;
+      eksenRef.current = null;
+      pinchBasRef.current = null;
+      panBasRef.current = null;
+      setZoomAktif(false);
+      setSurukleniyor(false);
+      setSuruklemeX(0);
+      setSuruklemeY(0);
+      setDuraklatildi(false);
+    };
+    const onVisibility = () => {
+      if (document.hidden) temizle();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("blur", temizle);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", temizle);
+    };
+  }, []);
+
   // 5 saniyelik akıcı zamanlayıcı (duraklatılınca veya yakınlaştırılınca dondurulur)
   useEffect(() => {
     if (!aktif || duraklatildi || scale > 1) return;
@@ -222,7 +247,7 @@ export default function HikayeViewerModal({
 
     frameId = requestAnimationFrame(adim);
     return () => cancelAnimationFrame(frameId);
-  }, [aktif, duraklatildi, sonraki]);
+  }, [aktif, duraklatildi, scale, sonraki]);
 
   if (!aktif) return null;
 
@@ -290,10 +315,23 @@ export default function HikayeViewerModal({
     e.stopPropagation();
     if (cikisYon) return;
 
-    if (e.touches.length >= 2 && pinchBasRef.current) {
+    if (e.touches.length >= 2) {
       const t1 = e.touches[0];
       const t2 = e.touches[1];
       const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      if (!pinchBasRef.current) {
+        pinchBasRef.current = { dist: Math.max(1, dist), startScale: scaleRef.current };
+        panBasRef.current = null;
+        touchStartXRef.current = null;
+        touchStartYRef.current = null;
+        eksenRef.current = null;
+        setSurukleniyor(false);
+        setSuruklemeX(0);
+        setSuruklemeY(0);
+        setZoomAktif(true);
+        setDuraklatildi(true);
+        return;
+      }
       const yeniScale = Math.max(
         1,
         Math.min(3, Number((pinchBasRef.current.startScale * (dist / pinchBasRef.current.dist)).toFixed(3)))
@@ -348,10 +386,35 @@ export default function HikayeViewerModal({
 
   const onTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
     e.stopPropagation();
+    if (cikisYon) {
+      setDuraklatildi(false);
+      setSurukleniyor(false);
+      setZoomAktif(false);
+      return;
+    }
+
+    if (e.touches.length >= 1) {
+      if (pinchBasRef.current) {
+        pinchBasRef.current = null;
+        const kalan = e.touches[0];
+        if (scaleRef.current > 1.01 && kalan) {
+          panBasRef.current = {
+            x: kalan.clientX,
+            y: kalan.clientY,
+            startX: panRef.current.x,
+            startY: panRef.current.y,
+            moved: true,
+          };
+        } else if (scaleRef.current < 1.05) {
+          zoomSifirla();
+        }
+      }
+      return;
+    }
+
     setDuraklatildi(false);
     setSurukleniyor(false);
     setZoomAktif(false);
-    if (cikisYon) return;
 
     if (pinchBasRef.current) {
       pinchBasRef.current = null;
@@ -582,7 +645,7 @@ export default function HikayeViewerModal({
         }}
       />
       <div
-        className="relative z-10 flex aspect-[9/16] h-[88dvh] max-h-[820px] w-full max-w-[92vw] flex-col overflow-hidden rounded-3xl bg-neutral-900 shadow-2xl sm:max-w-[440px]"
+        className="relative z-10 flex aspect-[9/16] h-[88dvh] max-h-[820px] w-full max-w-[92vw] touch-none select-none flex-col overflow-hidden rounded-3xl bg-neutral-900 shadow-2xl sm:max-w-[440px]"
         style={{
           transform:
             cikisYon === "down"
@@ -671,7 +734,7 @@ export default function HikayeViewerModal({
       {/* Orta Kısım: Dikey Afiş / Fotoğraf (9:16 Kartta Tam Görünüm + Bulanık Arka Plan + Kaydırma & Çıkış Geçişi) */}
       <div
         ref={imgBoxRef}
-        className="relative flex h-full min-h-0 w-full flex-1 items-center justify-center overflow-hidden p-0"
+        className="relative flex h-full min-h-0 w-full flex-1 touch-none select-none items-center justify-center overflow-hidden p-0"
         style={{
           transform:
             cikisYon === "right"
@@ -700,7 +763,7 @@ export default function HikayeViewerModal({
           src={aktif.gorsel_url}
           alt={aktif.baslik}
           draggable={false}
-          className="animate-fade-slide-up pointer-events-none relative z-[1] block h-full w-full select-none object-contain will-change-transform"
+          className="pointer-events-none relative z-[1] block h-full w-full select-none object-contain will-change-transform"
           style={{
             transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
             transition: zoomAktif ? "none" : "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)",
