@@ -316,6 +316,8 @@ export interface MahalleHikayesi {
   whatsapp_no: string | null;
   link_url: string | null;
   konum?: string | null;
+  begeni_sayisi?: number;
+  goruntuleme_sayisi?: number;
   onayli: boolean;
   yayin_bitis: string | null;
   created_at: string;

@@ -4,7 +4,8 @@
 // Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Clock, ExternalLink, MapPin, MessageCircle, Phone, X } from "lucide-react";
+import { Clock, ExternalLink, Eye, Heart, MapPin, MessageCircle, Phone, X } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 import { kalanSureMetni, utmEkle, waLink, type MahalleHikayesi } from "@/lib/types";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { useScrollLock } from "@/lib/scrollLock";
@@ -12,6 +13,8 @@ import { useScrollLock } from "@/lib/scrollLock";
 const HIKAYE_SURESI_MS = 5000;
 const SWIPE_ESIK_PX = 60;
 const SWIPE_DOWN_ESIK_PX = 100;
+const BEGENI_STORAGE_KEY = "bulgurlu_mahalle_hikaye_begeniler";
+const GORUNTULEME_STORAGE_KEY = "goruntulenen_mahalle_hikayeleri";
 
 /**
  * Instagram Stories tarzı tam ekran geçişli hikaye oynatıcısı.
@@ -44,6 +47,10 @@ export default function HikayeViewerModal({
   const [scale, setScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoomAktif, setZoomAktif] = useState(false);
+  const [kapaniyor, setKapaniyor] = useState(false);
+  const [begenilenler, setBegenilenler] = useState<Record<string, boolean>>({});
+  const [begeniSayilari, setBegeniSayilari] = useState<Record<string, number>>({});
+  const [goruntulemeSayilari, setGoruntulemeSayilari] = useState<Record<string, number>>({});
 
   const gecenRef = useRef(0);
   const basimZamaniRef = useRef(0);
@@ -52,6 +59,9 @@ export default function HikayeViewerModal({
   const eksenRef = useRef<"horizontal" | "vertical" | null>(null);
   const cikisTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const kapanisTimerRef = useRef<number | null>(null);
+  const islemdeRef = useRef<Record<string, boolean>>({});
+  const goruntulendiRef = useRef<Record<string, boolean>>({});
   const poppedRef = useRef(false);
   const onKapatRef = useRef(onKapat);
   onKapatRef.current = onKapat;
@@ -113,21 +123,43 @@ export default function HikayeViewerModal({
     return () => {
       if (cikisTimerRef.current) clearTimeout(cikisTimerRef.current);
       if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+      if (kapanisTimerRef.current !== null) window.clearTimeout(kapanisTimerRef.current);
       zoomSifirla();
     };
   }, [zoomSifirla]);
+
+  const kapatBaslat = useCallback(() => {
+    if (kapaniyor) return;
+    if (kapanisTimerRef.current !== null) {
+      window.clearTimeout(kapanisTimerRef.current);
+    }
+    const azaltilmis =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (azaltilmis) {
+      setKapaniyor(false);
+      onKapatRef.current();
+      return;
+    }
+    setKapaniyor(true);
+    kapanisTimerRef.current = window.setTimeout(() => {
+      kapanisTimerRef.current = null;
+      setKapaniyor(false);
+      onKapatRef.current();
+    }, 350);
+  }, [kapaniyor]);
 
   const aktif = hikayeler[idx];
 
   const sonraki = useCallback(() => {
     if (idx + 1 >= hikayeler.length) {
-      onKapatRef.current();
+      kapatBaslat();
     } else {
       gecenRef.current = 0;
       setIlerleme(0);
       setIdx((i) => i + 1);
     }
-  }, [idx, hikayeler.length]);
+  }, [idx, hikayeler.length, kapatBaslat]);
 
   const onceki = useCallback(() => {
     gecenRef.current = 0;
@@ -166,13 +198,75 @@ export default function HikayeViewerModal({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onKapatRef.current();
+      if (e.key === "Escape") kapatBaslat();
       else if (e.key === "ArrowRight") sonraki();
       else if (e.key === "ArrowLeft") onceki();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [sonraki, onceki]);
+  }, [kapatBaslat, sonraki, onceki]);
+
+  useEffect(() => {
+    try {
+      const ham = localStorage.getItem(BEGENI_STORAGE_KEY);
+      if (ham) {
+        const parsed = JSON.parse(ham);
+        if (parsed && typeof parsed === "object") {
+          setBegenilenler(parsed as Record<string, boolean>);
+        }
+      }
+    } catch {
+      // yoksay
+    }
+    try {
+      const hamGor = localStorage.getItem(GORUNTULEME_STORAGE_KEY);
+      if (hamGor) {
+        const parsed = JSON.parse(hamGor);
+        if (Array.isArray(parsed)) {
+          const map: Record<string, boolean> = {};
+          for (const id of parsed) {
+            if (typeof id === "string") map[id] = true;
+          }
+          goruntulendiRef.current = map;
+        } else if (parsed && typeof parsed === "object") {
+          goruntulendiRef.current = parsed as Record<string, boolean>;
+        }
+      }
+    } catch {
+      // yoksay
+    }
+  }, []);
+
+  const aktifId = aktif?.id ?? null;
+
+  useEffect(() => {
+    if (!aktifId || kapaniyor || goruntulendiRef.current[aktifId]) return;
+
+    const timer = window.setTimeout(async () => {
+      if (goruntulendiRef.current[aktifId]) return;
+      goruntulendiRef.current[aktifId] = true;
+      try {
+        localStorage.setItem(
+          GORUNTULEME_STORAGE_KEY,
+          JSON.stringify(Object.keys(goruntulendiRef.current))
+        );
+      } catch {
+        // yoksay
+      }
+      try {
+        const { data, error } = await createClient().rpc("increment_mahalle_hikaye_goruntuleme", {
+          p_hikaye_id: aktifId,
+        });
+        if (!error && typeof data === "number") {
+          setGoruntulemeSayilari((prev) => ({ ...prev, [aktifId]: data }));
+        }
+      } catch {
+        // RPC henüz kurulmamışsa veya ağ hatası olursa sessizce geç
+      }
+    }, 1500);
+
+    return () => window.clearTimeout(timer);
+  }, [aktifId, kapaniyor]);
 
   // Hikaye değiştiğinde sayacı ve yakınlaştırmayı sıfırla
   useEffect(() => {
@@ -228,7 +322,7 @@ export default function HikayeViewerModal({
 
   // 5 saniyelik akıcı zamanlayıcı (duraklatılınca veya yakınlaştırılınca dondurulur)
   useEffect(() => {
-    if (!aktif || duraklatildi || scale > 1) return;
+    if (!aktif || duraklatildi || scale > 1 || kapaniyor) return;
     let frameId = 0;
     let sonTs = performance.now();
 
@@ -247,9 +341,61 @@ export default function HikayeViewerModal({
 
     frameId = requestAnimationFrame(adim);
     return () => cancelAnimationFrame(frameId);
-  }, [aktif, duraklatildi, scale, sonraki]);
+  }, [aktif, duraklatildi, scale, kapaniyor, sonraki]);
 
   if (!aktif) return null;
+
+  const begendi = Boolean(begenilenler[aktif.id]);
+  const begeniSayisi = begeniSayilari[aktif.id] ?? (aktif.begeni_sayisi ?? 0);
+  const goruntulemeSayisi =
+    goruntulemeSayilari[aktif.id] ?? (aktif.goruntuleme_sayisi ?? 0);
+
+  const begeniDegistir = async (hikaye: MahalleHikayesi) => {
+    if (islemdeRef.current[hikaye.id]) return;
+    islemdeRef.current[hikaye.id] = true;
+
+    const oncekiBegendi = Boolean(begenilenler[hikaye.id]);
+    const delta = oncekiBegendi ? -1 : 1;
+    const mevcutSayi = begeniSayilari[hikaye.id] ?? (hikaye.begeni_sayisi ?? 0);
+    const yeniSayi = Math.max(0, mevcutSayi + delta);
+
+    setBegenilenler((prev) => {
+      const guncel = { ...prev, [hikaye.id]: !oncekiBegendi };
+      if (!guncel[hikaye.id]) delete guncel[hikaye.id];
+      try {
+        localStorage.setItem(BEGENI_STORAGE_KEY, JSON.stringify(guncel));
+      } catch {
+        // yoksay
+      }
+      return guncel;
+    });
+    setBegeniSayilari((prev) => ({ ...prev, [hikaye.id]: yeniSayi }));
+
+    try {
+      const { data, error } = await createClient().rpc("mahalle_hikaye_begeni_guncelle", {
+        p_hikaye_id: hikaye.id,
+        p_delta: delta,
+      });
+      if (error) throw error;
+      if (typeof data === "number") {
+        setBegeniSayilari((prev) => ({ ...prev, [hikaye.id]: data }));
+      }
+    } catch {
+      setBegenilenler((prev) => {
+        const geri = { ...prev, [hikaye.id]: oncekiBegendi };
+        if (!oncekiBegendi) delete geri[hikaye.id];
+        try {
+          localStorage.setItem(BEGENI_STORAGE_KEY, JSON.stringify(geri));
+        } catch {
+          // yoksay
+        }
+        return geri;
+      });
+      setBegeniSayilari((prev) => ({ ...prev, [hikaye.id]: mevcutSayi }));
+    } finally {
+      islemdeRef.current[hikaye.id] = false;
+    }
+  };
 
   const wa = waLink(aktif.whatsapp_no);
   const waMesaj = encodeURIComponent(
@@ -609,6 +755,10 @@ export default function HikayeViewerModal({
   return (
     <div
       ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mahalle Hikayesi"
+      data-closing={kapaniyor ? "true" : undefined}
       className="fixed inset-0 z-50 flex w-screen select-none items-center justify-center overflow-hidden overscroll-contain touch-none text-white sm:p-4"
       style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none" }}
       onContextMenu={(e) => e.preventDefault()}
@@ -624,7 +774,7 @@ export default function HikayeViewerModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           e.stopPropagation();
-          onKapat();
+          kapatBaslat();
         }
       }}
     >
@@ -661,7 +811,7 @@ export default function HikayeViewerModal({
           }
           ciftDokunZoom(e.clientX, e.clientY);
         }}
-        className="relative z-10 flex aspect-[9/16] h-[88dvh] max-h-[820px] w-full max-w-[92vw] touch-none select-none flex-col overflow-hidden rounded-3xl bg-neutral-900 shadow-2xl sm:max-w-[440px]"
+        className="relative z-10 aspect-[9/16] h-[88dvh] max-h-[820px] w-full max-w-[92vw] touch-none select-none overflow-hidden rounded-3xl bg-neutral-900 shadow-2xl sm:max-w-[440px]"
         style={{
           transform:
             cikisYon === "down"
@@ -674,9 +824,53 @@ export default function HikayeViewerModal({
             : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
-      {/* Üst Kısım: Segmentli İlerleme Çubukları + Başlık + Kapat (Görseli Kapatmayan Sabit Üst Alan) */}
-      <div className="relative z-20 w-full shrink-0 border-b border-white/10 bg-black/55 px-4 pb-2.5 pt-3 backdrop-blur-md">
-        <div className="flex gap-1">
+        {/* Fotoğraf Katmanı (9:16 Kartta Tam Görünüm + Bulanık Arka Plan + Kaydırma & Çıkış Geçişi) */}
+        <div
+          ref={imgBoxRef}
+          className="relative h-full w-full touch-none select-none overflow-hidden"
+          style={{
+            transform:
+              cikisYon === "right"
+                ? "translateX(100%)"
+                : cikisYon === "left"
+                  ? "translateX(-100%)"
+                  : `translateX(${suruklemeX}px)`,
+            opacity: cikisYon ? 0 : Math.max(0.55, 1 - Math.abs(suruklemeX) / 420),
+            transition: surukleniyor
+              ? "none"
+              : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+        >
+          {/* Bulanık arka plan katmanı */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={aktif.gorsel_url}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-60 blur-2xl"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={aktif.id}
+            src={aktif.gorsel_url}
+            alt={aktif.baslik}
+            draggable={false}
+            className="pointer-events-none relative z-[1] block h-full w-full select-none object-contain will-change-transform"
+            style={{
+              transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
+              transition: zoomAktif ? "none" : "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)",
+              transformOrigin: "center center",
+              WebkitTouchCallout: "none",
+              WebkitUserSelect: "none",
+              userSelect: "none",
+              WebkitUserDrag: "none",
+            } as React.CSSProperties}
+          />
+        </div>
+
+        {/* Üst Segmentli İlerleme Çubukları */}
+        <div className="absolute inset-x-3 top-[calc(8px+env(safe-area-inset-top))] z-20 flex gap-1">
           {hikayeler.map((h, i) => {
             const genislik = i < idx ? 100 : i === idx ? Math.round(ilerleme * 100) : 0;
             return (
@@ -690,9 +884,10 @@ export default function HikayeViewerModal({
           })}
         </div>
 
-        <div className="mt-2.5 flex items-center justify-between gap-2">
-          <div className="inline-flex min-w-0 max-w-[calc(100%-48px)] items-center gap-2.5 rounded-full border border-white/25 bg-black/35 py-1 pl-1.5 pr-3.5 text-white shadow-sm">
-            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-orange-500">
+        {/* Üst Sol Grup: Avatar + Başlık + Kalan Süre + Konum */}
+        <div className="absolute left-4 top-[calc(24px+env(safe-area-inset-top))] z-20 flex max-w-[calc(100%-80px)] flex-col items-start gap-2 sm:left-5 sm:top-6">
+          <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/35 bg-black/25 py-1.5 pl-2 pr-4 text-white shadow-sm backdrop-blur-md">
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-orange-500">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={aktif.gorsel_url}
@@ -709,155 +904,134 @@ export default function HikayeViewerModal({
             </div>
             <div className="min-w-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]">
               <p className="truncate text-sm font-bold leading-tight text-white">{aktif.baslik}</p>
-              <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-white/90">
-                <Clock className="h-3 w-3 shrink-0 text-orange-400" />
-                {kalanSureMetni(aktif.yayin_bitis)}
-                {duraklatildi && <span className="ml-1 text-orange-300">· Duraklatıldı</span>}
+              <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-white/95">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-orange-400" />
+                <span className="truncate">
+                  {kalanSureMetni(aktif.yayin_bitis)}
+                  {duraklatildi && <span className="ml-1 text-orange-300">· Duraklatıldı</span>}
+                </span>
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onKapat}
-            aria-label="Hikayeyi kapat"
-            {...olayDurdur}
-            className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-black/45 text-white shadow-sm backdrop-blur-md transition hover:bg-black/65 active:scale-95"
-          >
-            <X size={18} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]" />
-          </button>
-        </div>
-
-        {konumTemiz && guvenliDisUrl(konumHref) && (
-          <div className="mt-2 flex">
+          {konumTemiz && guvenliDisUrl(konumHref) && (
             <a
               href={guvenliDisUrl(konumHref)!}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => disBaglantiTikla(e, konumHref)}
               {...olayDurdur}
-              className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/25 bg-black/35 px-3 py-1 text-xs font-medium text-white shadow-sm transition hover:bg-black/55 active:scale-95"
+              className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/30 bg-black/25 px-3 py-1 text-xs font-medium text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition hover:bg-black/35 active:scale-95"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-orange-400" />
               <span className={konumLinkMi ? "whitespace-nowrap" : "max-w-[220px] truncate"}>
                 {konumLinkMi ? "Haritada Aç" : konumTemiz}
               </span>
             </a>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
 
-      {/* Orta Kısım: Dikey Afiş / Fotoğraf (9:16 Kartta Tam Görünüm + Bulanık Arka Plan + Kaydırma & Çıkış Geçişi) */}
-      <div
-        ref={imgBoxRef}
-        className="relative flex h-full min-h-0 w-full flex-1 touch-none select-none items-center justify-center overflow-hidden p-0"
-        style={{
-          transform:
-            cikisYon === "right"
-              ? "translateX(100%)"
-              : cikisYon === "left"
-                ? "translateX(-100%)"
-                : `translateX(${suruklemeX}px)`,
-          opacity: cikisYon ? 0 : Math.max(0.55, 1 - Math.abs(suruklemeX) / 420),
-          transition: surukleniyor
-            ? "none"
-            : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms cubic-bezier(0.22, 1, 0.36, 1)",
-        }}
-      >
-        {/* Bulanık arka plan katmanı */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={aktif.gorsel_url}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-60 blur-2xl"
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          key={aktif.id}
-          src={aktif.gorsel_url}
-          alt={aktif.baslik}
-          draggable={false}
-          className="pointer-events-none relative z-[1] block h-full w-full select-none object-contain will-change-transform"
-          style={{
-            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
-            transition: zoomAktif ? "none" : "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)",
-            transformOrigin: "center center",
-            WebkitTouchCallout: "none",
-            WebkitUserSelect: "none",
-            userSelect: "none",
-            WebkitUserDrag: "none",
-          } as React.CSSProperties}
-        />
-      </div>
-
-      {/* Alt Aksiyon Çubuğu */}
-      {(aktif.aciklama || aktif.telefon || wa || aktif.link_url) && (
-        <div
-          className="relative z-20 w-full shrink-0 border-t border-white/15 bg-black/55 px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:pb-4"
+        {/* Üst Sağ Kapatma Rozeti */}
+        <button
+          type="button"
+          onClick={kapatBaslat}
+          aria-label="Hikayeyi kapat"
           {...olayDurdur}
+          className="pointer-events-auto absolute right-4 top-[calc(24px+env(safe-area-inset-top))] z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/25 text-white shadow-sm backdrop-blur-md transition hover:bg-white/35 active:scale-95 sm:right-5 sm:top-6"
         >
-          {aktif.aciklama && (
-            <div className="mb-2.5 max-h-28 w-full max-w-full min-w-0 overflow-y-auto pr-1">
-              <p className="w-full break-words [overflow-wrap:anywhere] whitespace-pre-line text-left text-xs leading-snug text-slate-200">
+          <X size={18} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]" />
+        </button>
+
+        {/* Alt Cam Rozetler (Sol: Açıklama + Aksiyonlar, Sağ: Beğeni & Görüntüleme) */}
+        <div className="absolute inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-20 flex items-end justify-between gap-2 sm:inset-x-5 sm:bottom-5">
+          <div className="flex min-w-0 max-w-[78%] flex-col items-start gap-2">
+            {aktif.aciklama && (
+              <p className="max-h-28 max-w-full overflow-y-auto break-words [overflow-wrap:anywhere] whitespace-pre-line rounded-2xl border border-white/30 bg-black/25 px-3.5 py-1.5 text-left text-sm font-medium leading-snug text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
                 {aktif.aciklama}
               </p>
-            </div>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {aktif.telefon && guvenliDisUrl(`tel:${aktif.telefon}`) && (
-              <a
-                href={guvenliDisUrl(`tel:${aktif.telefon}`)!}
-                onClick={(e) => disBaglantiTikla(e, `tel:${aktif.telefon}`)}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#EA580C] px-3 py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
-              >
-                <Phone size={14} /> Hemen Ara
-              </a>
             )}
-            {wa && guvenliDisUrl(`${wa}?text=${waMesaj}`) && (
-              <a
-                href={guvenliDisUrl(`${wa}?text=${waMesaj}`)!}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => disBaglantiTikla(e, `${wa}?text=${waMesaj}`)}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-[#1B4332] px-3 py-2.5 text-xs font-bold text-white transition-transform duration-200 active:scale-95"
-              >
-                <MessageCircle size={14} /> WhatsApp
-              </a>
+            {(aktif.telefon || wa || aktif.link_url) && (
+              <div className="flex flex-wrap gap-1.5" {...olayDurdur}>
+                {aktif.telefon && guvenliDisUrl(`tel:${aktif.telefon}`) && (
+                  <a
+                    href={guvenliDisUrl(`tel:${aktif.telefon}`)!}
+                    onClick={(e) => disBaglantiTikla(e, `tel:${aktif.telefon}`)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-black/50 active:scale-95"
+                  >
+                    <Phone size={13} className="text-orange-400" /> Hemen Ara
+                  </a>
+                )}
+                {wa && guvenliDisUrl(`${wa}?text=${waMesaj}`) && (
+                  <a
+                    href={guvenliDisUrl(`${wa}?text=${waMesaj}`)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => disBaglantiTikla(e, `${wa}?text=${waMesaj}`)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-black/50 active:scale-95"
+                  >
+                    <MessageCircle size={13} className="text-emerald-400" /> WhatsApp
+                  </a>
+                )}
+                {aktif.link_url && (() => {
+                  const linkHedef = guvenliDisUrl(utmEkle(aktif.link_url));
+                  if (!linkHedef) return null;
+                  const instagramMi = /instagram\.com|instagr\.am/i.test(linkHedef);
+                  return (
+                    <a
+                      href={linkHedef}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => disBaglantiTikla(e, linkHedef)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-black/50 active:scale-95"
+                    >
+                      {instagramMi ? (
+                        <>
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-orange-400">
+                            <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                          </svg>{" "}
+                          Instagram
+                        </>
+                      ) : (
+                        <>
+                          <ExternalLink size={13} className="text-orange-400" /> Detaya Git
+                        </>
+                      )}
+                    </a>
+                  );
+                })()}
+              </div>
             )}
-            {aktif.link_url && (() => {
-              const linkHedef = guvenliDisUrl(utmEkle(aktif.link_url));
-              if (!linkHedef) return null;
-              const instagramMi = /instagram\.com|instagr\.am/i.test(linkHedef);
-              return (
-                <a
-                  href={linkHedef}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => disBaglantiTikla(e, linkHedef)}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-3 py-2.5 text-xs font-bold text-[#1B4332] transition-transform duration-200 active:scale-95"
-                >
-                  {instagramMi ? (
-                    <>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                      </svg>{" "}
-                      Instagram
-                    </>
-                  ) : (
-                    <>
-                      <ExternalLink size={14} /> Detaya Git
-                    </>
-                  )}
-                </a>
-              );
-            })()}
+          </div>
+
+          <div className="flex shrink-0 flex-col items-end gap-1.5" {...olayDurdur}>
+            <button
+              type="button"
+              onClick={() => begeniDegistir(aktif)}
+              aria-label={begendi ? "Beğeniyi kaldır" : "Hikayeyi beğen"}
+              aria-pressed={begendi}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/30 bg-black/25 px-3 text-sm font-semibold tabular-nums text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition hover:bg-black/35 active:scale-95"
+            >
+              <Heart
+                size={15}
+                className={
+                  begendi
+                    ? "scale-110 fill-[#EF4444] text-[#EF4444] transition-transform"
+                    : "text-white transition-transform"
+                }
+              />
+              <span>{begeniSayisi}</span>
+            </button>
+            <span
+              aria-label={`${goruntulemeSayisi} görüntülenme`}
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-white/30 bg-black/25 px-3 text-xs font-semibold tabular-nums text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]"
+            >
+              <Eye size={14} className="shrink-0 text-white" />
+              <span>{goruntulemeSayisi}</span>
+            </span>
           </div>
         </div>
-      )}
       </div>
     </div>
   );
