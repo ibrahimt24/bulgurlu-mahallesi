@@ -27,6 +27,7 @@ export default function MahalleHaberleriHero({
   const [surukleniyor, setSurukleniyor] = useState(false);
   const [isManual, setIsManual] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [kirikGorseller, setKirikGorseller] = useState<Record<string, boolean>>({});
 
   const surukleXRef = useRef(0);
   const rafRef = useRef<number | null>(null);
@@ -263,12 +264,12 @@ export default function MahalleHaberleriHero({
                 }
               }}
               className={`relative flex h-48 w-full shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-2xl text-left shadow-[0_6px_24px_rgba(27,67,50,0.12)] ${
-                h.image_url
+                h.image_url && !kirikGorseller[h.id]
                   ? "bg-[#1B4332]"
                   : "bg-gradient-to-br from-[#1B4332] via-[#17392B] to-[#112A20]"
               }`}
             >
-              {h.image_url && (
+              {h.image_url && !kirikGorseller[h.id] && (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -277,6 +278,8 @@ export default function MahalleHaberleriHero({
                     loading={onYukle ? "eager" : "lazy"}
                     decoding="async"
                     fetchPriority={i === 0 ? "high" : undefined}
+                    referrerPolicy="no-referrer"
+                    onError={() => setKirikGorseller((p) => ({ ...p, [h.id]: true }))}
                     draggable={false}
                     className="absolute inset-0 h-full w-full select-none object-cover object-center"
                   />
@@ -424,13 +427,15 @@ export default function MahalleHaberleriHero({
               </div>
 
               <div data-sheet-body="true" className="flex-1 overflow-y-auto px-5 pb-6 pr-4 pt-4 [scrollbar-gutter:stable]">
-                {seciliHaber.image_url && (
+                {seciliHaber.image_url && !kirikGorseller[seciliHaber.id] && (
                   <div className="relative mb-4 w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden rounded-2xl bg-stone-100 dark:bg-stone-800">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={seciliHaber.image_url}
                       alt={seciliHaber.title}
                       decoding="async"
+                      referrerPolicy="no-referrer"
+                      onError={() => setKirikGorseller((p) => ({ ...p, [seciliHaber.id]: true }))}
                       className="block h-full w-full object-cover object-center"
                     />
                     {haberler.length > 1 && aktifHaberIdx > 0 && (

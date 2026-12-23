@@ -48,6 +48,77 @@ function stripTags(html: string): string {
     .trim();
 }
 
+function gorselUrlNormalizeEt(ham?: string | null): string | null {
+  if (!ham) return null;
+  let temiz = decodeHtml(ham).trim();
+  if (!temiz || /^(data:|javascript:)/i.test(temiz)) return null;
+
+  if (temiz.startsWith("//")) {
+    temiz = `https:${temiz}`;
+  } else if (/^http:\/\//i.test(temiz)) {
+    temiz = temiz.replace(/^http:\/\//i, "https://");
+  } else if (temiz.startsWith("/")) {
+    temiz = `${BASE_URL}${temiz}`;
+  } else if (!/^https:\/\//i.test(temiz)) {
+    temiz = `${BASE_URL}/${temiz.replace(/^\/+/, "")}`;
+  }
+
+  if (/\.svg(\?|$)/i.test(temiz) || /\/(favicon|logo|spinner|loading)\b/i.test(temiz)) {
+    return null;
+  }
+
+  try {
+    return encodeURI(decodeURI(temiz));
+  } catch {
+    return temiz.replace(/\s+/g, "%20");
+  }
+}
+
+function nitelikDegeriAl(etiket: string, ad: string): string | null {
+  const m = etiket.match(new RegExp(`\\b${ad}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"));
+  return m ? (m[1] ?? m[2] ?? "").trim() : null;
+}
+
+function kapakGorseliCikar(html: string): string | null {
+  // 1. Doğrudan fotoGaleri (tam veya göreceli URL)
+  const galeriMatch = html.match(
+    /(?:https?:\/\/www\.uskudar\.bel\.tr)?(\/fotograf\/fotoGaleri\/[^"'\s<>]+)/i
+  );
+  if (galeriMatch) {
+    const u = gorselUrlNormalizeEt(galeriMatch[0]);
+    if (u) return u;
+  }
+
+  // 2. og:image / twitter:image meta etiketleri
+  for (const m of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const tag = m[0];
+    const prop = (nitelikDegeriAl(tag, "property") || nitelikDegeriAl(tag, "name") || "").toLowerCase();
+    if (prop === "og:image" || prop === "twitter:image") {
+      const content = nitelikDegeriAl(tag, "content");
+      const u = gorselUrlNormalizeEt(content);
+      if (u) return u;
+    }
+  }
+
+  // 3. <img> etiketleri (data-src, data-original, srcset, src)
+  for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+    const tag = m[0];
+    const adaylar = [
+      nitelikDegeriAl(tag, "data-src"),
+      nitelikDegeriAl(tag, "data-original"),
+      nitelikDegeriAl(tag, "data-lazy-src"),
+      nitelikDegeriAl(tag, "srcset")?.split(",")[0]?.trim().split(/\s+/)[0],
+      nitelikDegeriAl(tag, "src"),
+    ];
+    for (const aday of adaylar) {
+      const u = gorselUrlNormalizeEt(aday);
+      if (u) return u;
+    }
+  }
+
+  return null;
+}
+
 async function detayCek(ajaxPath: string): Promise<{
   imageUrl: string | null;
   summary: string | null;
@@ -63,9 +134,7 @@ async function detayCek(ajaxPath: string): Promise<{
     if (!r.ok) return { imageUrl: null, summary: null, content: null };
     const html = await r.text();
 
-    // Kapak görseli (fotoGaleri)
-    const imgMatch = html.match(/https:\/\/www\.uskudar\.bel\.tr\/fotograf\/fotoGaleri\/[^"'\s<>]+/i);
-    const imageUrl = imgMatch ? imgMatch[0] : null;
+    const imageUrl = kapakGorseliCikar(html);
 
     // Paragraflar
     const paragraflar = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
@@ -113,6 +182,7 @@ export async function uskudarBelediyesiHaberleriniGetir(limit = 5): Promise<Neig
         const idParca = cleanAjax.split("/").pop() ?? String(idx);
 
         const detay = await detayCek(ajaxPath);
+        const listeGorsel = detay.imageUrl ?? kapakGorseliCikar(m[2]);
 
         return {
           id: `uskudar-${idParca}`,
@@ -120,7 +190,7 @@ export async function uskudarBelediyesiHaberleriniGetir(limit = 5): Promise<Neig
           summary: detay.summary,
           content: detay.content,
           category: "ÜSKÜDAR BLD." as const,
-          image_url: detay.imageUrl,
+          image_url: listeGorsel,
           external_link,
           is_active: true,
           sort_order: 100 + idx,
