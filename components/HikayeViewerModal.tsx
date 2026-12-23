@@ -4,6 +4,7 @@
 // Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Clock, ExternalLink, Eye, Heart, MapPin, MessageCircle, Phone, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { kalanSureMetni, utmEkle, waLink, type MahalleHikayesi } from "@/lib/types";
@@ -343,7 +344,7 @@ export default function HikayeViewerModal({
     return () => cancelAnimationFrame(frameId);
   }, [aktif, duraklatildi, scale, kapaniyor, sonraki]);
 
-  if (!aktif) return null;
+  if (!aktif || typeof document === "undefined") return null;
 
   const begendi = Boolean(begenilenler[aktif.id]);
   const begeniSayisi = begeniSayilari[aktif.id] ?? (aktif.begeni_sayisi ?? 0);
@@ -752,7 +753,7 @@ export default function HikayeViewerModal({
     onTouchEnd: (e: React.TouchEvent) => e.stopPropagation(),
   };
 
-  return (
+  return createPortal(
     <div
       ref={dialogRef}
       role="dialog"
@@ -1033,6 +1034,7 @@ export default function HikayeViewerModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

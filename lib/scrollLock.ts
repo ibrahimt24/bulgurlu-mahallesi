@@ -3,17 +3,22 @@
 import { useEffect } from 'react';
 
 let lockCount = 0;
-let prevBodyOverflow = '';
 let prevHtmlOverflow = '';
+let prevHtmlPaddingRight = '';
 let prevBodyOverscroll = '';
 
 export function acquireScrollLock() {
   if (typeof document === 'undefined') return;
   if (lockCount === 0) {
-    prevBodyOverflow = document.body.style.overflow;
     prevHtmlOverflow = document.documentElement.style.overflow;
+    prevHtmlPaddingRight = document.documentElement.style.paddingRight;
     prevBodyOverscroll = document.body.style.overscrollBehavior;
-    document.body.style.overflow = 'hidden';
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) {
+      document.documentElement.style.paddingRight = `${scrollbarWidth}px`;
+    }
+    // Yalnızca kök <html> üzerinde overflow kilitle; <body>'ye overflow: hidden vermek
+    // <body>'yi ikinci bir scroll container yapıp sticky header'ı yukarı zıplatır.
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overscrollBehavior = 'contain';
   }
@@ -24,8 +29,8 @@ export function releaseScrollLock() {
   if (typeof document === 'undefined') return;
   lockCount = Math.max(0, lockCount - 1);
   if (lockCount === 0) {
-    document.body.style.overflow = prevBodyOverflow;
     document.documentElement.style.overflow = prevHtmlOverflow;
+    document.documentElement.style.paddingRight = prevHtmlPaddingRight;
     document.body.style.overscrollBehavior = prevBodyOverscroll;
   }
 }
