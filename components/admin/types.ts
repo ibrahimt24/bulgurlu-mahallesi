@@ -14,9 +14,9 @@ export type Sekme =
 
 export const SEKMELER: [Sekme, string][] = [
   ["ozet", "Özet"],
+  ["ihbarlar", "İhbarlar"],
   ["duyurular", "Duyurular"],
   ["haberler", "Haberler"],
-  ["ihbarlar", "İhbarlar"],
   ["hikayeler", "Hikayeler"],
   ["eczaneler", "Eczaneler"],
   ["esnaf", "Esnaf"],
