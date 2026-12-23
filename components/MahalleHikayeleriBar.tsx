@@ -41,14 +41,14 @@ export default function MahalleHikayeleriBar({
             onClick={() => onHikayeAc(idx)}
             className="flex w-[76px] shrink-0 flex-col items-center gap-1 transition-transform duration-200 active:scale-95"
           >
-            <span className="rounded-full bg-gradient-to-tr from-[#1B4332] via-[#EA580C] to-amber-500 p-[2.5px] shadow-[0_4px_12px_rgba(234,88,12,0.2)]">
-              <span className="block h-[52px] w-[52px] overflow-hidden rounded-full border-2 border-white bg-[#FAF8F5] dark:border-[#0f1a15] dark:bg-[#16221C]">
+            <span className="inline-flex h-14 w-14 aspect-square shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#1B4332] via-[#EA580C] to-amber-500 p-[3px]">
+              <span className="flex h-full w-full aspect-square shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-[2px] dark:bg-[#0f1a15]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={h.gorsel_url}
                   alt={h.baslik}
                   loading="lazy"
-                  className="h-full w-full object-cover"
+                  className="block h-full w-full aspect-square shrink-0 rounded-full bg-[#FAF8F5] object-cover dark:bg-[#16221C]"
                 />
               </span>
             </span>
