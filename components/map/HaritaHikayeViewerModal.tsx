@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Clock, Eye, Heart, MapPin, User, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -39,13 +39,91 @@ export default function HaritaHikayeViewerModal({
   const [aktifIdx, setAktifIdx] = useState(0);
   const [kapaniyor, setKapaniyor] = useState(false);
   const [gorunenListe, setGorunenListe] = useState<HaritaHikayesi[]>(liste);
+  const [scale, setScale] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [zoomAktif, setZoomAktif] = useState(false);
+
   const islemdeRef = useRef<Record<string, boolean>>({});
   const goruntulendiRef = useRef<Record<string, boolean>>({});
   const touchBasXRef = useRef<number | null>(null);
   const kapanisTimerRef = useRef<number | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const scaleRef = useRef(1);
+  const panRef = useRef({ x: 0, y: 0 });
+  const pinchBasRef = useRef<{ dist: number; startScale: number } | null>(null);
+  const panBasRef = useRef<{ x: number; y: number; startX: number; startY: number; moved: boolean } | null>(null);
+  const sonTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
+
+  const sinirliPan = useCallback((nx: number, ny: number, s: number) => {
+    if (s <= 1) return { x: 0, y: 0 };
+    const rect = cardRef.current?.getBoundingClientRect();
+    const maxX = ((rect?.width ?? window.innerWidth) * (s - 1)) / 2;
+    const maxY = ((rect?.height ?? window.innerHeight) * (s - 1)) / 2;
+    return {
+      x: Math.max(-maxX, Math.min(maxX, nx)),
+      y: Math.max(-maxY, Math.min(maxY, ny)),
+    };
+  }, []);
+
+  const zoomSifirla = useCallback(() => {
+    scaleRef.current = 1;
+    panRef.current = { x: 0, y: 0 };
+    pinchBasRef.current = null;
+    panBasRef.current = null;
+    setZoomAktif(false);
+    setScale(1);
+    setPan({ x: 0, y: 0 });
+  }, []);
+
+  const ciftDokunZoom = useCallback(
+    (clientX: number, clientY: number) => {
+      if (scaleRef.current > 1.05) {
+        zoomSifirla();
+        return;
+      }
+      const yeniScale = 2;
+      scaleRef.current = yeniScale;
+      setScale(yeniScale);
+      const rect = cardRef.current?.getBoundingClientRect();
+      if (rect) {
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const sinirli = sinirliPan((cx - clientX) * (yeniScale - 1), (cy - clientY) * (yeniScale - 1), yeniScale);
+        panRef.current = sinirli;
+        setPan(sinirli);
+      } else {
+        panRef.current = { x: 0, y: 0 };
+        setPan({ x: 0, y: 0 });
+      }
+    },
+    [sinirliPan, zoomSifirla]
+  );
 
   const aktifListe = acik ? liste : gorunenListe;
   useScrollLock(aktifListe.length > 0);
+
+  useEffect(() => {
+    zoomSifirla();
+  }, [aktifIdx, hikayeler, acik, zoomSifirla]);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || aktifListe.length === 0) return;
+    const onNativeTouch = (e: TouchEvent) => {
+      if (e.touches.length >= 2) e.preventDefault();
+    };
+    const onGesture = (e: Event) => e.preventDefault();
+    el.addEventListener("touchstart", onNativeTouch, { passive: false });
+    el.addEventListener("touchmove", onNativeTouch, { passive: false });
+    el.addEventListener("gesturestart", onGesture, { passive: false });
+    el.addEventListener("gesturechange", onGesture, { passive: false });
+    return () => {
+      el.removeEventListener("touchstart", onNativeTouch);
+      el.removeEventListener("touchmove", onNativeTouch);
+      el.removeEventListener("gesturestart", onGesture);
+      el.removeEventListener("gesturechange", onGesture);
+    };
+  }, [aktifListe.length]);
 
   useEffect(() => {
     return () => {
@@ -265,27 +343,176 @@ export default function HaritaHikayeViewerModal({
       className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/45 backdrop-blur-md sm:p-4"
     >
       <div
+        ref={cardRef}
         onClick={(e) => e.stopPropagation()}
+        onContextMenu={(e) => e.preventDefault()}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          ciftDokunZoom(e.clientX, e.clientY);
+        }}
+        onPointerDown={(e) => {
+          if (e.pointerType === "touch" || scaleRef.current <= 1.01) return;
+          e.stopPropagation();
+          panBasRef.current = {
+            x: e.clientX,
+            y: e.clientY,
+            startX: panRef.current.x,
+            startY: panRef.current.y,
+            moved: false,
+          };
+          setZoomAktif(true);
+        }}
+        onPointerMove={(e) => {
+          if (e.pointerType === "touch" || scaleRef.current <= 1.01 || !panBasRef.current) return;
+          const dx = e.clientX - panBasRef.current.x;
+          const dy = e.clientY - panBasRef.current.y;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) panBasRef.current.moved = true;
+          const sinirli = sinirliPan(panBasRef.current.startX + dx, panBasRef.current.startY + dy, scaleRef.current);
+          panRef.current = sinirli;
+          setPan(sinirli);
+        }}
+        onPointerUp={(e) => {
+          if (e.pointerType === "touch") return;
+          panBasRef.current = null;
+          setZoomAktif(false);
+        }}
+        onPointerCancel={() => {
+          panBasRef.current = null;
+          setZoomAktif(false);
+        }}
         onTouchStart={(e) => {
-          touchBasXRef.current = e.touches[0]?.clientX ?? null;
+          if (e.touches.length >= 2) {
+            const t1 = e.touches[0];
+            const t2 = e.touches[1];
+            const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+            pinchBasRef.current = { dist: Math.max(1, dist), startScale: scaleRef.current };
+            panBasRef.current = null;
+            touchBasXRef.current = null;
+            setZoomAktif(true);
+            return;
+          }
+          const t = e.touches[0];
+          if (!t) return;
+          if (scaleRef.current > 1.01) {
+            panBasRef.current = {
+              x: t.clientX,
+              y: t.clientY,
+              startX: panRef.current.x,
+              startY: panRef.current.y,
+              moved: false,
+            };
+            touchBasXRef.current = null;
+            setZoomAktif(true);
+            return;
+          }
+          panBasRef.current = null;
+          touchBasXRef.current = t.clientX;
+        }}
+        onTouchMove={(e) => {
+          if (e.touches.length >= 2 && pinchBasRef.current) {
+            const t1 = e.touches[0];
+            const t2 = e.touches[1];
+            const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+            const yeniScale = Math.max(
+              1,
+              Math.min(3, Number((pinchBasRef.current.startScale * (dist / pinchBasRef.current.dist)).toFixed(3)))
+            );
+            scaleRef.current = yeniScale;
+            setScale(yeniScale);
+            const sinirli = sinirliPan(panRef.current.x, panRef.current.y, yeniScale);
+            panRef.current = sinirli;
+            setPan(sinirli);
+            return;
+          }
+          const t = e.touches[0];
+          if (!t || scaleRef.current <= 1.01 || !panBasRef.current) return;
+          const dx = t.clientX - panBasRef.current.x;
+          const dy = t.clientY - panBasRef.current.y;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) panBasRef.current.moved = true;
+          const sinirli = sinirliPan(panBasRef.current.startX + dx, panBasRef.current.startY + dy, scaleRef.current);
+          panRef.current = sinirli;
+          setPan(sinirli);
         }}
         onTouchEnd={(e) => {
-          if (touchBasXRef.current === null || aktifListe.length <= 1) return;
-          const fark = (e.changedTouches[0]?.clientX ?? touchBasXRef.current) - touchBasXRef.current;
+          setZoomAktif(false);
+          if (pinchBasRef.current) {
+            pinchBasRef.current = null;
+            if (scaleRef.current < 1.05) zoomSifirla();
+            return;
+          }
+          if (scaleRef.current > 1.01) {
+            const panInfo = panBasRef.current;
+            panBasRef.current = null;
+            const t = e.changedTouches[0];
+            if (t && panInfo && !panInfo.moved) {
+              const simdi = Date.now();
+              if (
+                sonTapRef.current &&
+                simdi - sonTapRef.current.time < 280 &&
+                Math.hypot(t.clientX - sonTapRef.current.x, t.clientY - sonTapRef.current.y) < 40
+              ) {
+                sonTapRef.current = null;
+                zoomSifirla();
+              } else {
+                sonTapRef.current = { time: simdi, x: t.clientX, y: t.clientY };
+              }
+            }
+            return;
+          }
+          const t = e.changedTouches[0];
+          const startX = touchBasXRef.current;
           touchBasXRef.current = null;
-          if (fark > 48) {
-            setAktifIdx((i) => (i > 0 ? i - 1 : aktifListe.length - 1));
-          } else if (fark < -48) {
-            setAktifIdx((i) => (i < aktifListe.length - 1 ? i + 1 : 0));
+          if (startX !== null && t) {
+            const fark = t.clientX - startX;
+            if (Math.abs(fark) > 48 && aktifListe.length > 1) {
+              if (fark > 48) setAktifIdx((i) => (i > 0 ? i - 1 : aktifListe.length - 1));
+              else setAktifIdx((i) => (i < aktifListe.length - 1 ? i + 1 : 0));
+              return;
+            }
+            if (Math.abs(fark) <= 12) {
+              const simdi = Date.now();
+              if (
+                sonTapRef.current &&
+                simdi - sonTapRef.current.time < 280 &&
+                Math.hypot(t.clientX - sonTapRef.current.x, t.clientY - sonTapRef.current.y) < 40
+              ) {
+                sonTapRef.current = null;
+                ciftDokunZoom(t.clientX, t.clientY);
+              } else {
+                sonTapRef.current = { time: simdi, x: t.clientX, y: t.clientY };
+              }
+            }
           }
         }}
-        className="relative aspect-[9/16] h-[88dvh] max-h-[820px] max-w-[92vw] overflow-hidden rounded-3xl bg-neutral-900 shadow-2xl"
+        onTouchCancel={() => {
+          touchBasXRef.current = null;
+          pinchBasRef.current = null;
+          panBasRef.current = null;
+          setZoomAktif(false);
+        }}
+        className="relative aspect-[9/16] h-[88dvh] max-h-[820px] max-w-[92vw] overflow-hidden rounded-3xl bg-neutral-900 shadow-2xl touch-none"
       >
+        {/* Bulanık arka plan katmanı */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={aktif.fotograf_url}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-60 blur-2xl"
+        />
+
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={aktif.fotograf_url}
           alt={aktif.kisa_not || "Anlık mahalle fotoğrafı"}
-          className="block h-full w-full select-none object-cover object-center"
+          draggable={false}
+          className="relative z-[1] block h-full w-full select-none object-contain will-change-transform"
+          style={{
+            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
+            transition: zoomAktif ? "none" : "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)",
+            transformOrigin: "center center",
+          }}
         />
 
         {aktifListe.length > 1 && (
