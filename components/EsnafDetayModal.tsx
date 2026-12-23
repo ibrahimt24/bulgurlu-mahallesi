@@ -164,11 +164,13 @@ export default function EsnafDetayModal({
               return (
                 <a
                   href={telHref}
+                  draggable={false}
+                  onContextMenu={(e) => e.preventDefault()}
                   onClick={(e) => {
                     esnafTiklaSay(esnaf.id);
                     disBaglantiTikla(e, telHref);
                   }}
-                  className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                  className="flex select-none [-webkit-touch-callout:none] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-bold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                 >
                   <Phone size={16} className="shrink-0" /> Hemen Ara
                 </a>
@@ -180,11 +182,13 @@ export default function EsnafDetayModal({
                 href={guvenliDisUrl(ig)!}
                 target="_blank"
                 rel="noopener noreferrer"
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
                 onClick={(e) => {
                   esnafTiklaSay(esnaf.id);
                   disBaglantiTikla(e, ig);
                 }}
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
+                className="flex select-none [-webkit-touch-callout:none] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -200,11 +204,13 @@ export default function EsnafDetayModal({
                 href={guvenliDisUrl(haritaHref)!}
                 target="_blank"
                 rel="noopener noreferrer"
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
                 onClick={(e) => {
                   esnafTiklaSay(esnaf.id);
                   disBaglantiTikla(e, haritaHref);
                 }}
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
+                className="flex select-none [-webkit-touch-callout:none] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:col-span-2 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
               >
                 <MapPin size={16} className="shrink-0" /> Haritada konumu gör
               </a>

@@ -299,8 +299,10 @@ export default function BildirimIlanKarti({
               href={igHref}
               target="_blank"
               rel="noopener noreferrer"
+              draggable={false}
+              onContextMenu={(e) => e.preventDefault()}
               onClick={(e) => disBaglantiTikla(e, igHref)}
-              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs text-amber-900 transition hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/60"
+              className="inline-flex max-w-full select-none [-webkit-touch-callout:none] items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs text-amber-900 transition hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/60"
             >
               <span className="shrink-0 font-medium text-amber-800/80 dark:text-amber-300/80">
                 İlan sahibi:
@@ -436,10 +438,12 @@ export default function BildirimIlanKarti({
                     href={waHedef}
                     target="_blank"
                     rel="noopener noreferrer"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => disBaglantiTikla(e, waHedef)}
                     className={`${
                       telefonHedef ? "" : "col-span-2 "
-                    }btn-bevel-light inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25`}
+                    }btn-bevel-light inline-flex h-10 w-full min-w-0 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25`}
                   >
                     <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate whitespace-nowrap">
@@ -450,10 +454,12 @@ export default function BildirimIlanKarti({
                 {telefonHedef && (
                   <a
                     href={telefonHedef}
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => disBaglantiTikla(e, telefonHedef)}
                     className={`${
                       waHedef ? "" : "col-span-2 "
-                    }btn-bevel-light inline-flex h-10 w-full min-w-0 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 text-xs font-semibold text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25`}
+                    }btn-bevel-light inline-flex h-10 w-full min-w-0 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 text-xs font-semibold text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25`}
                   >
                     <Phone className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate whitespace-nowrap">Ara</span>
@@ -467,8 +473,10 @@ export default function BildirimIlanKarti({
                 href={detayHedef}
                 target="_blank"
                 rel="noopener noreferrer"
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
                 onClick={(e) => disBaglantiTikla(e, detayHedef)}
-                className={`${PILL} btn-bevel-light h-10 w-full border border-[#d5d0c8] bg-white px-4 text-[#1B4332] hover:bg-stone-50 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
+                className={`${PILL} btn-bevel-light h-10 w-full select-none [-webkit-touch-callout:none] border border-[#d5d0c8] bg-white px-4 text-[#1B4332] hover:bg-stone-50 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
               >
                 <Camera className="h-3.5 w-3.5 shrink-0" /> Detay
               </a>

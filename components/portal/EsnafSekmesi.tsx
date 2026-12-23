@@ -370,11 +370,13 @@ export default function EsnafSekmesi({
                 {guvenliDisUrl(`tel:${x.telefon}`) && (
                   <a
                     href={guvenliDisUrl(`tel:${x.telefon}`)!}
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => {
                       esnafTiklaSay(x.id);
                       disBaglantiTikla(e, `tel:${x.telefon}`);
                     }}
-                    className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25`}
+                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25`}
                   >
                     <Phone size={13} className="shrink-0" /> Ara
                   </a>
@@ -384,11 +386,13 @@ export default function EsnafSekmesi({
                     href={guvenliDisUrl(wa)!}
                     target="_blank"
                     rel="noopener noreferrer"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => {
                       esnafTiklaSay(x.id);
                       disBaglantiTikla(e, wa);
                     }}
-                    className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25`}
+                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25`}
                   >
                     <MessageCircle size={13} className="shrink-0" /> WhatsApp
                   </a>
@@ -398,11 +402,13 @@ export default function EsnafSekmesi({
                     href={guvenliDisUrl(ig)!}
                     target="_blank"
                     rel="noopener noreferrer"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => {
                       esnafTiklaSay(x.id);
                       disBaglantiTikla(e, ig);
                     }}
-                    className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
+                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                       <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -417,11 +423,13 @@ export default function EsnafSekmesi({
                     href={guvenliDisUrl(haritaHref)!}
                     target="_blank"
                     rel="noopener noreferrer"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => {
                       esnafTiklaSay(x.id);
                       disBaglantiTikla(e, haritaHref);
                     }}
-                    className={`${PORTAL_PILL} min-w-[96px] flex-1 whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
+                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
                   >
                     <MapPin size={13} className="shrink-0" /> Haritada konumu gör
                   </a>

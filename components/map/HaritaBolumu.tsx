@@ -740,11 +740,23 @@ export default function HaritaBolumu({
 
                 <div className="mt-5 flex gap-2">
                   {secili.telefon && (
-                    <a href={`tel:${secili.telefon}`} className="btn-bevel-light flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-semibold text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25">
+                    <a
+                      href={`tel:${secili.telefon}`}
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
+                      className="btn-bevel-light flex flex-1 select-none [-webkit-touch-callout:none] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-3 text-sm font-semibold text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                    >
                       <Phone size={16} className="shrink-0" /> Ara
                     </a>
                   )}
-                  <a href={yolTarifi(secili.enlem, secili.boylam)} target="_blank" rel="noopener noreferrer" className="btn-bevel-light flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-semibold text-stone-700 hover:bg-stone-50 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12">
+                  <a
+                    href={yolTarifi(secili.enlem, secili.boylam)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
+                    className="btn-bevel-light flex flex-1 select-none [-webkit-touch-callout:none] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-semibold text-stone-700 hover:bg-stone-50 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
+                  >
                     <Navigation size={16} className="shrink-0" /> Yol Tarifi Al
                   </a>
                 </div>
@@ -810,7 +822,9 @@ export default function HaritaBolumu({
                 {seciliOnemli.phone && (
                   <a
                     href={`tel:${seciliOnemli.phone}`}
-                    className="btn-bevel-light flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-2.5 text-xs font-bold text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
+                    className="btn-bevel-light flex flex-1 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 py-2.5 text-xs font-bold text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                   >
                     <Phone size={14} className="shrink-0" /> Ara
                   </a>
@@ -819,7 +833,9 @@ export default function HaritaBolumu({
                   href={yolTarifi(seciliOnemli.lat, seciliOnemli.lng)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-bevel-light flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-2.5 text-xs font-bold text-stone-700 hover:bg-stone-50 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
+                  draggable={false}
+                  onContextMenu={(e) => e.preventDefault()}
+                  className="btn-bevel-light flex flex-1 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-2.5 text-xs font-bold text-stone-700 hover:bg-stone-50 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
                 >
                   <Navigation size={14} className="shrink-0" /> Yol Tarifi Al
                 </a>
@@ -1130,9 +1146,11 @@ export default function HaritaBolumu({
                         href={yolTarifi(seciliIhbar.enlem!, seciliIhbar.boylam!)}
                         target="_blank"
                         rel="noopener noreferrer"
+                        draggable={false}
+                        onContextMenu={(e) => e.preventDefault()}
                         className={`${
                           onIlanaGit ? "" : "col-span-2 "
-                        }btn-bevel-light flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 hover:bg-stone-50 sm:text-sm dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
+                        }btn-bevel-light flex h-[38px] w-full min-w-0 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[13px] font-bold leading-none text-stone-700 hover:bg-stone-50 sm:text-sm dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
                       >
                         <Navigation size={14} className="shrink-0" /> Yol Tarifi
                       </a>
@@ -1144,9 +1162,11 @@ export default function HaritaBolumu({
                             href={waUrl}
                             target="_blank"
                             rel="noopener noreferrer"
+                            draggable={false}
+                            onContextMenu={(e) => e.preventDefault()}
                             className={`${
                               araVar ? "" : "col-span-2 "
-                            }btn-bevel-light flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-[13px] font-bold leading-none text-emerald-800 hover:bg-emerald-100 sm:text-sm dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25`}
+                            }btn-bevel-light flex h-[38px] w-full min-w-0 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-[13px] font-bold leading-none text-emerald-800 hover:bg-emerald-100 sm:text-sm dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25`}
                           >
                             <MessageCircle size={15} className="shrink-0" />
                             <span>{araVar ? "WhatsApp" : "WhatsApp'tan Yaz"}</span>
@@ -1155,9 +1175,11 @@ export default function HaritaBolumu({
                         {araVar && (
                           <a
                             href={`tel:${seciliIhbar.paylasilan_iletisim}`}
+                            draggable={false}
+                            onContextMenu={(e) => e.preventDefault()}
                             className={`${
                               waUrl ? "" : "col-span-2 "
-                            }btn-bevel-light flex h-[38px] w-full min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[13px] font-bold leading-none text-orange-800 hover:bg-orange-200/80 sm:text-sm dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25`}
+                            }btn-bevel-light flex h-[38px] w-full min-w-0 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[13px] font-bold leading-none text-orange-800 hover:bg-orange-200/80 sm:text-sm dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25`}
                           >
                             <Phone size={14} className="shrink-0" /> Ara
                           </a>

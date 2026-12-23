@@ -920,9 +920,11 @@ export default function HikayeViewerModal({
               href={guvenliDisUrl(konumHref)!}
               target="_blank"
               rel="noopener noreferrer"
+              draggable={false}
+              onContextMenu={(e) => e.preventDefault()}
               onClick={(e) => disBaglantiTikla(e, konumHref)}
               {...olayDurdur}
-              className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/30 bg-black/25 px-3 py-1 text-xs font-medium text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition hover:bg-black/35 active:scale-95"
+              className="pointer-events-auto inline-flex max-w-full select-none [-webkit-touch-callout:none] items-center gap-1.5 rounded-full border border-white/30 bg-black/25 px-3 py-1 text-xs font-medium text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition hover:bg-black/35 active:scale-95"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-orange-400" />
               <span className={konumLinkMi ? "whitespace-nowrap" : "max-w-[220px] truncate"}>
@@ -956,8 +958,10 @@ export default function HikayeViewerModal({
                 {aktif.telefon && guvenliDisUrl(`tel:${aktif.telefon}`) && (
                   <a
                     href={guvenliDisUrl(`tel:${aktif.telefon}`)!}
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => disBaglantiTikla(e, `tel:${aktif.telefon}`)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-black/50 active:scale-95"
+                    className="inline-flex select-none [-webkit-touch-callout:none] items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-black/50 active:scale-95"
                   >
                     <Phone size={13} className="text-orange-400" /> Hemen Ara
                   </a>
@@ -967,8 +971,10 @@ export default function HikayeViewerModal({
                     href={guvenliDisUrl(`${wa}?text=${waMesaj}`)!}
                     target="_blank"
                     rel="noopener noreferrer"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => disBaglantiTikla(e, `${wa}?text=${waMesaj}`)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-black/50 active:scale-95"
+                    className="inline-flex select-none [-webkit-touch-callout:none] items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-black/50 active:scale-95"
                   >
                     <MessageCircle size={13} className="text-emerald-400" /> WhatsApp
                   </a>
@@ -982,8 +988,10 @@ export default function HikayeViewerModal({
                       href={linkHedef}
                       target="_blank"
                       rel="noopener noreferrer"
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
                       onClick={(e) => disBaglantiTikla(e, linkHedef)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-black/50 active:scale-95"
+                      className="inline-flex select-none [-webkit-touch-callout:none] items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-black/50 active:scale-95"
                     >
                       {instagramMi ? (
                         <>

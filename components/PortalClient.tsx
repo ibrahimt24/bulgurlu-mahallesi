@@ -1203,8 +1203,10 @@ export default function PortalClient({
                   href={guvenliDisUrl(seciliAcilDuyuru.instagram_url)!}
                   target="_blank"
                   rel="noopener noreferrer"
+                  draggable={false}
+                  onContextMenu={(e) => e.preventDefault()}
                   onClick={(e) => disBaglantiTikla(e, seciliAcilDuyuru.instagram_url)}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] py-2.5 text-xs font-bold text-white shadow-sm transition active:scale-95"
+                  className="mt-4 flex w-full select-none [-webkit-touch-callout:none] items-center justify-center gap-2 rounded-full bg-[#1B4332] py-2.5 text-xs font-bold text-white shadow-sm transition active:scale-95"
                 >
                   <ExternalLink size={14} /> Bağlantıyı Aç
                 </a>

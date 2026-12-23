@@ -292,8 +292,10 @@ export default function MahalleHaberleriHero({
                   href={disBaglanti}
                   target="_blank"
                   rel="noopener noreferrer"
+                  draggable={false}
+                  onContextMenu={(e) => e.preventDefault()}
                   onClick={(e) => disBaglantiTikla(e, disBaglanti)}
-                  className="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/70 px-2.5 py-1 text-[10px] font-semibold text-white transition hover:bg-black/85"
+                  className="absolute right-3 top-3 z-10 inline-flex select-none [-webkit-touch-callout:none] items-center gap-1 rounded-full border border-white/15 bg-black/70 px-2.5 py-1 text-[10px] font-semibold text-white transition hover:bg-black/85"
                 >
                   Bağlantıya Git <ExternalLink size={10} />
                 </a>
@@ -510,8 +512,10 @@ export default function MahalleHaberleriHero({
                         href={disBaglanti}
                         target="_blank"
                         rel="noopener noreferrer"
+                        draggable={false}
+                        onContextMenu={(e) => e.preventDefault()}
                         onClick={(e) => disBaglantiTikla(e, disBaglanti)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4332] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#143326] dark:bg-emerald-700 dark:hover:bg-emerald-600"
+                        className="inline-flex select-none [-webkit-touch-callout:none] items-center gap-1.5 rounded-xl bg-[#1B4332] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#143326] dark:bg-emerald-700 dark:hover:bg-emerald-600"
                       >
                         Bağlantıya Git <ExternalLink size={14} />
                       </a>

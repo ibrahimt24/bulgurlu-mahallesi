@@ -323,8 +323,10 @@ export default function DuyurularSekmesi({
                   href={guvenliDisUrl(d.instagram_url)!}
                   target="_blank"
                   rel="noopener noreferrer"
+                  draggable={false}
+                  onContextMenu={(e) => e.preventDefault()}
                   onClick={(e) => disBaglantiTikla(e, d.instagram_url)}
-                  className={`${PORTAL_PILL} mt-2.5 bg-[#1B4332] text-white`}
+                  className={`${PORTAL_PILL} mt-2.5 select-none [-webkit-touch-callout:none] bg-[#1B4332] text-white`}
                 >
                   <Camera size={12} /> Instagram’da Gör
                 </a>
