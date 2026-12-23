@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, BadgeCheck, Calendar, Camera, Car, CheckCircle2, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
+import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, instagramKullaniciTemizle, kayipBulunanMi, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
+import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import UzunMetin from "@/components/portal/UzunMetin";
 
 const PILL = "inline-flex items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-transform duration-200 active:scale-95";
@@ -327,9 +328,7 @@ export default function BildirimIlanKarti({
               <div className="mb-0.5 flex items-center justify-between gap-2">
                 <span className="inline-flex min-w-0 items-center gap-1 font-semibold">
                   <span className="truncate">{not.gonderen}</span>
-                  {not.is_admin === true && (
-                    <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" aria-label="Onaylı yönetici" />
-                  )}
+                  {not.is_admin === true && <ResmiOnayRozeti />}
                 </span>
                 <span className="shrink-0 text-[10px] opacity-75">
                   {zamanOnce(not.created_at, guncelMs)}

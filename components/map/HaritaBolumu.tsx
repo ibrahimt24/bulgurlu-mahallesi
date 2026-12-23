@@ -6,7 +6,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { AlertTriangle, ArrowLeft, BadgeCheck, Calendar, Car, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Calendar, Car, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
+import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
@@ -1037,9 +1038,7 @@ export default function HaritaBolumu({
               {seciliIhbar.gonderen_ad?.trim() && (
                 <p className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1 text-[13px] font-medium leading-snug text-slate-500">
                   <span className="min-w-0 break-words">Gönderen: {seciliIhbar.gonderen_ad.trim()}</span>
-                  {seciliIhbar.is_admin === true && (
-                    <BadgeCheck className="h-4 w-4 shrink-0 text-[#EA580C]" aria-label="Onaylı yönetici" />
-                  )}
+                  {seciliIhbar.is_admin === true && <ResmiOnayRozeti />}
                 </p>
               )}
 
@@ -1057,9 +1056,7 @@ export default function HaritaBolumu({
                         <div className="mb-0.5 flex items-center justify-between gap-2">
                           <span className="inline-flex min-w-0 items-center gap-1 font-semibold text-[#1B4332]">
                             <span className="truncate">{not.gonderen}</span>
-                            {not.is_admin === true && (
-                              <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" aria-label="Onaylı yönetici" />
-                            )}
+                            {not.is_admin === true && <ResmiOnayRozeti />}
                           </span>
                           <span className="shrink-0 text-[10px] font-medium text-slate-500">
                             {zamanOnce(not.created_at, Date.now())}

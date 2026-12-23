@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, BadgeCheck, Calendar, Heart, MessageCircle, MessageSquare, Phone, RefreshCw, Trash2, type LucideIcon } from "lucide-react";
+import { ChevronDown, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, Calendar, Heart, MessageCircle, MessageSquare, Phone, RefreshCw, Trash2, type LucideIcon } from "lucide-react";
+import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import { createClient } from "@/lib/supabase/client";
 import { cozulenDurumEtiketi, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
@@ -239,9 +240,7 @@ export function IhbarKarti({
           {i.gonderen_ad && (
             <span className="inline-flex min-w-0 items-center gap-1 break-words [overflow-wrap:anywhere]">
               <span>{i.gonderen_ad}</span>
-              {i.is_admin === true && (
-                <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" aria-label="Onaylı yönetici" />
-              )}
+              {i.is_admin === true && <ResmiOnayRozeti />}
             </span>
           )}
           {i.gonderen_iletisim && <span className="shrink-0 whitespace-nowrap font-medium text-slate-700">{i.gonderen_iletisim}</span>}
