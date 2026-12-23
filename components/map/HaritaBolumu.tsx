@@ -725,7 +725,15 @@ export default function HaritaBolumu({
                 )}
 
                 {secili.aciklama && (
-                  <p className="mt-2.5 max-h-28 w-full min-w-0 overflow-y-auto whitespace-pre-line break-words [overflow-wrap:anywhere] pr-3 [scrollbar-gutter:stable] text-sm leading-relaxed text-slate-600 dark:text-stone-300">
+                  <p
+                    onTouchStart={(e) => e.stopPropagation()}
+                    onTouchMove={(e) => e.stopPropagation()}
+                    onTouchEnd={(e) => e.stopPropagation()}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onPointerMove={(e) => e.stopPropagation()}
+                    onPointerUp={(e) => e.stopPropagation()}
+                    className="mt-2.5 max-h-28 w-full min-w-0 overflow-y-auto overscroll-contain whitespace-pre-line break-words [overflow-wrap:anywhere] pr-3 [scrollbar-gutter:stable] text-sm leading-relaxed text-slate-600 dark:text-stone-300"
+                  >
                     {secili.aciklama}
                   </p>
                 )}
@@ -1028,7 +1036,15 @@ export default function HaritaBolumu({
                       </p>
                     )}
                     {kalanAciklama && (
-                      <p className={`${baslikVar ? "mt-1 " : ""}max-h-24 min-w-0 w-full overflow-y-auto whitespace-pre-line break-words [overflow-wrap:anywhere] pr-3 [scrollbar-gutter:stable] text-sm font-normal leading-relaxed text-slate-600 dark:text-stone-300`}>
+                      <p
+                        onTouchStart={(e) => e.stopPropagation()}
+                        onTouchMove={(e) => e.stopPropagation()}
+                        onTouchEnd={(e) => e.stopPropagation()}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onPointerMove={(e) => e.stopPropagation()}
+                        onPointerUp={(e) => e.stopPropagation()}
+                        className={`${baslikVar ? "mt-1 " : ""}max-h-24 min-w-0 w-full overflow-y-auto overscroll-contain whitespace-pre-line break-words [overflow-wrap:anywhere] pr-3 [scrollbar-gutter:stable] text-sm font-normal leading-relaxed text-slate-600 dark:text-stone-300`}
+                      >
                         {kalanAciklama}
                       </p>
                     )}

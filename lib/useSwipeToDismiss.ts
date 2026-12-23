@@ -88,6 +88,20 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
         swipeRef.current = null;
         return;
       }
+      if (!startedOnHandle && target && sheetRef.current) {
+        let el: HTMLElement | null = target;
+        while (el && el !== sheetRef.current) {
+          const style = window.getComputedStyle(el);
+          const kaydirilabilir =
+            (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
+            el.scrollHeight > el.clientHeight + 1;
+          if (kaydirilabilir) {
+            swipeRef.current = null;
+            return;
+          }
+          el = el.parentElement;
+        }
+      }
       const touch = e.touches[0];
       swipeRef.current = {
         startX: touch.clientX,
