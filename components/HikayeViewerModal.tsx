@@ -582,7 +582,7 @@ export default function HikayeViewerModal({
         }}
       />
       <div
-        className="relative z-10 flex aspect-[9/16] h-[88dvh] max-h-[820px] w-full max-w-[92vw] flex-col overflow-hidden rounded-3xl bg-neutral-900 shadow-2xl"
+        className="relative z-10 flex aspect-[9/16] h-[88dvh] max-h-[820px] w-full max-w-[92vw] flex-col overflow-hidden rounded-3xl bg-neutral-900 shadow-2xl sm:max-w-[440px]"
         style={{
           transform:
             cikisYon === "down"
@@ -595,8 +595,8 @@ export default function HikayeViewerModal({
             : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
-      {/* Üst Kısım: Segmentli İlerleme Çubukları + Başlık + Kapat (Görsel Üzerinde Sabit Overlay) */}
-      <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 px-4 pb-4 pt-3">
+      {/* Üst Kısım: Segmentli İlerleme Çubukları + Başlık + Kapat (Görseli Kapatmayan Sabit Üst Alan) */}
+      <div className="relative z-20 w-full shrink-0 border-b border-white/10 bg-black/55 px-4 pb-2.5 pt-3 backdrop-blur-md">
         <div className="flex gap-1">
           {hikayeler.map((h, i) => {
             const genislik = i < idx ? 100 : i === idx ? Math.round(ilerleme * 100) : 0;
@@ -611,9 +611,9 @@ export default function HikayeViewerModal({
           })}
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <div className="inline-flex min-w-0 max-w-[calc(100%-48px)] items-center gap-2.5 rounded-full border border-white/35 bg-black/25 py-1.5 pl-2 pr-4 text-white shadow-sm backdrop-blur-md">
-            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-orange-500">
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <div className="inline-flex min-w-0 max-w-[calc(100%-48px)] items-center gap-2.5 rounded-full border border-white/25 bg-black/35 py-1 pl-1.5 pr-3.5 text-white shadow-sm">
+            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-orange-500">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={aktif.gorsel_url}
@@ -630,8 +630,8 @@ export default function HikayeViewerModal({
             </div>
             <div className="min-w-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]">
               <p className="truncate text-sm font-bold leading-tight text-white">{aktif.baslik}</p>
-              <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-white/95">
-                <Clock className="h-3.5 w-3.5 shrink-0 text-orange-400" />
+              <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-white/90">
+                <Clock className="h-3 w-3 shrink-0 text-orange-400" />
                 {kalanSureMetni(aktif.yayin_bitis)}
                 {duraklatildi && <span className="ml-1 text-orange-300">· Duraklatıldı</span>}
               </p>
@@ -643,21 +643,21 @@ export default function HikayeViewerModal({
             onClick={onKapat}
             aria-label="Hikayeyi kapat"
             {...olayDurdur}
-            className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/25 text-white shadow-sm backdrop-blur-md transition hover:bg-white/35 active:scale-95"
+            className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-black/45 text-white shadow-sm backdrop-blur-md transition hover:bg-black/65 active:scale-95"
           >
             <X size={18} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]" />
           </button>
         </div>
 
         {konumTemiz && guvenliDisUrl(konumHref) && (
-          <div className="mt-2.5 flex">
+          <div className="mt-2 flex">
             <a
               href={guvenliDisUrl(konumHref)!}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => disBaglantiTikla(e, konumHref)}
               {...olayDurdur}
-              className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/30 bg-black/25 px-3 py-1.5 text-xs font-medium text-white shadow-sm backdrop-blur-md drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition hover:bg-black/35 active:scale-95"
+              className="pointer-events-auto inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/25 bg-black/35 px-3 py-1 text-xs font-medium text-white shadow-sm transition hover:bg-black/55 active:scale-95"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-orange-400" />
               <span className={konumLinkMi ? "whitespace-nowrap" : "max-w-[220px] truncate"}>
@@ -668,7 +668,7 @@ export default function HikayeViewerModal({
         )}
       </div>
 
-      {/* Orta Kısım: Dikey Afiş / Fotoğraf (9:16 Kartta Tam Boy Kaydırma & Çıkış Geçişi) */}
+      {/* Orta Kısım: Dikey Afiş / Fotoğraf (9:16 Kartta Tam Görünüm + Bulanık Arka Plan + Kaydırma & Çıkış Geçişi) */}
       <div
         ref={imgBoxRef}
         className="relative flex h-full min-h-0 w-full flex-1 items-center justify-center overflow-hidden p-0"
@@ -685,13 +685,22 @@ export default function HikayeViewerModal({
             : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
+        {/* Bulanık arka plan katmanı */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={aktif.gorsel_url}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-60 blur-2xl"
+        />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           key={aktif.id}
           src={aktif.gorsel_url}
           alt={aktif.baslik}
           draggable={false}
-          className="animate-fade-slide-up pointer-events-none block h-full w-full select-none object-cover object-center will-change-transform"
+          className="animate-fade-slide-up pointer-events-none relative z-[1] block h-full w-full select-none object-contain will-change-transform"
           style={{
             transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
             transition: zoomAktif ? "none" : "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)",

@@ -339,14 +339,17 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
               <p className="text-[11px] font-medium text-acil">{konumHata}</p>
             )}
             {haritaAcik && (
-              <div className="space-y-1.5 rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] p-2 dark:border-white/10 dark:bg-[#16221C]">
-                <p className="px-1 text-[11px] text-slate-500 dark:text-stone-300">
-                  Haritada konumu işaretlemek için bir noktaya dokunun.
-                </p>
+              <div className="space-y-2 rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] p-2.5 dark:border-white/10 dark:bg-[#16221C]">
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                  <p className="text-[11px] text-slate-600 dark:text-stone-300">
+                    Haritayı kaydırarak kırmızı iğneyi konumun üzerine getirin.
+                  </p>
+                </div>
                 <MapPicker
                   enlem={enlem}
                   boylam={boylam}
                   yukseklik="h-48"
+                  merkezPinModu
                   onSec={(la, lo) => {
                     const lat = Number(la.toFixed(6));
                     const lng = Number(lo.toFixed(6));
@@ -354,9 +357,22 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
                     setBoylam(lng);
                     setKonum(`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`);
                     setKonumHata("");
-                    setHaritaAcik(false);
                   }}
                 />
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-stone-400">
+                    {enlem != null && boylam != null
+                      ? `Seçilen: ${enlem.toFixed(4)}, ${boylam.toFixed(4)}`
+                      : "Konum seçmek için haritayı kaydırın"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setHaritaAcik(false)}
+                    className="rounded-full bg-[#1B4332] px-3 py-1 text-[11px] font-semibold text-white transition active:scale-95"
+                  >
+                    Tamam
+                  </button>
+                </div>
               </div>
             )}
           </div>
