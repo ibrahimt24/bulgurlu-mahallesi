@@ -199,6 +199,7 @@ export default function HaritaHikayeleriYonetimi() {
   const [islemId, setIslemId] = useState<string | null>(null);
   const [dolanlarAcik, setDolanlarAcik] = useState(false);
   const [duzenlenen, setDuzenlenen] = useState<HaritaHikayesi | null>(null);
+  const [duzenGonderenAdi, setDuzenGonderenAdi] = useState("");
   const [duzenNot, setDuzenNot] = useState("");
   const [duzenSure, setDuzenSure] = useState<HaritaHikayeSureSaat>(1);
   const [duzenEnlem, setDuzenEnlem] = useState<number>(0);
@@ -335,6 +336,7 @@ export default function HaritaHikayeleriYonetimi() {
     setMesaj("");
     setDuzenHata("");
     setDuzenlenen(h);
+    setDuzenGonderenAdi(h.gonderen_adi ?? "");
     setDuzenNot(h.kisa_not ?? "");
     setDuzenSure(h.sure_saat);
     setDuzenEnlem(h.enlem);
@@ -351,6 +353,7 @@ export default function HaritaHikayeleriYonetimi() {
     setMesaj("");
 
     const guncelle: Record<string, unknown> = {
+      gonderen_adi: duzenGonderenAdi.trim() || null,
       kisa_not: duzenNot.trim() || null,
       sure_saat: duzenSure,
       enlem: Number(duzenEnlem.toFixed(6)),
@@ -613,6 +616,20 @@ export default function HaritaHikayeleriYonetimi() {
                 Büyüt
               </span>
             </button>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                Gönderen Adı
+              </label>
+              <input
+                type="text"
+                className={ADMIN_GIRDI}
+                maxLength={40}
+                placeholder="Gönderen adı (isteğe bağlı)"
+                value={duzenGonderenAdi}
+                onChange={(e) => setDuzenGonderenAdi(e.target.value)}
+              />
+            </div>
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-600">Kısa Not</label>
