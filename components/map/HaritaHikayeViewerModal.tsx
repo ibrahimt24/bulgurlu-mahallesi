@@ -330,8 +330,10 @@ export default function HaritaHikayeViewerModal({
   const gonderen = aktif.gonderen_adi?.trim();
   const begendi = Boolean(begenilenler[aktif.id]);
   const sayi = begeniSayilari[aktif.id] ?? (aktif.begeni_sayisi ?? 0);
-  const goruntulemeSayisi =
-    goruntulemeSayilari[aktif.id] ?? (aktif.goruntuleme_sayisi ?? 0);
+  const goruntulemeSayisi = Math.max(
+    goruntulemeSayilari[aktif.id] ?? 0,
+    aktif.goruntuleme_sayisi ?? 0
+  );
 
   return createPortal(
     <div
@@ -603,7 +605,14 @@ export default function HaritaHikayeViewerModal({
               </p>
             )}
           </div>
-          <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <div
+            className="flex shrink-0 flex-col items-end gap-1.5"
+            onPointerDown={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
               onClick={() => begeniDegistir(aktif)}

@@ -30,10 +30,16 @@ export default function HikayeViewerModal({
   hikayeler,
   baslangicIdx,
   onKapat,
+  onSayacGuncelle,
 }: {
   hikayeler: MahalleHikayesi[];
   baslangicIdx: number;
   onKapat: () => void;
+  onSayacGuncelle?: (
+    hikayeId: string,
+    alan: "begeni_sayisi" | "goruntuleme_sayisi",
+    yeniDeger: number
+  ) => void;
 }) {
   useScrollLock(true);
   const [idx, setIdx] = useState(() =>
@@ -66,6 +72,8 @@ export default function HikayeViewerModal({
   const poppedRef = useRef(false);
   const onKapatRef = useRef(onKapat);
   onKapatRef.current = onKapat;
+  const onSayacGuncelleRef = useRef(onSayacGuncelle);
+  onSayacGuncelleRef.current = onSayacGuncelle;
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const imgBoxRef = useRef<HTMLDivElement | null>(null);
@@ -260,6 +268,7 @@ export default function HikayeViewerModal({
         });
         if (!error && typeof data === "number") {
           setGoruntulemeSayilari((prev) => ({ ...prev, [aktifId]: data }));
+          onSayacGuncelleRef.current?.(aktifId, "goruntuleme_sayisi", data);
         }
       } catch {
         // RPC henüz kurulmamışsa veya ağ hatası olursa sessizce geç
@@ -371,6 +380,7 @@ export default function HikayeViewerModal({
       return guncel;
     });
     setBegeniSayilari((prev) => ({ ...prev, [hikaye.id]: yeniSayi }));
+    onSayacGuncelleRef.current?.(hikaye.id, "begeni_sayisi", yeniSayi);
 
     try {
       const { data, error } = await createClient().rpc("mahalle_hikaye_begeni_guncelle", {
@@ -380,6 +390,7 @@ export default function HikayeViewerModal({
       if (error) throw error;
       if (typeof data === "number") {
         setBegeniSayilari((prev) => ({ ...prev, [hikaye.id]: data }));
+        onSayacGuncelleRef.current?.(hikaye.id, "begeni_sayisi", data);
       }
     } catch {
       setBegenilenler((prev) => {
@@ -393,6 +404,7 @@ export default function HikayeViewerModal({
         return geri;
       });
       setBegeniSayilari((prev) => ({ ...prev, [hikaye.id]: mevcutSayi }));
+      onSayacGuncelleRef.current?.(hikaye.id, "begeni_sayisi", mevcutSayi);
     } finally {
       islemdeRef.current[hikaye.id] = false;
     }

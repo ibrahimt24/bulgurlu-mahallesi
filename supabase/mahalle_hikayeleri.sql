@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS public.mahalle_hikayeleri (
   telefon TEXT,
   whatsapp_no TEXT,
   link_url TEXT,
+  begeni_sayisi INTEGER NOT NULL DEFAULT 0,
+  goruntuleme_sayisi INTEGER NOT NULL DEFAULT 0,
   onayli BOOLEAN NOT NULL DEFAULT FALSE,
   yayin_bitis TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -67,3 +69,58 @@ CREATE POLICY "Admin hikaye gorsellerini silebilir ve yonetebilir"
   ON storage.objects
   FOR ALL
   USING (auth.role() = 'authenticated' AND bucket_id = 'hikaye-gorselleri');
+
+-- =========================================================================
+-- BEĞENİ & GÖRÜNTÜLENME SÜTUNLARI VE RPC FONKSİYONLARI:
+-- =========================================================================
+
+ALTER TABLE public.mahalle_hikayeleri
+  ADD COLUMN IF NOT EXISTS begeni_sayisi INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS goruntuleme_sayisi INTEGER NOT NULL DEFAULT 0;
+
+CREATE OR REPLACE FUNCTION public.mahalle_hikaye_begeni_guncelle(
+  p_hikaye_id UUID,
+  p_delta INTEGER
+)
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+  v_yeni INTEGER;
+BEGIN
+  IF p_delta NOT IN (1, -1) THEN
+    RAISE EXCEPTION 'Gecersiz begeni degisimi';
+  END IF;
+
+  UPDATE public.mahalle_hikayeleri
+  SET begeni_sayisi = GREATEST(0, begeni_sayisi + p_delta)
+  WHERE id = p_hikaye_id
+  RETURNING begeni_sayisi INTO v_yeni;
+
+  RETURN COALESCE(v_yeni, 0);
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.mahalle_hikaye_begeni_guncelle(UUID, INTEGER) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.increment_mahalle_hikaye_goruntuleme(
+  p_hikaye_id UUID
+)
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+AS $$
+DECLARE
+  v_yeni INTEGER;
+BEGIN
+  UPDATE public.mahalle_hikayeleri
+  SET goruntuleme_sayisi = goruntuleme_sayisi + 1
+  WHERE id = p_hikaye_id
+  RETURNING goruntuleme_sayisi INTO v_yeni;
+
+  RETURN COALESCE(v_yeni, 0);
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.increment_mahalle_hikaye_goruntuleme(UUID) TO anon, authenticated;

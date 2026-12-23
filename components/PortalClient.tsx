@@ -478,6 +478,9 @@ export default function PortalClient({
   const [haritaYenileSayac, setHaritaYenileSayac] = useState(0);
   const [aktifHikayeIdx, setAktifHikayeIdx] = useState<number | null>(null);
   const [hikayeEkleAcik, setHikayeEkleAcik] = useState(false);
+  const [hikayeSayaclari, setHikayeSayaclari] = useState<
+    Record<string, { begeni_sayisi?: number; goruntuleme_sayisi?: number }>
+  >({});
 
   useEffect(() => {
     setCanliNoktalar(noktalar);
@@ -672,9 +675,12 @@ export default function PortalClient({
   // "[GÖRÜLDÜ / BİLGİ]" bildirimlerini ana akışta ayrı kart olarak gösterme; ilgili ana ilanın altında tüm onaylı notları listele
   // Süresi dolan (bitis_zamani <= şimdi) süreli bildirimleri istemci tarafında da anında gizle
   const aktifIhbarlar = canliIhbarlar.filter((i) => !ihbarSuresiDolduMu(i.bitis_zamani, guncelMs));
-  const aktifHikayeler = hikayeler.filter(
-    (h) => !h.yayin_bitis || new Date(h.yayin_bitis).getTime() > guncelMs
-  );
+  const aktifHikayeler = hikayeler
+    .filter((h) => !h.yayin_bitis || new Date(h.yayin_bitis).getTime() > guncelMs)
+    .map((h) => {
+      const yerel = hikayeSayaclari[h.id];
+      return yerel ? { ...h, ...yerel } : h;
+    });
   const gorulduKaynak = canliIhbarlar;
 
   // Mahalle Akışı: duyurular + onaylı ihbarlar (Görüldü bildirimleri hariç)
@@ -1334,6 +1340,15 @@ export default function PortalClient({
           hikayeler={aktifHikayeler}
           baslangicIdx={aktifHikayeIdx}
           onKapat={() => setAktifHikayeIdx(null)}
+          onSayacGuncelle={(hikayeId, alan, yeniDeger) => {
+            setHikayeSayaclari((prev) => ({
+              ...prev,
+              [hikayeId]: {
+                ...prev[hikayeId],
+                [alan]: yeniDeger,
+              },
+            }));
+          }}
         />
       )}
 
