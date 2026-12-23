@@ -119,6 +119,41 @@ function kapakGorseliCikar(html: string): string | null {
   return null;
 }
 
+async function herkeseAcikKapakGorseliCek(publicUrl: string): Promise<string | null> {
+  try {
+    const r = await fetch(publicUrl, {
+      headers: { "User-Agent": HEADERS["User-Agent"] },
+      next: { revalidate: 7200 },
+      signal: AbortSignal.timeout(4500),
+    });
+    if (!r.ok) return null;
+    const html = await r.text();
+
+    // 1. og:image / twitter:image meta etiketleri
+    for (const m of html.matchAll(/<meta\b[^>]*>/gi)) {
+      const tag = m[0];
+      const prop = (nitelikDegeriAl(tag, "property") || nitelikDegeriAl(tag, "name") || "").toLowerCase();
+      if (prop === "og:image" || prop === "twitter:image") {
+        const u = gorselUrlNormalizeEt(nitelikDegeriAl(tag, "content"));
+        if (u) return u;
+      }
+    }
+
+    // 2. Doğrudan haber kapak görseli (/fotograf/haberler/ veya /fotograf/fotoGaleri/)
+    const haberGorselMatch = html.match(
+      /(?:https?:\/\/www\.uskudar\.bel\.tr)?(\/fotograf\/(?:haberler|fotoGaleri)\/[^"'\s<>]+)/i
+    );
+    if (haberGorselMatch) {
+      const u = gorselUrlNormalizeEt(haberGorselMatch[0]);
+      if (u) return u;
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 async function detayCek(ajaxPath: string): Promise<{
   imageUrl: string | null;
   summary: string | null;
@@ -182,7 +217,10 @@ export async function uskudarBelediyesiHaberleriniGetir(limit = 5): Promise<Neig
         const idParca = cleanAjax.split("/").pop() ?? String(idx);
 
         const detay = await detayCek(ajaxPath);
-        const listeGorsel = detay.imageUrl ?? kapakGorseliCikar(m[2]);
+        const listeGorsel =
+          detay.imageUrl ??
+          kapakGorseliCikar(m[2]) ??
+          (await herkeseAcikKapakGorseliCek(external_link));
 
         return {
           id: `uskudar-${idParca}`,
