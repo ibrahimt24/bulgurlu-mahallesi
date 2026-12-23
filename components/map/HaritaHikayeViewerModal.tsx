@@ -45,6 +45,7 @@ export default function HaritaHikayeViewerModal({
 
   const islemdeRef = useRef<Record<string, boolean>>({});
   const goruntulendiRef = useRef<Record<string, boolean>>({});
+  const goruntulemeIsleniyorRef = useRef<Record<string, boolean>>({});
   const touchBasXRef = useRef<number | null>(null);
   const kapanisTimerRef = useRef<number | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -295,11 +296,22 @@ export default function HaritaHikayeViewerModal({
       : null;
 
   useEffect(() => {
-    if (!aktifHikayeId || goruntulendiRef.current[aktifHikayeId]) return;
+    if (
+      !aktifHikayeId ||
+      goruntulendiRef.current[aktifHikayeId] ||
+      goruntulemeIsleniyorRef.current[aktifHikayeId]
+    ) {
+      return;
+    }
 
-    let iptal = false;
     const timer = window.setTimeout(async () => {
-      if (iptal || goruntulendiRef.current[aktifHikayeId]) return;
+      if (
+        goruntulendiRef.current[aktifHikayeId] ||
+        goruntulemeIsleniyorRef.current[aktifHikayeId]
+      ) {
+        return;
+      }
+      goruntulemeIsleniyorRef.current[aktifHikayeId] = true;
       try {
         const { data, error } = await createClient().rpc("increment_hikaye_goruntuleme", {
           p_hikaye_id: aktifHikayeId,
@@ -322,16 +334,15 @@ export default function HaritaHikayeViewerModal({
         } catch {
           // yoksay
         }
-        if (!iptal) {
-          setGoruntulemeSayilari((prev) => ({ ...prev, [aktifHikayeId]: yeniSayi }));
-        }
+        setGoruntulemeSayilari((prev) => ({ ...prev, [aktifHikayeId]: yeniSayi }));
       } catch (err) {
         console.error("[HaritaHikayeViewer] increment_hikaye_goruntuleme istisnası:", err);
+      } finally {
+        goruntulemeIsleniyorRef.current[aktifHikayeId] = false;
       }
     }, 1500);
 
     return () => {
-      iptal = true;
       window.clearTimeout(timer);
     };
   }, [aktifHikayeId]);
