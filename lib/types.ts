@@ -54,6 +54,25 @@ export type IhbarTuru =
   | "sahiplendirme";
 export type KayipBulunanTuru = Exclude<IhbarTuru, "genel">;
 
+export type GenelHaritaIkonu =
+  | "varsayilan"
+  | "sari_unlem"
+  | "kirmizi_unlem"
+  | "pati"
+  | "duyuru";
+
+export const GENEL_HARITA_IKONLARI: Array<{
+  id: GenelHaritaIkonu;
+  etiket: string;
+  renk: string;
+}> = [
+  { id: "varsayilan", etiket: "Varsayılan", renk: "#475569" },
+  { id: "sari_unlem", etiket: "Sarı Ünlem", renk: "#EAB308" },
+  { id: "kirmizi_unlem", etiket: "Kırmızı Uyarı", renk: "#DC2626" },
+  { id: "pati", etiket: "Hayvan / Pati", renk: "#F97316" },
+  { id: "duyuru", etiket: "Duyuru", renk: "#0EA5E9" },
+];
+
 export interface Ihbar {
   id: string;
   gonderen_ad: string | null;
@@ -73,6 +92,7 @@ export interface Ihbar {
   enlem?: number | null;
   boylam?: number | null;
   ana_ihbar_id?: string | null;
+  harita_ikon?: GenelHaritaIkonu | null;
   is_admin?: boolean;
   durum: "bekliyor" | "onaylandi" | "reddedildi";
   created_at: string;
@@ -95,6 +115,7 @@ export interface OnayliIhbar {
   enlem?: number | null;
   boylam?: number | null;
   ana_ihbar_id?: string | null;
+  harita_ikon?: GenelHaritaIkonu | null;
   is_admin?: boolean;
   created_at: string;
 }

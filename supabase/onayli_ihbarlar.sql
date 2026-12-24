@@ -2,6 +2,9 @@
 -- ihbarlar tablosunun RLS kuralları DEĞİŞMEZ; gonderen_ad ve cihaz_id GİZLİ kalır.
 -- gonderen_iletisim yalnızca telefon_paylas = TRUE ise paylasilan_iletisim olarak döner.
 -- Not: Önce supabase/ihbar_turleri.sql ve supabase/ihbar_konum_pin.sql dosyalarını çalıştırın.
+ALTER TABLE public.ihbarlar
+  ADD COLUMN IF NOT EXISTS harita_ikon TEXT DEFAULT NULL;
+
 CREATE OR REPLACE VIEW public.onayli_ihbarlar AS
 SELECT
   id,
@@ -13,7 +16,8 @@ SELECT
   CASE WHEN telefon_paylas THEN gonderen_iletisim ELSE NULL END AS paylasilan_iletisim,
   cozuldu,
   enlem,
-  boylam
+  boylam,
+  harita_ikon
 FROM public.ihbarlar
 WHERE durum = 'onaylandi';
 

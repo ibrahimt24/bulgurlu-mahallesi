@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ExternalLink, ImagePlus, MapPin, X } from "lucide-react";
+import { ExternalLink, ImagePlus, Info, MapPin, Megaphone, PawPrint, TriangleAlert, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { tersGeocodeAdresGetir } from "@/lib/esnaf";
 import { telefonMaskele } from "@/lib/formYardimci";
@@ -11,7 +11,15 @@ import { gorselleriGetir, instagramKullaniciTemizle, whatsappNumaraTemizle } fro
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useScrollLock } from "@/lib/scrollLock";
 import KarakterSayaci from "@/components/KarakterSayaci";
-import { BULGURLU_MERKEZ, IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type Ihbar, type IhbarTuru } from "@/lib/types";
+import {
+  BULGURLU_MERKEZ,
+  GENEL_HARITA_IKONLARI,
+  IHBAR_TURU_BILGI,
+  WHATSAPP_IZINLI_TURLER,
+  type GenelHaritaIkonu,
+  type Ihbar,
+  type IhbarTuru,
+} from "@/lib/types";
 import { MiniKonumHaritasi } from "./HaritaHikayeleriYonetimi";
 
 const girdi =
@@ -43,6 +51,7 @@ export default function IhbarDuzenleModal({
 
   const [form, setForm] = useState({
     tur: "genel" as IhbarTuru,
+    harita_ikon: "varsayilan" as GenelHaritaIkonu,
     baslik: "",
     sokak_adi: "",
     aciklama: "",
@@ -100,6 +109,7 @@ export default function IhbarDuzenleModal({
     const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70;
     setForm({
       tur: (ihbar.tur ?? "genel") as IhbarTuru,
+      harita_ikon: (ihbar.harita_ikon || "varsayilan") as GenelHaritaIkonu,
       baslik: baslikVar ? ilkSatir : "",
       sokak_adi: ihbar.sokak_adi ?? "",
       aciklama: baslikVar ? hamAciklama.slice(satirIdx + 1) : hamAciklama,
@@ -252,14 +262,16 @@ export default function IhbarDuzenleModal({
       gorsel_urls: sonUrls,
       enlem: duzenEnlem !== null ? Number(duzenEnlem.toFixed(6)) : null,
       boylam: duzenBoylam !== null ? Number(duzenBoylam.toFixed(6)) : null,
+      harita_ikon: form.tur === "genel" && form.harita_ikon !== "varsayilan" ? form.harita_ikon : null,
     };
     if (onayla) {
       guncelle.durum = "onaylandi";
     }
     let { error } = await supabase.from("ihbarlar").update(guncelle).eq("id", ihbar.id);
-    if (error && (error.code === "PGRST204" || error.message?.includes("gorsel_urls"))) {
-      const { gorsel_urls: _atla, ...yedekGuncelle } = guncelle;
+    if (error && (error.code === "PGRST204" || error.message?.includes("gorsel_urls") || error.message?.includes("harita_ikon"))) {
+      const { gorsel_urls: _atla, harita_ikon: _atlaIkon, ...yedekGuncelle } = guncelle;
       void _atla;
+      void _atlaIkon;
       ({ error } = await supabase.from("ihbarlar").update(yedekGuncelle).eq("id", ihbar.id));
     }
     setKaydediliyor(false);
@@ -322,6 +334,42 @@ export default function IhbarDuzenleModal({
               ))}
             </select>
           </div>
+
+          {form.tur === "genel" && (
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+                Harita İkonu <span className="font-normal text-slate-400">(Yalnızca yönetici)</span>
+              </label>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {GENEL_HARITA_IKONLARI.map((opt) => {
+                  const secili = form.harita_ikon === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setForm({ ...form, harita_ikon: opt.id })}
+                      className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition ${
+                        secili
+                          ? "border-vurgu bg-orange-50 text-lacivert ring-1 ring-vurgu"
+                          : "border-gumus-koyu bg-white text-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      <span
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white shadow-sm"
+                        style={{ backgroundColor: opt.renk }}
+                      >
+                        {opt.id === "varsayilan" && <Info size={13} />}
+                        {(opt.id === "sari_unlem" || opt.id === "kirmizi_unlem") && <TriangleAlert size={13} />}
+                        {opt.id === "pati" && <PawPrint size={13} />}
+                        {opt.id === "duyuru" && <Megaphone size={13} />}
+                      </span>
+                      <span className="truncate">{opt.etiket}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600">Başlık</label>
