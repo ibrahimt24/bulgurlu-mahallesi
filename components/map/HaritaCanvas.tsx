@@ -69,7 +69,7 @@ function rozetElemaniOlustur(
   const fontPx = boyutPx <= 28 ? 12 : 15;
   const kenarPx = boyutPx <= 28 ? 2 : 2.5;
   ic.style.cssText = `position:relative;width:100%;height:100%;box-sizing:border-box;border-radius:9999px;background:${renk};border:${kenarPx}px solid #FAF8F5;box-shadow:0 3px 10px ${golge};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;`;
-  ic.innerHTML = `<span style="font-size:${fontPx}px;font-weight:700;line-height:1;color:#fff;display:flex;align-items:center;justify-content:center">${ikon}</span>`;
+  ic.innerHTML = `<span style="font-size:${fontPx}px;font-weight:700;line-height:0;color:#fff;display:flex;align-items:center;justify-content:center">${ikon}</span>`;
   ic.addEventListener("click", (e) => {
     e.stopPropagation();
     onTikla();

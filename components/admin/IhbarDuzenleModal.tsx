@@ -356,7 +356,7 @@ export default function IhbarDuzenleModal({
                       }`}
                     >
                       <span
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white shadow-sm"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full leading-[0] text-white shadow-sm"
                         style={{ backgroundColor: opt.renk }}
                       >
                         {opt.id === "varsayilan" ? (
@@ -377,6 +377,11 @@ export default function IhbarDuzenleModal({
                                 strokeLinecap={svgDef.stroke !== "none" ? "round" : undefined}
                                 strokeLinejoin={svgDef.stroke !== "none" ? "round" : undefined}
                                 className="block shrink-0"
+                                style={
+                                  opt.id === "sari_unlem" || opt.id === "kirmizi_unlem"
+                                    ? { transform: "translateY(-1px)" }
+                                    : undefined
+                                }
                                 aria-hidden="true"
                                 dangerouslySetInnerHTML={{ __html: svgDef.inner }}
                               />

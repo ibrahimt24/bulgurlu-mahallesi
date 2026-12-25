@@ -120,7 +120,9 @@ export function genelHaritaIkonSvgString(
     def.stroke !== "none"
       ? ` stroke="${def.stroke}" stroke-width="${def.strokeWidth ?? "2"}" stroke-linecap="round" stroke-linejoin="round"`
       : ' stroke="none"';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${boyut}" height="${boyut}" viewBox="${def.viewBox}" preserveAspectRatio="xMidYMid meet" fill="${def.fill}"${strokeAttrs} style="display:block;flex-shrink:0" aria-hidden="true">${def.inner}</svg>`;
+  const dikeyHiza =
+    id === "sari_unlem" || id === "kirmizi_unlem" ? ";transform:translateY(-1px)" : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${boyut}" height="${boyut}" viewBox="${def.viewBox}" preserveAspectRatio="xMidYMid meet" fill="${def.fill}"${strokeAttrs} style="display:block;flex-shrink:0${dikeyHiza}" aria-hidden="true">${def.inner}</svg>`;
 }
 
 export interface Ihbar {
