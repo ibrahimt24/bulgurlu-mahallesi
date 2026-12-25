@@ -10,6 +10,7 @@ import PushButton from "@/components/PushButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import HeaderGreeting from "@/components/HeaderGreeting";
 import PortalClient from "@/components/PortalClient";
+import type { OzelKart } from "@/components/admin/OzelKartYonetimi";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -92,7 +93,7 @@ export default async function Home() {
   const nobetTarihi = aktifNobetTarihiIstanbul(simdiMs);
   const simdi = new Date(simdiMs).toISOString();
 
-  const [hava, canliEczaneSonuc, [duyurular, eczaneler, esnaf, sponsorlar, noktalar, onemliNoktalar, ihbarlar, hikayeler, haberler]] = await Promise.all([
+  const [hava, canliEczaneSonuc, [duyurular, eczaneler, esnaf, sponsorlar, noktalar, onemliNoktalar, ihbarlar, hikayeler, haberler, ozelKart]] = await Promise.all([
     havaDurumu(),
     canliNobetciEczaneleriGetir().catch((err) => {
       console.error("[page] Canlı nöbetçi eczane API hatası:", err);
@@ -158,8 +159,21 @@ export default async function Home() {
               .order("created_at", { ascending: false })
               .limit(5)
           ),
+          (async (): Promise<OzelKart | null> => {
+            try {
+              const { data, error } = await supabase
+                .from("ozel_kart")
+                .select("id, aktif, baslik, gorsel_url, updated_at")
+                .eq("id", 1)
+                .maybeSingle();
+              if (error) return null;
+              return (data as OzelKart | null) ?? null;
+            } catch {
+              return null;
+            }
+          })(),
         ])
-      : Promise.resolve([[], [], [], [], [], [], [], [], []] as [
+      : Promise.resolve([[], [], [], [], [], [], [], [], [], null] as [
           Duyuru[],
           NobetciEczane[],
           Esnaf[],
@@ -169,6 +183,7 @@ export default async function Home() {
           OnayliIhbar[],
           MahalleHikayesi[],
           NeighborhoodNews[],
+          OzelKart | null,
         ]),
   ]);
 
@@ -247,6 +262,7 @@ export default async function Home() {
         ihbarlar={ihbarlar}
         hikayeler={hikayeler}
         haberler={birlesikHaberler}
+        ozelKart={ozelKart}
         simdiMs={simdiMs}
         bugun={bugun}
       />

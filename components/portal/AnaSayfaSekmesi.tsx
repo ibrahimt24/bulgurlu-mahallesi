@@ -20,6 +20,7 @@ import {
   type NeighborhoodNews,
   type NobetciEczane,
 } from "@/lib/types";
+import type { OzelKart } from "@/components/admin/OzelKartYonetimi";
 import MahalleHikayeleriBar from "@/components/MahalleHikayeleriBar";
 import MahalleHaberleriHero from "@/components/MahalleHaberleriHero";
 import SponsorHeroVitrin from "@/components/SponsorHeroVitrin";
@@ -102,6 +103,7 @@ export interface AnaSayfaSekmesiProps {
   onSonrakiEczane: () => void;
   aktifEczane?: NobetciEczane;
   onEczaneHaritadaGor: (eczaneId: string) => void;
+  ozelKart?: OzelKart | null;
   yukleniyor?: boolean;
 }
 
@@ -135,6 +137,7 @@ export default function AnaSayfaSekmesi({
   onSonrakiEczane,
   aktifEczane,
   onEczaneHaritadaGor,
+  ozelKart = null,
   yukleniyor = false,
 }: AnaSayfaSekmesiProps) {
   const [gorunenAkisAdet, setGorunenAkisAdet] = useState(5);
@@ -210,6 +213,41 @@ export default function AnaSayfaSekmesi({
         onHikayeAc={onHikayeAc}
         onEkleAc={onHikayeEkleAc}
       />
+
+      {ozelKart?.aktif && ozelKart.gorsel_url && (
+        <section aria-label={ozelKart.baslik || "Özel Duyuru"} className="mt-3">
+          <button
+            type="button"
+            onClick={() =>
+              onBuyukGorsel({
+                url: ozelKart.gorsel_url!,
+                baslik: ozelKart.baslik || "Özel Duyuru",
+                rozet: "Özel Duyuru",
+                rozetStil: "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]",
+              })
+            }
+            className="group relative block w-full overflow-hidden rounded-2xl border border-[#EAE5DC] bg-white shadow-[0_6px_24px_rgba(27,67,50,0.1)] transition-transform active:scale-[0.99] dark:border-white/10 dark:bg-[#16221C]"
+          >
+            <div className="relative aspect-[16/10] w-full overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={ozelKart.gorsel_url}
+                alt={ozelKart.baslik || "Özel Duyuru"}
+                loading="lazy"
+                className="block h-full w-full object-cover object-center"
+              />
+              {ozelKart.baslik && (
+                <>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
+                  <p className="absolute inset-x-3.5 bottom-3 text-left text-sm font-semibold leading-snug text-white drop-shadow-sm">
+                    {ozelKart.baslik}
+                  </p>
+                </>
+              )}
+            </div>
+          </button>
+        </section>
+      )}
 
       <AcilDuyuruCarousel
         acilDuyurular={acilDuyurular}

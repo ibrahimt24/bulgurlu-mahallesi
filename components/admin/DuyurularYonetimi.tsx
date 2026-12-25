@@ -9,6 +9,7 @@ import { gorselYukle, useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import { KATEGORI_ETIKET, type Duyuru } from "@/lib/types";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
+import OzelKartYonetimi from "./OzelKartYonetimi";
 
 export default function DuyurularYonetimi() {
   const [liste, yenile] = useListe<Duyuru>("duyurular", "created_at");
@@ -215,6 +216,7 @@ export default function DuyurularYonetimi() {
 
   return (
     <>
+      <OzelKartYonetimi />
       <form ref={formRef} onSubmit={ekle} className={`${ADMIN_KART} scroll-mt-16 space-y-2.5`}>
         <h2 className="font-bold text-lacivert">{duzenlenenId ? "Duyuruyu Düzenle" : "Yeni Duyuru Ekle"}</h2>
         <div>

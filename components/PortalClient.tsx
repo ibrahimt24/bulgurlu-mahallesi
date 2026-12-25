@@ -25,6 +25,7 @@ import IhbarForm from "@/components/IhbarForm";
 import EsnafDetayModal from "@/components/EsnafDetayModal";
 import LightboxModal from "@/components/LightboxModal";
 import GordumForm from "@/components/portal/GordumForm";
+import type { OzelKart } from "@/components/admin/OzelKartYonetimi";
 import AnaSayfaSekmesi, { type AkisFiltre, type AkisOgesi } from "@/components/portal/AnaSayfaSekmesi";
 import KayipBulunanSekmesi, { type KayipFiltre, type KayipIlanOgesi } from "@/components/portal/KayipBulunanSekmesi";
 import EsnafSekmesi from "@/components/portal/EsnafSekmesi";
@@ -103,6 +104,7 @@ export default function PortalClient({
   ihbarlar,
   hikayeler,
   haberler,
+  ozelKart = null,
   simdiMs,
   bugun,
 }: {
@@ -115,6 +117,7 @@ export default function PortalClient({
   ihbarlar: OnayliIhbar[];
   hikayeler: MahalleHikayesi[];
   haberler: NeighborhoodNews[];
+  ozelKart?: OzelKart | null;
   simdiMs: number;
   bugun: string;
 }) {
@@ -921,6 +924,7 @@ export default function PortalClient({
               setSeciliAcilDuyuru(d);
             }}
             haberler={haberler}
+            ozelKart={ozelKart}
             sponsorlar={sponsorlar}
             onSponsorIncele={sponsorIncele}
             akisFiltre={akisFiltre}
