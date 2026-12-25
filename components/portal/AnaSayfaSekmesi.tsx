@@ -215,9 +215,9 @@ export default function AnaSayfaSekmesi({
       />
 
       {ozelKart?.aktif && ozelKart.gorsel_url && (
-        <section aria-label={ozelKart.baslik || "Özel Duyuru"} className="mt-3">
-          <div className="relative block w-full overflow-hidden rounded-2xl border border-[#EAE5DC] bg-white shadow-[0_6px_24px_rgba(27,67,50,0.1)] dark:border-white/10 dark:bg-[#16221C]">
-            <div className="relative h-48 w-full overflow-hidden">
+        <section aria-label={ozelKart.baslik || "Özel Duyuru"} className="mt-3 mb-2">
+          <div className="relative block w-full rounded-2xl border border-amber-300/60 bg-white p-1.5 shadow-sm dark:border-amber-500/30 dark:bg-[#16221C]">
+            <div className="relative h-48 w-full overflow-hidden rounded-xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={ozelKart.gorsel_url}
@@ -247,6 +247,11 @@ export default function AnaSayfaSekmesi({
       />
 
       {/* MAHALLE HABERLERİ / ÖNE ÇIKANLAR HERO VİTRİN */}
+      {haberler.length > 0 && (
+        <h2 className="mb-2 mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">
+          Güncel Haberler
+        </h2>
+      )}
       <MahalleHaberleriHero haberler={haberler} />
 
       {/* SPONSOR HERO VİTRİN */}
