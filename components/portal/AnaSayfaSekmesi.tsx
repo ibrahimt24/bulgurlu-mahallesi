@@ -216,18 +216,7 @@ export default function AnaSayfaSekmesi({
 
       {ozelKart?.aktif && ozelKart.gorsel_url && (
         <section aria-label={ozelKart.baslik || "Özel Duyuru"} className="mt-3">
-          <button
-            type="button"
-            onClick={() =>
-              onBuyukGorsel({
-                url: ozelKart.gorsel_url!,
-                baslik: ozelKart.baslik || "Özel Duyuru",
-                rozet: "Özel Duyuru",
-                rozetStil: "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]",
-              })
-            }
-            className="group relative block w-full overflow-hidden rounded-2xl border border-[#EAE5DC] bg-white shadow-[0_6px_24px_rgba(27,67,50,0.1)] transition-transform active:scale-[0.99] dark:border-white/10 dark:bg-[#16221C]"
-          >
+          <div className="relative block w-full overflow-hidden rounded-2xl border border-[#EAE5DC] bg-white shadow-[0_6px_24px_rgba(27,67,50,0.1)] dark:border-white/10 dark:bg-[#16221C]">
             <div className="relative h-48 w-full overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -245,7 +234,7 @@ export default function AnaSayfaSekmesi({
                 </>
               )}
             </div>
-          </button>
+          </div>
         </section>
       )}
 

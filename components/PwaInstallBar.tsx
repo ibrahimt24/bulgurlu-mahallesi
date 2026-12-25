@@ -4,6 +4,7 @@
 // Açıkça istenmedikçe değiştirme, yeniden formatlama veya sadeleştirme yapma.
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Download, MoreVertical, PlusSquare, Share, Smartphone, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import { iosSafariStandaloneDegilMi } from "@/components/IosInstallBanner";
@@ -21,6 +22,8 @@ declare global {
 }
 
 export default function PwaInstallBar() {
+  const pathname = usePathname();
+  const adminSayfasi = pathname?.startsWith("/admin") ?? false;
   const [tarayiciModu, setTarayiciModu] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [rehberAcik, setRehberAcik] = useState(false);
@@ -29,6 +32,11 @@ export default function PwaInstallBar() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (adminSayfasi) {
+      setTarayiciModu(false);
+      setRehberAcik(false);
+      return;
+    }
 
     try {
       const standalone =
@@ -72,9 +80,9 @@ export default function PwaInstallBar() {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
       window.removeEventListener("appinstalled", handleInstalled);
     };
-  }, []);
+  }, [adminSayfasi]);
 
-  if (!tarayiciModu) return null;
+  if (adminSayfasi || !tarayiciModu) return null;
 
   const yukleTikla = async () => {
     const promptEvent = deferredPrompt ?? window.__deferredInstallPrompt ?? null;

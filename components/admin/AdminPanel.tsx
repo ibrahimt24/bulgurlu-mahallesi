@@ -5,6 +5,7 @@ import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { duzeltmeTalebiMi, gordumBilgisiMi } from "@/lib/ihbarYardimci";
 import AdminOzet from "./AdminOzet";
+import AdminPwaInstallBar from "./AdminPwaInstallBar";
 import DuyurularYonetimi from "./DuyurularYonetimi";
 import EczanelerYonetimi from "./EczanelerYonetimi";
 import EsnafYonetimi from "./EsnafYonetimi";
@@ -137,6 +138,7 @@ export default function AdminPanel({ email }: { email: string }) {
 
   return (
     <main className="mx-auto min-h-screen max-w-lg bg-gumus pb-16">
+      <AdminPwaInstallBar />
       <header className="flex items-center justify-between bg-lacivert px-4 py-3 text-white">
         <div className="min-w-0">
           <h1 className="text-base font-extrabold uppercase tracking-wide">Yönetici Paneli</h1>
