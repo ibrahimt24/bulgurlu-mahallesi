@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ExternalLink, ImagePlus, Info, MapPin, Megaphone, PawPrint, TriangleAlert, X } from "lucide-react";
+import { ExternalLink, ImagePlus, Info, MapPin, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { tersGeocodeAdresGetir } from "@/lib/esnaf";
 import { telefonMaskele } from "@/lib/formYardimci";
@@ -13,6 +13,7 @@ import { useScrollLock } from "@/lib/scrollLock";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import {
   BULGURLU_MERKEZ,
+  GENEL_HARITA_IKON_SVG,
   GENEL_HARITA_IKONLARI,
   IHBAR_TURU_BILGI,
   WHATSAPP_IZINLI_TURLER,
@@ -358,10 +359,30 @@ export default function IhbarDuzenleModal({
                         className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white shadow-sm"
                         style={{ backgroundColor: opt.renk }}
                       >
-                        {opt.id === "varsayilan" && <Info size={13} />}
-                        {(opt.id === "sari_unlem" || opt.id === "kirmizi_unlem") && <TriangleAlert size={13} />}
-                        {opt.id === "pati" && <PawPrint size={13} />}
-                        {opt.id === "duyuru" && <Megaphone size={13} />}
+                        {opt.id === "varsayilan" ? (
+                          <Info size={13} />
+                        ) : (
+                          (() => {
+                            const svgDef = GENEL_HARITA_IKON_SVG[opt.id];
+                            return (
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width={13}
+                                height={13}
+                                viewBox={svgDef.viewBox}
+                                preserveAspectRatio="xMidYMid meet"
+                                fill={svgDef.fill}
+                                stroke={svgDef.stroke}
+                                strokeWidth={svgDef.strokeWidth}
+                                strokeLinecap={svgDef.stroke !== "none" ? "round" : undefined}
+                                strokeLinejoin={svgDef.stroke !== "none" ? "round" : undefined}
+                                className="block shrink-0"
+                                aria-hidden="true"
+                                dangerouslySetInnerHTML={{ __html: svgDef.inner }}
+                              />
+                            );
+                          })()
+                        )}
                       </span>
                       <span className="truncate">{opt.etiket}</span>
                     </button>

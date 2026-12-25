@@ -65,13 +65,63 @@ export const GENEL_HARITA_IKONLARI: Array<{
   id: GenelHaritaIkonu;
   etiket: string;
   renk: string;
+  golge: string;
 }> = [
-  { id: "varsayilan", etiket: "Varsayılan", renk: "#475569" },
-  { id: "sari_unlem", etiket: "Sarı Ünlem", renk: "#EAB308" },
-  { id: "kirmizi_unlem", etiket: "Kırmızı Uyarı", renk: "#DC2626" },
-  { id: "pati", etiket: "Hayvan / Pati", renk: "#F97316" },
-  { id: "duyuru", etiket: "Duyuru", renk: "#0EA5E9" },
+  { id: "varsayilan", etiket: "Varsayılan", renk: "#475569", golge: "rgba(71,85,105,0.42)" },
+  { id: "sari_unlem", etiket: "Sarı Ünlem", renk: "#EAB308", golge: "rgba(234,179,8,0.45)" },
+  { id: "kirmizi_unlem", etiket: "Kırmızı Uyarı", renk: "#DC2626", golge: "rgba(220,38,38,0.45)" },
+  { id: "pati", etiket: "Hayvan / Pati", renk: "#F97316", golge: "rgba(249,115,22,0.45)" },
+  { id: "duyuru", etiket: "Duyuru", renk: "#0EA5E9", golge: "rgba(14,165,233,0.45)" },
 ];
+
+export const GENEL_HARITA_IKON_SVG: Record<
+  Exclude<GenelHaritaIkonu, "varsayilan">,
+  { viewBox: string; inner: string; fill: string; stroke: string; strokeWidth?: string }
+> = {
+  sari_unlem: {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "#FFFFFF",
+    strokeWidth: "2",
+    inner:
+      '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  },
+  kirmizi_unlem: {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "#FFFFFF",
+    strokeWidth: "2",
+    inner:
+      '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  },
+  pati: {
+    viewBox: "0 0 24 24",
+    fill: "#FFFFFF",
+    stroke: "none",
+    inner:
+      '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="20" cy="14" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+  },
+  duyuru: {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "#FFFFFF",
+    strokeWidth: "2",
+    inner:
+      '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  },
+};
+
+export function genelHaritaIkonSvgString(
+  id: Exclude<GenelHaritaIkonu, "varsayilan">,
+  boyut = 18
+): string {
+  const def = GENEL_HARITA_IKON_SVG[id];
+  const strokeAttrs =
+    def.stroke !== "none"
+      ? ` stroke="${def.stroke}" stroke-width="${def.strokeWidth ?? "2"}" stroke-linecap="round" stroke-linejoin="round"`
+      : ' stroke="none"';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${boyut}" height="${boyut}" viewBox="${def.viewBox}" preserveAspectRatio="xMidYMid meet" fill="${def.fill}"${strokeAttrs} style="display:block;flex-shrink:0" aria-hidden="true">${def.inner}</svg>`;
+}
 
 export interface Ihbar {
   id: string;
