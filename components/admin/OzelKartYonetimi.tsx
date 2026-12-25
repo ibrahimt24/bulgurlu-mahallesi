@@ -148,7 +148,7 @@ export default function OzelKartYonetimi() {
         <div>
           <h2 className="font-bold text-lacivert">Özel Kart / Duyuru Görseli</h2>
           <p className="text-[11px] text-slate-500">
-            Ana sayfada en üstte opsiyonel 16:10 görsel kartı gösterir.
+            Ana sayfada en üstte opsiyonel haber vitrini boyutunda (h-48) görsel kartı gösterir.
           </p>
         </div>
         <button
@@ -189,12 +189,12 @@ export default function OzelKartYonetimi() {
 
       {gosterilenGorsel ? (
         <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-          <div className="aspect-[16/10] w-full">
+          <div className="h-48 w-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={gosterilenGorsel}
               alt={baslik || "Özel kart önizleme"}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover object-center"
             />
           </div>
           <div className="absolute right-2 top-2 flex gap-1.5">
@@ -222,10 +222,10 @@ export default function OzelKartYonetimi() {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={kaydediliyor}
-          className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-xs font-semibold text-slate-600 transition hover:border-vurgu hover:text-vurgu"
+          className="flex h-48 w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-xs font-semibold text-slate-600 transition hover:border-vurgu hover:text-vurgu"
         >
           <ImagePlus size={22} />
-          <span>16:10 Görsel Seç / Yükle</span>
+          <span>Görsel Seç / Yükle (Hero Vitrini Boyutu)</span>
         </button>
       )}
 

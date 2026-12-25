@@ -228,7 +228,7 @@ export default function AnaSayfaSekmesi({
             }
             className="group relative block w-full overflow-hidden rounded-2xl border border-[#EAE5DC] bg-white shadow-[0_6px_24px_rgba(27,67,50,0.1)] transition-transform active:scale-[0.99] dark:border-white/10 dark:bg-[#16221C]"
           >
-            <div className="relative aspect-[16/10] w-full overflow-hidden">
+            <div className="relative h-48 w-full overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={ozelKart.gorsel_url}
