@@ -146,12 +146,12 @@ export default function BildirimIlanKarti({
     <article
       id={ihbarId ? `kayip-ilan-${ihbarId}` : undefined}
       onClick={vurgulu ? onVurguTemizle : undefined}
-      className={`relative flex flex-col rounded-2xl border p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-colors duration-300 ${
+      className={`relative flex flex-col rounded-2xl border p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-all duration-300 active:scale-[0.99] ${
         vurgulu
-          ? "border-red-200 bg-red-50/80 ring-1 ring-red-200/70 dark:border-red-800/60 dark:bg-red-950/35 dark:ring-red-800/40"
+          ? "border-red-200 bg-red-50/85 ring-1 ring-red-200/70 dark:border-red-800/60 dark:bg-red-950/35 dark:ring-red-800/40"
           : cozuldu
             ? "border-stone-200/80 bg-white/70 opacity-75 dark:border-white/10 dark:bg-[#16221C]/70"
-            : "border-stone-200/80 bg-white dark:border-white/10 dark:bg-[#16221C]"
+            : "border-stone-200/80 bg-white/95 dark:border-white/10 dark:bg-[#16221C]/90"
       }`}
     >
       <div
@@ -162,8 +162,8 @@ export default function BildirimIlanKarti({
             : "border-stone-200/80 dark:border-white/10"
         }`}
       />
-      <div className="flex items-start gap-3">
-        {gorselGoster ? (
+      {gorselGoster ? (
+        <div className="mb-2.5">
           <button
             type="button"
             onClick={(e) => {
@@ -185,63 +185,55 @@ export default function BildirimIlanKarti({
               });
             }}
             aria-label="Fotoğrafı büyüt"
-            className="group relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center self-start overflow-hidden rounded-xl border border-stone-200/80 bg-stone-100 transition-transform duration-200 active:scale-95 dark:border-white/10 dark:bg-stone-900/60"
+            className="group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-stone-100 transition-transform duration-200 active:scale-[0.99] dark:border-white/10 dark:bg-stone-900/60"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={kapakGorsel!}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-md"
-            />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={kapakGorsel!}
               alt={konum}
               loading="lazy"
               onError={onGorselHata}
-              className="relative z-10 block h-full w-full object-contain object-center"
+              className="block h-full w-full object-cover object-center"
             />
+            <div className="pointer-events-none absolute left-2.5 top-2.5 z-20 flex flex-wrap items-center gap-1.5">
+              {cozuldu ? (
+                <>
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/40 bg-stone-900/65 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+                    {kb ? bilgi.kisa : bilgi.etiket}
+                  </span>
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-300/60 bg-emerald-600/85 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+                    <CheckCircle2 size={11} /> {cozulenDurumEtiketi(tur)}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide shadow-sm backdrop-blur-sm ${bilgi.rozet}`}>
+                    <TurIkon size={11} /> {kb ? bilgi.kisa : bilgi.etiket}
+                  </span>
+                  {kalanSure && (
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/30 bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                      <Clock size={10} /> {kalanSure}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
             {tumGorseller.length > 1 && (
-              <span className="pointer-events-none absolute left-1 top-1 z-20 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white backdrop-blur-[2px]">
+              <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-bold leading-none text-white backdrop-blur-sm">
                 +{tumGorseller.length - 1}
               </span>
             )}
-            <span className="pointer-events-none absolute bottom-1 right-1 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
-              <ZoomIn size={11} />
+            <span className="pointer-events-none absolute bottom-2 right-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition group-hover:bg-black/75">
+              <ZoomIn size={13} />
             </span>
           </button>
-        ) : (
-          yedekKutuGoster && (
-            <div className="flex h-16 w-16 shrink-0 self-start items-center justify-center rounded-xl border border-stone-200/80 bg-[#FAF8F5] text-[#1B4332] dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
-              <TurIkon size={24} />
-            </div>
-          )
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            {cozuldu ? (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-200/80 bg-stone-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
-                  {kb ? bilgi.kisa : bilgi.etiket}
-                </span>
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-                  <CheckCircle2 size={11} /> {cozulenDurumEtiketi(tur)}
-                </span>
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${bilgi.rozet}`}>
-                  <TurIkon size={11} /> {kb ? bilgi.kisa : bilgi.etiket}
-                </span>
-                {kalanSure && (
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-200/80 bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
-                    <Clock size={10} /> {kalanSure}
-                  </span>
-                )}
-              </div>
-            )}
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#e5e0d8] bg-[#f4f1ec] px-2 py-0.5 text-[12px] font-medium text-[#475569] dark:border-white/10 dark:bg-white/[0.06] dark:text-white/90">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" />
+              <span className={`min-w-0 break-words [overflow-wrap:anywhere] ${!kartAcik ? "line-clamp-2" : ""}`}>
+                {konum}
+              </span>
+            </span>
             <span
               title={tamTarihSaat(zaman)}
               className="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-stone-300"
@@ -249,21 +241,60 @@ export default function BildirimIlanKarti({
               {kartTarihMetni(zaman)}
             </span>
           </div>
-          <div className="mt-1.5">
-            <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#e5e0d8] bg-[#f4f1ec] px-2 py-0.5 text-[12px] font-medium text-[#475569] dark:border-white/10 dark:bg-white/[0.06] dark:text-white/90">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" />
-              <span className={`min-w-0 break-words [overflow-wrap:anywhere] ${!kartAcik ? "line-clamp-2" : ""}`}>
-                {konum}
-              </span>
-            </span>
-          </div>
-          {gorselBekliyor && (
-            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/80 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-300">
-              <ImageIcon size={12} className="shrink-0" /> Fotoğraf yükleniyor...
-            </p>
-          )}
         </div>
-      </div>
+      ) : (
+        <div className="flex items-start gap-3">
+          {yedekKutuGoster && (
+            <div className="flex h-16 w-16 shrink-0 self-start items-center justify-center rounded-xl border border-stone-200/80 bg-[#FAF8F5] text-[#1B4332] dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
+              <TurIkon size={24} />
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              {cozuldu ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-200/80 bg-stone-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
+                    {kb ? bilgi.kisa : bilgi.etiket}
+                  </span>
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                    <CheckCircle2 size={11} /> {cozulenDurumEtiketi(tur)}
+                  </span>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${bilgi.rozet}`}>
+                    <TurIkon size={11} /> {kb ? bilgi.kisa : bilgi.etiket}
+                  </span>
+                  {kalanSure && (
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-200/80 bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
+                      <Clock size={10} /> {kalanSure}
+                    </span>
+                  )}
+                </div>
+              )}
+              <span
+                title={tamTarihSaat(zaman)}
+                className="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-stone-300"
+              >
+                {kartTarihMetni(zaman)}
+              </span>
+            </div>
+            <div className="mt-1.5">
+              <span className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#e5e0d8] bg-[#f4f1ec] px-2 py-0.5 text-[12px] font-medium text-[#475569] dark:border-white/10 dark:bg-white/[0.06] dark:text-white/90">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" />
+                <span className={`min-w-0 break-words [overflow-wrap:anywhere] ${!kartAcik ? "line-clamp-2" : ""}`}>
+                  {konum}
+                </span>
+              </span>
+            </div>
+            {gorselBekliyor && (
+              <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/80 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-300">
+                <ImageIcon size={12} className="shrink-0" /> Fotoğraf yükleniyor...
+              </p>
+            )}
+          </div>
+        </div>
+      )}
       {gosterAciklama && (() => {
         const satirIdx = aciklamaTemiz.indexOf("\n");
         const ilkSatir = satirIdx !== -1 ? aciklamaTemiz.slice(0, satirIdx).trim() : "";
@@ -281,6 +312,7 @@ export default function BildirimIlanKarti({
               <div className={baslikVar ? "mt-1" : ""}>
                 <UzunMetin
                   metin={kalanMetin}
+                  satirSiniri={3}
                   acik={kartAcik}
                   onDegistir={onAcikDegistir}
                 />
@@ -394,46 +426,9 @@ export default function BildirimIlanKarti({
 
         return (
           <div className="mt-3 flex w-full flex-col gap-2">
-            {(gordumButonVar || konumVar) && (
-              <div className="grid w-full grid-cols-2 gap-2">
-                {gordumButonVar && (
-                  <button
-                    type="button"
-                    onClick={gordumAc}
-                    className={`${
-                      konumVar ? "" : "col-span-2 "
-                    }btn-bevel-light inline-flex h-10 w-full min-w-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border px-2.5 text-[11px] font-semibold leading-none sm:gap-1.5 sm:px-3 sm:text-xs ${
-                      tur === "sahiplendirme"
-                        ? "border-pink-300 bg-pink-50 text-pink-700 hover:bg-pink-100 dark:border-pink-500/30 dark:bg-pink-500/15 dark:text-pink-300 dark:hover:bg-pink-500/25"
-                        : "border-sky-300 bg-sky-100 text-sky-800 hover:bg-sky-200/80 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25"
-                    }`}
-                  >
-                    {tur === "sahiplendirme" ? (
-                      <Heart className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                    ) : (
-                      <Eye className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                    )}
-                    <span className="truncate whitespace-nowrap">{gordumButonEtiketi(tur)}</span>
-                  </button>
-                )}
-                {konumVar && ihbarId && (
-                  <button
-                    type="button"
-                    onClick={() => onKonumuGor(ihbarId)}
-                    className={`${
-                      gordumButonVar ? "" : "col-span-2 "
-                    }btn-bevel-light inline-flex h-10 w-full min-w-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2.5 text-[11px] font-semibold text-stone-700 hover:bg-stone-50 sm:gap-1.5 sm:px-3 sm:text-xs dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
-                  >
-                    <MapPin className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate whitespace-nowrap">Konumu Gör</span>
-                  </button>
-                )}
-              </div>
-            )}
-
-            {(waHedef || telefonHedef) && (
-              <div className="grid w-full grid-cols-2 gap-2">
-                {waHedef && (
+            {(waHedef || telefonHedef || gordumButonVar || konumVar) && (
+              <div className="flex w-full items-center gap-2">
+                {waHedef ? (
                   <a
                     href={waHedef}
                     target="_blank"
@@ -441,29 +436,87 @@ export default function BildirimIlanKarti({
                     draggable={false}
                     onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => disBaglantiTikla(e, waHedef)}
-                    className={`${
-                      telefonHedef ? "" : "col-span-2 "
-                    }btn-bevel-light inline-flex h-10 w-full min-w-0 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25`}
+                    className="btn-bevel-light inline-flex h-10 min-w-0 flex-1 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 transition-transform hover:bg-emerald-100 active:scale-95 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
                   >
                     <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate whitespace-nowrap">
                       {telefonHedef ? "WhatsApp" : "WhatsApp'tan Yaz"}
                     </span>
                   </a>
-                )}
-                {telefonHedef && (
+                ) : telefonHedef ? (
                   <a
                     href={telefonHedef}
                     draggable={false}
                     onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => disBaglantiTikla(e, telefonHedef)}
-                    className={`${
-                      waHedef ? "" : "col-span-2 "
-                    }btn-bevel-light inline-flex h-10 w-full min-w-0 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 text-xs font-semibold text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25`}
+                    className="btn-bevel-light inline-flex h-10 min-w-0 flex-1 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 text-xs font-semibold text-orange-800 transition-transform hover:bg-orange-200/80 active:scale-95 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                   >
                     <Phone className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate whitespace-nowrap">Ara</span>
                   </a>
+                ) : gordumButonVar ? (
+                  <button
+                    type="button"
+                    onClick={gordumAc}
+                    className={`btn-bevel-light inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border px-3 text-xs font-semibold leading-none transition-transform active:scale-95 ${
+                      tur === "sahiplendirme"
+                        ? "border-pink-300 bg-pink-50 text-pink-700 hover:bg-pink-100 dark:border-pink-500/30 dark:bg-pink-500/15 dark:text-pink-300 dark:hover:bg-pink-500/25"
+                        : "border-sky-300 bg-sky-100 text-sky-800 hover:bg-sky-200/80 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25"
+                    }`}
+                  >
+                    {tur === "sahiplendirme" ? (
+                      <Heart className="h-3.5 w-3.5 shrink-0" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5 shrink-0" />
+                    )}
+                    <span className="truncate whitespace-nowrap">{gordumButonEtiketi(tur)}</span>
+                  </button>
+                ) : null}
+
+                {waHedef && telefonHedef && (
+                  <a
+                    href={telefonHedef}
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
+                    onClick={(e) => disBaglantiTikla(e, telefonHedef)}
+                    aria-label="Ara"
+                    title="Ara"
+                    className="btn-bevel-light inline-flex h-10 w-10 shrink-0 select-none [-webkit-touch-callout:none] items-center justify-center rounded-full border border-orange-300 bg-orange-100 text-orange-800 transition-transform hover:bg-orange-200/80 active:scale-95 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                  >
+                    <Phone className="h-4 w-4 shrink-0" />
+                  </a>
+                )}
+
+                {(waHedef || telefonHedef) && gordumButonVar && (
+                  <button
+                    type="button"
+                    onClick={gordumAc}
+                    aria-label={gordumButonEtiketi(tur)}
+                    title={gordumButonEtiketi(tur)}
+                    className={`btn-bevel-light inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-transform active:scale-95 ${
+                      tur === "sahiplendirme"
+                        ? "border-pink-300 bg-pink-50 text-pink-700 hover:bg-pink-100 dark:border-pink-500/30 dark:bg-pink-500/15 dark:text-pink-300 dark:hover:bg-pink-500/25"
+                        : "border-sky-300 bg-sky-100 text-sky-800 hover:bg-sky-200/80 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25"
+                    }`}
+                  >
+                    {tur === "sahiplendirme" ? (
+                      <Heart className="h-4 w-4 shrink-0" />
+                    ) : (
+                      <Eye className="h-4 w-4 shrink-0" />
+                    )}
+                  </button>
+                )}
+
+                {konumVar && ihbarId && (
+                  <button
+                    type="button"
+                    onClick={() => onKonumuGor(ihbarId)}
+                    aria-label="Konumu Gör"
+                    title="Konumu Gör"
+                    className="btn-bevel-light inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#d5d0c8] bg-white text-stone-700 transition-transform hover:bg-stone-50 active:scale-95 dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
+                  >
+                    <MapPin className="h-4 w-4 shrink-0" />
+                  </button>
                 )}
               </div>
             )}

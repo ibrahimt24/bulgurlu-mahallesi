@@ -13,7 +13,7 @@ export default function UzunMetin({
   sinif?: string;
   acik?: boolean;
   onDegistir?: (yeni: boolean) => void;
-  satirSiniri?: 2 | 4;
+  satirSiniri?: 2 | 3 | 4;
 }) {
   const [icAcik, setIcAcik] = useState(false);
   const [tasiyor, setTasiyor] = useState(false);
@@ -38,12 +38,19 @@ export default function UzunMetin({
     return () => obs.disconnect();
   }, [metin, satirSiniri, acik]);
 
+  const clampSinif =
+    satirSiniri === 2
+      ? "line-clamp-2"
+      : satirSiniri === 3
+        ? "line-clamp-3"
+        : "line-clamp-4";
+
   return (
     <div className="min-w-0 w-full">
       <p
         ref={pRef}
         className={`min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600 dark:text-stone-300 ${
-          !acik ? (satirSiniri === 2 ? "line-clamp-2" : "line-clamp-4") : ""
+          !acik ? clampSinif : ""
         } ${sinif}`}
       >
         {metin}
@@ -56,9 +63,9 @@ export default function UzunMetin({
             if (onDegistir) onDegistir(!acik);
             else setIcAcik((v) => !v);
           }}
-          className="mt-1 text-[11px] font-bold text-[#EA580C]"
+          className="mt-1 text-[11px] font-bold text-[#EA580C] transition-transform active:scale-95"
         >
-          {acik ? "Daralt" : "Devamını Oku"}
+          {acik ? "Daha az göster" : "Devamını gör"}
         </button>
       )}
     </div>

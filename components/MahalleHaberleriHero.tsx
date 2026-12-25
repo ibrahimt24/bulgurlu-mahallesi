@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { ArrowRight, Calendar, ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
+import { formatTurkishTitle } from "@/lib/formatText";
 import DragHandle from "@/components/DragHandle";
 import type { NeighborhoodNews } from "@/lib/types";
 
@@ -263,7 +264,7 @@ export default function MahalleHaberleriHero({
                   setAktifHaberIdx(i);
                 }
               }}
-              className={`relative flex h-48 w-full shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-2xl text-left shadow-[0_6px_24px_rgba(27,67,50,0.12)] ${
+              className={`relative flex h-48 w-full shrink-0 cursor-pointer flex-col justify-end overflow-hidden rounded-2xl text-left shadow-[0_6px_24px_rgba(27,67,50,0.12)] transition-transform active:scale-[0.99] ${
                 h.image_url && !kirikGorseller[h.id]
                   ? "bg-[#1B4332]"
                   : "bg-gradient-to-br from-[#1B4332] via-[#17392B] to-[#112A20]"
@@ -303,7 +304,7 @@ export default function MahalleHaberleriHero({
 
               <div className="relative z-10 min-w-0 w-full px-4 pb-3.5">
                 <h3 className="line-clamp-2 break-words [overflow-wrap:anywhere] text-[15px] font-semibold leading-snug text-white drop-shadow-sm">
-                  {h.title}
+                  {formatTurkishTitle(h.title)}
                 </h3>
                 <div className="mt-1 flex items-end justify-between gap-3">
                   <p className="min-w-0 flex-1 truncate text-xs text-white/80">
@@ -488,7 +489,7 @@ export default function MahalleHaberleriHero({
                   id="haber-modal-baslik"
                   className="mt-2 min-w-0 w-full break-words [overflow-wrap:anywhere] text-lg font-semibold leading-snug text-[#1B4332] dark:text-[#FAF8F5]"
                 >
-                  {seciliHaber.title}
+                  {formatTurkishTitle(seciliHaber.title)}
                 </h2>
 
                 {seciliHaber.summary && (

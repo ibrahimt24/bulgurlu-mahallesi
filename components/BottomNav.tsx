@@ -21,7 +21,7 @@ export default function BottomNav({
   onDegistir: (s: PortalSekme) => void;
 }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg rounded-t-3xl border-t border-[#EAE5DC]/90 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-6px_24px_rgba(27,67,50,0.08)] backdrop-blur-md dark:border-white/10 dark:bg-[#111C17]/95">
+    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg rounded-t-3xl border-t border-[#EAE5DC]/90 bg-white/85 px-2 pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-6px_24px_rgba(27,67,50,0.08)] backdrop-blur-lg dark:border-white/10 dark:bg-[#111C17]/85">
       <ul className="grid grid-cols-5">
         {SEKMELER.map(({ id, ad, Ikon }) => {
           const secili = aktif === id;

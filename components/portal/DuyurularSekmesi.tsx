@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type RefObject } from "react";
 import { Bell, Camera, MapPin, Pin, X } from "lucide-react";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
+import { formatTurkishTitle } from "@/lib/formatText";
 import { KATEGORI_ETIKET, type Duyuru, type DuyuruKategori } from "@/lib/types";
 import PushStatusBar from "@/components/PushStatusBar";
 import GeriBildirimKart from "@/components/GeriBildirimKart";
@@ -253,10 +254,10 @@ export default function DuyurularSekmesi({
               key={d.id}
               id={`duyuru-${d.id}`}
               onClick={() => onDuyuruOkunduIsaretle(d.id)}
-              className={`rounded-3xl border p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-all ${
+              className={`rounded-3xl border p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-all active:scale-[0.99] ${
                 sabitMi
-                  ? "border-[#1B4332]/35 bg-[#FAF8F5]/80 dark:border-emerald-500/40 dark:bg-[#1B4332]/25"
-                  : "border-[#EAE5DC] bg-white dark:border-white/10 dark:bg-[#16221C]"
+                  ? "border-[#1B4332]/35 bg-[#FAF8F5]/85 dark:border-emerald-500/40 dark:bg-[#1B4332]/25"
+                  : "border-[#EAE5DC] bg-white/95 dark:border-white/10 dark:bg-[#16221C]/90"
               } ${odakDuyuruId === d.id ? "ring-2 ring-amber-400" : ""} ${acilMi && !isRead ? "cursor-pointer animate-nefes" : ""}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -285,7 +286,7 @@ export default function DuyurularSekmesi({
                   )}
                 </div>
               </div>
-              <h3 className="mt-1 font-bold text-[#1B4332]">{d.baslik}</h3>
+              <h3 className="mt-1 font-bold text-[#1B4332] dark:text-[#FAF8F5]">{formatTurkishTitle(d.baslik)}</h3>
               {sabitMi ? (
                 <UzunMetin
                   metin={d.aciklama}
@@ -293,7 +294,11 @@ export default function DuyurularSekmesi({
                   sinif="mt-1 text-slate-700 dark:text-stone-300"
                 />
               ) : (
-                <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-700">{d.aciklama}</p>
+                <UzunMetin
+                  metin={d.aciklama}
+                  satirSiniri={3}
+                  sinif="mt-1 text-slate-700 dark:text-stone-300"
+                />
               )}
               {d.etkilenen_sokaklar && (
                 <p className="mt-2 flex gap-1 text-xs text-slate-600"><MapPin size={13} className="mt-0.5 shrink-0 text-[#EA580C]" />{d.etkilenen_sokaklar}</p>
