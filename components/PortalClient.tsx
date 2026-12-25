@@ -475,6 +475,7 @@ export default function PortalClient({
   const [canliOnemliNoktalar, setCanliOnemliNoktalar] = useState<ImportantPlace[]>(onemliNoktalar);
   const [canliIhbarlar, setCanliIhbarlar] = useState<OnayliIhbar[]>(ihbarlar);
   const [haritaYenileniyor, setHaritaYenileniyor] = useState(false);
+  const [akisYukleniyor, setAkisYukleniyor] = useState(false);
   const [haritaYenileSayac, setHaritaYenileSayac] = useState(0);
   const [aktifHikayeIdx, setAktifHikayeIdx] = useState<number | null>(null);
   const [hikayeEkleAcik, setHikayeEkleAcik] = useState(false);
@@ -596,6 +597,7 @@ export default function PortalClient({
   }, []);
 
   const canliIhbarlariTazele = () => {
+    setAkisYukleniyor(true);
     createClient()
       .from("onayli_ihbarlar")
       .select("*")
@@ -603,6 +605,7 @@ export default function PortalClient({
       .limit(40)
       .then(({ data, error }) => {
         if (!error && data) setCanliIhbarlar(data as OnayliIhbar[]);
+        setAkisYukleniyor(false);
       });
   };
 
@@ -923,6 +926,7 @@ export default function PortalClient({
             akisFiltre={akisFiltre}
             onAkisFiltreDegistir={setAkisFiltre}
             gorunenAkis={gorunenAkis}
+            yukleniyor={akisYukleniyor}
             acikAkisKartlar={acikAkisKartlar}
             onAcikAkisKartDegistir={kartAcikDegistir}
             kirikGorseller={kirikGorseller}

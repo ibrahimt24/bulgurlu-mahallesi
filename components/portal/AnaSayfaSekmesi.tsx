@@ -24,6 +24,7 @@ import MahalleHikayeleriBar from "@/components/MahalleHikayeleriBar";
 import MahalleHaberleriHero from "@/components/MahalleHaberleriHero";
 import SponsorHeroVitrin from "@/components/SponsorHeroVitrin";
 import AcilDuyuruCarousel from "@/components/portal/AcilDuyuruCarousel";
+import AkisSkeleton from "@/components/portal/AkisSkeleton";
 import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
 import UzunMetin from "@/components/portal/UzunMetin";
 import { PORTAL_KAT_STIL, PORTAL_PILL } from "./portalStiller";
@@ -101,6 +102,7 @@ export interface AnaSayfaSekmesiProps {
   onSonrakiEczane: () => void;
   aktifEczane?: NobetciEczane;
   onEczaneHaritadaGor: (eczaneId: string) => void;
+  yukleniyor?: boolean;
 }
 
 export default function AnaSayfaSekmesi({
@@ -133,6 +135,7 @@ export default function AnaSayfaSekmesi({
   onSonrakiEczane,
   aktifEczane,
   onEczaneHaritadaGor,
+  yukleniyor = false,
 }: AnaSayfaSekmesiProps) {
   const [gorunenAkisAdet, setGorunenAkisAdet] = useState(5);
   const [iosKurulumGoster, setIosKurulumGoster] = useState(false);
@@ -262,7 +265,9 @@ export default function AnaSayfaSekmesi({
       </div>
 
       <div className="min-h-[280px] [overflow-anchor:none]">
-        {gorunenAkis.length === 0 ? (
+        {yukleniyor && gorunenAkis.length === 0 ? (
+          <AkisSkeleton adet={3} />
+        ) : gorunenAkis.length === 0 ? (
           <div className="flex min-h-[280px] items-center justify-center rounded-2xl border border-stone-200/80 bg-white/60 p-6 text-center dark:border-white/10 dark:bg-[#16221C]/60">
             <p className="text-sm text-slate-500 dark:text-stone-300">Bu filtre için kayıt bulunamadı.</p>
           </div>
