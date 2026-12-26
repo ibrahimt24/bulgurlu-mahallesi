@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, Image as ImageIcon, Car, AlertTriangle, Calendar, Heart, MessageCircle, MessageSquare, Phone, RefreshCw, Trash2, type LucideIcon } from "lucide-react";
+import { ChevronDown, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, ExternalLink, Image as ImageIcon, Car, AlertTriangle, Calendar, Heart, MessageCircle, MessageSquare, Phone, RefreshCw, Tag, Trash2, type LucideIcon } from "lucide-react";
 import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import { createClient } from "@/lib/supabase/client";
-import { cozulenDurumEtiketi, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, kayipBulunanMi, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
+import { cozulenDurumEtiketi, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanLinkiCikar, kayipBulunanMi, satilikOnEkAyir, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useMesajSilGeriAl } from "@/hooks/useMesajSilGeriAl";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar, type IlanMesaji } from "@/lib/types";
@@ -65,7 +65,13 @@ export function IhbarKarti({
     setGorselHata(false);
   }, [gorselUrl]);
 
-  const aciklamaTemiz = (i.aciklama ?? "").trim();
+  const { temizMetin: linkTemizAciklama, ilanUrl: ilanDisUrl, ilanEtiket: ilanDisEtiket } =
+    ilanLinkiCikar((i.aciklama ?? "").trim());
+  const { altRozet: satilikAltRozet, temizMetin: aciklamaTemiz } =
+    tur === "satilik_araniyor"
+      ? satilikOnEkAyir(linkTemizAciklama)
+      : { altRozet: null, temizMetin: linkTemizAciklama };
+  const rozetEtiket = satilikAltRozet ?? turBilgi.etiket;
   const satirIdx = aciklamaTemiz.indexOf("\n");
   const ilkSatir = satirIdx !== -1 ? aciklamaTemiz.slice(0, satirIdx).trim() : "";
   const ilanBasligi =
@@ -86,11 +92,13 @@ export function IhbarKarti({
           ? Calendar
           : tur === "sahiplendirme"
             ? Heart
-            : esyaMi
-              ? Package
-              : hayvanMi
-                ? PawPrint
-                : MessageSquare;
+            : tur === "satilik_araniyor"
+              ? Tag
+              : esyaMi
+                ? Package
+                : hayvanMi
+                  ? PawPrint
+                  : MessageSquare;
   const yedekStil = kayipMi
     ? "border border-red-200 bg-red-50 text-acil"
     : bulunanMi
@@ -170,7 +178,7 @@ export function IhbarKarti({
                 />
               )}
               <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${turBilgi.rozet}`}>
-                {turBilgi.etiket}
+                {rozetEtiket}
               </span>
               {duzeltmeMi ? (
                 <span className="inline-block rounded-full border border-orange-300 bg-orange-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-orange-900">
@@ -218,22 +226,34 @@ export function IhbarKarti({
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${rozet}`}>{i.durum}</span>
         </div>
         {(() => {
-          const ham = i.aciklama?.trim() ?? "";
+          const ham = aciklamaTemiz;
           const satirIdx = ham.indexOf("\n");
           const ilkSatir = satirIdx !== -1 ? ham.slice(0, satirIdx).trim() : "";
-          const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70 && !gordumBilgisiMi(ham) && !duzeltmeMi;
+          const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70 && !gordumBilgisiMi(i.aciklama ?? "") && !duzeltmeMi;
           return (
-            <p className="mt-0.5 min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs text-slate-600">
-              {baslikVar ? (
-                <>
-                  <span className="font-semibold text-[#1B4332]">{ilkSatir}</span>
-                  {"\n"}
-                  {ham.slice(satirIdx + 1).trim()}
-                </>
-              ) : (
-                i.aciklama
+            <>
+              <p className="mt-0.5 min-w-0 w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-xs text-slate-600">
+                {baslikVar ? (
+                  <>
+                    <span className="font-semibold text-[#1B4332]">{ilkSatir}</span>
+                    {"\n"}
+                    {ham.slice(satirIdx + 1).trim()}
+                  </>
+                ) : (
+                  ham
+                )}
+              </p>
+              {ilanDisUrl && ilanDisEtiket && (
+                <a
+                  href={ilanDisUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex items-center gap-1 rounded-full border border-[#92400E]/30 bg-[#92400E]/10 px-2 py-0.5 text-[10px] font-semibold text-[#92400E] hover:bg-[#92400E]/15"
+                >
+                  <ExternalLink size={10} /> {ilanDisEtiket}
+                </a>
               )}
-            </p>
+            </>
           );
         })()}
         <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-slate-500">
@@ -297,7 +317,11 @@ export function IhbarKarti({
                 onClick={() => onCozuldu(i.id, false)}
                 className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 active:scale-95"
               >
-                {tur === "sahiplendirme" ? "Sahiplendirildi Geri Al" : "Çözüldü Geri Al"}
+                {tur === "sahiplendirme"
+                  ? "Sahiplendirildi Geri Al"
+                  : tur === "satilik_araniyor"
+                    ? "Satıldı / Tamamlandı Geri Al"
+                    : "Çözüldü Geri Al"}
               </button>
             ) : (
               <button
@@ -307,9 +331,11 @@ export function IhbarKarti({
                 <CheckCircle2 size={12} />{" "}
                 {tur === "sahiplendirme"
                   ? "Sahiplendirildi İşaretle"
-                  : tur === "kaza" || tur === "trafik" || tur === "etkinlik"
-                    ? "Çözüldü İşaretle"
-                    : "Bulundu / Çözüldü İşaretle"}
+                  : tur === "satilik_araniyor"
+                    ? "Satıldı / Tamamlandı İşaretle"
+                    : tur === "kaza" || tur === "trafik" || tur === "etkinlik"
+                      ? "Çözüldü İşaretle"
+                      : "Bulundu / Çözüldü İşaretle"}
               </button>
             )
           )}
