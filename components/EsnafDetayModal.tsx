@@ -64,7 +64,7 @@ export default function EsnafDetayModal({
       >
         <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
         {esnaf.gorsel_url ? (
-          <div className="relative mx-4 mt-2 h-44 overflow-hidden rounded-2xl border border-white/10 bg-gumus-koyu sm:mt-4">
+          <div className="relative mx-4 mt-2 h-32 w-auto overflow-hidden rounded-xl border border-stone-200/80 bg-gumus-koyu sm:mt-4 sm:h-36 dark:border-white/10">
             <button
               type="button"
               onClick={() => setGorselBuyuk(true)}
@@ -73,7 +73,7 @@ export default function EsnafDetayModal({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={esnaf.gorsel_url} alt={esnaf.isletme_adi} className="h-full w-full object-cover object-center" />
-              <span className="pointer-events-none absolute bottom-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
+              <span className="pointer-events-none absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-[2px] transition group-hover:bg-black/75">
                 <ZoomIn size={14} />
               </span>
             </button>
@@ -84,7 +84,7 @@ export default function EsnafDetayModal({
                 swipe.dismiss();
               }}
               aria-label="Kapat"
-              className="absolute right-3 top-3 z-10 rounded-full bg-white/90 p-2 text-lacivert shadow"
+              className="absolute right-2.5 top-2.5 z-10 rounded-full bg-white/90 p-1.5 text-lacivert shadow backdrop-blur-sm transition hover:bg-white dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-900"
             >
               <X size={18} />
             </button>
@@ -95,7 +95,7 @@ export default function EsnafDetayModal({
               type="button"
               onClick={swipe.dismiss}
               aria-label="Kapat"
-              className="rounded-full bg-gumus p-2 text-lacivert"
+              className="rounded-full bg-gumus p-2 text-lacivert dark:bg-white/10 dark:text-white"
             >
               <X size={18} />
             </button>

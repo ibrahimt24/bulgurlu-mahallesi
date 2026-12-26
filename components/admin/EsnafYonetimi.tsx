@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Camera, ChevronDown, ChevronUp, ImagePlus, Loader2, LocateFixed, MapPin, Search, Trash2 } from "lucide-react";
+import { Camera, ChevronDown, ChevronUp, ImagePlus, Loader2, LocateFixed, MapPin, Search, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { koordinatCoz, tersGeocodeAdresGetir } from "@/lib/esnaf";
@@ -66,6 +66,20 @@ export default function EsnafYonetimi({
   const [topluSilOnayAcik, setTopluSilOnayAcik] = useState(false);
   const kameraInputRef = useRef<HTMLInputElement>(null);
   const galeriInputRef = useRef<HTMLInputElement>(null);
+  const vitrinInputRef = useRef<HTMLInputElement>(null);
+  const [dosyaOnizleme, setDosyaOnizleme] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!dosya) {
+      setDosyaOnizleme(null);
+      return;
+    }
+    const url = URL.createObjectURL(dosya);
+    setDosyaOnizleme(url);
+    return () => URL.revokeObjectURL(url);
+  }, [dosya]);
+
+  const vitrinOnizlemeUrl = dosyaOnizleme || f.gorsel_url.trim() || null;
 
   useScrollLock(Boolean(silinecekEsnaf) || topluSilOnayAcik);
 
@@ -433,6 +447,48 @@ export default function EsnafYonetimi({
               <span>{konumAliniyor ? "Konum alınıyor..." : "Mevcut Konumumu Harita Linki Yap"}</span>
             </button>
           </div>
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <button
+              type="button"
+              onClick={() => vitrinInputRef.current?.click()}
+              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              <ImagePlus size={14} />
+              <span>{vitrinOnizlemeUrl ? "Fotoğrafı Değiştir" : "Fotoğraf Çek / Yükle"}</span>
+            </button>
+            <input
+              ref={vitrinInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const secilen = e.target.files?.[0] ?? null;
+                e.target.value = "";
+                if (secilen) setDosya(secilen);
+              }}
+            />
+            {vitrinOnizlemeUrl && (
+              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 p-1 pr-2 dark:border-slate-700 dark:bg-slate-800/70">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={vitrinOnizlemeUrl}
+                  alt="Vitrin fotoğrafı önizleme"
+                  className="h-14 w-20 rounded-lg object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDosya(null);
+                    setF((prev) => ({ ...prev, gorsel_url: "" }));
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700 transition hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-300"
+                  aria-label="Vitrin fotoğrafını kaldır"
+                >
+                  <X size={12} /> Kaldır
+                </button>
+              </div>
+            )}
+          </div>
           <input
             ref={kameraInputRef}
             type="file"
@@ -582,8 +638,7 @@ export default function EsnafYonetimi({
           </label>
           <input className={ADMIN_GIRDI} placeholder="Online Sipariş / Web Linki (https://...)" value={f.siparis_url} onChange={(e) => setF({ ...f, siparis_url: e.target.value })} />
           <input className={ADMIN_GIRDI} placeholder="Kampanya Metni (örn: Mahalle sakinlerine %15 indirim)" value={f.kampanya_metni} onChange={(e) => setF({ ...f, kampanya_metni: e.target.value })} />
-          <input className={ADMIN_GIRDI} placeholder="Vitrin Görseli URL (veya aşağıdan dosya seç)" value={f.gorsel_url} onChange={(e) => setF({ ...f, gorsel_url: e.target.value })} />
-          <input type="file" accept="image/*" className="text-xs" onChange={(e) => setDosya(e.target.files?.[0] ?? null)} />
+          <input className={ADMIN_GIRDI} placeholder="Vitrin Görseli URL (isteğe bağlı)" value={f.gorsel_url} onChange={(e) => setF({ ...f, gorsel_url: e.target.value })} />
         </div>
 
         {/* Ana Sayfa Hero Vitrini Ayarları */}
