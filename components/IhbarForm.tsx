@@ -953,16 +953,16 @@ export default function IhbarForm({
 
       {/* KVKK Açık Rıza — İletişim Paylaşımı */}
       {tur !== "kaza" && tur !== "trafik" && (
-        <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-slate-200/80 bg-gumus/70 px-3 py-2 text-xs text-slate-700 dark:border-slate-700/70 dark:bg-slate-800/70 dark:text-slate-200">
+        <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-red-200 bg-red-50/70 px-3 py-2 text-xs text-red-900 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
           <input
             type="checkbox"
             checked={telefonPaylas}
             onChange={(e) => setTelefonPaylas(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-vurgu"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-red-600"
           />
           <span>
-            <strong className="font-semibold text-lacivert dark:text-slate-100">İletişim Numaram İlanda Görünsün (KVKK Açık Rıza)</strong>
-            <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+            <strong className="font-semibold text-red-950 dark:text-red-100">İletişim Numaram İlanda Görünsün (KVKK Açık Rıza)</strong>
+            <span className="block text-[11px] text-red-800/80 dark:text-red-200/80">
               İşaretlenmezse numaranız ilanda gizli kalır, yalnızca yönetici görebilir.
             </span>
           </span>
