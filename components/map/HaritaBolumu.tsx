@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/client";
 import { mahalleMerkeziGetir, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import HaritaHikayeGonderModal from "./HaritaHikayeGonderModal";
 import HaritaHikayeViewerModal from "./HaritaHikayeViewerModal";
-import { bildirimZamanMetni, cozulduGorunurMu, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, satilikOnEkAyir, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
+import { bildirimZamanMetni, cozulduGorunurMu, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, ilanLinkiCikar, ilanUcretsizAyir, satilikOnEkAyir, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
@@ -898,10 +898,12 @@ export default function HaritaBolumu({
 
         const gorulduNotlari = ilanGordumNotlariBul(seciliIhbar, ihbarlar);
         const hamSecili = (seciliIhbar.aciklama ?? "").trim();
+        const { temizMetin: seciliLinkTemiz } = ilanLinkiCikar(hamSecili);
+        const { ucretsiz: seciliUcretsiz, temizMetin: seciliUcretsizTemiz } = ilanUcretsizAyir(seciliLinkTemiz);
         const { altRozet: seciliSatilikRozet, temizMetin: temizSeciliMetin } =
           tur === "satilik_araniyor"
-            ? satilikOnEkAyir(hamSecili)
-            : { altRozet: null, temizMetin: hamSecili };
+            ? satilikOnEkAyir(seciliUcretsizTemiz)
+            : { altRozet: null, temizMetin: seciliUcretsizTemiz };
         const seciliRozetEtiket = seciliSatilikRozet ?? bilgi.kisa;
         const satirIdxSecili = temizSeciliMetin.indexOf("\n");
         const ilkSatirSecili = satirIdxSecili !== -1 ? temizSeciliMetin.slice(0, satirIdxSecili).trim() : "";
@@ -1013,6 +1015,11 @@ export default function HaritaBolumu({
                       <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${rozetRenk}`}>
                         <KutuIkon size={11} /> {seciliRozetEtiket}
                       </span>
+                      {tur === "satilik_araniyor" && seciliUcretsiz && !seciliIhbar.cozuldu && (
+                        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+                          ÜCRETSİZ
+                        </span>
+                      )}
                       {kalanSure && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
                           <Clock size={10} /> {kalanSure}

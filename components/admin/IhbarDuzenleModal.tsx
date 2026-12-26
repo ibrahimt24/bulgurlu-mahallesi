@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { tersGeocodeAdresGetir } from "@/lib/esnaf";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
-import { gorselleriGetir, ilanLinkiCikar, instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
+import { gorselleriGetir, ilanLinkiCikar, ilanUcretsizAyir, instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useScrollLock } from "@/lib/scrollLock";
 import KarakterSayaci from "@/components/KarakterSayaci";
@@ -61,6 +61,7 @@ export default function IhbarDuzenleModal({
     whatsapp_tel: "",
     instagram_kullanici: "",
     ilan_linki: "",
+    ucretsiz: false,
     telefon_paylas: false,
     is_admin: false,
   });
@@ -106,7 +107,8 @@ export default function IhbarDuzenleModal({
       }))
     );
     const hamAciklama = ihbar.aciklama ?? "";
-    const { temizMetin: linkTemizAciklama, ilanUrl } = ilanLinkiCikar(hamAciklama);
+    const { temizMetin: linkTemizHam, ilanUrl } = ilanLinkiCikar(hamAciklama);
+    const { ucretsiz, temizMetin: linkTemizAciklama } = ilanUcretsizAyir(linkTemizHam);
     const satirIdx = linkTemizAciklama.indexOf("\n");
     const ilkSatir = satirIdx !== -1 ? linkTemizAciklama.slice(0, satirIdx).trim() : "";
     const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70;
@@ -121,6 +123,7 @@ export default function IhbarDuzenleModal({
       whatsapp_tel: ihbar.whatsapp_tel ? whatsappMaskele(ihbar.whatsapp_tel) : "",
       instagram_kullanici: ihbar.instagram_kullanici ?? "",
       ilan_linki: ilanUrl ?? "",
+      ucretsiz,
       telefon_paylas: Boolean(ihbar.telefon_paylas),
       is_admin: Boolean(ihbar.is_admin) || resmiAdMi(ihbar.gonderen_ad ?? ""),
     });
@@ -263,10 +266,12 @@ export default function IhbarDuzenleModal({
     }
 
     const kazaTrafikMi = form.tur === "kaza" || form.tur === "trafik";
-    const { temizMetin: aciklamaGovde } = ilanLinkiCikar(form.aciklama.trim());
-    const linkliGovde = temizIlanLinki
-      ? `${aciklamaGovde}\nİlan Linki: ${temizIlanLinki}`
-      : aciklamaGovde;
+    const { temizMetin: linkTemizGovde } = ilanLinkiCikar(form.aciklama.trim());
+    const { temizMetin: aciklamaGovde } = ilanUcretsizAyir(linkTemizGovde);
+    const ucretsizSatir = form.tur === "satilik_araniyor" && form.ucretsiz ? "\nÜcret: Ücretsiz" : "";
+    const linkliGovde = `${aciklamaGovde}${ucretsizSatir}${
+      temizIlanLinki ? `\nİlan Linki: ${temizIlanLinki}` : ""
+    }`;
     const tamAciklama = form.baslik.trim()
       ? `${form.baslik.trim()}\n${linkliGovde}`
       : linkliGovde;
@@ -445,19 +450,30 @@ export default function IhbarDuzenleModal({
           </div>
 
           {form.tur === "satilik_araniyor" && (
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-600">
-                İlan Linki <span className="font-normal text-slate-400">(Opsiyonel · Sahibinden / Letgo)</span>
+            <div className="space-y-2.5">
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-800">
+                <input
+                  type="checkbox"
+                  checked={form.ucretsiz}
+                  onChange={(e) => setForm({ ...form, ucretsiz: e.target.checked })}
+                  className="h-4 w-4 shrink-0 accent-emerald-600"
+                />
+                <span>Ücretsiz</span>
               </label>
-              <input
-                type="url"
-                inputMode="url"
-                maxLength={300}
-                className={girdi}
-                placeholder="https://www.sahibinden.com/..."
-                value={form.ilan_linki}
-                onChange={(e) => setForm({ ...form, ilan_linki: e.target.value })}
-              />
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  İlan Linki <span className="font-normal text-slate-400">(Opsiyonel · Sahibinden / Letgo)</span>
+                </label>
+                <input
+                  type="url"
+                  inputMode="url"
+                  maxLength={300}
+                  className={girdi}
+                  placeholder="https://www.sahibinden.com/..."
+                  value={form.ilan_linki}
+                  onChange={(e) => setForm({ ...form, ilan_linki: e.target.value })}
+                />
+              </div>
             </div>
           )}
 

@@ -88,6 +88,7 @@ export default function IhbarForm({
 }) {
   const [tur, setTur] = useState<IhbarTuru | null>(varsayilanTur);
   const [satilikAltTur, setSatilikAltTur] = useState<"satilik" | "kiralik" | "araniyor">("satilik");
+  const [satilikUcretsiz, setSatilikUcretsiz] = useState(false);
   const [ad, setAd] = useState("");
   const [iletisim, setIletisim] = useState("");
   const [whatsappTel, setWhatsappTel] = useState("");
@@ -401,9 +402,13 @@ export default function IhbarForm({
           return;
         }
       }
-      const govdeAciklama = temizIlanLinki
-        ? `${aciklama.trim()}\nİlan Linki: ${temizIlanLinki}`
-        : aciklama.trim();
+      const ucretsizSatir =
+        tur === "satilik_araniyor" && satilikAltTur === "satilik" && satilikUcretsiz
+          ? "\nÜcret: Ücretsiz"
+          : "";
+      const govdeAciklama = `${aciklama.trim()}${ucretsizSatir}${
+        temizIlanLinki ? `\nİlan Linki: ${temizIlanLinki}` : ""
+      }`;
       const tamAciklama = baslik.trim()
         ? `${altEtiket}${baslik.trim()}\n${govdeAciklama}`
         : `${altEtiket}${govdeAciklama}`;
@@ -460,6 +465,7 @@ export default function IhbarForm({
       setWhatsappTel("");
       setInstagramKullanici("");
       setIlanLinki("");
+      setSatilikUcretsiz(false);
       setTelefonPaylas(false);
       setSokak("");
       setBaslik("");
@@ -548,30 +554,46 @@ export default function IhbarForm({
           </p>
         )}
         {tur === "satilik_araniyor" && (
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {(
-              [
-                { id: "satilik", etiket: "Satılık" },
-                { id: "kiralik", etiket: "Kiralık" },
-                { id: "araniyor", etiket: "Aranıyor" },
-              ] as const
-            ).map((alt) => {
-              const altSecili = satilikAltTur === alt.id;
-              return (
-                <button
-                  key={alt.id}
-                  type="button"
-                  onClick={() => setSatilikAltTur(alt.id)}
-                  className={`flex h-8 w-full items-center justify-center rounded-full border text-xs font-semibold transition active:scale-95 ${
-                    altSecili
-                      ? "border-[#92400E] bg-[#92400E]/10 text-[#92400E] ring-1 ring-[#92400E]/30"
-                      : "border-[#EAE5DC] bg-white text-slate-600 hover:bg-[#FAF8F5]"
-                  }`}
-                >
-                  {alt.etiket}
-                </button>
-              );
-            })}
+          <div className="mt-2 space-y-2">
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  { id: "satilik", etiket: "Satılık" },
+                  { id: "kiralik", etiket: "Kiralık" },
+                  { id: "araniyor", etiket: "Aranıyor" },
+                ] as const
+              ).map((alt) => {
+                const altSecili = satilikAltTur === alt.id;
+                return (
+                  <button
+                    key={alt.id}
+                    type="button"
+                    onClick={() => {
+                      setSatilikAltTur(alt.id);
+                      if (alt.id !== "satilik") setSatilikUcretsiz(false);
+                    }}
+                    className={`flex h-8 w-full items-center justify-center rounded-full border text-xs font-semibold transition active:scale-95 ${
+                      altSecili
+                        ? "border-[#92400E] bg-[#92400E]/10 text-[#92400E] ring-1 ring-[#92400E]/30"
+                        : "border-[#EAE5DC] bg-white text-slate-600 hover:bg-[#FAF8F5]"
+                    }`}
+                  >
+                    {alt.etiket}
+                  </button>
+                );
+              })}
+            </div>
+            {satilikAltTur === "satilik" && (
+              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-800">
+                <input
+                  type="checkbox"
+                  checked={satilikUcretsiz}
+                  onChange={(e) => setSatilikUcretsiz(e.target.checked)}
+                  className="h-4 w-4 shrink-0 accent-emerald-600"
+                />
+                <span>Ücretsiz</span>
+              </label>
+            )}
           </div>
         )}
       </div>

@@ -318,3 +318,21 @@ export function ilanLinkiCikar(metin: string): {
   }
   return { temizMetin: kalan.join("\n").trim(), ilanUrl, ilanEtiket };
 }
+
+/** `aciklama` içindeki `Ücret: Ücretsiz` etiketini ayırır ve temiz metin + bayrak döndürür. */
+export function ilanUcretsizAyir(aciklama: string | null | undefined): {
+  ucretsiz: boolean;
+  temizMetin: string;
+} {
+  const metin = aciklama ?? "";
+  let ucretsiz = false;
+  const kalan: string[] = [];
+  for (const satir of metin.split("\n")) {
+    if (/^Ücret:\s*Ücretsiz$/i.test(satir.trim())) {
+      ucretsiz = true;
+      continue;
+    }
+    kalan.push(satir);
+  }
+  return { ucretsiz, temizMetin: kalan.join("\n").trim() };
+}
