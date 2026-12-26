@@ -114,6 +114,7 @@ export function kayipBulunanMi(tur?: IhbarTuru): tur is KayipBulunanTuru {
 /** Kart üzerindeki aksiyon butonunun kategoriye göre metnini döndürür. */
 export function gordumButonEtiketi(tur?: IhbarTuru): string {
   if (tur === "sahiplendirme") return "İletişime Geç";
+  if (tur === "satilik_araniyor") return "İletişime Geç / Bilgi Al";
   if (tur === "bulunan_esya") return "Bana Ait / Haber Ver";
   if (tur === "bulunan_hayvan") return "Benim / Sahibi Benim";
   if (tur === "kaza" || tur === "trafik" || tur === "etkinlik") return "Hata / Düzeltme Bildir";
@@ -123,6 +124,7 @@ export function gordumButonEtiketi(tur?: IhbarTuru): string {
 /** Bilgi/yanıt modalının kategoriye göre başlığını döndürür. */
 export function gordumModalBasligi(tur?: KayipBulunanTuru): string {
   if (tur === "sahiplendirme") return "Sahiplendirme İletişimi";
+  if (tur === "satilik_araniyor") return "İletişime Geç / Bilgi Al";
   if (tur === "bulunan_esya") return "Bana Ait / Haber Ver";
   if (tur === "bulunan_hayvan") return "Benim / Sahibi Benim";
   if (tur === "kaza" || tur === "trafik" || tur === "etkinlik") return "Hata / Düzeltme Bildir";
