@@ -117,5 +117,9 @@ export function eczaneleriMesafeyeGoreSirala<
       if (b.mesafe !== null) return 1;
       return a.idx - b.idx;
     })
-    .map((x) => x.item);
+    .map((x) =>
+      x.mesafe !== null
+        ? { ...x.item, mesafe_km: Number(x.mesafe.toFixed(1)) }
+        : x.item
+    );
 }
