@@ -183,7 +183,7 @@ export const IHBAR_TURU_BILGI: Record<IhbarTuru, { etiket: string; kisa: string;
   trafik: { etiket: "TRAFİK / YOL ÇALIŞMASI", kisa: "TRAFİK / YOL", rozet: "bg-[#D97706]/10 text-[#D97706] border-[#D97706]/30 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60", serit: "border-l-[#D97706]" },
   etkinlik: { etiket: "MAHALLE ETKİNLİĞİ", kisa: "ETKİNLİK", rozet: "bg-[#0D9488]/10 text-[#0D9488] border-[#0D9488]/30 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800/60", serit: "border-l-[#0D9488]" },
   sahiplendirme: { etiket: "SAHİPLENDİRME", kisa: "SAHİPLENDİRME", rozet: "bg-[#DB2777]/10 text-[#DB2777] border-[#DB2777]/30 dark:bg-pink-950/50 dark:text-pink-300 dark:border-pink-800/60", serit: "border-l-[#DB2777]" },
-  satilik_araniyor: { etiket: "SATILIK / ARANIYOR", kisa: "SATILIK / ARANIYOR", rozet: "bg-[#4F46E5]/10 text-[#4F46E5] border-[#4F46E5]/30 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/60", serit: "border-l-[#4F46E5]" },
+  satilik_araniyor: { etiket: "SATILIK / ARANIYOR", kisa: "SATILIK / ARANIYOR", rozet: "bg-[#92400E]/10 text-[#92400E] border-[#92400E]/30 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700/60", serit: "border-l-[#92400E]" },
 };
 
 export const KAYIP_BULUNAN_TURLERI: KayipBulunanTuru[] = [

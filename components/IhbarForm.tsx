@@ -499,7 +499,7 @@ export default function IhbarForm({
                             : t === "sahiplendirme"
                               ? "border-[#DB2777] bg-[#DB2777] text-white shadow-sm"
                               : t === "satilik_araniyor"
-                                ? "border-[#4F46E5] bg-[#4F46E5] text-white shadow-sm"
+                                ? "border-[#92400E] bg-[#92400E] text-white shadow-sm"
                                 : "border-[#475569] bg-[#475569] text-white shadow-sm";
             return (
               <button
@@ -536,7 +536,7 @@ export default function IhbarForm({
                   onClick={() => setSatilikAltTur(alt.id)}
                   className={`flex h-8 w-full items-center justify-center rounded-full border text-xs font-semibold transition active:scale-95 ${
                     altSecili
-                      ? "border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] ring-1 ring-[#4F46E5]/30"
+                      ? "border-[#92400E] bg-[#92400E]/10 text-[#92400E] ring-1 ring-[#92400E]/30"
                       : "border-[#EAE5DC] bg-white text-slate-600 hover:bg-[#FAF8F5]"
                   }`}
                 >

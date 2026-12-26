@@ -204,8 +204,8 @@ export default function KayipBulunanSekmesi({
                           : "border border-teal-300 bg-teal-50/80 text-teal-800 dark:border-teal-800/60 dark:bg-teal-950/50 dark:text-teal-300"
                         : k === "satilik_araniyor"
                           ? aktif
-                            ? "border border-[#4F46E5] bg-[#4F46E5] text-white"
-                            : "border border-indigo-300 bg-indigo-50/80 text-indigo-800 dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-300"
+                            ? "border border-[#92400E] bg-[#92400E] text-white"
+                            : "border border-[#92400E]/30 bg-[#92400E]/10 text-[#92400E] dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-200"
                           : aktif
                             ? "border border-[#475569] bg-[#475569] text-white"
                             : "border border-slate-300 bg-slate-100/80 text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200";

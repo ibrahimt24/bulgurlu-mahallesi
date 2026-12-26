@@ -890,7 +890,7 @@ export default function HaritaBolumu({
                       : tur === "sahiplendirme"
                         ? "border-[#DB2777]/30 bg-[#DB2777]/10 text-[#DB2777]"
                         : tur === "satilik_araniyor"
-                          ? "border-[#4F46E5]/30 bg-[#4F46E5]/10 text-[#4F46E5]"
+                          ? "border-[#92400E]/30 bg-[#92400E]/10 text-[#92400E]"
                           : tur === "genel"
                             ? "border-slate-300 bg-slate-100 text-slate-600"
                             : "border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]";
@@ -1292,7 +1292,7 @@ export default function HaritaBolumu({
                 { tur: "etkinlik", etiket: "Etkinlik", renk: "bg-[#0D9488] hover:bg-[#0f766e]" },
                 { tur: "trafik", etiket: "Trafik / Yol", renk: "bg-[#D97706] hover:bg-[#b45309]" },
                 { tur: "kaza", etiket: "Kaza", renk: "bg-[#E11D48] hover:bg-[#be123c]" },
-                { tur: "satilik_araniyor", etiket: "Satılık / Aranıyor", renk: "bg-[#4F46E5] hover:bg-[#4338CA]" },
+                { tur: "satilik_araniyor", etiket: "Satılık / Aranıyor", renk: "bg-[#92400E] hover:bg-[#78350F]" },
                 { tur: "genel", etiket: "Genel / Diğer", renk: "bg-[#475569] hover:bg-[#334155]" },
               ] as const).map((b) => (
                 <button

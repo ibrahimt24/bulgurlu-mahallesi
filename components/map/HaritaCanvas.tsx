@@ -560,7 +560,7 @@ export default function HaritaCanvas({
                     : tur === "sahiplendirme"
                       ? "#DB2777"
                       : tur === "satilik_araniyor"
-                        ? "#4F46E5"
+                        ? "#92400E"
                         : tur === "genel"
                           ? genelRenk
                           : "#10b981";
@@ -580,7 +580,7 @@ export default function HaritaCanvas({
                     : tur === "sahiplendirme"
                       ? "rgba(219,39,119,0.42)"
                       : tur === "satilik_araniyor"
-                        ? "rgba(79,70,229,0.42)"
+                        ? "rgba(146,64,14,0.42)"
                         : tur === "genel"
                           ? genelGolge
                           : "rgba(16,185,129,0.42)";
