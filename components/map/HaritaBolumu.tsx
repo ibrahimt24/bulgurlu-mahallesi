@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/client";
 import { mahalleMerkeziGetir, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import HaritaHikayeGonderModal from "./HaritaHikayeGonderModal";
 import HaritaHikayeViewerModal from "./HaritaHikayeViewerModal";
-import { bildirimZamanMetni, cozulduGorunurMu, cozulduRozetEtiketi, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, ilanLinkiCikar, ilanUcretsizAyir, satilikOnEkAyir, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
+import { bildirimZamanMetni, cozulduGorunurMu, cozulduRozetEtiketi, dogrudanIletisimVarMi, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, ilanLinkiCikar, ilanUcretsizAyir, satilikOnEkAyir, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
@@ -898,7 +898,7 @@ export default function HaritaBolumu({
 
         const gorulduNotlari = ilanGordumNotlariBul(seciliIhbar, ihbarlar);
         const hamSecili = (seciliIhbar.aciklama ?? "").trim();
-        const { temizMetin: seciliLinkTemiz } = ilanLinkiCikar(hamSecili);
+        const { temizMetin: seciliLinkTemiz, ilanUrl: seciliIlanUrl } = ilanLinkiCikar(hamSecili);
         const { ucretsiz: seciliUcretsiz, temizMetin: seciliUcretsizTemiz } = ilanUcretsizAyir(seciliLinkTemiz);
         const { altRozet: seciliSatilikRozet, temizMetin: temizSeciliMetin } =
           tur === "satilik_araniyor"
@@ -1219,7 +1219,15 @@ export default function HaritaBolumu({
                   </div>
                 );
               })()}
-              {onDuzeltmeBildir && (tur === "kaza" || tur === "trafik" || tur === "etkinlik") && (
+              {onDuzeltmeBildir &&
+                !seciliIhbar.cozuldu &&
+                (tur === "kaza" || tur === "trafik" || tur === "etkinlik") &&
+                !dogrudanIletisimVarMi({
+                  telefon: seciliIhbar.paylasilan_iletisim && tur !== "kaza" && tur !== "trafik" ? seciliIhbar.paylasilan_iletisim : null,
+                  whatsapp: waUrl,
+                  instagram: seciliIhbar.instagram_kullanici,
+                  ilanUrl: seciliIlanUrl,
+                }) && (
                 <div className="mt-2.5 flex justify-center">
                   <button
                     type="button"

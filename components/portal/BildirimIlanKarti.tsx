@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, ExternalLink, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, Tag, ZoomIn } from "lucide-react";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
-import { cozulduRozetEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, ilanLinkiCikar, ilanUcretsizAyir, instagramKullaniciTemizle, kayipBulunanMi, satilikOnEkAyir, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
+import { cozulduRozetEtiketi, dogrudanIletisimVarMi, gordumButonEtiketi, ihbarKalanSureMetni, ilanLinkiCikar, ilanUcretsizAyir, instagramKullaniciTemizle, kayipBulunanMi, satilikOnEkAyir, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import UzunMetin from "@/components/portal/UzunMetin";
@@ -440,11 +440,15 @@ export default function BildirimIlanKarti({
         const detayHedef = link ? guvenliDisUrl(link) : null;
         const satilikDisHedef = !cozuldu && tur === "satilik_araniyor" && ilanDisUrl && ilanDisEtiket ? guvenliDisUrl(ilanDisUrl) : null;
         const konumVar = Boolean(konumButonVar && ihbarId);
+        const kayipHerZamanGoster = tur === "kayip_hayvan" || tur === "kayip_esya";
+        const dogrudanIletisim = dogrudanIletisimVarMi({
+          telefon: telefonHedef,
+          whatsapp: waHedef,
+          instagram: tur === "sahiplendirme" ? instagramKullanici : null,
+          ilanUrl: satilikDisHedef,
+        });
         const gordumButonVar = Boolean(
-          !cozuldu &&
-            kb &&
-            ihbarId &&
-            !(tur === "satilik_araniyor" && (satilikDisHedef || waHedef))
+          !cozuldu && kb && ihbarId && (kayipHerZamanGoster || !dogrudanIletisim)
         );
 
         if (!detayHedef && !satilikDisHedef && !waHedef && !telefonHedef && !konumVar && !gordumButonVar) {

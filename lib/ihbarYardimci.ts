@@ -337,3 +337,18 @@ export function ilanUcretsizAyir(aciklama: string | null | undefined): {
   }
   return { ucretsiz, temizMetin: kalan.join("\n").trim() };
 }
+
+/** Kayıtta en az bir doğrudan iletişim kanalı (telefon, WhatsApp, Instagram, ilan linki) olup olmadığını döndürür. */
+export function dogrudanIletisimVarMi(bilgi: {
+  telefon?: string | null;
+  whatsapp?: string | null;
+  instagram?: string | null;
+  ilanUrl?: string | null;
+}): boolean {
+  return Boolean(
+    (bilgi.telefon && bilgi.telefon.trim()) ||
+      (bilgi.whatsapp && bilgi.whatsapp.trim()) ||
+      (bilgi.instagram && instagramKullaniciTemizle(bilgi.instagram)) ||
+      (bilgi.ilanUrl && bilgi.ilanUrl.trim())
+  );
+}
