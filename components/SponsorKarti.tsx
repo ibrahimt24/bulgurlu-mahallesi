@@ -83,9 +83,9 @@ export default function SponsorKarti({
                   esnafTiklaSay(s.id);
                   disBaglantiTikla(e, wa);
                 }}
-                className="inline-flex select-none [-webkit-touch-callout:none] items-center gap-1 rounded-full border border-amber-400/80 bg-gradient-to-b from-amber-100 via-amber-200/90 to-amber-300/95 px-3 py-1 text-[11px] font-semibold text-amber-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_3px_rgba(180,83,9,0.2)] transition-all duration-150 ease-out hover:scale-[1.03] hover:from-amber-200/90 hover:via-amber-300/90 hover:to-amber-400/85 active:scale-[0.95] dark:border-amber-400/60 dark:bg-gradient-to-b dark:from-amber-400/30 dark:via-amber-500/25 dark:to-amber-600/30 dark:text-amber-100 dark:shadow-[inset_0_1px_0_rgba(255,235,170,0.25),0_1px_4px_rgba(0,0,0,0.35)] dark:hover:from-amber-400/40 dark:hover:via-amber-500/35 dark:hover:to-amber-600/40"
+                className="inline-flex select-none [-webkit-touch-callout:none] items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800 transition-all duration-150 ease-out hover:bg-emerald-100 active:scale-[0.95] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
               >
-                <MessageCircle size={11} className="text-amber-900 dark:text-amber-300" /> WhatsApp
+                <MessageCircle size={11} className="shrink-0" /> WhatsApp
               </a>
             )}
             {ig && (

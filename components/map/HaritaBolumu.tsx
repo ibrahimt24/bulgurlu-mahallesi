@@ -1197,7 +1197,7 @@ export default function HaritaBolumu({
                             onContextMenu={(e) => e.preventDefault()}
                             className={`${
                               araVar ? "" : "col-span-2 "
-                            }btn-bevel-light flex h-[38px] w-full min-w-0 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300 bg-emerald-50 px-3 text-[13px] font-bold leading-none text-emerald-800 hover:bg-emerald-100 sm:text-sm dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25`}
+                            }btn-bevel-light flex h-[38px] w-full min-w-0 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3 text-[13px] font-bold leading-none text-emerald-800 hover:bg-emerald-100 sm:text-sm dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50`}
                           >
                             <MessageCircle size={15} className="shrink-0" />
                             <span>{araVar ? "WhatsApp" : "WhatsApp'tan Yaz"}</span>

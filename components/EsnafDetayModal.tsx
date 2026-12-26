@@ -154,7 +154,7 @@ export default function EsnafDetayModal({
                   esnafTiklaSay(esnaf.id);
                   window.open(`${wa}?text=${waMesaj}`, "_blank", "noopener,noreferrer");
                 }}
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
+                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 py-3 text-sm font-bold text-emerald-800 shadow-sm transition-all duration-200 hover:bg-emerald-100 active:scale-[0.98] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
               >
                 <MessageCircle size={16} /> WhatsApp&apos;tan Sipariş
               </button>

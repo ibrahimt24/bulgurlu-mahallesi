@@ -433,7 +433,7 @@ export default function EsnafSekmesi({
                       esnafTiklaSay(x.id);
                       disBaglantiTikla(e, wa);
                     }}
-                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25`}
+                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-emerald-200 bg-emerald-50 text-emerald-800 shadow-sm hover:bg-emerald-100 active:scale-[0.98] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50`}
                   >
                     <MessageCircle size={13} className="shrink-0" /> WhatsApp
                   </a>
