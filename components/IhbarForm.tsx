@@ -593,14 +593,20 @@ export default function IhbarForm({
               })}
             </div>
             {satilikAltTur === "satilik" && (
-              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-semibold text-emerald-800">
+              <label
+                className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-3 py-2 text-xs font-semibold transition-all ${
+                  satilikUcretsiz
+                    ? "border-emerald-500 bg-emerald-100 text-emerald-950 shadow-sm ring-2 ring-emerald-200/70"
+                    : "border-emerald-300 bg-emerald-50/90 text-emerald-900 hover:border-emerald-400 hover:bg-emerald-50"
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={satilikUcretsiz}
                   onChange={(e) => setSatilikUcretsiz(e.target.checked)}
                   className="h-4 w-4 shrink-0 accent-emerald-600"
                 />
-                <span>Ücretsiz</span>
+                <span>Ücretsiz İlan</span>
               </label>
             )}
           </div>
