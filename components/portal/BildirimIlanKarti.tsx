@@ -226,7 +226,7 @@ export default function BildirimIlanKarti({
               alt=""
               aria-hidden="true"
               loading="lazy"
-              className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl"
+              className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-100 blur-md brightness-90"
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
