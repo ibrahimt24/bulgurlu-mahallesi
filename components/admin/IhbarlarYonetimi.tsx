@@ -41,7 +41,7 @@ const KATEGORI_FILTRELER: { kod: IhbarFiltre; etiket: string }[] = [
   { kod: "kaza_trafik", etiket: "Kaza / Trafik" },
   { kod: "etkinlik", etiket: "Etkinlik" },
   { kod: "sahiplendirme", etiket: "Sahiplendirme" },
-  { kod: "satilik_araniyor", etiket: "Satılık / Aranıyor" },
+  { kod: "satilik_araniyor", etiket: "Satılık / Kiralık / Aranıyor" },
   { kod: "genel", etiket: "Genel" },
 ];
 

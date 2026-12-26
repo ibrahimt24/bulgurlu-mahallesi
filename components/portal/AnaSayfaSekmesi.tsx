@@ -282,7 +282,7 @@ export default function AnaSayfaSekmesi({
             ["sahiplendirme", "Sahiplendirme"],
             ["trafik", "Kaza / Trafik"],
             ["etkinlik", "Etkinlik"],
-            ["satilik_araniyor", "Satılık / Aranıyor"],
+            ["satilik_araniyor", "Satılık / Kiralık / Aranıyor"],
             ["genel", "Genel / Diğer"],
           ] as const
         ).map(([k, ad]) => (

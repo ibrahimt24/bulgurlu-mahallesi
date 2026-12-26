@@ -1292,7 +1292,7 @@ export default function HaritaBolumu({
                 { tur: "etkinlik", etiket: "Etkinlik", renk: "bg-[#0D9488] hover:bg-[#0f766e]" },
                 { tur: "trafik", etiket: "Trafik / Yol", renk: "bg-[#D97706] hover:bg-[#b45309]" },
                 { tur: "kaza", etiket: "Kaza", renk: "bg-[#E11D48] hover:bg-[#be123c]" },
-                { tur: "satilik_araniyor", etiket: "Satılık / Aranıyor", renk: "bg-[#92400E] hover:bg-[#78350F]" },
+                { tur: "satilik_araniyor", etiket: "Satılık / Kiralık / Aranıyor", renk: "bg-[#92400E] hover:bg-[#78350F]" },
                 { tur: "genel", etiket: "Genel / Diğer", renk: "bg-[#475569] hover:bg-[#334155]" },
               ] as const).map((b) => (
                 <button
@@ -1306,7 +1306,9 @@ export default function HaritaBolumu({
                       sokakAdi: renderNokta.adres,
                     })
                   }
-                  className={`flex h-8 items-center justify-center whitespace-nowrap rounded-full px-2 text-[11px] font-semibold text-white shadow-sm transition active:scale-95 ${b.renk}`}
+                  className={`flex h-8 items-center justify-center whitespace-nowrap rounded-full font-semibold text-white shadow-sm transition active:scale-95 ${
+                    b.tur === "satilik_araniyor" ? "px-1.5 text-[10px] sm:text-[11px]" : "px-2 text-[11px]"
+                  } ${b.renk}`}
                 >
                   {b.etiket}
                 </button>

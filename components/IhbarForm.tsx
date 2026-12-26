@@ -87,7 +87,7 @@ export default function IhbarForm({
   onKayitBasarili?: () => void;
 }) {
   const [tur, setTur] = useState<IhbarTuru | null>(varsayilanTur);
-  const [satilikAltTur, setSatilikAltTur] = useState<"satilik" | "araniyor">("satilik");
+  const [satilikAltTur, setSatilikAltTur] = useState<"satilik" | "kiralik" | "araniyor">("satilik");
   const [ad, setAd] = useState("");
   const [iletisim, setIletisim] = useState("");
   const [whatsappTel, setWhatsappTel] = useState("");
@@ -381,7 +381,9 @@ export default function IhbarForm({
         tur === "satilik_araniyor"
           ? satilikAltTur === "satilik"
             ? "[Satılık] "
-            : "[Aranıyor] "
+            : satilikAltTur === "kiralik"
+              ? "[Kiralık] "
+              : "[Aranıyor] "
           : "";
       let temizIlanLinki: string | null = null;
       if (tur === "satilik_araniyor" && ilanLinki.trim()) {
@@ -527,7 +529,11 @@ export default function IhbarForm({
                 key={t}
                 type="button"
                 onClick={() => setTur(t)}
-                className={`flex h-9 w-full items-center justify-center whitespace-nowrap rounded-full border px-3 text-[11px] font-semibold tracking-wide transition-all active:scale-95 ${
+                className={`flex h-9 w-full items-center justify-center whitespace-nowrap rounded-full border font-semibold tracking-wide transition-all active:scale-95 ${
+                  t === "satilik_araniyor"
+                    ? "px-1.5 text-[9.5px] sm:px-2 sm:text-[10.5px]"
+                    : "px-3 text-[11px]"
+                } ${
                   secili ? aktifStil : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]"
                 }`}
               >
@@ -542,10 +548,11 @@ export default function IhbarForm({
           </p>
         )}
         {tur === "satilik_araniyor" && (
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <div className="mt-2 grid grid-cols-3 gap-2">
             {(
               [
                 { id: "satilik", etiket: "Satılık" },
+                { id: "kiralik", etiket: "Kiralık" },
                 { id: "araniyor", etiket: "Aranıyor" },
               ] as const
             ).map((alt) => {
