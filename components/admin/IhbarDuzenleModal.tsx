@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { tersGeocodeAdresGetir } from "@/lib/esnaf";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
-import { gorselleriGetir, instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
+import { gorselleriGetir, ilanLinkiCikar, instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useScrollLock } from "@/lib/scrollLock";
 import KarakterSayaci from "@/components/KarakterSayaci";
@@ -60,6 +60,7 @@ export default function IhbarDuzenleModal({
     gonderen_iletisim: "",
     whatsapp_tel: "",
     instagram_kullanici: "",
+    ilan_linki: "",
     telefon_paylas: false,
     is_admin: false,
   });
@@ -105,19 +106,21 @@ export default function IhbarDuzenleModal({
       }))
     );
     const hamAciklama = ihbar.aciklama ?? "";
-    const satirIdx = hamAciklama.indexOf("\n");
-    const ilkSatir = satirIdx !== -1 ? hamAciklama.slice(0, satirIdx).trim() : "";
+    const { temizMetin: linkTemizAciklama, ilanUrl } = ilanLinkiCikar(hamAciklama);
+    const satirIdx = linkTemizAciklama.indexOf("\n");
+    const ilkSatir = satirIdx !== -1 ? linkTemizAciklama.slice(0, satirIdx).trim() : "";
     const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70;
     setForm({
       tur: (ihbar.tur ?? "genel") as IhbarTuru,
       harita_ikon: (ihbar.harita_ikon || "varsayilan") as GenelHaritaIkonu,
       baslik: baslikVar ? ilkSatir : "",
       sokak_adi: ihbar.sokak_adi ?? "",
-      aciklama: baslikVar ? hamAciklama.slice(satirIdx + 1) : hamAciklama,
+      aciklama: baslikVar ? linkTemizAciklama.slice(satirIdx + 1) : linkTemizAciklama,
       gonderen_ad: ihbar.gonderen_ad ?? "",
       gonderen_iletisim: ihbar.gonderen_iletisim ? telefonMaskele(ihbar.gonderen_iletisim) : "",
       whatsapp_tel: ihbar.whatsapp_tel ? whatsappMaskele(ihbar.whatsapp_tel) : "",
       instagram_kullanici: ihbar.instagram_kullanici ?? "",
+      ilan_linki: ilanUrl ?? "",
       telefon_paylas: Boolean(ihbar.telefon_paylas),
       is_admin: Boolean(ihbar.is_admin) || resmiAdMi(ihbar.gonderen_ad ?? ""),
     });
@@ -218,6 +221,21 @@ export default function IhbarDuzenleModal({
       }
     }
 
+    let temizIlanLinki: string | null = null;
+    if (form.tur === "satilik_araniyor" && form.ilan_linki.trim()) {
+      try {
+        const parsed = new URL(form.ilan_linki.trim());
+        if (parsed.protocol !== "https:") {
+          setHata("İlan linki güvenlik için https:// ile başlamalıdır.");
+          return;
+        }
+        temizIlanLinki = parsed.toString();
+      } catch {
+        setHata("Lütfen geçerli bir ilan linki girin (ör. https://www.sahibinden.com/...).");
+        return;
+      }
+    }
+
     setKaydediliyor(true);
     setHata("");
     const supabase = createClient();
@@ -245,9 +263,13 @@ export default function IhbarDuzenleModal({
     }
 
     const kazaTrafikMi = form.tur === "kaza" || form.tur === "trafik";
+    const { temizMetin: aciklamaGovde } = ilanLinkiCikar(form.aciklama.trim());
+    const linkliGovde = temizIlanLinki
+      ? `${aciklamaGovde}\nİlan Linki: ${temizIlanLinki}`
+      : aciklamaGovde;
     const tamAciklama = form.baslik.trim()
-      ? `${form.baslik.trim()}\n${form.aciklama.trim()}`
-      : form.aciklama.trim();
+      ? `${form.baslik.trim()}\n${linkliGovde}`
+      : linkliGovde;
     const guncelle: Record<string, unknown> = {
       tur: form.tur,
       sokak_adi: form.sokak_adi.trim(),
@@ -421,6 +443,23 @@ export default function IhbarDuzenleModal({
             />
             <KarakterSayaci uzunluk={form.aciklama.length} sinir={400} />
           </div>
+
+          {form.tur === "satilik_araniyor" && (
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600">
+                İlan Linki <span className="font-normal text-slate-400">(Opsiyonel · Sahibinden / Letgo)</span>
+              </label>
+              <input
+                type="url"
+                inputMode="url"
+                maxLength={300}
+                className={girdi}
+                placeholder="https://www.sahibinden.com/..."
+                value={form.ilan_linki}
+                onChange={(e) => setForm({ ...form, ilan_linki: e.target.value })}
+              />
+            </div>
+          )}
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-600">Sokak / Konum adı</label>

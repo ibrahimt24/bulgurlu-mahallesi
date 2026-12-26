@@ -1,4 +1,5 @@
 import { KAYIP_BULUNAN_TURLERI, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
+import { guvenliDisUrl } from "@/lib/disBaglanti";
 import { zamanOnce } from "@/lib/tarihYardimci";
 
 export const GORDUM_ON_EK = "[GÖRÜLDÜ / BİLGİ]";
@@ -227,4 +228,51 @@ export function instagramKullaniciTemizle(ham?: string | null): string | null {
   deger = deger.replace(/^@+/, "");
   deger = deger.replace(/[^a-zA-Z0-9._]/g, "");
   return deger || null;
+}
+
+/** `satilik_araniyor` başlığındaki [Satılık]/[Kiralık]/[Aranıyor] ön ekini yalnızca görünüm için ayırır. */
+export function satilikOnEkAyir(metin: string): {
+  altRozet: "SATILIK" | "KİRALIK" | "ARANIYOR" | null;
+  temizMetin: string;
+} {
+  const m = metin.match(/^\[(Satılık|Kiralık|Aranıyor)\]\s*/i);
+  if (!m) return { altRozet: null, temizMetin: metin };
+  const key = m[1].toLocaleLowerCase("tr-TR");
+  const altRozet =
+    key === "satılık" ? "SATILIK" : key === "kiralık" ? "KİRALIK" : "ARANIYOR";
+  return { altRozet, temizMetin: metin.slice(m[0].length).trim() };
+}
+
+/** `aciklama` içindeki `İlan Linki: https://...` satırını ayırır ve güvenli URL/etiket döndürür. */
+export function ilanLinkiCikar(metin: string): {
+  temizMetin: string;
+  ilanUrl: string | null;
+  ilanEtiket: string | null;
+} {
+  let ilanUrl: string | null = null;
+  const satirlar = metin.split("\n");
+  const kalan: string[] = [];
+  for (const satir of satirlar) {
+    const m = satir.trim().match(/^İlan\s+Linki:\s*(https:\/\/\S+)$/i);
+    if (m && !ilanUrl) {
+      const guvenli = guvenliDisUrl(m[1]);
+      if (guvenli && guvenli.startsWith("https://")) {
+        ilanUrl = guvenli;
+        continue;
+      }
+    }
+    kalan.push(satir);
+  }
+  let ilanEtiket: string | null = null;
+  if (ilanUrl) {
+    try {
+      const host = new URL(ilanUrl).hostname.toLocaleLowerCase("en-US");
+      if (host.includes("sahibinden.com")) ilanEtiket = "Sahibinden'de Gör";
+      else if (host.includes("letgo.com")) ilanEtiket = "Letgo'da Gör";
+      else ilanEtiket = "İlanı Gör";
+    } catch {
+      ilanEtiket = "İlanı Gör";
+    }
+  }
+  return { temizMetin: kalan.join("\n").trim(), ilanUrl, ilanEtiket };
 }

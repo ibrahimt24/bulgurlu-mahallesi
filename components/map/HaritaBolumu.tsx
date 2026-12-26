@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/client";
 import { mahalleMerkeziGetir, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import HaritaHikayeGonderModal from "./HaritaHikayeGonderModal";
 import HaritaHikayeViewerModal from "./HaritaHikayeViewerModal";
-import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
+import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, satilikOnEkAyir, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
@@ -897,8 +897,13 @@ export default function HaritaBolumu({
 
         const gorulduNotlari = ilanGordumNotlariBul(seciliIhbar, ihbarlar);
         const hamSecili = (seciliIhbar.aciklama ?? "").trim();
-        const satirIdxSecili = hamSecili.indexOf("\n");
-        const ilkSatirSecili = satirIdxSecili !== -1 ? hamSecili.slice(0, satirIdxSecili).trim() : "";
+        const { altRozet: seciliSatilikRozet, temizMetin: temizSeciliMetin } =
+          tur === "satilik_araniyor"
+            ? satilikOnEkAyir(hamSecili)
+            : { altRozet: null, temizMetin: hamSecili };
+        const seciliRozetEtiket = seciliSatilikRozet ?? bilgi.kisa;
+        const satirIdxSecili = temizSeciliMetin.indexOf("\n");
+        const ilkSatirSecili = satirIdxSecili !== -1 ? temizSeciliMetin.slice(0, satirIdxSecili).trim() : "";
         const seciliBaslik =
           satirIdxSecili !== -1 && ilkSatirSecili.length > 0 && ilkSatirSecili.length <= 70 && !gordumBilgisiMi(hamSecili)
             ? ilkSatirSecili
@@ -1004,8 +1009,8 @@ export default function HaritaBolumu({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                      <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${rozetRenk}`}>
-                        <KutuIkon size={11} /> {bilgi.kisa}
+                      <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${rozetRenk}`}>
+                        <KutuIkon size={11} /> {seciliRozetEtiket}
                       </span>
                       {kalanSure && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
@@ -1047,11 +1052,11 @@ export default function HaritaBolumu({
               </div>
 
               {seciliIhbar.aciklama && (() => {
-                const ham = seciliIhbar.aciklama.trim();
+                const ham = temizSeciliMetin;
                 const satirIdx = ham.indexOf("\n");
                 const ilkSatir = satirIdx !== -1 ? ham.slice(0, satirIdx).trim() : "";
-                const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70 && !gordumBilgisiMi(ham);
-                const kalanAciklama = baslikVar ? ham.slice(satirIdx + 1).trim() : seciliIhbar.aciklama;
+                const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70 && !gordumBilgisiMi(hamSecili);
+                const kalanAciklama = baslikVar ? ham.slice(satirIdx + 1).trim() : ham;
                 if (!baslikVar && !kalanAciklama) return null;
                 return (
                   <div className="mt-2.5 w-full">

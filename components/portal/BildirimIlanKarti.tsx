@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, ExternalLink, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, Tag, ZoomIn } from "lucide-react";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
-import { cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, instagramKullaniciTemizle, kayipBulunanMi, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
+import { cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, ilanLinkiCikar, instagramKullaniciTemizle, kayipBulunanMi, satilikOnEkAyir, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import UzunMetin from "@/components/portal/UzunMetin";
@@ -20,51 +20,6 @@ function kartTarihMetni(iso: string): string {
     month: "2-digit",
     year: "numeric",
   });
-}
-
-function ilanLinkiCikar(metin: string): {
-  temizMetin: string;
-  ilanUrl: string | null;
-  ilanEtiket: string | null;
-} {
-  let ilanUrl: string | null = null;
-  const satirlar = metin.split("\n");
-  const kalan: string[] = [];
-  for (const satir of satirlar) {
-    const m = satir.trim().match(/^İlan\s+Linki:\s*(https:\/\/\S+)$/i);
-    if (m && !ilanUrl) {
-      const guvenli = guvenliDisUrl(m[1]);
-      if (guvenli && guvenli.startsWith("https://")) {
-        ilanUrl = guvenli;
-        continue;
-      }
-    }
-    kalan.push(satir);
-  }
-  let ilanEtiket: string | null = null;
-  if (ilanUrl) {
-    try {
-      const host = new URL(ilanUrl).hostname.toLocaleLowerCase("en-US");
-      if (host.includes("sahibinden.com")) ilanEtiket = "Sahibinden'de Gör";
-      else if (host.includes("letgo.com")) ilanEtiket = "Letgo'da Gör";
-      else ilanEtiket = "İlanı Gör";
-    } catch {
-      ilanEtiket = "İlanı Gör";
-    }
-  }
-  return { temizMetin: kalan.join("\n").trim(), ilanUrl, ilanEtiket };
-}
-
-function satilikOnEkAyir(metin: string): {
-  altRozet: "SATILIK" | "KİRALIK" | "ARANIYOR" | null;
-  temizMetin: string;
-} {
-  const m = metin.match(/^\[(Satılık|Kiralık|Aranıyor)\]\s*/i);
-  if (!m) return { altRozet: null, temizMetin: metin };
-  const key = m[1].toLocaleLowerCase("tr-TR");
-  const altRozet =
-    key === "satılık" ? "SATILIK" : key === "kiralık" ? "KİRALIK" : "ARANIYOR";
-  return { altRozet, temizMetin: metin.slice(m[0].length).trim() };
 }
 
 /** Ana Sayfa (Mahalle Akışı) ve Kayıp & Bulunan sekmesi için ortak bildirim/ilan kartı. */
