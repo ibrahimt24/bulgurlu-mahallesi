@@ -844,6 +844,76 @@ export default function PortalClient({
     setAcikAkisKartlar((prev) => ({ ...prev, [key]: acik }));
 
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const portalGeriRef = useRef(false);
+  const geriDurumRef = useRef({
+    buyukGorsel: false,
+    gordumHedef: false,
+    seciliEsnaf: false,
+    seciliAcilDuyuru: false,
+    modalMod: false,
+    hikayeEkleAcik: false,
+    sekme: "ana" as PortalSekme,
+  });
+
+  const baskaModalAcik = Boolean(
+    buyukGorsel || gordumHedef || seciliEsnaf || seciliAcilDuyuru || modalMod || hikayeEkleAcik
+  );
+  const geriKorumaAktif = aktifHikayeIdx === null && (baskaModalAcik || sekme !== "ana");
+
+  geriDurumRef.current = {
+    buyukGorsel: Boolean(buyukGorsel),
+    gordumHedef: Boolean(gordumHedef),
+    seciliEsnaf: Boolean(seciliEsnaf),
+    seciliAcilDuyuru: Boolean(seciliAcilDuyuru),
+    modalMod: Boolean(modalMod),
+    hikayeEkleAcik,
+    sekme,
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (geriKorumaAktif && !portalGeriRef.current) {
+      try {
+        window.history.pushState({ portalGeri: true }, "");
+        portalGeriRef.current = true;
+      } catch {
+        // yoksay
+      }
+    }
+  }, [geriKorumaAktif]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPopState = () => {
+      if (!portalGeriRef.current) return;
+      portalGeriRef.current = false;
+      const d = geriDurumRef.current;
+      if (d.buyukGorsel) {
+        setBuyukGorsel(null);
+      } else if (d.gordumHedef) {
+        gordumModalSwipe.dismiss();
+      } else if (d.seciliEsnaf) {
+        setSeciliEsnaf(null);
+      } else if (d.seciliAcilDuyuru) {
+        acilModalKapat();
+      } else if (d.modalMod) {
+        formModalSwipe.dismiss();
+      } else if (d.hikayeEkleAcik) {
+        setHikayeEkleAcik(false);
+      } else if (d.sekme !== "ana") {
+        setOdakIlanId(null);
+        setOdakEczaneId(null);
+        setVurgulananIlanId(null);
+        setSekme("ana");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onMainTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     if (e.touches.length !== 1) {
