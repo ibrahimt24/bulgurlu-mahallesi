@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_BASE64_LENGTH = 5_600_000; // ~4 MB ikili veri
 const GEMINI_ENDPOINT =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
 const GECERLI_KATEGORILER = Object.keys(ESNAF_ETIKET) as EsnafKategori[];
 
@@ -109,15 +109,30 @@ JSON alanları:
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
       console.error("[kartvizit-tara] Gemini API hatası:", res.status, errText);
+      let gercekMesaj = "";
+      try {
+        const errJson = JSON.parse(errText);
+        gercekMesaj = typeof errJson?.error?.message === "string" ? errJson.error.message : "";
+      } catch {
+        gercekMesaj = errText.slice(0, 200);
+      }
       return NextResponse.json(
-        { error: "Kartvizit analiz servisi yanıt vermedi." },
-        { status: 502 }
+        {
+          error: `Kartvizit analiz hatası (${res.status})${gercekMesaj ? `: ${gercekMesaj}` : ""}`,
+        },
+        { status: res.status >= 400 && res.status < 500 ? res.status : 502 }
       );
     }
 
     const json = await res.json();
-    const hamMetin: string =
-      json?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+    const parts: Array<{ text?: string; thought?: boolean }> =
+      Array.isArray(json?.candidates?.[0]?.content?.parts)
+        ? json.candidates[0].content.parts
+        : [];
+    const hamMetin =
+      parts.find((p) => !p.thought && typeof p.text === "string" && p.text.trim())?.text ??
+      parts[0]?.text ??
+      "";
     if (!hamMetin) {
       return NextResponse.json(
         { error: "Görselden bilgi okunamadı." },

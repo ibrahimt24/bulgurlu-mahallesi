@@ -56,6 +56,8 @@ export default function EsnafYonetimi({
   const [mesgul, setMesgul] = useState(false);
   const [arama, setArama] = useState("");
   const [taraniyor, setTaraniyor] = useState(false);
+  const [taraHata, setTaraHata] = useState("");
+  const [taraBasari, setTaraBasari] = useState("");
   const [konumAliniyor, setKonumAliniyor] = useState(false);
   const [konumUyari, setKonumUyari] = useState("");
   const kameraInputRef = useRef<HTMLInputElement>(null);
@@ -91,6 +93,8 @@ export default function EsnafYonetimi({
   const kartvizitTara = async (secilen: File | null) => {
     if (!secilen || taraniyor) return;
     setTaraniyor(true);
+    setTaraHata("");
+    setTaraBasari("");
     setMesaj("");
     try {
       const { base64, mimeType } = await gorselJpegBase64(secilen);
@@ -103,26 +107,41 @@ export default function EsnafYonetimi({
           aktifMahalle,
         }),
       });
-      const veri = await res.json();
+      let veri: Record<string, unknown> = {};
+      try {
+        veri = await res.json();
+      } catch {
+        veri = {};
+      }
       if (!res.ok) {
-        setMesaj(veri?.error || "Kartvizit taranamadı.");
+        const hataMetni =
+          typeof veri?.error === "string" && veri.error.trim()
+            ? veri.error
+            : `Kartvizit taranamadı (HTTP ${res.status}).`;
+        setTaraHata(hataMetni);
+        setMesaj(hataMetni);
         return;
       }
       setF((prev) => ({
         ...prev,
-        isletme_adi: veri.ad || prev.isletme_adi,
-        kategori: veri.kategori || prev.kategori,
-        telefon: veri.telefon ? telefonMaskele(String(veri.telefon)) : prev.telefon,
-        whatsapp_no: veri.whatsapp_no ? telefonMaskele(String(veri.whatsapp_no)) : prev.whatsapp_no,
-        instagram_url: veri.instagram_url || prev.instagram_url,
-        facebook_url: veri.facebook_url || prev.facebook_url,
-        web_sitesi: veri.web_sitesi || prev.web_sitesi,
-        adres: veri.adres || prev.adres,
-        aciklama: veri.aciklama || prev.aciklama,
+        isletme_adi: typeof veri.ad === "string" && veri.ad ? veri.ad : prev.isletme_adi,
+        kategori: typeof veri.kategori === "string" && veri.kategori ? veri.kategori : prev.kategori,
+        telefon: typeof veri.telefon === "string" && veri.telefon ? telefonMaskele(veri.telefon) : prev.telefon,
+        whatsapp_no: typeof veri.whatsapp_no === "string" && veri.whatsapp_no ? telefonMaskele(veri.whatsapp_no) : prev.whatsapp_no,
+        instagram_url: typeof veri.instagram_url === "string" && veri.instagram_url ? veri.instagram_url : prev.instagram_url,
+        facebook_url: typeof veri.facebook_url === "string" && veri.facebook_url ? veri.facebook_url : prev.facebook_url,
+        web_sitesi: typeof veri.web_sitesi === "string" && veri.web_sitesi ? veri.web_sitesi : prev.web_sitesi,
+        adres: typeof veri.adres === "string" && veri.adres ? veri.adres : prev.adres,
+        aciklama: typeof veri.aciklama === "string" && veri.aciklama ? veri.aciklama : prev.aciklama,
       }));
-      setMesaj("Bilgiler dolduruldu, kontrol edip kaydedebilirsiniz.");
+      const bilgiMetni = "Bilgiler dolduruldu, kontrol edip kaydedebilirsiniz.";
+      setTaraBasari(bilgiMetni);
+      setMesaj(bilgiMetni);
     } catch (err) {
-      setMesaj(err instanceof Error ? err.message : "Kartvizit tarama sırasında hata oluştu.");
+      const hataMetni =
+        err instanceof Error ? err.message : "Kartvizit tarama sırasında hata oluştu.";
+      setTaraHata(hataMetni);
+      setMesaj(hataMetni);
     } finally {
       setTaraniyor(false);
     }
@@ -404,6 +423,16 @@ export default function EsnafYonetimi({
               void kartvizitTara(fSec);
             }}
           />
+          {taraHata && (
+            <p className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-medium text-red-700">
+              {taraHata}
+            </p>
+          )}
+          {taraBasari && (
+            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-medium text-emerald-800">
+              {taraBasari}
+            </p>
+          )}
           {konumUyari && (
             <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">
               {konumUyari}
