@@ -904,7 +904,7 @@ export default function HaritaCanvas({
         tamEkran ? "min-h-0 w-full flex-1" : "h-[420px] min-h-[420px]"
       }`}
     >
-      <div ref={kapsayiciRef} className={tamEkran ? "relative z-0 h-full w-full" : "relative z-0 h-full min-h-[420px] w-full"} />
+      <div ref={kapsayiciRef} className={tamEkran ? "relative z-0 h-full w-full touch-none" : "relative z-0 h-full min-h-[420px] w-full touch-none"} />
 
       {nobetciButonGoster && nobetciEczaneler.length > 0 && (
         <button
