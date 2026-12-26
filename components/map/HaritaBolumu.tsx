@@ -20,7 +20,7 @@ import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
   BULGURLU_MERKEZ, haritaKategoriBilgi, haritaNoktaFotograflari, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, WHATSAPP_IZINLI_TURLER, yolTarifi,
-  type Esnaf, type HaritaHikayesi, type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
+  type Esnaf, type HaritaHikayesi, type HaritaKategori, type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
 } from "@/lib/types";
 import { koordinatCoz } from "@/lib/esnaf";
 import { HaritaKategoriIkon } from "@/lib/haritaKategorileri";
@@ -370,6 +370,25 @@ export default function HaritaBolumu({
     return map;
   }, [esnaflar]);
 
+function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKategori {
+  switch (kategori) {
+    case "veteriner":
+      return "veteriner";
+    case "eczane":
+      return "saglik_ocagi";
+    case "taksi":
+      return "taksi_duragi";
+    case "spor_salonu_studyo":
+      return "spor_hali_saha";
+    case "kres_etut_dershane":
+      return "okul_egitim";
+    case "nakliyat_kargo":
+      return "ptt_kargo";
+    default:
+      return "market_pazar";
+  }
+}
+
   const esnafNoktalari = useMemo<HaritaNoktasi[]>(() => {
     const sonuc: HaritaNoktasi[] = [];
     for (const e of esnaflar) {
@@ -380,7 +399,7 @@ export default function HaritaBolumu({
       sonuc.push({
         id: `esnaf-${e.id}`,
         ad: e.isletme_adi,
-        kategori: "market_pazar",
+        kategori: esnafHaritaKategorisi(e.kategori),
         telefon: e.telefon || null,
         calisma_saatleri: null,
         adres: e.adres || null,
