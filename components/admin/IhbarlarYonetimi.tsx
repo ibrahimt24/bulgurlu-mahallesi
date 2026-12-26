@@ -203,7 +203,12 @@ export default function IhbarlarYonetimi({
   };
 
   const durum = async (id: string, d: Ihbar["durum"]) => { await createClient().from("ihbarlar").update({ durum: d }).eq("id", id); yenile(); onSayacDegisti?.(); };
-  const cozulduDegistir = async (id: string, cozuldu: boolean) => { await createClient().from("ihbarlar").update({ cozuldu }).eq("id", id); yenile(); onSayacDegisti?.(); };
+  const cozulduDegistir = async (id: string, cozuldu: boolean) => {
+    const bitis_zamani = cozuldu ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : null;
+    await createClient().from("ihbarlar").update({ cozuldu, bitis_zamani }).eq("id", id);
+    yenile();
+    onSayacDegisti?.();
+  };
   const gorselOnayla = async (id: string) => {
     await createClient().from("ihbarlar").update({ gorsel_durumu: "onaylandi" }).eq("id", id);
     yenile();

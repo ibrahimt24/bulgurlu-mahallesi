@@ -8,7 +8,7 @@ import { MapPin, Plus, TriangleAlert, X, ExternalLink, RefreshCw } from "lucide-
 import { createClient } from "@/lib/supabase/client";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
-import { duzeltmeTalebiMi, gordumBilgisiMi, gordumModalBasligi, gorselleriGetir, ihbarSuresiDolduMu, ilanGordumNotlariBul, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { cozulduGorunurMu, duzeltmeTalebiMi, gordumBilgisiMi, gordumModalBasligi, gorselleriGetir, ihbarSuresiDolduMu, ilanGordumNotlariBul, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import DragHandle from "@/components/DragHandle";
 import {
   bugunIstanbul, esnafSponsorAktifMi,
@@ -687,8 +687,10 @@ export default function PortalClient({
   const aktifEczane = canliEczaneler[eczaneIdx] ?? canliEczaneler[0];
 
   // "[GÖRÜLDÜ / BİLGİ]" bildirimlerini ana akışta ayrı kart olarak gösterme; ilgili ana ilanın altında tüm onaylı notları listele
-  // Süresi dolan (bitis_zamani <= şimdi) süreli bildirimleri istemci tarafında da anında gizle
-  const aktifIhbarlar = canliIhbarlar.filter((i) => !ihbarSuresiDolduMu(i.bitis_zamani, guncelMs));
+  // Süresi dolan (bitis_zamani <= şimdi) veya 24 saati geçmiş çözülmüş bildirimleri istemci tarafında da anında gizle
+  const aktifIhbarlar = canliIhbarlar.filter(
+    (i) => !ihbarSuresiDolduMu(i.bitis_zamani, guncelMs) && cozulduGorunurMu(i, guncelMs)
+  );
   const aktifHikayeler = hikayeler
     .filter((h) => !h.yayin_bitis || new Date(h.yayin_bitis).getTime() > guncelMs)
     .map((h) => {

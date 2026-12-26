@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, ExternalLink, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, Tag, ZoomIn } from "lucide-react";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
-import { cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, ilanLinkiCikar, instagramKullaniciTemizle, kayipBulunanMi, satilikOnEkAyir, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
+import { cozulduRozetEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, ilanLinkiCikar, instagramKullaniciTemizle, kayipBulunanMi, satilikOnEkAyir, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import UzunMetin from "@/components/portal/UzunMetin";
@@ -160,7 +160,7 @@ export default function BildirimIlanKarti({
             ? "border-[#92400E]/40 bg-amber-50/70 ring-1 ring-[#92400E]/25 dark:border-amber-700/60 dark:bg-amber-950/30 dark:ring-amber-700/40"
             : "border-red-200 bg-red-50/85 ring-1 ring-red-200/70 dark:border-red-800/60 dark:bg-red-950/35 dark:ring-red-800/40"
           : cozuldu
-            ? "border-stone-200/80 bg-white/70 opacity-75 dark:border-white/10 dark:bg-[#16221C]/70"
+            ? "border-stone-200/80 bg-white/70 opacity-70 dark:border-white/10 dark:bg-[#16221C]/70"
             : tur === "satilik_araniyor"
               ? "border-[#92400E]/25 bg-white/95 dark:border-amber-700/40 dark:bg-[#16221C]/90"
               : "border-stone-200/80 bg-white/95 dark:border-white/10 dark:bg-[#16221C]/90"
@@ -188,7 +188,7 @@ export default function BildirimIlanKarti({
                 urls: tumGorseller,
                 baslik: konum,
                 rozet: cozuldu
-                  ? `${gosterRozet} · ${cozulenDurumEtiketi(tur)}`
+                  ? `${gosterRozet} · ${cozulduRozetEtiketi(tur, linkTemizAciklama)}`
                   : gosterRozet,
                 rozetStil: cozuldu
                   ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
@@ -214,7 +214,7 @@ export default function BildirimIlanKarti({
                     {gosterRozet}
                   </span>
                   <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-300/60 bg-emerald-600/85 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
-                    <CheckCircle2 size={11} /> {cozulenDurumEtiketi(tur)}
+                    <CheckCircle2 size={11} /> {cozulduRozetEtiketi(tur, linkTemizAciklama)}
                   </span>
                 </>
               ) : (
@@ -269,7 +269,7 @@ export default function BildirimIlanKarti({
                     {gosterRozet}
                   </span>
                   <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-                    <CheckCircle2 size={11} /> {cozulenDurumEtiketi(tur)}
+                    <CheckCircle2 size={11} /> {cozulduRozetEtiketi(tur, linkTemizAciklama)}
                   </span>
                 </div>
               ) : (
@@ -417,11 +417,11 @@ export default function BildirimIlanKarti({
           <span className="font-bold">Son Görülme Notu:</span> {sonGorulme}
         </p>
       )}
-      {(!cozuldu || link || (tur === "satilik_araniyor" && Boolean(ilanDisUrl && ilanDisEtiket))) && (link || (tur === "satilik_araniyor" && Boolean(ilanDisUrl && ilanDisEtiket)) || waUrl || konumButonVar || sagButonVar) && (() => {
+      {(!cozuldu || link) && (link || (!cozuldu && tur === "satilik_araniyor" && Boolean(ilanDisUrl && ilanDisEtiket)) || waUrl || konumButonVar || sagButonVar) && (() => {
         const telefonHedef = !cozuldu && gosterilecekTelefon ? guvenliDisUrl(`tel:${gosterilecekTelefon}`) : null;
         const waHedef = !cozuldu && waUrl ? guvenliDisUrl(waUrl) : null;
         const detayHedef = link ? guvenliDisUrl(link) : null;
-        const satilikDisHedef = tur === "satilik_araniyor" && ilanDisUrl && ilanDisEtiket ? guvenliDisUrl(ilanDisUrl) : null;
+        const satilikDisHedef = !cozuldu && tur === "satilik_araniyor" && ilanDisUrl && ilanDisEtiket ? guvenliDisUrl(ilanDisUrl) : null;
         const konumVar = Boolean(konumButonVar && ihbarId);
         const gordumButonVar = Boolean(
           !cozuldu &&

@@ -137,7 +137,49 @@ export function cozulenDurumEtiketi(tur?: IhbarTuru): string {
   if (tur === "kayip_hayvan" || tur === "kayip_esya") return "BULUNDU";
   if (tur === "bulunan_hayvan" || tur === "bulunan_esya") return "SAHİBİ BULUNMUŞTUR";
   if (tur === "sahiplendirme") return "SAHİPLENDİRİLDİ";
+  if (tur === "satilik_araniyor") return "TAMAMLANDI";
   return "ÇÖZÜLDÜ";
+}
+
+/** `satilik_araniyor` ön eklerini de dikkate alarak çözüldü rozet etiketini döndürür. */
+export function cozulduRozetEtiketi(tur?: IhbarTuru, baslik?: string | null): string {
+  if (tur === "satilik_araniyor") {
+    const { altRozet } = satilikOnEkAyir((baslik ?? "").trim());
+    if (altRozet === "SATILIK") return "SATILDI";
+    if (altRozet === "KİRALIK") return "KİRALANDI";
+    if (altRozet === "ARANIYOR") return "BULUNDU";
+    return "TAMAMLANDI";
+  }
+  return cozulenDurumEtiketi(tur);
+}
+
+const COZULDU_GORUNURLUK_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Çözülmüş (`cozuldu === true`) bildirimlerin 24 saat boyunca pasif görünüp
+ * sonrasında herkese açık ekranlardan kalkmasını belirler.
+ * `bitis_zamani` ayarlanmışsa doğrudan onu, yoksa `cozulme_tarihi` / `updated_at` / `created_at` alanını kullanır.
+ */
+export function cozulduGorunurMu(
+  ihbar: {
+    cozuldu?: boolean | null;
+    bitis_zamani?: string | null;
+    cozulme_tarihi?: string | null;
+    updated_at?: string | null;
+    created_at?: string | null;
+  },
+  simdiMs = Date.now()
+): boolean {
+  if (!ihbar.cozuldu) return true;
+  if (ihbar.bitis_zamani) {
+    const bitisMs = new Date(ihbar.bitis_zamani).getTime();
+    if (Number.isFinite(bitisMs)) return bitisMs > simdiMs;
+  }
+  const referans = ihbar.cozulme_tarihi || ihbar.updated_at || ihbar.created_at;
+  if (!referans) return true;
+  const referansMs = new Date(referans).getTime();
+  if (!Number.isFinite(referansMs)) return true;
+  return simdiMs - referansMs < COZULDU_GORUNURLUK_MS;
 }
 
 /** Süreli bildirimin bitiş zamanının geçip geçmediğini kontrol eder. */

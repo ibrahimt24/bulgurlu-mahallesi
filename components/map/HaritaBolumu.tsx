@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/client";
 import { mahalleMerkeziGetir, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import HaritaHikayeGonderModal from "./HaritaHikayeGonderModal";
 import HaritaHikayeViewerModal from "./HaritaHikayeViewerModal";
-import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, satilikOnEkAyir, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
+import { bildirimZamanMetni, cozulduGorunurMu, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, satilikOnEkAyir, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
@@ -319,7 +319,7 @@ export default function HaritaBolumu({
     setSeciliIhbar((prev) => {
       if (!prev) return null;
       const guncel = ihbarlar.find((x) => x.id === prev.id);
-      if (!guncel || guncel.cozuldu || ihbarSuresiDolduMu(guncel.bitis_zamani)) return null;
+      if (!guncel || !cozulduGorunurMu(guncel) || ihbarSuresiDolduMu(guncel.bitis_zamani)) return null;
       return {
         ...guncel,
         enlem: Number.isFinite(guncel.enlem) ? guncel.enlem : prev.enlem,
@@ -332,6 +332,7 @@ export default function HaritaBolumu({
     const ham = ihbarlar.filter(
       (i): i is OnayliIhbar & { enlem: number; boylam: number } =>
         !i.cozuldu &&
+        cozulduGorunurMu(i) &&
         !ihbarSuresiDolduMu(i.bitis_zamani) &&
         Number.isFinite(i.enlem) &&
         Number.isFinite(i.boylam) &&
