@@ -11,25 +11,55 @@ export async function gorselSikistir(
     return dosya;
   }
 
-  const kaynakUrl = URL.createObjectURL(dosya);
+  let kaynakUrl: string | null = null;
+  let bitmap: ImageBitmap | null = null;
   try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("Görsel yüklenemedi."));
-      el.src = kaynakUrl;
-    });
+    let kaynak: CanvasImageSource;
+    let kaynakGenislik: number;
+    let kaynakYukseklik: number;
 
-    const olcek = img.naturalWidth > maxGenislik ? maxGenislik / img.naturalWidth : 1;
-    const w = Math.max(1, Math.round(img.naturalWidth * olcek));
-    const h = Math.max(1, Math.round(img.naturalHeight * olcek));
+    if (typeof createImageBitmap === "function") {
+      try {
+        bitmap = await createImageBitmap(dosya, { imageOrientation: "from-image" });
+        kaynak = bitmap;
+        kaynakGenislik = bitmap.width;
+        kaynakYukseklik = bitmap.height;
+      } catch {
+        bitmap = null;
+        kaynakUrl = URL.createObjectURL(dosya);
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error("Görsel yüklenemedi."));
+          el.src = kaynakUrl!;
+        });
+        kaynak = img;
+        kaynakGenislik = img.naturalWidth;
+        kaynakYukseklik = img.naturalHeight;
+      }
+    } else {
+      kaynakUrl = URL.createObjectURL(dosya);
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("Görsel yüklenemedi."));
+        el.src = kaynakUrl!;
+      });
+      kaynak = img;
+      kaynakGenislik = img.naturalWidth;
+      kaynakYukseklik = img.naturalHeight;
+    }
+
+    const olcek = kaynakGenislik > maxGenislik ? maxGenislik / kaynakGenislik : 1;
+    const w = Math.max(1, Math.round(kaynakGenislik * olcek));
+    const h = Math.max(1, Math.round(kaynakYukseklik * olcek));
 
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext("2d");
     if (!ctx) return dosya;
-    ctx.drawImage(img, 0, 0, w, h);
+    ctx.drawImage(kaynak, 0, 0, w, h);
 
     const cikti = async (mime: string): Promise<Blob | null> =>
       new Promise((res) => canvas.toBlob((b) => res(b), mime, kalite));
@@ -52,6 +82,7 @@ export async function gorselSikistir(
     }
     return dosya;
   } finally {
-    URL.revokeObjectURL(kaynakUrl);
+    if (bitmap) bitmap.close();
+    if (kaynakUrl) URL.revokeObjectURL(kaynakUrl);
   }
 }
