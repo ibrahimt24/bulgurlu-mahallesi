@@ -78,11 +78,11 @@ export default function MahalleSecici({
         aria-haspopup="listbox"
         aria-expanded={acik}
         aria-label="Mahalle seç"
-        className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/90 bg-white px-4 py-2 text-sm font-bold text-[#143d2c] shadow-md transition-colors hover:bg-orange-50 active:scale-95 sm:text-[15px]"
+        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/90 bg-white px-2.5 py-1.5 text-xs font-bold text-[#143d2c] shadow-md transition-colors hover:bg-orange-50 active:scale-95 sm:gap-1.5 sm:px-3.5 sm:text-sm"
       >
-        <MapPin className="h-4 w-4 shrink-0 text-orange-500" />
+        <MapPin className="h-3.5 w-3.5 shrink-0 text-orange-500 sm:h-4 sm:w-4" />
         <span>{aktifBilgi.kisa}</span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-[#143d2c]/80 transition-transform ${acik ? "rotate-180" : ""}`} />
+        <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-[#143d2c]/80 transition-transform sm:h-4 sm:w-4 ${acik ? "rotate-180" : ""}`} />
       </button>
 
       {acik && (

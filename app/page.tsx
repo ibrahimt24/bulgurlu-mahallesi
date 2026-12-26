@@ -244,15 +244,20 @@ export default async function Home({
     month: "long",
     timeZone: "Europe/Istanbul",
   }).format(new Date(simdiMs));
+  const kisaTarih = new Intl.DateTimeFormat("tr-TR", {
+    day: "numeric",
+    month: "short",
+    timeZone: "Europe/Istanbul",
+  }).format(new Date(simdiMs));
 
   const geceMi = hava ? !hava.gunduzMu || istanbulGeceMi(simdiMs) : istanbulGeceMi(simdiMs);
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-lg bg-[#FAF8F5] dark:bg-[#0f1a15]">
       {/* Kompakt Mobil Üst Bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-2.5 rounded-b-3xl bg-[#1B4332] px-4 py-2 text-white shadow-[0_6px_24px_rgba(27,67,50,0.22)]">
-        <div className="flex min-w-0 flex-1 items-center gap-3.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 rounded-b-3xl bg-[#1B4332] px-3 py-2 text-white shadow-[0_6px_24px_rgba(27,67,50,0.22)] sm:gap-2.5 sm:px-4">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center sm:h-10 sm:w-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/icons/logo-header.webp"
@@ -261,27 +266,28 @@ export default async function Home({
             />
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
-            <h1 className="truncate text-[15px] font-bold leading-tight">
+            <h1 className="truncate text-[14px] font-bold leading-tight sm:text-[15px]">
               <HeaderGreeting />
             </h1>
             <div
               suppressHydrationWarning
-              className="mt-0.5 inline-flex h-[22px] w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium leading-none tracking-tight text-[#FAF8F5]/85"
+              className="mt-0.5 inline-flex h-[22px] w-fit max-w-full items-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-white/10 bg-white/10 px-2 py-0.5 text-[10.5px] font-medium leading-none tracking-tight text-[#FAF8F5]/85 sm:gap-1.5 sm:px-2.5 sm:text-[11px]"
             >
               {hava ? (
-                <span className="flex items-center gap-1 font-semibold tabular-nums">
+                <span className="flex shrink-0 items-center gap-1 font-semibold tabular-nums">
                   <HavaIkon kod={hava.kod} gece={geceMi} />
                   {hava.sicaklik}°C
                 </span>
               ) : (
-                <span>—</span>
+                <span className="shrink-0">—</span>
               )}
-              <span className="text-white/40">·</span>
-              <span className="tabular-nums">{tarih}</span>
+              <span className="shrink-0 text-white/40">·</span>
+              <span className="truncate tabular-nums sm:hidden">{kisaTarih}</span>
+              <span className="hidden tabular-nums sm:inline">{tarih}</span>
             </div>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <MahalleSecici aktifMahalle={aktifMahalle} />
           <PushButton sonDuyuruTarihi={duyurular[0]?.created_at ?? null} aktifMahalle={aktifMahalle} />
           <ThemeToggle />
