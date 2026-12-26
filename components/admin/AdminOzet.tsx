@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, PlusCircle, Store, Pill, Map, Megaphone, Package, PawPrint, CheckCircle2, Sparkles, Edit3, Clock, ExternalLink, Image as ImageIcon, Car, AlertTriangle, Calendar, Heart, MessageCircle, MessageSquare, Phone, RefreshCw, Tag, Trash2, type LucideIcon } from "lucide-react";
 import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import { createClient } from "@/lib/supabase/client";
-import { cozulenDurumEtiketi, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanLinkiCikar, kayipBulunanMi, satilikOnEkAyir, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
+import { cozulenDurumEtiketi, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanLinkiCikar, ilanUcretsizAyir, kayipBulunanMi, satilikOnEkAyir, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useMesajSilGeriAl } from "@/hooks/useMesajSilGeriAl";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar, type IlanMesaji } from "@/lib/types";
@@ -65,8 +65,10 @@ export function IhbarKarti({
     setGorselHata(false);
   }, [gorselUrl]);
 
-  const { temizMetin: linkTemizAciklama, ilanUrl: ilanDisUrl, ilanEtiket: ilanDisEtiket } =
+  const { temizMetin: linkTemizHam, ilanUrl: ilanDisUrl, ilanEtiket: ilanDisEtiket } =
     ilanLinkiCikar((i.aciklama ?? "").trim());
+  const { ucretsiz: satilikUcretsiz, temizMetin: linkTemizAciklama } =
+    ilanUcretsizAyir(linkTemizHam);
   const { altRozet: satilikAltRozet, temizMetin: aciklamaTemiz } =
     tur === "satilik_araniyor"
       ? satilikOnEkAyir(linkTemizAciklama)
@@ -180,6 +182,11 @@ export function IhbarKarti({
               <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${turBilgi.rozet}`}>
                 {rozetEtiket}
               </span>
+              {tur === "satilik_araniyor" && satilikUcretsiz && (
+                <span className="inline-block whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-800">
+                  ÜCRETSİZ
+                </span>
+              )}
               {duzeltmeMi ? (
                 <span className="inline-block rounded-full border border-orange-300 bg-orange-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-orange-900">
                   Düzeltme / Hata Talebi · Haritada yok
