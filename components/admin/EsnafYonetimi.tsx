@@ -37,7 +37,7 @@ export default function EsnafYonetimi() {
   const bugun = bugunIstanbul();
   const aktifHeroSayi = liste.filter((x) => esnafHeroAktifMi(x, bugun)).length;
   const bosForm = {
-    isletme_adi: "", kategori: "cilingir", telefon: "", whatsapp_no: "", adres: "", harita_url: "", instagram_url: "", aciklama: "", sira_no: 99,
+    isletme_adi: "", kategori: "cilingir", telefon: "", whatsapp_no: "", adres: "", harita_url: "", instagram_url: "", facebook_url: "", web_sitesi: "", aciklama: "", sira_no: 99,
     sponsorlu: false, sponsor_bitis: "", siparis_url: "", kampanya_metni: "", gorsel_url: "",
     hero_goster: false, hero_bitis_tarihi: "", hero_sira_no: "", esnafta_goster: true,
   };
@@ -148,6 +148,8 @@ export default function EsnafYonetimi() {
         adres: f.adres.trim() || null,
         harita_url: f.harita_url.trim() || null,
         instagram_url: f.instagram_url.trim() || null,
+        facebook_url: f.facebook_url.trim() || null,
+        web_sitesi: f.web_sitesi.trim() || null,
         aciklama: f.aciklama.trim() || null,
         sira_no: Number(f.sira_no) || 99,
         sponsorlu: f.sponsorlu,
@@ -191,6 +193,8 @@ export default function EsnafYonetimi() {
       adres: x.adres ?? "",
       harita_url: x.harita_url ?? "",
       instagram_url: x.instagram_url ?? "",
+      facebook_url: x.facebook_url ?? "",
+      web_sitesi: x.web_sitesi ?? "",
       aciklama: x.aciklama ?? "",
       sira_no: x.sira_no,
       sponsorlu: Boolean(x.sponsorlu),
@@ -266,6 +270,9 @@ export default function EsnafYonetimi() {
           value={f.whatsapp_no}
           onChange={(e) => setF({ ...f, whatsapp_no: telefonMaskele(e.target.value) })}
         />
+        <input className={ADMIN_GIRDI} placeholder="Instagram (@kullaniciadi veya URL)" value={f.instagram_url} onChange={(e) => setF({ ...f, instagram_url: e.target.value })} />
+        <input className={ADMIN_GIRDI} placeholder="Facebook (sayfa adı veya URL)" value={f.facebook_url} onChange={(e) => setF({ ...f, facebook_url: e.target.value })} />
+        <input className={ADMIN_GIRDI} placeholder="Web Sitesi (ornek.com veya https://...)" value={f.web_sitesi} onChange={(e) => setF({ ...f, web_sitesi: e.target.value })} />
         <input className={ADMIN_GIRDI} placeholder="Adres" value={f.adres} onChange={(e) => setF({ ...f, adres: e.target.value })} />
         <input className={ADMIN_GIRDI} placeholder="Harita Linki (opsiyonel, Google Maps URL)" value={f.harita_url} onChange={(e) => setF({ ...f, harita_url: e.target.value })} />
         <div className="rounded-xl border border-slate-200/80 bg-gumus/60 p-2.5">
@@ -317,7 +324,6 @@ export default function EsnafYonetimi() {
             </div>
           )}
         </div>
-        <input className={ADMIN_GIRDI} placeholder="Instagram (kullanıcı adı veya link, opsiyonel)" value={f.instagram_url} onChange={(e) => setF({ ...f, instagram_url: e.target.value })} />
         <input className={ADMIN_GIRDI} placeholder="Açıklama" value={f.aciklama} onChange={(e) => setF({ ...f, aciklama: e.target.value })} />
         <div>
           <label className="mb-1 block text-xs font-medium text-gray-600">

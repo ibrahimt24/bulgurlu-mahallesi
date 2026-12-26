@@ -19,6 +19,7 @@ import {
   Dumbbell,
   ExternalLink,
   Flower2,
+  Globe,
   GraduationCap,
   Hammer,
   KeyRound,
@@ -45,7 +46,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { esnafTiklaSay } from "@/lib/esnaf";
-import { ESNAF_ETIKET, haritaAra, instagramUrlOlustur, waLink, type Esnaf, type EsnafKategori } from "@/lib/types";
+import { ESNAF_ETIKET, facebookUrlOlustur, haritaAra, instagramUrlOlustur, waLink, webSitesiUrlOlustur, type Esnaf, type EsnafKategori } from "@/lib/types";
 import { PORTAL_KART, PORTAL_PILL } from "./portalStiller";
 
 const ESNAF_IKON: Record<EsnafKategori, LucideIcon> = {
@@ -380,6 +381,8 @@ export default function EsnafSekmesi({
         {gorunenStandart.map((x) => {
           const wa = waLink(x.whatsapp_no);
           const ig = instagramUrlOlustur(x.instagram_url);
+          const fb = facebookUrlOlustur(x.facebook_url);
+          const web = webSitesiUrlOlustur(x.web_sitesi);
           const haritaHref = x.harita_url?.trim()
             ? x.harita_url.trim()
             : x.adres
@@ -443,10 +446,11 @@ export default function EsnafSekmesi({
                     draggable={false}
                     onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => {
+                      e.stopPropagation();
                       esnafTiklaSay(x.id);
                       disBaglantiTikla(e, ig);
                     }}
-                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
+                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-rose-200 bg-rose-50/80 text-rose-700 shadow-sm hover:bg-rose-100 active:scale-[0.98] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25`}
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                       <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -454,6 +458,44 @@ export default function EsnafSekmesi({
                       <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                     </svg>
                     Instagram
+                  </a>
+                )}
+                {fb && guvenliDisUrl(fb) && (
+                  <a
+                    href={guvenliDisUrl(fb)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      esnafTiklaSay(x.id);
+                      disBaglantiTikla(e, fb);
+                    }}
+                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-sky-200 bg-sky-50/80 text-sky-700 shadow-sm hover:bg-sky-100 active:scale-[0.98] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200 dark:hover:bg-sky-500/25`}
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                    </svg>
+                    Facebook
+                  </a>
+                )}
+                {web && guvenliDisUrl(web) && (
+                  <a
+                    href={guvenliDisUrl(web)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      esnafTiklaSay(x.id);
+                      disBaglantiTikla(e, web);
+                    }}
+                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
+                  >
+                    <Globe size={13} className="shrink-0" aria-hidden="true" />
+                    Web Sitesi
                   </a>
                 )}
                 {haritaHref && guvenliDisUrl(haritaHref) && (

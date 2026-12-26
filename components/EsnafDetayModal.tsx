@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, MapPin, MessageCircle, Phone, Sparkles, Tag, X, ZoomIn } from "lucide-react";
+import { ExternalLink, Globe, MapPin, MessageCircle, Phone, Sparkles, Tag, X, ZoomIn } from "lucide-react";
 import { esnafTiklaSay } from "@/lib/esnaf";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
-import { ESNAF_ETIKET, esnafSponsorAktifMi, haritaAra, instagramUrlOlustur, utmEkle, waLink, type DetayEsnaf } from "@/lib/types";
+import { ESNAF_ETIKET, esnafSponsorAktifMi, facebookUrlOlustur, haritaAra, instagramUrlOlustur, utmEkle, waLink, webSitesiUrlOlustur, type DetayEsnaf } from "@/lib/types";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 
@@ -34,6 +34,8 @@ export default function EsnafDetayModal({
   }, [gorselBuyuk]);
   const wa = waLink(esnaf.whatsapp_no);
   const ig = instagramUrlOlustur(esnaf.instagram_url);
+  const fb = facebookUrlOlustur(esnaf.facebook_url);
+  const web = webSitesiUrlOlustur(esnaf.web_sitesi);
   const haritaHref = esnaf.harita_url?.trim()
     ? esnaf.harita_url.trim()
     : esnaf.adres
@@ -185,10 +187,11 @@ export default function EsnafDetayModal({
                 draggable={false}
                 onContextMenu={(e) => e.preventDefault()}
                 onClick={(e) => {
+                  e.stopPropagation();
                   esnafTiklaSay(esnaf.id);
                   disBaglantiTikla(e, ig);
                 }}
-                className="flex select-none [-webkit-touch-callout:none] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
+                className="flex select-none [-webkit-touch-callout:none] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50/80 py-3 text-sm font-bold text-rose-700 shadow-sm transition-all duration-200 hover:bg-rose-100 active:scale-[0.98] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -196,6 +199,43 @@ export default function EsnafDetayModal({
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                 </svg>
                 Instagram
+              </a>
+            )}
+            {fb && guvenliDisUrl(fb) && (
+              <a
+                href={guvenliDisUrl(fb)!}
+                target="_blank"
+                rel="noopener noreferrer"
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  esnafTiklaSay(esnaf.id);
+                  disBaglantiTikla(e, fb);
+                }}
+                className="flex select-none [-webkit-touch-callout:none] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-sky-200 bg-sky-50/80 py-3 text-sm font-bold text-sky-700 shadow-sm transition-all duration-200 hover:bg-sky-100 active:scale-[0.98] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200 dark:hover:bg-sky-500/25"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
+                Facebook
+              </a>
+            )}
+            {web && guvenliDisUrl(web) && (
+              <a
+                href={guvenliDisUrl(web)!}
+                target="_blank"
+                rel="noopener noreferrer"
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  esnafTiklaSay(esnaf.id);
+                  disBaglantiTikla(e, web);
+                }}
+                className="flex select-none [-webkit-touch-callout:none] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white py-3 text-sm font-bold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
+              >
+                <Globe size={16} className="shrink-0" aria-hidden="true" /> Web Sitesi
               </a>
             )}
 

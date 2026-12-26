@@ -235,6 +235,8 @@ export interface Esnaf {
   adres: string | null;
   harita_url?: string | null;
   instagram_url?: string | null;
+  facebook_url?: string | null;
+  web_sitesi?: string | null;
   aciklama: string | null;
   sira_no: number;
   aktif_mi: boolean;
@@ -343,6 +345,8 @@ export interface HaritaNoktasi {
   adres: string | null;
   harita_url?: string | null;
   instagram_url?: string | null;
+  facebook_url?: string | null;
+  web_sitesi?: string | null;
   aciklama: string | null;
   gorsel_url: string | null;
   fotograflar?: string[] | null;
@@ -385,6 +389,22 @@ export function instagramUrlOlustur(deger: string | null | undefined): string | 
   if (/^https?:\/\//i.test(temiz)) return temiz;
   const kullanici = temiz.replace(/^@+/, "").replace(/^\/+|\/+$/g, "");
   return kullanici ? `https://www.instagram.com/${kullanici}` : null;
+}
+
+export function facebookUrlOlustur(deger: string | null | undefined): string | null {
+  const temiz = deger?.trim();
+  if (!temiz) return null;
+  if (/^https?:\/\//i.test(temiz)) return temiz;
+  if (/^(www\.)?(facebook\.com|fb\.com)\//i.test(temiz)) return `https://${temiz}`;
+  const sayfa = temiz.replace(/^@+/, "").replace(/^\/+|\/+$/g, "");
+  return sayfa ? `https://www.facebook.com/${sayfa}` : null;
+}
+
+export function webSitesiUrlOlustur(deger: string | null | undefined): string | null {
+  const temiz = deger?.trim();
+  if (!temiz) return null;
+  if (/^https?:\/\//i.test(temiz)) return temiz;
+  return `https://${temiz}`;
 }
 
 export function yolTarifi(enlem: number, boylam: number): string {
