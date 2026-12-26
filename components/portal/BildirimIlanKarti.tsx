@@ -172,13 +172,17 @@ export default function BildirimIlanKarti({
       className={`relative flex flex-col rounded-2xl border p-3.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-all duration-300 active:scale-[0.99] ${
         vurgulu
           ? tur === "satilik_araniyor"
-            ? "border-[#92400E]/40 bg-amber-50/70 ring-1 ring-[#92400E]/25 dark:border-amber-700/60 dark:bg-amber-950/30 dark:ring-amber-700/40"
+            ? satilikUcretsiz
+              ? "border-emerald-400 bg-emerald-50/70 ring-1 ring-emerald-300/60 dark:border-emerald-600/70 dark:bg-emerald-950/35 dark:ring-emerald-600/40"
+              : "border-[#92400E]/40 bg-amber-50/70 ring-1 ring-[#92400E]/25 dark:border-amber-700/60 dark:bg-amber-950/30 dark:ring-amber-700/40"
             : "border-red-200 bg-red-50/85 ring-1 ring-red-200/70 dark:border-red-800/60 dark:bg-red-950/35 dark:ring-red-800/40"
           : cozuldu
             ? "border-stone-200/80 bg-white/70 opacity-70 dark:border-white/10 dark:bg-[#16221C]/70"
-            : tur === "satilik_araniyor"
-              ? "border-[#92400E]/25 bg-white/95 dark:border-amber-700/40 dark:bg-[#16221C]/90"
-              : "border-stone-200/80 bg-white/95 dark:border-white/10 dark:bg-[#16221C]/90"
+            : tur === "satilik_araniyor" && satilikUcretsiz
+              ? "border-emerald-300 bg-white/95 shadow-emerald-100/50 hover:border-emerald-400 dark:border-emerald-600/50 dark:bg-[#16221C]/90 dark:hover:border-emerald-500/70"
+              : tur === "satilik_araniyor"
+                ? "border-[#92400E]/25 bg-white/95 dark:border-amber-700/40 dark:bg-[#16221C]/90"
+                : "border-stone-200/80 bg-white/95 dark:border-white/10 dark:bg-[#16221C]/90"
       }`}
     >
       <div
@@ -186,9 +190,11 @@ export default function BildirimIlanKarti({
         className={`pointer-events-none absolute inset-[5px] rounded-[11px] border ${
           cozuldu
             ? "border-emerald-200/80 dark:border-emerald-500/20"
-            : tur === "satilik_araniyor"
-              ? "border-[#92400E]/15 dark:border-amber-700/25"
-              : "border-stone-200/80 dark:border-white/10"
+            : tur === "satilik_araniyor" && satilikUcretsiz
+              ? "border-emerald-200 dark:border-emerald-600/30"
+              : tur === "satilik_araniyor"
+                ? "border-[#92400E]/15 dark:border-amber-700/25"
+                : "border-stone-200/80 dark:border-white/10"
         }`}
       />
       {gorselGoster ? (
@@ -220,7 +226,7 @@ export default function BildirimIlanKarti({
               alt={konum}
               loading="lazy"
               onError={onGorselHata}
-              className="block h-full w-full object-contain object-center"
+              className="block h-full w-full object-cover object-center"
             />
             <div className="pointer-events-none absolute left-2.5 top-2.5 z-20 flex flex-wrap items-center gap-1.5">
               {cozuldu ? (
@@ -229,12 +235,13 @@ export default function BildirimIlanKarti({
                 </span>
               ) : (
                 <>
-                  <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide shadow-sm backdrop-blur-sm ${FOTO_USTU_ROZET[tur] ?? FOTO_USTU_ROZET.genel}`}>
-                    <TurIkon size={11} /> {gosterRozet}
-                  </span>
-                  {tur === "satilik_araniyor" && satilikUcretsiz && (
-                    <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-700 bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white shadow-sm backdrop-blur-sm">
+                  {tur === "satilik_araniyor" && satilikUcretsiz ? (
+                    <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-700 bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white shadow-sm backdrop-blur-sm">
                       ÜCRETSİZ
+                    </span>
+                  ) : (
+                    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide shadow-sm backdrop-blur-sm ${FOTO_USTU_ROZET[tur] ?? FOTO_USTU_ROZET.genel}`}>
+                      <TurIkon size={11} /> {gosterRozet}
                     </span>
                   )}
                   {kalanSure && (
@@ -286,12 +293,13 @@ export default function BildirimIlanKarti({
                 </div>
               ) : (
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                  <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${bilgi.rozet}`}>
-                    <TurIkon size={11} /> {gosterRozet}
-                  </span>
-                  {tur === "satilik_araniyor" && satilikUcretsiz && (
+                  {tur === "satilik_araniyor" && satilikUcretsiz ? (
                     <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-300">
                       ÜCRETSİZ
+                    </span>
+                  ) : (
+                    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${bilgi.rozet}`}>
+                      <TurIkon size={11} /> {gosterRozet}
                     </span>
                   )}
                   {kalanSure && (

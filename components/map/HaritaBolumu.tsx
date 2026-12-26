@@ -1018,12 +1018,13 @@ export default function HaritaBolumu({
                         </span>
                       ) : (
                         <>
-                          <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${rozetRenk}`}>
-                            <KutuIkon size={11} /> {seciliRozetEtiket}
-                          </span>
-                          {tur === "satilik_araniyor" && seciliUcretsiz && (
+                          {tur === "satilik_araniyor" && seciliUcretsiz ? (
                             <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-300">
                               ÜCRETSİZ
+                            </span>
+                          ) : (
+                            <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${rozetRenk}`}>
+                              <KutuIkon size={11} /> {seciliRozetEtiket}
                             </span>
                           )}
                           {kalanSure && (
