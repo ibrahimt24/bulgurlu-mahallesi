@@ -388,10 +388,13 @@ export default function HaritaBolumu({
         (n) => n.kategori === "muhtarlik" && normAd(n.ad).includes("camlica") && normAd(n.ad).includes("muhtar")
       );
 
-    const sabitMuhtarlik: ImportantPlace[] = [
-      ...(muhtarlikMevcut ? [] : [SABIT_BULGURLU_MUHTARLIK]),
-      ...(kucukCamlicaMuhtarlikMevcut ? [] : [SABIT_KUCUK_CAMLICA_MUHTARLIK]),
-    ];
+    const sabitMuhtarlik: ImportantPlace[] =
+      aktifMahalle === "bulgurlu"
+        ? [
+            ...(muhtarlikMevcut ? [] : [SABIT_BULGURLU_MUHTARLIK]),
+            ...(kucukCamlicaMuhtarlikMevcut ? [] : [SABIT_KUCUK_CAMLICA_MUHTARLIK]),
+          ]
+        : [];
 
     const temelOnemli = [...sabitMuhtarlik, ...onemliNoktalar];
     if (!nobetciEczaneler.length) return temelOnemli;
@@ -431,7 +434,7 @@ export default function HaritaBolumu({
     });
 
     return [...eklenenler, ...guncellenmis];
-  }, [onemliNoktalar, nobetciEczaneler, noktalar]);
+  }, [onemliNoktalar, nobetciEczaneler, noktalar, aktifMahalle]);
 
   const odakEczane = useMemo(() => {
     if (!odakEczaneId) return null;
