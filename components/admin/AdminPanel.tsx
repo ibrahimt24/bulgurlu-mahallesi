@@ -225,7 +225,7 @@ export default function AdminPanel({ email }: { email: string }) {
         ))}
       </nav>
       <div className="space-y-4 p-4">
-        {sekme === "ozet" && <AdminOzet git={setSekme} onSayacDegisti={rozetleriYenile} />}
+        {sekme === "ozet" && <AdminOzet aktifMahalle={aktifMahalle} git={setSekme} onSayacDegisti={rozetleriYenile} />}
         {sekme === "duyurular" && <DuyurularYonetimi aktifMahalle={aktifMahalle} />}
         {sekme === "haberler" && <HaberlerYonetimi />}
         {sekme === "ihbarlar" && <IhbarlarYonetimi aktifMahalle={aktifMahalle} onSayacDegisti={rozetleriYenile} />}

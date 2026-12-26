@@ -346,12 +346,14 @@ export default function PortalClient({
   };
 
   const [eczaneIdx, setEczaneIdx] = useState(0);
-  const [canliEczaneler, setCanliEczaneler] = useState<NobetciEczane[]>(eczaneler);
+  const [canliEczaneler, setCanliEczaneler] = useState<NobetciEczane[]>(() =>
+    eczaneleriMesafeyeGoreSirala(eczaneler, aktifMahalle)
+  );
 
   useEffect(() => {
-    setCanliEczaneler(eczaneler);
+    setCanliEczaneler(eczaneleriMesafeyeGoreSirala(eczaneler, aktifMahalle));
     setEczaneIdx(0);
-  }, [eczaneler]);
+  }, [eczaneler, aktifMahalle]);
 
   const guncelEczaneleriGetir = async (): Promise<NobetciEczane[]> => {
     try {
@@ -380,12 +382,13 @@ export default function PortalClient({
     guncelEczaneleriGetir().then((liste) => {
       if (iptal || liste.length === 0) return;
       setCanliEczaneler(liste);
-      setEczaneIdx((idx) => (idx >= liste.length ? 0 : idx));
+      setEczaneIdx(0);
     });
     return () => {
       iptal = true;
     };
-  }, [bugun]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bugun, aktifMahalle]);
 
   const [modalMod, setModalMod] = useState<null | "genel" | "kayip">(null);
   const [buyukGorsel, setBuyukGorsel] = useState<BuyukGorsel | null>(null);
@@ -957,6 +960,7 @@ export default function PortalClient({
             eczaneIdx={eczaneIdx}
             onSonrakiEczane={() => setEczaneIdx((i) => (i + 1) % canliEczaneler.length)}
             aktifEczane={aktifEczane}
+            aktifMahalle={aktifMahalle}
             onEczaneHaritadaGor={(eczaneId) => {
               setOdakIlanId(null);
               setOdakEczaneId(eczaneId);

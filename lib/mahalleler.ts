@@ -92,7 +92,14 @@ export function mesafeKm(lat1: number, lng1: number, lat2: number, lng2: number)
 }
 
 export function eczaneleriMesafeyeGoreSirala<
-  T extends { mahalle?: string | null; harita_url?: string | null }
+  T extends {
+    mahalle?: string | null;
+    harita_url?: string | null;
+    enlem?: number | null;
+    boylam?: number | null;
+    lat?: number | null;
+    lng?: number | null;
+  }
 >(liste: T[], aktifMahalle: MahalleId): T[] {
   const merkez = mahalleMerkeziGetir(aktifMahalle);
   const hedefAd =
@@ -100,7 +107,12 @@ export function eczaneleriMesafeyeGoreSirala<
 
   return liste
     .map((item, idx) => {
-      const k = koordinatCikar(item.harita_url);
+      const dogrudanLat = typeof item.enlem === "number" ? item.enlem : typeof item.lat === "number" ? item.lat : null;
+      const dogrudanLng = typeof item.boylam === "number" ? item.boylam : typeof item.lng === "number" ? item.lng : null;
+      const k =
+        dogrudanLat !== null && dogrudanLng !== null && Number.isFinite(dogrudanLat) && Number.isFinite(dogrudanLng)
+          ? { lat: dogrudanLat, lng: dogrudanLng }
+          : koordinatCikar(item.harita_url);
       const mesafe = k ? mesafeKm(merkez.lat, merkez.lng, k.lat, k.lng) : null;
       const ad = (item.mahalle ?? "").toLocaleLowerCase("tr-TR");
       const ayniMahalle = ad.includes(hedefAd) || ad.includes(aktifMahalle);
@@ -110,11 +122,11 @@ export function eczaneleriMesafeyeGoreSirala<
       if (a.mesafe !== null && b.mesafe !== null) {
         return a.mesafe - b.mesafe;
       }
+      if (a.mesafe !== null) return -1;
+      if (b.mesafe !== null) return 1;
       if (a.ayniMahalle !== b.ayniMahalle) {
         return a.ayniMahalle ? -1 : 1;
       }
-      if (a.mesafe !== null) return -1;
-      if (b.mesafe !== null) return 1;
       return a.idx - b.idx;
     })
     .map((x) =>

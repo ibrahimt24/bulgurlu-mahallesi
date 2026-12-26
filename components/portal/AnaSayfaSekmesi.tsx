@@ -5,6 +5,7 @@ import { Camera, ChevronRight, MapPin, Navigation, Phone, Pill, Pin, Share, Zoom
 import { iosSafariStandaloneDegilMi } from "@/components/IosInstallBanner";
 import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
+import { formatTurkishTitle } from "@/lib/formatText";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import {
   haritaAra,
@@ -21,6 +22,7 @@ import {
   type NobetciEczane,
 } from "@/lib/types";
 import type { OzelKart } from "@/components/admin/OzelKartYonetimi";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import MahalleHikayeleriBar from "@/components/MahalleHikayeleriBar";
 import MahalleHaberleriHero from "@/components/MahalleHaberleriHero";
 import SponsorHeroVitrin from "@/components/SponsorHeroVitrin";
@@ -105,6 +107,7 @@ export interface AnaSayfaSekmesiProps {
   onEczaneHaritadaGor: (eczaneId: string) => void;
   ozelKart?: OzelKart | null;
   yukleniyor?: boolean;
+  aktifMahalle?: MahalleId;
 }
 
 export default function AnaSayfaSekmesi({
@@ -139,6 +142,7 @@ export default function AnaSayfaSekmesi({
   onEczaneHaritadaGor,
   ozelKart = null,
   yukleniyor = false,
+  aktifMahalle = VARSAYILAN_MAHALLE,
 }: AnaSayfaSekmesiProps) {
   const [gorunenAkisAdet, setGorunenAkisAdet] = useState(5);
   const [iosKurulumGoster, setIosKurulumGoster] = useState(false);
@@ -470,10 +474,10 @@ export default function AnaSayfaSekmesi({
         )}
       </div>
 
-      {/* BUGÜN BULGURLU — Tam Genişlik Nöbetçi Eczane */}
+      {/* BUGÜN MAHALLE — Tam Genişlik Nöbetçi Eczane */}
       <div className="mt-6">
         <h2 className="mb-2.5 mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">
-          Bugün Bulgurlu
+          {aktifMahalle === "unalan" ? "Bugün Ünalan" : "Bugün Bulgurlu"}
         </h2>
         <div className="grid grid-cols-1">
           <div className="relative flex w-full min-w-0 flex-col justify-between rounded-3xl border border-red-200/60 bg-[#FEF2F2]/80 p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-red-900/40 dark:bg-[#16221C]">
@@ -483,25 +487,34 @@ export default function AnaSayfaSekmesi({
             />
             <div>
               <div className="flex items-center justify-between gap-2">
-                <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-acil">
-                  <Pill size={13} /> Nöbetçi Eczane
+                <p className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-extrabold uppercase tracking-wide text-acil">
+                  <Pill size={13} className="shrink-0" /> Nöbetçi Eczane
                 </p>
-                {canliEczaneler.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={onSonrakiEczane}
-                    className="inline-flex items-center gap-0.5 rounded-full border border-red-200/50 bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-[#1B4332] transition-transform duration-200 active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-[#FAF8F5]"
-                    title="Sonraki nöbetçi eczane"
-                  >
-                    {eczaneIdx + 1}/{canliEczaneler.length}
-                    <ChevronRight size={11} />
-                  </button>
-                )}
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {aktifEczane &&
+                    typeof (aktifEczane as NobetciEczane & { mesafe_km?: number }).mesafe_km === "number" && (
+                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-emerald-700/20 bg-emerald-50/90 px-2 py-0.5 text-[11px] font-semibold text-[#1B4332] dark:border-emerald-400/20 dark:bg-emerald-500/15 dark:text-emerald-200">
+                        <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        {(aktifEczane as NobetciEczane & { mesafe_km?: number }).mesafe_km!.toFixed(1).replace(".", ",")} km
+                      </span>
+                    )}
+                  {canliEczaneler.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={onSonrakiEczane}
+                      className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full border border-red-200/50 bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-[#1B4332] transition-transform duration-200 active:scale-95 dark:border-white/10 dark:bg-white/10 dark:text-[#FAF8F5]"
+                      title="Sonraki nöbetçi eczane"
+                    >
+                      {eczaneIdx + 1}/{canliEczaneler.length}
+                      <ChevronRight size={11} />
+                    </button>
+                  )}
+                </div>
               </div>
               {aktifEczane ? (
                 <>
-                  <p className="mt-1.5 min-w-0 break-words [overflow-wrap:anywhere] text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
-                    {aktifEczane.eczane_adi}
+                  <p className="mt-1.5 min-w-0 break-words [overflow-wrap:anywhere] text-sm font-semibold text-[#1B4332] dark:text-[#FAF8F5]">
+                    {formatTurkishTitle(aktifEczane.eczane_adi)}
                   </p>
                   <p className="mt-1 min-w-0 break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-slate-600 dark:text-stone-300">
                     {aktifEczane.adres}

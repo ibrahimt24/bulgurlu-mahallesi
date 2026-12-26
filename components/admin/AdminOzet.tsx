@@ -8,6 +8,7 @@ import { cozulenDurumEtiketi, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useMesajSilGeriAl } from "@/hooks/useMesajSilGeriAl";
 import { IHBAR_TURU_BILGI, KATEGORI_ETIKET, type Duyuru, type Ihbar, type IlanMesaji } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import LightboxModal from "@/components/LightboxModal";
 import IhbarDuzenleModal from "./IhbarDuzenleModal";
 import MesajSilGeriAlBar from "./MesajSilGeriAlBar";
@@ -525,7 +526,15 @@ function Istatistik({ deger, etiket, vurgu }: { deger: number | string; etiket: 
 type Hedef = "duyurular" | "ihbarlar" | "eczaneler" | "esnaf" | "harita" | "hikayeler";
 
 /** Yönetici özet ekranı: 3'lü istatistik, hızlı aksiyonlar, onay bekleyen ihbarlar, aktif duyurular. */
-export default function AdminOzet({ git, onSayacDegisti }: { git: (s: Hedef) => void; onSayacDegisti?: () => void }) {
+export default function AdminOzet({
+  git,
+  onSayacDegisti,
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  git: (s: Hedef) => void;
+  onSayacDegisti?: () => void;
+  aktifMahalle?: MahalleId;
+}) {
   const [say, setSay] = useState({ duyuru: 0, ihbar: 0, nokta: 0, esnaf: 0 });
   const [bekleyen, setBekleyen] = useState<Ihbar[]>([]);
   const [aktifler, setAktifler] = useState<Duyuru[]>([]);
@@ -557,20 +566,23 @@ export default function AdminOzet({ git, onSayacDegisti }: { git: (s: Hedef) => 
 
   const yukle = useCallback(async () => {
     const db = createClient();
-    const sayim = (t: string, kosul?: [string, string | boolean]) => {
+    const sayim = (t: string, kosul?: [string, string | boolean], ortakDahil = false) => {
       let q = db.from(t).select("*", { count: "exact", head: true });
+      q = ortakDahil
+        ? q.in("mahalle_id", [aktifMahalle, "ortak"])
+        : q.eq("mahalle_id", aktifMahalle);
       if (kosul) q = q.eq(kosul[0], kosul[1]);
       return q;
     };
     const [d, ih, n, e, bl, ad, gr, msj] = await Promise.all([
-      sayim("duyurular", ["aktif_mi", true]),
-      db.from("ihbarlar").select("*", { count: "exact", head: true }).or("durum.eq.bekliyor,gorsel_durumu.eq.bekliyor"),
+      sayim("duyurular", ["aktif_mi", true], true),
+      db.from("ihbarlar").select("*", { count: "exact", head: true }).eq("mahalle_id", aktifMahalle).or("durum.eq.bekliyor,gorsel_durumu.eq.bekliyor"),
       sayim("harita_noktalari"),
       sayim("esnaf_rehberi", ["aktif_mi", true]),
-      db.from("ihbarlar").select("*").or("durum.eq.bekliyor,gorsel_durumu.eq.bekliyor").order("created_at", { ascending: false }),
-      db.from("duyurular").select("*").eq("aktif_mi", true).order("created_at", { ascending: false }).limit(5),
-      db.from("ihbarlar").select("id, sokak_adi, tur, aciklama, gorsel_url").not("gorsel_url", "is", null).order("created_at", { ascending: false }).limit(60),
-      db.from("ilan_mesajlari").select("*").order("created_at", { ascending: false }),
+      db.from("ihbarlar").select("*").eq("mahalle_id", aktifMahalle).or("durum.eq.bekliyor,gorsel_durumu.eq.bekliyor").order("created_at", { ascending: false }),
+      db.from("duyurular").select("*").eq("aktif_mi", true).in("mahalle_id", [aktifMahalle, "ortak"]).order("created_at", { ascending: false }).limit(5),
+      db.from("ihbarlar").select("id, sokak_adi, tur, aciklama, gorsel_url").eq("mahalle_id", aktifMahalle).not("gorsel_url", "is", null).order("created_at", { ascending: false }).limit(60),
+      db.from("ilan_mesajlari").select("*").eq("mahalle_id", aktifMahalle).order("created_at", { ascending: false }),
     ]);
     if (!msj.error && Array.isArray(msj.data)) {
       setIlanMesajlari(msj.data as IlanMesaji[]);
@@ -590,8 +602,8 @@ export default function AdminOzet({ git, onSayacDegisti }: { git: (s: Hedef) => 
     setSay({ duyuru: d.count ?? 0, ihbar: bekleyenTemiz.length, nokta: n.count ?? 0, esnaf: e.count ?? 0 });
     setBekleyen(bekleyenTemiz);
     setAktifler((ad.data ?? []) as Duyuru[]);
-  }, []);
-  useEffect(() => { yukle(); }, [yukle]);
+  }, [aktifMahalle]);
+  useEffect(() => { yukle(); }, [yukle, aktifMahalle]);
 
   useEffect(() => {
     let iptal = false;
