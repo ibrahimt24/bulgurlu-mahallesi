@@ -607,7 +607,7 @@ export default function PortalClient({
       document.removeEventListener("visibilitychange", onVisibilityChange);
       supabase.removeChannel(realtimeKanal);
     };
-  }, []);
+  }, [aktifMahalle]);
 
   const canliIhbarlariTazele = () => {
     setAkisYukleniyor(true);

@@ -21,6 +21,7 @@ import {
   type HaritaNoktasi,
 } from "@/lib/types";
 import { HaritaKategoriIkon } from "@/lib/haritaKategorileri";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
@@ -122,8 +123,14 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   loading: () => <div className="flex h-64 items-center justify-center rounded-xl bg-gumus-koyu text-sm text-slate-500">Harita yükleniyor…</div>,
 });
 
-export default function HaritaNoktalariYonetimi() {
-  const [liste, yenile] = useListe<HaritaNoktasi>("harita_noktalari", "created_at");
+export default function HaritaNoktalariYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+}) {
+  const [liste, yenile] = useListe<HaritaNoktasi>("harita_noktalari", "created_at", false, {
+    mahalleId: aktifMahalle,
+  });
   const bos = { ad: "", kategori: "muhtarlik", telefon: "", calisma_saatleri: "", adres: "", aciklama: "", enlem: "", boylam: "" };
   const [f, setF] = useState(bos);
   const [mesaj, setMesaj] = useState("");
@@ -351,6 +358,7 @@ export default function HaritaNoktalariYonetimi() {
       } else {
         const { error } = await db.from("harita_noktalari").insert({
           ...veri,
+          mahalle_id: aktifMahalle,
           aktif_mi: true,
         });
         if (error) {

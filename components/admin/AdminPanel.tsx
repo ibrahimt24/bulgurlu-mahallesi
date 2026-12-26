@@ -232,7 +232,7 @@ export default function AdminPanel({ email }: { email: string }) {
         {sekme === "hikayeler" && <HikayelerYonetimi aktifMahalle={aktifMahalle} />}
         {sekme === "eczaneler" && <EczanelerYonetimi />}
         {sekme === "esnaf" && <EsnafYonetimi />}
-        {sekme === "harita" && <HaritaNoktalariYonetimi />}
+        {sekme === "harita" && <HaritaNoktalariYonetimi aktifMahalle={aktifMahalle} />}
         {sekme === "onemli_noktalar" && <OnemliNoktalarYonetimi />}
         {sekme === "guncellemeler" && <GuncellemelerYonetimi />}
         {sekme === "geri_bildirimler" && <GeriBildirimlerYonetimi onDegisim={bildirimSayisiYenile} />}
