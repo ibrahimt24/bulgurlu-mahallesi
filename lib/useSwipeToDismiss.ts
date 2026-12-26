@@ -20,7 +20,6 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
   const rafRef = useRef<number | null>(null);
   const dragYRef = useRef<number>(0);
   const maxDragRef = useRef(0);
-  const closingRef = useRef(false);
 
   const [dragging, setDragging] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -33,7 +32,6 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
 
   useEffect(() => {
     dragYRef.current = 0;
-    closingRef.current = false;
     setDragging(false);
     setClosing(false);
     setOpenSettled(false);
@@ -43,7 +41,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
     if (enabled) {
       openTimerRef.current = setTimeout(() => {
         setOpenSettled(true);
-      }, 280);
+      }, 950);
     }
 
     return () => {
@@ -57,40 +55,20 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
   }, [enabled]);
 
   const dismiss = useCallback(() => {
-    if (closingRef.current || closing) return;
-    closingRef.current = true;
+    if (closing) return;
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
     if (openTimerRef.current) clearTimeout(openTimerRef.current);
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-
-    const el = sheetRef.current;
-    if (el) {
-      el.style.animation = 'none';
-      el.style.transition = 'none';
-      el.style.transform = `translate3d(0, ${dragYRef.current}px, 0)`;
-      // Tek karede mevcut dragY konumundan doğrudan 100% hedefine akıcı geçiş için reflow
-      void el.offsetHeight;
-      el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-      el.style.transform = 'translate3d(0, 100%, 0)';
-    }
-    const backdropEl = backdropElGetir();
-    if (backdropEl) {
-      backdropEl.style.animation = 'none';
-      backdropEl.style.pointerEvents = 'none';
-      backdropEl.style.transition = 'opacity 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-      backdropEl.style.opacity = '0';
-    }
-
     setOpenSettled(true);
     setDragging(false);
     setClosing(true);
     closeTimerRef.current = setTimeout(() => {
       closeTimerRef.current = null;
       onClose();
-    }, 220);
+    }, 950);
   }, [closing, onClose]);
 
   const onTouchStart = useCallback(
@@ -164,7 +142,7 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
             rafRef.current = null;
             if (sheetRef.current) {
               sheetRef.current.style.transition = 'none';
-              sheetRef.current.style.transform = `translate3d(0, ${dragYRef.current}px, 0)`;
+              sheetRef.current.style.transform = `translateY(${dragYRef.current}px)`;
             }
             const backdropEl = backdropElGetir();
             if (backdropEl) {
@@ -229,12 +207,12 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
     } else {
       dragYRef.current = 0;
       if (sheetRef.current) {
-        sheetRef.current.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-        sheetRef.current.style.transform = 'translate3d(0, 0, 0)';
+        sheetRef.current.style.transition = 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1)';
+        sheetRef.current.style.transform = 'translateY(0px)';
       }
       const backdropEl = backdropElGetir();
       if (backdropEl) {
-        backdropEl.style.transition = 'opacity 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+        backdropEl.style.transition = 'opacity 260ms ease-out';
         backdropEl.style.opacity = '1';
       }
       setDragging(false);
@@ -256,25 +234,25 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
   const isOpening = enabled && !closing && !openSettled && !dragging;
 
   const sheetStyle: React.CSSProperties = closing
-    ? {
-        transform: 'translate3d(0, 100%, 0)',
-        transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+    ? ({
+        '--start-y': `${dragYRef.current}px`,
+        animation: 'sheetDismiss 950ms cubic-bezier(0.45, 0, 0.55, 1) both',
         opacity: 1,
         willChange: 'transform',
         backfaceVisibility: 'hidden',
         touchAction: 'pan-y',
-      }
+      } as React.CSSProperties)
     : isOpening
       ? {
-          animation: 'sheetOpen 260ms cubic-bezier(0.22, 1, 0.36, 1) both',
+          animation: 'sheetOpen 950ms cubic-bezier(0.45, 0, 0.55, 1) both',
           opacity: 1,
           willChange: 'transform',
           backfaceVisibility: 'hidden',
           touchAction: 'pan-y',
         }
       : {
-          transform: `translate3d(0, ${dragging ? dragYRef.current : 0}px, 0)`,
-          transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+          transform: `translateY(${dragging ? dragYRef.current : 0}px)`,
+          transition: dragging ? 'none' : 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1)',
           opacity: 1,
           willChange: 'transform',
           backfaceVisibility: 'hidden',
@@ -282,18 +260,18 @@ export function useSwipeToDismiss(onClose: () => void, enabled = true) {
         };
 
   const backdropStyle: React.CSSProperties = closing
-    ? {
-        opacity: 0,
-        transition: 'opacity 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+    ? ({
+        '--start-opacity': Math.max(0.45, 1 - dragYRef.current / 560),
+        animation: 'backdropDismiss 950ms ease-in-out both',
         pointerEvents: 'none',
-      }
+      } as React.CSSProperties)
     : isOpening
       ? {
-          animation: 'backdropOpen 220ms cubic-bezier(0.22, 1, 0.36, 1) both',
+          animation: 'backdropOpen 950ms ease-in-out both',
         }
       : {
           opacity: dragging ? Math.max(0.45, 1 - dragYRef.current / 560) : 1,
-          transition: dragging ? 'none' : 'opacity 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+          transition: dragging ? 'none' : 'opacity 260ms ease-out',
         };
 
   return {
