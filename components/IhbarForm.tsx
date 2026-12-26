@@ -92,6 +92,8 @@ export default function IhbarForm({
   const [ad, setAd] = useState("");
   const [iletisim, setIletisim] = useState("");
   const [whatsappTel, setWhatsappTel] = useState("");
+  const [whatsappAyniNumara, setWhatsappAyniNumara] = useState(false);
+  const [farkliWhatsappAcik, setFarkliWhatsappAcik] = useState(false);
   const [instagramKullanici, setInstagramKullanici] = useState("");
   const [ilanLinki, setIlanLinki] = useState("");
   const [telefonPaylas, setTelefonPaylas] = useState(false);
@@ -289,8 +291,13 @@ export default function IhbarForm({
     const whatsappIzinli = WHATSAPP_IZINLI_TURLER.includes(tur);
     let temizWhatsappTel: string | null = null;
 
-    if (whatsappIzinli && whatsappTel.trim()) {
-      temizWhatsappTel = whatsappNumaraTemizle(whatsappTel);
+    const hamWhatsapp = farkliWhatsappAcik
+      ? whatsappTel.trim()
+      : whatsappAyniNumara
+        ? iletisim.trim()
+        : "";
+    if (whatsappIzinli && hamWhatsapp) {
+      temizWhatsappTel = whatsappNumaraTemizle(hamWhatsapp);
       if (!temizWhatsappTel) {
         setDurum("hata");
         setMesaj("Lütfen geçerli bir cep telefonu numarası girin (05XX...).");
@@ -463,6 +470,8 @@ export default function IhbarForm({
       setAd("");
       setIletisim("");
       setWhatsappTel("");
+      setWhatsappAyniNumara(false);
+      setFarkliWhatsappAcik(false);
       setInstagramKullanici("");
       setIlanLinki("");
       setSatilikUcretsiz(false);
@@ -853,22 +862,58 @@ export default function IhbarForm({
         )}
       </div>
 
-      {tur !== null && WHATSAPP_IZINLI_TURLER.includes(tur) && (
-        <div>
-          <input
-            type="tel"
-            inputMode="tel"
-            maxLength={16}
-            className={girdi}
-            placeholder="WhatsApp Numarası (opsiyonel · 05XX XXX XX XX)"
-            value={whatsappTel}
-            onChange={(e) => setWhatsappTel(telefonMaskele(e.target.value))}
-          />
-          <p className="mt-1 px-1 text-[11px] text-slate-500">
-            Girerseniz ilan kartında numaranız açık görünmeden &apos;WhatsApp&apos;tan Yaz&apos; butonu eklenir.
-          </p>
-        </div>
-      )}
+      {tur !== null && WHATSAPP_IZINLI_TURLER.includes(tur) && (() => {
+        const waAktif = whatsappAyniNumara || farkliWhatsappAcik || Boolean(whatsappTel.trim());
+        return (
+          <div
+            className={`space-y-1.5 rounded-xl border px-3 py-2.5 transition-colors ${
+              waAktif
+                ? "border-emerald-300 bg-emerald-50/50 dark:border-emerald-700/60 dark:bg-emerald-950/25"
+                : "border-stone-200 bg-stone-50/70 dark:border-slate-700/70 dark:bg-slate-800/50"
+            }`}
+          >
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
+              <input
+                type="checkbox"
+                checked={whatsappAyniNumara && !farkliWhatsappAcik}
+                onChange={(e) => {
+                  setWhatsappAyniNumara(e.target.checked);
+                  if (e.target.checked) setFarkliWhatsappAcik(false);
+                }}
+                className="h-4 w-4 shrink-0 accent-emerald-600"
+              />
+              <span>Bu numarada WhatsApp kullanıyorum</span>
+            </label>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Kartta sadece &apos;WhatsApp&apos;tan Yaz&apos; butonu görünür.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setFarkliWhatsappAcik((v) => {
+                  const yeni = !v;
+                  if (yeni) setWhatsappAyniNumara(false);
+                  return yeni;
+                });
+              }}
+              className="inline-flex items-center rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/50"
+            >
+              {farkliWhatsappAcik ? "Gizle" : "Farklı numara kullanmak istiyorum"}
+            </button>
+            {farkliWhatsappAcik && (
+              <input
+                type="tel"
+                inputMode="tel"
+                maxLength={16}
+                className={girdi}
+                placeholder="WhatsApp (opsiyonel)"
+                value={whatsappTel}
+                onChange={(e) => setWhatsappTel(telefonMaskele(e.target.value))}
+              />
+            )}
+          </div>
+        );
+      })()}
 
       {tur === "sahiplendirme" && (
         <div>
@@ -890,7 +935,7 @@ export default function IhbarForm({
             inputMode="url"
             maxLength={300}
             className={girdi}
-            placeholder="İlan Linki (opsiyonel · Sahibinden / Letgo · https://...)"
+            placeholder="İlan Linki (Sahibinden / Letgo)"
             value={ilanLinki}
             onChange={(e) => setIlanLinki(e.target.value)}
           />
