@@ -606,8 +606,8 @@ export default function IhbarForm({
               <label
                 className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-3 py-2 text-xs font-semibold transition-all ${
                   satilikUcretsiz
-                    ? "border-emerald-500 bg-emerald-100 text-emerald-950 shadow-sm ring-2 ring-emerald-200/70"
-                    : "border-emerald-300 bg-emerald-50/90 text-emerald-900 hover:border-emerald-400 hover:bg-emerald-50"
+                    ? "border-emerald-500 bg-emerald-100 text-emerald-950 shadow-sm ring-2 ring-emerald-200/70 dark:border-emerald-500/80 dark:bg-emerald-950/60 dark:text-emerald-100 dark:ring-emerald-700/40"
+                    : "border-emerald-300 bg-emerald-50/90 text-emerald-900 hover:border-emerald-400 hover:bg-emerald-50 dark:border-emerald-700/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:border-emerald-600/70 dark:hover:bg-emerald-950/55"
                 }`}
               >
                 <input
@@ -617,7 +617,7 @@ export default function IhbarForm({
                     setSatilikUcretsiz(e.target.checked);
                     if (e.target.checked) setSatilikFiyat("");
                   }}
-                  className="h-4 w-4 shrink-0 accent-emerald-600"
+                  className="h-4 w-4 shrink-0 accent-emerald-600 dark:border-emerald-600/60 dark:bg-white/5 dark:accent-emerald-500"
                 />
                 <span>Ücretsiz İlan</span>
               </label>
