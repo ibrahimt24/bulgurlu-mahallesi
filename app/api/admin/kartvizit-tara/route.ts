@@ -109,17 +109,8 @@ JSON alanları:
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
       console.error("[kartvizit-tara] Gemini API hatası:", res.status, errText);
-      let gercekMesaj = "";
-      try {
-        const errJson = JSON.parse(errText);
-        gercekMesaj = typeof errJson?.error?.message === "string" ? errJson.error.message : "";
-      } catch {
-        gercekMesaj = errText.slice(0, 200);
-      }
       return NextResponse.json(
-        {
-          error: `Kartvizit analiz hatası (${res.status})${gercekMesaj ? `: ${gercekMesaj}` : ""}`,
-        },
+        { error: "Kartvizit analiz servisi şu anda yanıt veremedi. Lütfen tekrar deneyin." },
         { status: res.status >= 400 && res.status < 500 ? res.status : 502 }
       );
     }
