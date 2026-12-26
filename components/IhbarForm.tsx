@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type GorselDurumu, type IhbarTuru } from "@/lib/types";
 import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { telefonMaskele } from "@/lib/formYardimci";
-import { instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
+import { fiyatFormatla, instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import FormOnayModal from "@/components/FormOnayModal";
 import KarakterSayaci from "@/components/KarakterSayaci";
@@ -89,6 +89,7 @@ export default function IhbarForm({
   const [tur, setTur] = useState<IhbarTuru | null>(varsayilanTur);
   const [satilikAltTur, setSatilikAltTur] = useState<"satilik" | "kiralik" | "araniyor">("satilik");
   const [satilikUcretsiz, setSatilikUcretsiz] = useState(false);
+  const [satilikFiyat, setSatilikFiyat] = useState("");
   const [ad, setAd] = useState("");
   const [iletisim, setIletisim] = useState("");
   const [whatsappTel, setWhatsappTel] = useState("");
@@ -413,7 +414,14 @@ export default function IhbarForm({
         tur === "satilik_araniyor" && satilikAltTur === "satilik" && satilikUcretsiz
           ? "\nÜcret: Ücretsiz"
           : "";
-      const govdeAciklama = `${aciklama.trim()}${ucretsizSatir}${
+      const fiyatSatir =
+        tur === "satilik_araniyor" &&
+        (satilikAltTur === "satilik" || satilikAltTur === "kiralik") &&
+        !satilikUcretsiz &&
+        satilikFiyat.trim()
+          ? `\nFiyat: ${satilikFiyat.trim()} ₺${satilikAltTur === "kiralik" ? " / ay" : ""}`
+          : "";
+      const govdeAciklama = `${aciklama.trim()}${ucretsizSatir}${fiyatSatir}${
         temizIlanLinki ? `\nİlan Linki: ${temizIlanLinki}` : ""
       }`;
       const tamAciklama = baslik.trim()
@@ -475,6 +483,7 @@ export default function IhbarForm({
       setInstagramKullanici("");
       setIlanLinki("");
       setSatilikUcretsiz(false);
+      setSatilikFiyat("");
       setTelefonPaylas(false);
       setSokak("");
       setBaslik("");
@@ -580,6 +589,7 @@ export default function IhbarForm({
                     onClick={() => {
                       setSatilikAltTur(alt.id);
                       if (alt.id !== "satilik") setSatilikUcretsiz(false);
+                      if (alt.id === "araniyor") setSatilikFiyat("");
                     }}
                     className={`flex h-8 w-full items-center justify-center rounded-full border text-xs font-semibold transition active:scale-95 ${
                       altSecili
@@ -603,11 +613,33 @@ export default function IhbarForm({
                 <input
                   type="checkbox"
                   checked={satilikUcretsiz}
-                  onChange={(e) => setSatilikUcretsiz(e.target.checked)}
+                  onChange={(e) => {
+                    setSatilikUcretsiz(e.target.checked);
+                    if (e.target.checked) setSatilikFiyat("");
+                  }}
                   className="h-4 w-4 shrink-0 accent-emerald-600"
                 />
                 <span>Ücretsiz İlan</span>
               </label>
+            )}
+            {(satilikAltTur === "satilik" || satilikAltTur === "kiralik") && !satilikUcretsiz && (
+              <div className="relative">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  className={`${girdi} pr-10`}
+                  placeholder={
+                    satilikAltTur === "kiralik"
+                      ? "Aylık Fiyat (opsiyonel · ₺)"
+                      : "Fiyat (opsiyonel · ₺)"
+                  }
+                  value={satilikFiyat}
+                  onChange={(e) => setSatilikFiyat(fiyatFormatla(e.target.value))}
+                />
+                <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">
+                  {satilikAltTur === "kiralik" ? "₺/ay" : "₺"}
+                </span>
+              </div>
             )}
           </div>
         )}

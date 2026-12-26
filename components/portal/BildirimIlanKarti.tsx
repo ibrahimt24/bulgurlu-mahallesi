@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, ExternalLink, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, Tag, ZoomIn } from "lucide-react";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
-import { cozulduRozetEtiketi, dogrudanIletisimVarMi, gordumButonEtiketi, ihbarKalanSureMetni, ilanLinkiCikar, ilanUcretsizAyir, instagramKullaniciTemizle, kayipBulunanMi, satilikOnEkAyir, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
+import { cozulduRozetEtiketi, dogrudanIletisimVarMi, gordumButonEtiketi, ihbarKalanSureMetni, ilanFiyatAyir, ilanLinkiCikar, ilanUcretsizAyir, instagramKullaniciTemizle, kayipBulunanMi, satilikOnEkAyir, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import UzunMetin from "@/components/portal/UzunMetin";
@@ -119,8 +119,10 @@ export default function BildirimIlanKarti({
                   : MessageSquare;
   const { temizMetin: linkTemizHam, ilanUrl: ilanDisUrl, ilanEtiket: ilanDisEtiket } =
     ilanLinkiCikar(aciklama.trim());
-  const { ucretsiz: satilikUcretsiz, temizMetin: linkTemizAciklama } =
+  const { ucretsiz: satilikUcretsiz, temizMetin: ucretsizTemizHam } =
     ilanUcretsizAyir(linkTemizHam);
+  const { fiyat: ilanFiyat, temizMetin: linkTemizAciklama } =
+    ilanFiyatAyir(ucretsizTemizHam);
   const { altRozet: satilikAltRozet, temizMetin: aciklamaTemiz } =
     tur === "satilik_araniyor"
       ? satilikOnEkAyir(linkTemizAciklama)
@@ -338,6 +340,13 @@ export default function BildirimIlanKarti({
               </p>
             )}
           </div>
+        </div>
+      )}
+      {tur === "satilik_araniyor" && !satilikUcretsiz && ilanFiyat && (
+        <div className="mt-2 w-full">
+          <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[#92400E]/25 bg-amber-50/90 px-2.5 py-0.5 text-xs font-bold text-[#92400E] dark:border-amber-700/50 dark:bg-amber-950/50 dark:text-amber-200">
+            {ilanFiyat}
+          </span>
         </div>
       )}
       {gosterAciklama && (() => {

@@ -338,6 +338,32 @@ export function ilanUcretsizAyir(aciklama: string | null | undefined): {
   return { ucretsiz, temizMetin: kalan.join("\n").trim() };
 }
 
+/** `aciklama` içindeki `Fiyat: ...` satırını ayırır ve temiz metin + fiyat etiketi döndürür. */
+export function ilanFiyatAyir(aciklama: string | null | undefined): {
+  fiyat: string | null;
+  temizMetin: string;
+} {
+  const metin = aciklama ?? "";
+  let fiyat: string | null = null;
+  const kalan: string[] = [];
+  for (const satir of metin.split("\n")) {
+    const m = satir.trim().match(/^Fiyat:\s*(.+)$/i);
+    if (m && !fiyat) {
+      fiyat = m[1].trim() || null;
+      continue;
+    }
+    kalan.push(satir);
+  }
+  return { fiyat, temizMetin: kalan.join("\n").trim() };
+}
+
+/** Fiyat girdisini yalnızca rakam bırakıp Türkçe binlik ayraçla biçimlendirir (ör. "1500" -> "1.500"). */
+export function fiyatFormatla(ham: string): string {
+  const rakam = ham.replace(/\D/g, "").slice(0, 10);
+  if (!rakam) return "";
+  return Number(rakam).toLocaleString("tr-TR");
+}
+
 /** Kayıtta en az bir doğrudan iletişim kanalı (telefon, WhatsApp, Instagram, ilan linki) olup olmadığını döndürür. */
 export function dogrudanIletisimVarMi(bilgi: {
   telefon?: string | null;

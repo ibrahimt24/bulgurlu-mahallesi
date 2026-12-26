@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { tersGeocodeAdresGetir } from "@/lib/esnaf";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
-import { gorselleriGetir, ilanLinkiCikar, ilanUcretsizAyir, instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
+import { fiyatFormatla, gorselleriGetir, ilanFiyatAyir, ilanLinkiCikar, ilanUcretsizAyir, instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import { useScrollLock } from "@/lib/scrollLock";
 import KarakterSayaci from "@/components/KarakterSayaci";
@@ -62,6 +62,7 @@ export default function IhbarDuzenleModal({
     instagram_kullanici: "",
     ilan_linki: "",
     ucretsiz: false,
+    fiyat: "",
     telefon_paylas: false,
     is_admin: false,
   });
@@ -108,7 +109,8 @@ export default function IhbarDuzenleModal({
     );
     const hamAciklama = ihbar.aciklama ?? "";
     const { temizMetin: linkTemizHam, ilanUrl } = ilanLinkiCikar(hamAciklama);
-    const { ucretsiz, temizMetin: linkTemizAciklama } = ilanUcretsizAyir(linkTemizHam);
+    const { ucretsiz, temizMetin: ucretsizTemizHam } = ilanUcretsizAyir(linkTemizHam);
+    const { fiyat, temizMetin: linkTemizAciklama } = ilanFiyatAyir(ucretsizTemizHam);
     const satirIdx = linkTemizAciklama.indexOf("\n");
     const ilkSatir = satirIdx !== -1 ? linkTemizAciklama.slice(0, satirIdx).trim() : "";
     const baslikVar = satirIdx !== -1 && ilkSatir.length > 0 && ilkSatir.length <= 70;
@@ -124,6 +126,7 @@ export default function IhbarDuzenleModal({
       instagram_kullanici: ihbar.instagram_kullanici ?? "",
       ilan_linki: ilanUrl ?? "",
       ucretsiz,
+      fiyat: fiyat ? fiyatFormatla(fiyat) : "",
       telefon_paylas: Boolean(ihbar.telefon_paylas),
       is_admin: Boolean(ihbar.is_admin) || resmiAdMi(ihbar.gonderen_ad ?? ""),
     });
@@ -267,9 +270,15 @@ export default function IhbarDuzenleModal({
 
     const kazaTrafikMi = form.tur === "kaza" || form.tur === "trafik";
     const { temizMetin: linkTemizGovde } = ilanLinkiCikar(form.aciklama.trim());
-    const { temizMetin: aciklamaGovde } = ilanUcretsizAyir(linkTemizGovde);
+    const { temizMetin: ucretsizTemizGovde } = ilanUcretsizAyir(linkTemizGovde);
+    const { temizMetin: aciklamaGovde } = ilanFiyatAyir(ucretsizTemizGovde);
     const ucretsizSatir = form.tur === "satilik_araniyor" && form.ucretsiz ? "\nÜcret: Ücretsiz" : "";
-    const linkliGovde = `${aciklamaGovde}${ucretsizSatir}${
+    const kiralikMi = /^\[Kiralık\]/i.test(form.baslik.trim());
+    const fiyatSatir =
+      form.tur === "satilik_araniyor" && !form.ucretsiz && form.fiyat.trim()
+        ? `\nFiyat: ${form.fiyat.trim()} ₺${kiralikMi ? " / ay" : ""}`
+        : "";
+    const linkliGovde = `${aciklamaGovde}${ucretsizSatir}${fiyatSatir}${
       temizIlanLinki ? `\nİlan Linki: ${temizIlanLinki}` : ""
     }`;
     const tamAciklama = form.baslik.trim()
@@ -455,11 +464,32 @@ export default function IhbarDuzenleModal({
                 <input
                   type="checkbox"
                   checked={form.ucretsiz}
-                  onChange={(e) => setForm({ ...form, ucretsiz: e.target.checked })}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      ucretsiz: e.target.checked,
+                      fiyat: e.target.checked ? "" : form.fiyat,
+                    })
+                  }
                   className="h-4 w-4 shrink-0 accent-emerald-600"
                 />
                 <span>Ücretsiz İlan</span>
               </label>
+              {!form.ucretsiz && (
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                    Fiyat <span className="font-normal text-slate-400">(Opsiyonel · ₺)</span>
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    className={girdi}
+                    placeholder="Ör: 1.500"
+                    value={form.fiyat}
+                    onChange={(e) => setForm({ ...form, fiyat: fiyatFormatla(e.target.value) })}
+                  />
+                </div>
+              )}
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-600">
                   İlan Linki <span className="font-normal text-slate-400">(Opsiyonel · Sahibinden / Letgo)</span>
