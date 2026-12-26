@@ -12,16 +12,16 @@ import UzunMetin from "@/components/portal/UzunMetin";
 const PILL = "inline-flex items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-transform duration-200 active:scale-95";
 
 const FOTO_USTU_ROZET: Record<IhbarTuru, string> = {
-  genel: "border-slate-300 bg-white/95 text-slate-800",
-  kayip_hayvan: "border-[#DC2626]/40 bg-white/95 text-[#B91C1C]",
-  kayip_esya: "border-[#7C3AED]/40 bg-white/95 text-[#6D28D9]",
-  bulunan_hayvan: "border-[#10B981]/40 bg-white/95 text-[#047857]",
-  bulunan_esya: "border-[#2563EB]/40 bg-white/95 text-[#1D4ED8]",
-  kaza: "border-[#E11D48]/40 bg-white/95 text-[#BE123C]",
-  trafik: "border-[#D97706]/40 bg-white/95 text-[#B45309]",
-  etkinlik: "border-[#0D9488]/40 bg-white/95 text-[#0F766E]",
-  sahiplendirme: "border-[#DB2777]/40 bg-white/95 text-[#BE185D]",
-  satilik_araniyor: "border-[#92400E]/40 bg-white/95 text-[#92400E]",
+  genel: "border-slate-300/80 bg-white/80 text-slate-800",
+  kayip_hayvan: "border-[#DC2626]/40 bg-white/80 text-[#B91C1C]",
+  kayip_esya: "border-[#7C3AED]/40 bg-white/80 text-[#6D28D9]",
+  bulunan_hayvan: "border-[#10B981]/40 bg-white/80 text-[#047857]",
+  bulunan_esya: "border-[#2563EB]/40 bg-white/80 text-[#1D4ED8]",
+  kaza: "border-[#E11D48]/40 bg-white/80 text-[#BE123C]",
+  trafik: "border-[#D97706]/40 bg-white/80 text-[#B45309]",
+  etkinlik: "border-[#0D9488]/40 bg-white/80 text-[#0F766E]",
+  sahiplendirme: "border-[#DB2777]/40 bg-white/80 text-[#BE185D]",
+  satilik_araniyor: "border-[#92400E]/40 bg-white/80 text-[#92400E]",
 };
 
 function kartTarihMetni(iso: string): string {
@@ -223,29 +223,37 @@ export default function BildirimIlanKarti({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={kapakGorsel!}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={kapakGorsel!}
               alt={konum}
               loading="lazy"
               onError={onGorselHata}
-              className="block h-full w-full object-cover object-center"
+              className="relative z-10 block h-full w-full object-contain object-center"
             />
             <div className="pointer-events-none absolute left-2.5 top-2.5 z-20 flex flex-wrap items-center gap-1.5">
               {cozuldu ? (
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-700 bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white shadow-sm backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-700/60 bg-emerald-600/85 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white shadow-sm backdrop-blur-md">
                   <CheckCircle2 size={11} /> {cozulduRozetEtiketi(tur, linkTemizAciklama)}
                 </span>
               ) : (
                 <>
                   {tur === "satilik_araniyor" && satilikUcretsiz ? (
-                    <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-700 bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white shadow-sm backdrop-blur-sm">
+                    <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-700/60 bg-emerald-600/85 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white shadow-sm backdrop-blur-md">
                       ÜCRETSİZ
                     </span>
                   ) : (
-                    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide shadow-sm backdrop-blur-sm ${FOTO_USTU_ROZET[tur] ?? FOTO_USTU_ROZET.genel}`}>
+                    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide shadow-sm backdrop-blur-md ${FOTO_USTU_ROZET[tur] ?? FOTO_USTU_ROZET.genel}`}>
                       <TurIkon size={11} /> {gosterRozet}
                     </span>
                   )}
                   {kalanSure && (
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/20 bg-slate-900/90 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/20 bg-slate-900/75 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm backdrop-blur-md">
                       <Clock size={10} /> {kalanSure}
                     </span>
                   )}
@@ -253,11 +261,11 @@ export default function BildirimIlanKarti({
               )}
             </div>
             {tumGorseller.length > 1 && (
-              <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-bold leading-none text-white backdrop-blur-sm">
+              <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold leading-none text-white shadow-sm backdrop-blur-md">
                 +{tumGorseller.length - 1}
               </span>
             )}
-            <span className="pointer-events-none absolute bottom-2 right-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition group-hover:bg-black/75">
+            <span className="pointer-events-none absolute bottom-2 right-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition group-hover:bg-black/75">
               <ZoomIn size={13} />
             </span>
           </button>
