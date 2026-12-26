@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { AlertTriangle, ArrowLeft, Calendar, Car, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Navigation, Package, PawPrint, Phone, Tag, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Calendar, Car, CheckCircle2, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Navigation, Package, PawPrint, Phone, Tag, X } from "lucide-react";
 import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/client";
 import { mahalleMerkeziGetir, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import HaritaHikayeGonderModal from "./HaritaHikayeGonderModal";
 import HaritaHikayeViewerModal from "./HaritaHikayeViewerModal";
-import { bildirimZamanMetni, cozulduGorunurMu, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, ilanLinkiCikar, ilanUcretsizAyir, satilikOnEkAyir, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
+import { bildirimZamanMetni, cozulduGorunurMu, cozulduRozetEtiketi, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, ilanLinkiCikar, ilanUcretsizAyir, satilikOnEkAyir, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
@@ -1012,18 +1012,26 @@ export default function HaritaBolumu({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                      <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${rozetRenk}`}>
-                        <KutuIkon size={11} /> {seciliRozetEtiket}
-                      </span>
-                      {tur === "satilik_araniyor" && seciliUcretsiz && !seciliIhbar.cozuldu && (
-                        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-300">
-                          ÜCRETSİZ
+                      {seciliIhbar.cozuldu ? (
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+                          <CheckCircle2 size={11} /> {cozulduRozetEtiketi(tur, seciliUcretsizTemiz)}
                         </span>
-                      )}
-                      {kalanSure && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                          <Clock size={10} /> {kalanSure}
-                        </span>
+                      ) : (
+                        <>
+                          <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${rozetRenk}`}>
+                            <KutuIkon size={11} /> {seciliRozetEtiket}
+                          </span>
+                          {tur === "satilik_araniyor" && seciliUcretsiz && (
+                            <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+                              ÜCRETSİZ
+                            </span>
+                          )}
+                          {kalanSure && (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                              <Clock size={10} /> {kalanSure}
+                            </span>
+                          )}
+                        </>
                       )}
                     </div>
                     <div className="flex shrink-0 items-center gap-2">

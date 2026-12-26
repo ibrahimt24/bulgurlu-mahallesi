@@ -135,9 +135,10 @@ export function gordumModalBasligi(tur?: KayipBulunanTuru): string {
 /** Çözüldü/bulundu durumundaki kartların yeşil rozet metnini döndürür. */
 export function cozulenDurumEtiketi(tur?: IhbarTuru): string {
   if (tur === "kayip_hayvan" || tur === "kayip_esya") return "BULUNDU";
-  if (tur === "bulunan_hayvan" || tur === "bulunan_esya") return "SAHİBİ BULUNMUŞTUR";
+  if (tur === "bulunan_hayvan" || tur === "bulunan_esya") return "SAHİBİ BULUNDU";
   if (tur === "sahiplendirme") return "SAHİPLENDİRİLDİ";
   if (tur === "satilik_araniyor") return "TAMAMLANDI";
+  if (tur === "etkinlik") return "SONA ERDİ";
   return "ÇÖZÜLDÜ";
 }
 

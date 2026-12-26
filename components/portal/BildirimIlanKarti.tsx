@@ -211,14 +211,9 @@ export default function BildirimIlanKarti({
             />
             <div className="pointer-events-none absolute left-2.5 top-2.5 z-20 flex flex-wrap items-center gap-1.5">
               {cozuldu ? (
-                <>
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/40 bg-stone-900/65 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
-                    {gosterRozet}
-                  </span>
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-300/60 bg-emerald-600/85 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
-                    <CheckCircle2 size={11} /> {cozulduRozetEtiketi(tur, linkTemizAciklama)}
-                  </span>
-                </>
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-300/60 bg-emerald-600/85 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+                  <CheckCircle2 size={11} /> {cozulduRozetEtiketi(tur, linkTemizAciklama)}
+                </span>
               ) : (
                 <>
                   <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide shadow-sm backdrop-blur-sm ${bilgi.rozet}`}>
@@ -272,9 +267,6 @@ export default function BildirimIlanKarti({
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               {cozuldu ? (
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-stone-200/80 bg-stone-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
-                    {gosterRozet}
-                  </span>
                   <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
                     <CheckCircle2 size={11} /> {cozulduRozetEtiketi(tur, linkTemizAciklama)}
                   </span>
