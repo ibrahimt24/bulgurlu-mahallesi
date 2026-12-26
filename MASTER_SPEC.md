@@ -152,3 +152,53 @@ Bundan sonra eklenecek veya güncellenecek tüm alt çekmece (bottom sheet) ve b
   - Ana ve ikincil aksiyon butonlarında mevcut renk düzeni korunarak `app/globals.css` içindeki `.btn-bevel-light` (açık/pastel butonlar) ve `.btn-bevel-solid` (dolu koyu/turuncu/yeşil butonlar) yardımcı sınıflarıyla üst kenar parlak bevel, yumuşak alt gölge ve `150ms ease-out` fiziksel basma (`translateY(1.5px) scale(0.96)`) efekti uygulanır.
 - **İstisnalar (Bilerek Ayrı Tutulanlar):**
   - Tam ekran medya görüntüleyiciler (`LightboxModal.tsx`, `HikayeViewerModal.tsx`, `HaritaHikayeViewerModal.tsx`), küçük onay/admin dialogları (`FormOnayModal.tsx`, `IhbarDuzenleModal.tsx`) ve harita konum şeridi (`HaritaBolumu` `renderNokta`) kendi amacına uygun hızlı geçişleri korur.
+
+---
+
+## 6. Çoklu Mahalle (Multi-Tenant) Mimarisi: Bulgurlu + Ünalan
+
+### 6.1 Hedef
+Mevcut `bulgurlumahallesi.com` canlı yapısını, verilerini ve kullanıcı deneyimini bozmadan **Ünalan Mahallesi**'ni aynı kod tabanına eklemek ve ileride komşu Üsküdar mahallelerine kolayca ölçeklenebilecek çoklu mahalle (`mahalle_id`) temelini kurmak.
+
+### 6.2 Mevcut Proje Yapısı Özeti
+- **Uygulama Çatısı:** Next.js App Router (`app/page.tsx`, `app/layout.tsx`, `app/admin/layout.tsx`, `app/admin/page.tsx`)
+- **Ana Portal & Akış:** `components/PortalClient.tsx`, `components/portal/AnaSayfaSekmesi.tsx`, `components/portal/BildirimIlanKarti.tsx`, `components/portal/DuyurularSekmesi.tsx`, `components/portal/EsnafSekmesi.tsx`, `components/portal/AkisSkeleton.tsx`
+- **Harita:** `components/map/HaritaBolumu.tsx` → `dynamic(() => import("./HaritaCanvas"), { ssr: false })` (`components/map/HaritaCanvas.tsx`)
+- **Yönetici Paneli (`/admin`):** `components/admin/AdminPanel.tsx`, `components/admin/AdminPwaInstallBar.tsx`, `components/admin/DuyurularYonetimi.tsx`, `components/admin/OzelKartYonetimi.tsx`, `components/admin/IhbarDuzenleModal.tsx`, `components/admin/types.ts`
+- **PWA Manifestleri:** `public/manifest.webmanifest` (kullanıcı uygulaması), `public/manifest-admin.json` (yönetici kısayolu)
+- **Yardımcılar & Bildirim:** `lib/types.ts`, `lib/nobetciEczane.ts`, `lib/formatText.ts`, `lib/scrollLock.ts`, `lib/storageSil.ts`, `components/PushButton.tsx`, `app/api/onesignal/route.ts`
+- **Mevcut Supabase SQL / Tablo ve Görünümleri (`supabase/*.sql`):**
+  - `duyurular`, `nobetci_eczaneler`, `ihbarlar`, `onayli_ihbarlar` (view), `esnaf_rehberi`, `sponsorlu_esnaf`, `harita_noktalari`, `important_places`, `mahalle_hikayeleri`, `harita_hikayeleri`, `neighborhood_news`, `geri_bildirimler`, `ilan_mesajlari`, `app_updates`, `ozel_kart`
+- **Storage Bucket'ları:** `duyuru-gorselleri`, `hikaye-gorselleri`, `ihbar-gorselleri` *(yeni bucket açılmayacak)*
+
+### 6.3 `mahalle_id` Veri Stratejisi
+- **Değerler:**
+  - `'bulgurlu'` — Varsayılan değer (`DEFAULT 'bulgurlu'`). Tüm mevcut kayıtlar geriye dönük uyumlu biçimde Bulgurlu'ya ait kalır.
+  - `'unalan'` — Ünalan Mahallesi'ne özgü içerikler (ihbarlar, hikayeler, esnaf, harita noktaları, özel kart).
+  - `'ortak'` — Yalnızca açıkça izin verilen ilçe geneli duyurular / ortak bilgilendirmeler için.
+- **İzolasyon Kuralı:** İstemci ve sunucu sorgularında aktif `mahalle_id` filtresi zorunludur (`eq("mahalle_id", aktifMahalle)` veya izin verilen duyuru/haberlerde `in("mahalle_id", [aktifMahalle, "ortak"])`). `onayli_ihbarlar` görünümü de `mahalle_id` sütununu yansıtacak şekilde güncellenmelidir.
+
+### 6.4 Harita ve Nöbetçi Eczane Yönetimi
+- **Dinamik Harita Merkezi:** Her mahalle için merkezi koordinat sabitleri (`lat`, `lng`, `zoom`) tanımlanacak; kullanıcı mahalle değiştirdiğinde `HaritaBolumu.tsx` / `HaritaCanvas.tsx` haritayı `flyTo` / `setView` ile ilgili mahalle merkezine taşıyacaktır.
+- **Nöbetçi Eczaneler (`lib/nobetciEczane.ts`):** Üsküdar nöbetçi eczane listesi seçili mahalle merkez koordinatına göre mesafeye göre sıralanarak gösterilecektir.
+
+### 6.5 Bildirimler (OneSignal Tag Yapısı)
+- Her kullanıcı cihazına seçtiği mahalleye göre OneSignal etiketi atanacak:
+  - `mahalle_bulgurlu`: `"1"`
+  - `mahalle_unalan`: `"1"`
+- `app/api/onesignal/route.ts` bildirim gönderimlerinde hedef mahalle etiketine göre filtreleme yapılacaktır.
+
+### 6.6 Kullanıcı Tercihi ve Yönlendirme
+- Seçili mahalle `localStorage` üzerinde saklanacaktır.
+- Paylaşım linkleri ve doğrudan girişler için opsiyonel URL parametresi desteklenecektir (örn. `/?mahalle=unalan`). Parametre yoksa `localStorage`, o da yoksa `'bulgurlu'` varsayılanı kullanılacaktır.
+
+### 6.7 Uygulama Fazları
+- **Faz 1 — Veritabanı Şema Kontrolü ve SQL Migration Taslağı:**
+  - `supabase/` altında mevcut tablolara (`duyurular`, `ihbarlar`, `esnaf_rehberi`, `harita_noktalari`, `mahalle_hikayeleri`, `harita_hikayeleri`, `neighborhood_news`, `ozel_kart`, `geri_bildirimler`) `mahalle_id TEXT NOT NULL DEFAULT 'bulgurlu'` ekleyen ve `onayli_ihbarlar` görünümünü güncelleyen migration SQL taslağı hazırlanır (kullanıcı onayıyla canlıda çalıştırılır).
+- **Faz 2 — `/admin` Paneli "Aktif Mahalle" Seçici:**
+  - `components/admin/AdminPanel.tsx` üst kısmına "Aktif Mahalle" seçici (`Bulgurlu` / `Ünalan` / duyurularda `Ortak`) eklenir; tüm yönetim sekmeleri seçili `mahalle_id` ile filtrelenerek kayıt oluşturur ve düzenler.
+- **Faz 3 — Ana Sayfa Üst Bar Mahalle Seçici & Harita Koordinat Geçişi:**
+  - `app/page.tsx` / `components/PortalClient.tsx` üst barına kompakt mahalle seçici eklenir; `?mahalle=` ve `localStorage` senkronizasyonu kurulur.
+  - `components/map/HaritaBolumu.tsx` dinamik merkez koordinatına (`flyTo`/`setView`) ve mesafe bazlı nöbetçi eczane sıralamasına bağlanır.
+- **Faz 4 — OneSignal Etiketleme ve Canlı Test:**
+  - `components/PushButton.tsx` ve `app/api/onesignal/route.ts` üzerinde `mahalle_bulgurlu` / `mahalle_unalan` etiketleme devreye alınır; iki mahalle arasında tam izolasyon ve push testi yapılır.
