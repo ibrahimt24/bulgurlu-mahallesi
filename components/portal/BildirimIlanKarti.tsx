@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, Tag, ZoomIn } from "lucide-react";
+import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, ExternalLink, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, Tag, ZoomIn } from "lucide-react";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, instagramKullaniciTemizle, kayipBulunanMi, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
@@ -20,6 +20,39 @@ function kartTarihMetni(iso: string): string {
     month: "2-digit",
     year: "numeric",
   });
+}
+
+function ilanLinkiCikar(metin: string): {
+  temizMetin: string;
+  ilanUrl: string | null;
+  ilanEtiket: string | null;
+} {
+  let ilanUrl: string | null = null;
+  const satirlar = metin.split("\n");
+  const kalan: string[] = [];
+  for (const satir of satirlar) {
+    const m = satir.trim().match(/^İlan\s+Linki:\s*(https:\/\/\S+)$/i);
+    if (m && !ilanUrl) {
+      const guvenli = guvenliDisUrl(m[1]);
+      if (guvenli && guvenli.startsWith("https://")) {
+        ilanUrl = guvenli;
+        continue;
+      }
+    }
+    kalan.push(satir);
+  }
+  let ilanEtiket: string | null = null;
+  if (ilanUrl) {
+    try {
+      const host = new URL(ilanUrl).hostname.toLocaleLowerCase("en-US");
+      if (host.includes("sahibinden.com")) ilanEtiket = "Sahibinden'de Gör";
+      else if (host.includes("letgo.com")) ilanEtiket = "Letgo'da Gör";
+      else ilanEtiket = "İlanı Gör";
+    } catch {
+      ilanEtiket = "İlanı Gör";
+    }
+  }
+  return { temizMetin: kalan.join("\n").trim(), ilanUrl, ilanEtiket };
 }
 
 /** Ana Sayfa (Mahalle Akışı) ve Kayıp & Bulunan sekmesi için ortak bildirim/ilan kartı. */
@@ -104,7 +137,8 @@ export default function BildirimIlanKarti({
                 : kb
                   ? PawPrint
                   : MessageSquare;
-  const aciklamaTemiz = aciklama.trim();
+  const { temizMetin: aciklamaTemiz, ilanUrl: ilanDisUrl, ilanEtiket: ilanDisEtiket } =
+    ilanLinkiCikar(aciklama.trim());
   const gosterAciklama = aciklamaTemiz.length > 0 && aciklamaTemiz !== konum.trim();
   const satirIdxKart = aciklamaTemiz.indexOf("\n");
   const ilkSatirKart = satirIdxKart !== -1 ? aciklamaTemiz.slice(0, satirIdxKart).trim() : "";
@@ -323,6 +357,22 @@ export default function BildirimIlanKarti({
           </div>
         );
       })()}
+      {tur === "satilik_araniyor" && ilanDisUrl && ilanDisEtiket && (
+        <div className="mt-2 w-full">
+          <a
+            href={ilanDisUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            draggable={false}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={(e) => disBaglantiTikla(e, ilanDisUrl)}
+            className="inline-flex max-w-full select-none [-webkit-touch-callout:none] items-center gap-1.5 rounded-full border border-[#92400E]/30 bg-[#92400E]/10 px-2.5 py-1 text-xs font-semibold text-[#92400E] transition hover:bg-[#92400E]/15 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-950/70"
+          >
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{ilanDisEtiket}</span>
+          </a>
+        </div>
+      )}
       {tur === "sahiplendirme" && (() => {
         const temizIg = instagramKullaniciTemizle(instagramKullanici);
         if (!temizIg) return null;

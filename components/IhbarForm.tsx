@@ -92,6 +92,7 @@ export default function IhbarForm({
   const [iletisim, setIletisim] = useState("");
   const [whatsappTel, setWhatsappTel] = useState("");
   const [instagramKullanici, setInstagramKullanici] = useState("");
+  const [ilanLinki, setIlanLinki] = useState("");
   const [telefonPaylas, setTelefonPaylas] = useState(false);
   const [sokak, setSokak] = useState((varsayilanSokak ?? "").slice(0, 70));
   const [baslik, setBaslik] = useState("");
@@ -382,9 +383,28 @@ export default function IhbarForm({
             ? "[Satılık] "
             : "[Aranıyor] "
           : "";
+      let temizIlanLinki: string | null = null;
+      if (tur === "satilik_araniyor" && ilanLinki.trim()) {
+        try {
+          const parsed = new URL(ilanLinki.trim());
+          if (parsed.protocol !== "https:") {
+            setDurum("hata");
+            setMesaj("İlan linki güvenlik için https:// ile başlamalıdır.");
+            return;
+          }
+          temizIlanLinki = parsed.toString();
+        } catch {
+          setDurum("hata");
+          setMesaj("Lütfen geçerli bir ilan linki girin (ör. https://www.sahibinden.com/...).");
+          return;
+        }
+      }
+      const govdeAciklama = temizIlanLinki
+        ? `${aciklama.trim()}\nİlan Linki: ${temizIlanLinki}`
+        : aciklama.trim();
       const tamAciklama = baslik.trim()
-        ? `${altEtiket}${baslik.trim()}\n${aciklama.trim()}`
-        : `${altEtiket}${aciklama.trim()}`;
+        ? `${altEtiket}${baslik.trim()}\n${govdeAciklama}`
+        : `${altEtiket}${govdeAciklama}`;
 
       const temelKayit: Record<string, unknown> = {
         tur,
@@ -437,6 +457,7 @@ export default function IhbarForm({
       setIletisim("");
       setWhatsappTel("");
       setInstagramKullanici("");
+      setIlanLinki("");
       setTelefonPaylas(false);
       setSokak("");
       setBaslik("");
@@ -706,7 +727,11 @@ export default function IhbarForm({
       <div>
         <input
           className={girdi}
-          placeholder="Adres (haritadan seçince otomatik dolar)"
+          placeholder={
+            tur === "satilik_araniyor"
+              ? "Sokak / Cadde Adı (haritadan seçince otomatik dolar)"
+              : "Adres (haritadan seçince otomatik dolar)"
+          }
           maxLength={70}
           required
           value={sokak}
@@ -826,6 +851,23 @@ export default function IhbarForm({
             value={instagramKullanici}
             onChange={(e) => setInstagramKullanici(e.target.value)}
           />
+        </div>
+      )}
+
+      {tur === "satilik_araniyor" && (
+        <div>
+          <input
+            type="url"
+            inputMode="url"
+            maxLength={300}
+            className={girdi}
+            placeholder="İlan Linki (opsiyonel · Sahibinden / Letgo · https://...)"
+            value={ilanLinki}
+            onChange={(e) => setIlanLinki(e.target.value)}
+          />
+          <p className="mt-1 px-1 text-[11px] text-slate-500">
+            Varsa Sahibinden veya Letgo ilan bağlantısını ekleyebilirsiniz; boş bırakılabilir.
+          </p>
         </div>
       )}
 
