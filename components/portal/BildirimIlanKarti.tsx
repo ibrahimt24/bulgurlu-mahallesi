@@ -11,6 +11,19 @@ import UzunMetin from "@/components/portal/UzunMetin";
 
 const PILL = "inline-flex items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-transform duration-200 active:scale-95";
 
+const FOTO_USTU_ROZET: Record<IhbarTuru, string> = {
+  genel: "border-slate-300 bg-white/95 text-slate-800",
+  kayip_hayvan: "border-[#DC2626]/40 bg-white/95 text-[#B91C1C]",
+  kayip_esya: "border-[#7C3AED]/40 bg-white/95 text-[#6D28D9]",
+  bulunan_hayvan: "border-[#10B981]/40 bg-white/95 text-[#047857]",
+  bulunan_esya: "border-[#2563EB]/40 bg-white/95 text-[#1D4ED8]",
+  kaza: "border-[#E11D48]/40 bg-white/95 text-[#BE123C]",
+  trafik: "border-[#D97706]/40 bg-white/95 text-[#B45309]",
+  etkinlik: "border-[#0D9488]/40 bg-white/95 text-[#0F766E]",
+  sahiplendirme: "border-[#DB2777]/40 bg-white/95 text-[#BE185D]",
+  satilik_araniyor: "border-[#92400E]/40 bg-white/95 text-[#92400E]",
+};
+
 function kartTarihMetni(iso: string): string {
   const tarih = new Date(iso);
   if (!Number.isFinite(tarih.getTime())) return "";
@@ -199,7 +212,7 @@ export default function BildirimIlanKarti({
               });
             }}
             aria-label="Fotoğrafı büyüt"
-            className="group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-stone-100 transition-transform duration-200 active:scale-[0.99] dark:border-white/10 dark:bg-stone-900/60"
+            className="group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border border-stone-200/80 bg-stone-100 transition-transform duration-200 active:scale-[0.99] dark:border-white/10 dark:bg-stone-900/70"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -207,25 +220,25 @@ export default function BildirimIlanKarti({
               alt={konum}
               loading="lazy"
               onError={onGorselHata}
-              className="block h-full w-full object-cover object-center"
+              className="block h-full w-full object-contain object-center"
             />
             <div className="pointer-events-none absolute left-2.5 top-2.5 z-20 flex flex-wrap items-center gap-1.5">
               {cozuldu ? (
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-300/60 bg-emerald-600/85 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-700 bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white shadow-sm backdrop-blur-sm">
                   <CheckCircle2 size={11} /> {cozulduRozetEtiketi(tur, linkTemizAciklama)}
                 </span>
               ) : (
                 <>
-                  <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide shadow-sm backdrop-blur-sm ${bilgi.rozet}`}>
+                  <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide shadow-sm backdrop-blur-sm ${FOTO_USTU_ROZET[tur] ?? FOTO_USTU_ROZET.genel}`}>
                     <TurIkon size={11} /> {gosterRozet}
                   </span>
                   {tur === "satilik_araniyor" && satilikUcretsiz && (
-                    <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-300/70 bg-emerald-600/90 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white shadow-sm backdrop-blur-sm">
+                    <span className="inline-flex items-center whitespace-nowrap rounded-full border border-emerald-700 bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white shadow-sm backdrop-blur-sm">
                       ÜCRETSİZ
                     </span>
                   )}
                   {kalanSure && (
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/30 bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/20 bg-slate-900/90 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm backdrop-blur-sm">
                       <Clock size={10} /> {kalanSure}
                     </span>
                   )}
