@@ -42,13 +42,11 @@ export default function MahalleHaberleriHero({
 
   const seciliHaber = aktifHaberIdx !== null ? haberler[aktifHaberIdx] ?? null : null;
   const modalDismiss = useSwipeToDismiss(() => setAktifHaberIdx(null), Boolean(seciliHaber));
-  const [modalGirdi, setModalGirdi] = useState(false);
   const haberGeriRef = useRef(false);
 
-  // GPU hızlandırmalı yumuşak açılış animasyonu + popstate geri kapatma
+  // popstate geri kapatma
   useEffect(() => {
     if (!seciliHaber) {
-      setModalGirdi(false);
       if (typeof document !== "undefined") {
         delete document.body.dataset.haberModalAcik;
       }
@@ -58,8 +56,6 @@ export default function MahalleHaberleriHero({
     if (typeof document !== "undefined") {
       document.body.dataset.haberModalAcik = "1";
     }
-
-    const raf = requestAnimationFrame(() => setModalGirdi(true));
 
     if (!haberGeriRef.current) {
       try {
@@ -78,7 +74,6 @@ export default function MahalleHaberleriHero({
 
     window.addEventListener("popstate", onPopState);
     return () => {
-      cancelAnimationFrame(raf);
       window.removeEventListener("popstate", onPopState);
       if (typeof document !== "undefined") {
         delete document.body.dataset.haberModalAcik;
@@ -395,26 +390,13 @@ export default function MahalleHaberleriHero({
           >
             <div
               aria-hidden="true"
-              style={
-                modalDismiss.backdropStyle ?? {
-                  opacity: modalGirdi ? 1 : 0,
-                  transition: "opacity 240ms cubic-bezier(0.22, 1, 0.36, 1)",
-                }
-              }
-              className="fixed inset-0 bg-black/50 sm:backdrop-blur-sm"
+              style={modalDismiss.backdropStyle}
+              className="haber-backdrop-gir fixed inset-0 bg-black/50 sm:backdrop-blur-sm"
               onClick={modalDismiss.dismiss}
             />
             <div
               ref={modalDismiss.sheetRef}
-              style={
-                modalDismiss.sheetProps.style ?? {
-                  transform: modalGirdi ? "translate3d(0, 0, 0)" : "translate3d(0, 20px, 0)",
-                  opacity: modalGirdi ? 1 : 0,
-                  transition:
-                    "transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms cubic-bezier(0.22, 1, 0.36, 1)",
-                  willChange: modalGirdi ? "auto" : "transform, opacity",
-                }
-              }
+              style={modalDismiss.sheetProps.style}
               role="dialog"
               aria-modal="true"
               aria-labelledby="haber-modal-baslik"
@@ -440,7 +422,7 @@ export default function MahalleHaberleriHero({
                 modalDokunSonRef.current = null;
                 modalDismiss.sheetProps.onTouchCancel();
               }}
-              className="relative z-10 flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden overscroll-x-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              className="haber-modal-gir relative z-10 flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden overscroll-x-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <div data-drag-handle="true" className="shrink-0 border-b border-[#EAE5DC]/60 px-4 pb-2.5 pt-1 dark:border-white/10">
