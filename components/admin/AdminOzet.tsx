@@ -184,7 +184,7 @@ export function IhbarKarti({
               </span>
               {tur === "satilik_araniyor" && satilikUcretsiz && (
                 <span className="inline-block whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-800">
-                  ÜCRETSİZ
+                  ÜCRETSİZ İLAN
                 </span>
               )}
               {duzeltmeMi ? (

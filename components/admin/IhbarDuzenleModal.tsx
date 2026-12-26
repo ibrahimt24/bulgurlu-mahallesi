@@ -458,7 +458,7 @@ export default function IhbarDuzenleModal({
                   onChange={(e) => setForm({ ...form, ucretsiz: e.target.checked })}
                   className="h-4 w-4 shrink-0 accent-emerald-600"
                 />
-                <span>Ücretsiz</span>
+                <span>Ücretsiz İlan</span>
               </label>
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-600">
