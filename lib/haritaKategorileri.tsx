@@ -47,7 +47,8 @@ export type HaritaKategori =
   | "itfaiye"
   | "diger"
   | "park_spor"
-  | "egitim_cami";
+  | "egitim_cami"
+  | "ulasim";
 
 export interface HaritaKategoriBilgi {
   kod: HaritaKategori;
@@ -265,6 +266,14 @@ export const HARITA_KATEGORI: Record<HaritaKategori, HaritaKategoriBilgi> = {
     svg: svgWrap('<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>'),
     eski: true,
   },
+  ulasim: {
+    kod: "ulasim",
+    etiket: "Ulaşım / Metro",
+    renk: "#1D4ED8",
+    rozetSinif: "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-700/50",
+    ikon: "🚇",
+    svg: svgWrap('<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>'),
+  },
 };
 
 export const HARITA_KATEGORI_LISTESI: HaritaKategoriBilgi[] = Object.values(HARITA_KATEGORI)
@@ -346,6 +355,7 @@ export function HaritaKategoriIkon({
     case "saglik_ocagi":
       return <Hospital size={size} className={className} />;
     case "metro_ulasim":
+    case "ulasim":
       return <TrainFront size={size} className={className} />;
     case "otobus_duragi":
       return <Bus size={size} className={className} />;

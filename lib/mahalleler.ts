@@ -23,7 +23,7 @@ export const MAHALLELER: ReadonlyArray<MahalleBilgi> = [
     id: "unalan",
     etiket: "Ünalan Mahallesi",
     kisa: "Ünalan",
-    merkez: { lat: 40.9967, lng: 29.0672, zoom: 15 },
+    merkez: { lat: 40.9995, lng: 29.0665, zoom: 15 },
   },
 ];
 
