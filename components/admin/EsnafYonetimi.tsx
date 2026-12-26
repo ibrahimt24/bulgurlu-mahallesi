@@ -8,6 +8,7 @@ import { telefonMaskele } from "@/lib/formYardimci";
 import { koordinatCoz, tersGeocodeAdresGetir } from "@/lib/esnaf";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import { storageGorselSil, storageGorselleriSil } from "@/lib/storageSil";
+import { useScrollLock } from "@/lib/scrollLock";
 import { gorselYukle } from "@/hooks/useAdminListe";
 import { bugunIstanbul, ESNAF_ETIKET, esnafHeroAktifMi, esnafSponsorAktifMi, type Esnaf } from "@/lib/types";
 import { unalanSinirIcindeMi, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
@@ -60,8 +61,13 @@ export default function EsnafYonetimi({
   const [taraBasari, setTaraBasari] = useState("");
   const [konumAliniyor, setKonumAliniyor] = useState(false);
   const [konumUyari, setKonumUyari] = useState("");
+  const [silinecekEsnaf, setSilinecekEsnaf] = useState<Esnaf | null>(null);
+  const [tekSiliniyor, setTekSiliniyor] = useState(false);
+  const [topluSilOnayAcik, setTopluSilOnayAcik] = useState(false);
   const kameraInputRef = useRef<HTMLInputElement>(null);
   const galeriInputRef = useRef<HTMLInputElement>(null);
+
+  useScrollLock(Boolean(silinecekEsnaf) || topluSilOnayAcik);
 
   const gorselJpegBase64 = async (dosyaGirdi: File): Promise<{ base64: string; mimeType: string }> => {
     const kaynakUrl = URL.createObjectURL(dosyaGirdi);
@@ -186,6 +192,18 @@ export default function EsnafYonetimi({
   const [topluSiliniyor, setTopluSiliniyor] = useState(false);
 
   useEffect(() => {
+    if (!silinecekEsnaf && !topluSilOnayAcik) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !tekSiliniyor && !topluSiliniyor) {
+        setSilinecekEsnaf(null);
+        setTopluSilOnayAcik(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [silinecekEsnaf, topluSilOnayAcik, tekSiliniyor, topluSiliniyor]);
+
+  useEffect(() => {
     setGorunenAdet(15);
   }, [arama, turFiltre, tarihFiltre]);
 
@@ -227,16 +245,14 @@ export default function EsnafYonetimi({
   const gorunenListe = filtrelenmisListe.slice(0, gorunenAdet);
   const kalanAdet = filtrelenmisListe.length - gorunenListe.length;
 
-  const topluSil = async () => {
+  const topluSil = () => {
+    if (tarihFiltre === "tumu" || silinebilirAdaylar.length === 0 || topluSiliniyor) return;
+    setTopluSilOnayAcik(true);
+  };
+
+  const topluSilOnayla = async () => {
     if (tarihFiltre === "tumu" || silinebilirAdaylar.length === 0 || topluSiliniyor) return;
     const adet = silinebilirAdaylar.length;
-    if (
-      !window.confirm(
-        `Seçili tarih aralığındaki aktif ESNAF SPONSORLU / HERO SPONSORLU olmayan ${adet} kayıt kalıcı olarak silinecek. Onaylıyor musunuz?`
-      )
-    ) {
-      return;
-    }
     setTopluSiliniyor(true);
     setMesaj("");
     try {
@@ -247,6 +263,7 @@ export default function EsnafYonetimi({
       if (gorseller.length > 0) {
         await storageGorselleriSil("sponsor-gorselleri", gorseller);
       }
+      setTopluSilOnayAcik(false);
       setMesaj(`${adet} kayıt silindi.`);
       await yenile();
     } catch (err: any) {
@@ -346,12 +363,28 @@ export default function EsnafYonetimi({
   };
 
   const degistir = async (id: string, aktif_mi: boolean) => { await createClient().from("esnaf_rehberi").update({ aktif_mi }).eq("id", id); yenile(); };
-  const sil = async (id: string) => {
-    if (confirm("Silinsin mi?")) {
-      const kayit = liste.find((x) => x.id === id);
-      await createClient().from("esnaf_rehberi").delete().eq("id", id);
-      await storageGorselSil("sponsor-gorselleri", kayit?.gorsel_url);
-      yenile();
+  const tekSilOnayla = async () => {
+    if (!silinecekEsnaf || tekSiliniyor) return;
+    setTekSiliniyor(true);
+    setMesaj("");
+    try {
+      const kayit = silinecekEsnaf;
+      const { error } = await createClient().from("esnaf_rehberi").delete().eq("id", kayit.id);
+      if (error) throw error;
+      await storageGorselSil("sponsor-gorselleri", kayit.gorsel_url);
+      if (duzenleId === kayit.id) {
+        setDuzenleId(null);
+        setF(bosForm);
+        setDosya(null);
+        setHaritaAcik(false);
+        setSecilenKonum(null);
+      }
+      setSilinecekEsnaf(null);
+      await yenile();
+    } catch (err: any) {
+      setMesaj(err?.message ?? "Kayıt silinirken hata oluştu.");
+    } finally {
+      setTekSiliniyor(false);
     }
   };
 
@@ -725,7 +758,7 @@ export default function EsnafYonetimi({
           <div className="flex items-center gap-2 text-xs">
             <button onClick={() => duzenle(x)} className="rounded bg-lacivert px-2.5 py-1 font-semibold text-white">Düzenle</button>
             <button onClick={() => degistir(x.id, !x.aktif_mi)} className="rounded bg-gumus px-2.5 py-1 font-semibold text-lacivert">{x.aktif_mi ? "Gizle" : "Aç"}</button>
-            <button onClick={() => sil(x.id)} className="ml-auto text-acil"><Trash2 size={16} /></button>
+            <button type="button" onClick={() => setSilinecekEsnaf(x)} className="ml-auto text-acil" aria-label={`${x.isletme_adi} kaydını sil`}><Trash2 size={16} /></button>
           </div>
         </div>
         );
@@ -738,6 +771,75 @@ export default function EsnafYonetimi({
         >
           Daha Fazla Göster ({kalanAdet})
         </button>
+      )}
+
+      {(silinecekEsnaf || topluSilOnayAcik) && (
+        <div
+          className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="esnaf-sil-modal-baslik"
+          onClick={() => {
+            if (!tekSiliniyor && !topluSiliniyor) {
+              setSilinecekEsnaf(null);
+              setTopluSilOnayAcik(false);
+            }
+          }}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700/70 dark:bg-slate-900"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-400">
+              <Trash2 size={20} />
+            </div>
+            <h3
+              id="esnaf-sil-modal-baslik"
+              className="mt-3 text-center text-base font-bold text-slate-900 dark:text-slate-100"
+            >
+              {silinecekEsnaf ? "Kaydı Sil" : "Toplu Kayıt Sil"}
+            </h3>
+            <p className="mt-1.5 text-center text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              {silinecekEsnaf ? (
+                <>
+                  &ldquo;{silinecekEsnaf.isletme_adi}&rdquo; kaydını silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
+                </>
+              ) : (
+                <>
+                  Seçili tarih aralığındaki aktif ESNAF SPONSORLU / HERO SPONSORLU olmayan{" "}
+                  <strong>{silinebilirAdaylar.length}</strong> kayıt kalıcı olarak silinecek. Bu işlem geri alınamaz.
+                </>
+              )}
+            </p>
+            <div className="mt-5 flex items-center gap-2.5">
+              <button
+                type="button"
+                disabled={tekSiliniyor || topluSiliniyor}
+                onClick={() => {
+                  setSilinecekEsnaf(null);
+                  setTopluSilOnayAcik(false);
+                }}
+                className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                Vazgeç
+              </button>
+              <button
+                type="button"
+                disabled={tekSiliniyor || topluSiliniyor}
+                onClick={() => {
+                  if (silinecekEsnaf) {
+                    void tekSilOnayla();
+                  } else {
+                    void topluSilOnayla();
+                  }
+                }}
+                className="flex-1 rounded-xl bg-red-600 py-2.5 text-xs font-bold text-white transition hover:bg-red-700 disabled:opacity-60"
+              >
+                {tekSiliniyor || topluSiliniyor ? "Siliniyor..." : "Evet, Sil"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );
