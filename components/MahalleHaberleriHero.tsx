@@ -391,7 +391,7 @@ export default function MahalleHaberleriHero({
             <div
               aria-hidden="true"
               style={modalDismiss.backdropStyle}
-              className="haber-backdrop-gir fixed inset-0 bg-black/50 sm:backdrop-blur-sm"
+              className="fixed inset-0 bg-black/50 sm:backdrop-blur-sm"
               onClick={modalDismiss.dismiss}
             />
             <div
@@ -422,7 +422,7 @@ export default function MahalleHaberleriHero({
                 modalDokunSonRef.current = null;
                 modalDismiss.sheetProps.onTouchCancel();
               }}
-              className="haber-modal-gir relative z-10 flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden overscroll-x-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+              className="relative z-10 flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden overscroll-x-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] text-stone-900 shadow-2xl sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
               onClick={(e) => e.stopPropagation()}
             >
               <div data-drag-handle="true" className="shrink-0 border-b border-[#EAE5DC]/60 px-4 pb-2.5 pt-1 dark:border-white/10">
