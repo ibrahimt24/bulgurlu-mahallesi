@@ -5,6 +5,7 @@ import { ExternalLink, Globe, MapPin, MessageCircle, Phone, Sparkles, Tag, X, Zo
 import { esnafTiklaSay } from "@/lib/esnaf";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { ESNAF_ETIKET, esnafSponsorAktifMi, facebookUrlOlustur, haritaAra, instagramUrlOlustur, utmEkle, waLink, webSitesiUrlOlustur, type DetayEsnaf } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 
@@ -12,10 +13,12 @@ export default function EsnafDetayModal({
   esnaf,
   onKapat,
   onHaritaGit,
+  aktifMahalle = VARSAYILAN_MAHALLE,
 }: {
   esnaf: DetayEsnaf;
   onKapat: () => void;
   onHaritaGit?: () => void;
+  aktifMahalle?: MahalleId;
 }) {
   const sponsorAktif = esnafSponsorAktifMi(esnaf);
   const swipe = useSwipeToDismiss(onKapat, Boolean(esnaf));
@@ -36,10 +39,11 @@ export default function EsnafDetayModal({
   const ig = instagramUrlOlustur(esnaf.instagram_url);
   const fb = facebookUrlOlustur(esnaf.facebook_url);
   const web = webSitesiUrlOlustur(esnaf.web_sitesi);
+  const mahalleAd = (esnaf.mahalle_id ?? aktifMahalle) === "unalan" ? "Ünalan" : "Bulgurlu";
   const haritaHref = esnaf.harita_url?.trim()
     ? esnaf.harita_url.trim()
     : esnaf.adres
-      ? haritaAra(`${esnaf.adres}, Bulgurlu, Üsküdar, İstanbul`)
+      ? haritaAra(`${esnaf.adres}, ${mahalleAd}, Üsküdar, İstanbul`)
       : null;
   const waMesaj = encodeURIComponent(
     "Merhaba, Bulgurlu Mahallesi uygulamasından ulaşıyorum. Bilgi/sipariş için yazıyorum."

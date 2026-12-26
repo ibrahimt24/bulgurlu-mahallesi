@@ -230,6 +230,7 @@ export interface Esnaf {
   id: string;
   isletme_adi: string;
   kategori: EsnafKategori;
+  mahalle_id?: string | null;
   telefon: string;
   whatsapp_no: string | null;
   adres: string | null;

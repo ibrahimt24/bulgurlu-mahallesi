@@ -20,8 +20,9 @@ import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { SABIT_BULGURLU_MUHTARLIK, SABIT_KUCUK_CAMLICA_MUHTARLIK } from "@/constants/harita";
 import {
   BULGURLU_MERKEZ, haritaKategoriBilgi, haritaNoktaFotograflari, IHBAR_TURU_BILGI, IMPORTANT_PLACE_BILGI, WHATSAPP_IZINLI_TURLER, yolTarifi,
-  type HaritaHikayesi, type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
+  type Esnaf, type HaritaHikayesi, type HaritaNoktasi, type IhbarTuru, type ImportantPlace, type NobetciEczane, type OnayliIhbar,
 } from "@/lib/types";
+import { koordinatCoz } from "@/lib/esnaf";
 import { HaritaKategoriIkon } from "@/lib/haritaKategorileri";
 
 const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
@@ -29,7 +30,7 @@ const HaritaCanvas = dynamic(() => import("./HaritaCanvas"), {
   loading: () => <div className="flex h-80 items-center justify-center rounded-2xl bg-gumus-koyu text-sm text-slate-500">Harita yükleniyor…</div>,
 });
 
-type HaritaFiltre = "bildirimler" | "saglik" | "mahalle" | "toplanma";
+type HaritaFiltre = "bildirimler" | "saglik" | "mahalle" | "toplanma" | "esnaf";
 
 const HARITA_FILTRE_STORAGE_KEY = "bulgurlu_harita_filtre";
 
@@ -81,6 +82,8 @@ export default function HaritaBolumu({
   onemliNoktalar = [],
   nobetciEczaneler = [],
   ihbarlar = [],
+  esnaflar = [],
+  onEsnafSec,
   onIlanaGit,
   onDuzeltmeBildir,
   odakIlanId = null,
@@ -98,6 +101,8 @@ export default function HaritaBolumu({
   onemliNoktalar?: ImportantPlace[];
   nobetciEczaneler?: NobetciEczane[];
   ihbarlar?: OnayliIhbar[];
+  esnaflar?: Esnaf[];
+  onEsnafSec?: (e: Esnaf) => void;
   onIlanaGit?: (i: OnayliIhbar, geldigiSekme?: "ana" | "kayip" | null) => void;
   onDuzeltmeBildir?: (i: OnayliIhbar) => void;
   odakIlanId?: string | null;
@@ -357,6 +362,39 @@ export default function HaritaBolumu({
     });
   }, [ihbarlar, aktifMahalle]);
 
+  const esnafPinMap = useMemo(() => {
+    const map = new Map<string, Esnaf>();
+    for (const e of esnaflar) {
+      map.set(`esnaf-${e.id}`, e);
+    }
+    return map;
+  }, [esnaflar]);
+
+  const esnafNoktalari = useMemo<HaritaNoktasi[]>(() => {
+    const sonuc: HaritaNoktasi[] = [];
+    for (const e of esnaflar) {
+      if (e.aktif_mi === false) continue;
+      const k = e.harita_url ? koordinatCoz(e.harita_url) : null;
+      if (!k) continue;
+      if (aktifMahalle === "unalan" && !unalanSinirIcindeMi(k[0])) continue;
+      sonuc.push({
+        id: `esnaf-${e.id}`,
+        ad: e.isletme_adi,
+        kategori: "market_pazar",
+        telefon: e.telefon || null,
+        calisma_saatleri: null,
+        adres: e.adres || null,
+        aciklama: e.aciklama || null,
+        enlem: k[0],
+        boylam: k[1],
+        aktif_mi: true,
+        gorsel_url: e.gorsel_url || null,
+        created_at: e.created_at,
+      });
+    }
+    return sonuc;
+  }, [esnaflar, aktifMahalle]);
+
   const gorunenNoktalar = useMemo(() => {
     const sinirli =
       aktifMahalle === "unalan"
@@ -364,12 +402,14 @@ export default function HaritaBolumu({
         : noktalar;
     return filtre === null
       ? sinirli
-      : filtre === "mahalle"
-        ? sinirli.filter((n) => n.kategori !== "afet_toplanma_alani")
-        : filtre === "toplanma"
-          ? sinirli.filter((n) => n.kategori === "afet_toplanma_alani")
-          : [];
-  }, [filtre, noktalar, aktifMahalle]);
+      : filtre === "esnaf"
+        ? esnafNoktalari
+        : filtre === "mahalle"
+          ? sinirli.filter((n) => n.kategori !== "afet_toplanma_alani")
+          : filtre === "toplanma"
+            ? sinirli.filter((n) => n.kategori === "afet_toplanma_alani")
+            : [];
+  }, [filtre, noktalar, esnafNoktalari, aktifMahalle]);
 
   const senkronOnemli = useMemo(() => {
     const muhtarlikMevcut =
@@ -506,11 +546,12 @@ export default function HaritaBolumu({
     ["saglik", "Sağlık"],
     ["toplanma", "Toplanma"],
     ["mahalle", "Yerler"],
+    ["esnaf", "Esnaf"],
   ];
 
   return (
     <div className={tamEkran ? "flex min-h-0 flex-1 flex-col overflow-hidden" : ""}>
-      <div className="mb-2.5 grid w-full shrink-0 grid-cols-4 gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mb-2.5 grid w-full shrink-0 grid-cols-5 gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {sekmeler.map(([k, ad]) => {
           const aktif = filtre === k;
           const pasifStil =
@@ -520,7 +561,9 @@ export default function HaritaBolumu({
                 ? "border-red-200 bg-red-50/80 text-red-700 hover:bg-red-50 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300"
                 : k === "mahalle"
                   ? "border-[#2563EB]/30 bg-[#2563EB]/10 text-[#2563EB] hover:bg-[#2563EB]/15 dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-300"
-                  : "border-emerald-200 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300";
+                  : k === "esnaf"
+                    ? "border-purple-200 bg-purple-50/80 text-purple-700 hover:bg-purple-50 dark:border-purple-800/60 dark:bg-purple-950/50 dark:text-purple-300"
+                    : "border-emerald-200 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300";
           const aktifStil =
             k === "bildirimler"
               ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm"
@@ -528,7 +571,9 @@ export default function HaritaBolumu({
                 ? "border-red-600 bg-red-600 text-white shadow-sm"
                 : k === "mahalle"
                   ? "border-[#2563EB] bg-[#2563EB] text-white shadow-sm"
-                  : "border-emerald-600 bg-emerald-600 text-white shadow-sm";
+                  : k === "esnaf"
+                    ? "border-purple-600 bg-purple-600 text-white shadow-sm"
+                    : "border-emerald-600 bg-emerald-600 text-white shadow-sm";
           return (
             <button
               key={k}
@@ -557,6 +602,19 @@ export default function HaritaBolumu({
         merkez={mahalleMerkeziGetir(aktifMahalle)}
         noktalar={gorunenNoktalar}
         onSec={(n) => {
+          if (n.id.startsWith("esnaf-")) {
+            const bulunanEsnaf = esnafPinMap.get(n.id);
+            if (bulunanEsnaf && onEsnafSec) {
+              setSecilenNokta(null);
+              setSeciliIhbar(null);
+              setKarttanGeldiId(null);
+              setKarttanGeldiKaynak(null);
+              setSeciliOnemli(null);
+              setSecili(null);
+              onEsnafSec(bulunanEsnaf);
+              return;
+            }
+          }
           setSecilenNokta(null);
           setSeciliIhbar(null);
           setKarttanGeldiId(null);

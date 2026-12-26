@@ -47,6 +47,7 @@ import {
 } from "lucide-react";
 import { esnafTiklaSay } from "@/lib/esnaf";
 import { ESNAF_ETIKET, facebookUrlOlustur, haritaAra, instagramUrlOlustur, waLink, webSitesiUrlOlustur, type Esnaf, type EsnafKategori } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { PORTAL_KART, PORTAL_PILL } from "./portalStiller";
 
 const ESNAF_IKON: Record<EsnafKategori, LucideIcon> = {
@@ -122,6 +123,7 @@ function siralaEsnaf(liste: Esnaf[], siralama: EsnafSiralama): Esnaf[] {
 }
 
 export interface EsnafSekmesiProps {
+  aktifMahalle?: MahalleId;
   esnafFiltre: EsnafKategori | "tumu";
   onEsnafFiltreDegistir: (f: EsnafKategori | "tumu") => void;
   gorunenEsnaf: Esnaf[];
@@ -133,6 +135,7 @@ export interface EsnafSekmesiProps {
 }
 
 export default function EsnafSekmesi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
   esnafFiltre,
   onEsnafFiltreDegistir,
   gorunenEsnaf,
@@ -383,10 +386,11 @@ export default function EsnafSekmesi({
           const ig = instagramUrlOlustur(x.instagram_url);
           const fb = facebookUrlOlustur(x.facebook_url);
           const web = webSitesiUrlOlustur(x.web_sitesi);
+          const mahalleAd = (x.mahalle_id ?? aktifMahalle) === "unalan" ? "Ünalan" : "Bulgurlu";
           const haritaHref = x.harita_url?.trim()
             ? x.harita_url.trim()
             : x.adres
-              ? haritaAra(`${x.adres}, Bulgurlu, Üsküdar, İstanbul`)
+              ? haritaAra(`${x.adres}, ${mahalleAd}, Üsküdar, İstanbul`)
               : null;
           const KatIkon = ESNAF_IKON[x.kategori] ?? Tag;
           return (

@@ -1130,6 +1130,8 @@ export default function PortalClient({
                 onemliNoktalar={canliOnemliNoktalar}
                 nobetciEczaneler={canliEczaneler}
                 ihbarlar={aktifIhbarlar}
+                esnaflar={esnaf}
+                onEsnafSec={setSeciliEsnaf}
                 odakIlanId={odakIlanId}
                 geldigiSekme={geldigiSekme}
                 odakEczaneId={odakEczaneId}
@@ -1201,6 +1203,7 @@ export default function PortalClient({
         {/* ==================== 4. ESNAF REHBERİ SEKMESİ ==================== */}
         {sekme === "esnaf" && (
           <EsnafSekmesi
+            aktifMahalle={aktifMahalle}
             esnafFiltre={esnafFiltre}
             onEsnafFiltreDegistir={setEsnafFiltre}
             gorunenEsnaf={gorunenEsnaf}
@@ -1475,6 +1478,7 @@ export default function PortalClient({
       {/* İşletme Detay Modalı */}
       {seciliEsnaf && (
         <EsnafDetayModal
+          aktifMahalle={aktifMahalle}
           esnaf={seciliEsnaf}
           onKapat={() => setSeciliEsnaf(null)}
           onHaritaGit={() => {
