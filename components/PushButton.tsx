@@ -3,6 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bell, BellOff, BellRing } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import {
+  oneSignalMahalleEtiketi,
+  oneSignalMahalleEtiketiGuncelle,
+  VARSAYILAN_MAHALLE,
+  type MahalleId,
+} from "@/lib/mahalleler";
 
 declare global {
   interface Window {
@@ -14,7 +20,13 @@ declare global {
 const SON_GORULEN_ZAMAN_KEY = "bulgurlu_last_seen_notification_at";
 
 /** Üst barda kompakt bildirim zili (OneSignal + zaman damgalı okunmamış duyuru göstergesi). */
-export default function PushButton({ sonDuyuruTarihi = null }: { sonDuyuruTarihi?: string | null }) {
+export default function PushButton({
+  sonDuyuruTarihi = null,
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  sonDuyuruTarihi?: string | null;
+  aktifMahalle?: MahalleId;
+}) {
   const [durum, setDurum] = useState<"yukleniyor" | "kapali" | "acik" | "engelli">("yukleniyor");
   const [enYeniTarih, setEnYeniTarih] = useState<string | null>(sonDuyuruTarihi);
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
@@ -129,6 +141,10 @@ export default function PushButton({ sonDuyuruTarihi = null }: { sonDuyuruTarihi
   }, [sonDuyuruyuKontrolEt]);
 
   useEffect(() => {
+    oneSignalMahalleEtiketiGuncelle(aktifMahalle);
+  }, [aktifMahalle]);
+
+  useEffect(() => {
     const appId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
     if (
       !appId ||
@@ -187,6 +203,14 @@ export default function PushButton({ sonDuyuruTarihi = null }: { sonDuyuruTarihi
           } catch {
             // Sessizce geç; izin penceresi açılmaz
           }
+        }
+        try {
+          const etkin = oneSignalMahalleEtiketi(aktifMahalle);
+          const diger = aktifMahalle === "unalan" ? "mahalle_bulgurlu" : "mahalle_unalan";
+          await OneSignal.User.addTag?.(etkin, "1");
+          await OneSignal.User.removeTag?.(diger);
+        } catch {
+          // Sessizce geç
         }
         guncelle();
         OneSignal.User.PushSubscription.addEventListener("change", guncelle);

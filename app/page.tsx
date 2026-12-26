@@ -283,7 +283,7 @@ export default async function Home({
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <MahalleSecici aktifMahalle={aktifMahalle} />
-          <PushButton sonDuyuruTarihi={duyurular[0]?.created_at ?? null} />
+          <PushButton sonDuyuruTarihi={duyurular[0]?.created_at ?? null} aktifMahalle={aktifMahalle} />
           <ThemeToggle />
         </div>
       </header>

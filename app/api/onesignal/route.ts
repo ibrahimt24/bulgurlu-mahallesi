@@ -31,16 +31,32 @@ export async function POST(req: Request) {
   const acil = d.kategori === "acil_kesinti";
   const baslik = `${acil ? "🚨 " : ""}${KATEGORI_ETIKET[d.kategori as DuyuruKategori]}: ${d.baslik}`;
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://bulgurlumahallesi.com").replace(/\/$/, "");
+  const hedefMahalle = typeof d.mahalle_id === "string" && d.mahalle_id.trim() ? d.mahalle_id.trim() : "bulgurlu";
+  const mahalleQuery = hedefMahalle === "unalan" ? "&mahalle=unalan" : "";
   const webUrl = duyuru_id
-    ? `${siteUrl}/?tab=duyurular&duyuru=${encodeURIComponent(String(duyuru_id))}`
-    : `${siteUrl}/?tab=duyurular`;
+    ? `${siteUrl}/?tab=duyurular&duyuru=${encodeURIComponent(String(duyuru_id))}${mahalleQuery}`
+    : `${siteUrl}/?tab=duyurular${mahalleQuery}`;
+
+  // 'ortak' -> tüm abonelere gönder
+  // 'unalan' -> yalnızca mahalle_unalan = "1" etiketli abonelere gönder
+  // 'bulgurlu' -> mevcut etiketsiz Bulgurlu kullanıcılarını koruyarak mahalle_unalan != "1" filtresiyle gönder
+  const hedefKitle =
+    hedefMahalle === "ortak"
+      ? { included_segments: ["Total Users"] }
+      : hedefMahalle === "unalan"
+        ? {
+            filters: [{ field: "tag", key: "mahalle_unalan", relation: "=", value: "1" }],
+          }
+        : {
+            filters: [{ field: "tag", key: "mahalle_unalan", relation: "!=", value: "1" }],
+          };
 
   const res = await fetch("https://api.onesignal.com/notifications?c=push", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Key ${key}` },
     body: JSON.stringify({
       app_id: appId,
-      included_segments: ["Total Users"],
+      ...hedefKitle,
       target_channel: "push",
       headings: { tr: baslik, en: baslik },
       contents: { tr: String(d.aciklama).slice(0, 180), en: String(d.aciklama).slice(0, 180) },

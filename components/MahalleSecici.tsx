@@ -7,6 +7,7 @@ import {
   gecerliMahalleMi,
   KULLANICI_MAHALLE_STORAGE_KEY,
   MAHALLELER,
+  oneSignalMahalleEtiketiGuncelle,
   type MahalleId,
 } from "@/lib/mahalleler";
 
@@ -55,6 +56,7 @@ export default function MahalleSecici({
     } catch {
       // yoksay
     }
+    oneSignalMahalleEtiketiGuncelle(id);
     if (id === aktifMahalle) return;
     const params = new URLSearchParams(window.location.search);
     if (id === "bulgurlu") {

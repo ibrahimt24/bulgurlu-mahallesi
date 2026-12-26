@@ -40,6 +40,28 @@ export function gecerliMahalleMi(deger: unknown): deger is MahalleId {
   return deger === "bulgurlu" || deger === "unalan";
 }
 
+export function oneSignalMahalleEtiketi(id: MahalleId): string {
+  return id === "unalan" ? "mahalle_unalan" : "mahalle_bulgurlu";
+}
+
+export function oneSignalMahalleEtiketiGuncelle(id: MahalleId): void {
+  if (typeof window === "undefined") return;
+  const w = window as Window & {
+    OneSignalDeferred?: Array<(os: { User?: { addTag?: (k: string, v: string) => void | Promise<void>; removeTag?: (k: string) => void | Promise<void> } }) => void | Promise<void>>;
+  };
+  w.OneSignalDeferred = w.OneSignalDeferred || [];
+  w.OneSignalDeferred.push(async (OneSignal) => {
+    try {
+      const etkin = oneSignalMahalleEtiketi(id);
+      const diger = id === "unalan" ? "mahalle_bulgurlu" : "mahalle_unalan";
+      await OneSignal?.User?.addTag?.(etkin, "1");
+      await OneSignal?.User?.removeTag?.(diger);
+    } catch {
+      // OneSignal henüz hazır değilse veya etiket güncellenemezse sessizce geç
+    }
+  });
+}
+
 export function mahalleMerkeziGetir(id: MahalleId): { lat: number; lng: number; zoom: number } {
   return MAHALLELER.find((m) => m.id === id)?.merkez ?? MAHALLELER[0].merkez;
 }
