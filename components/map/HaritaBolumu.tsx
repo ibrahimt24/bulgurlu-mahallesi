@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { AlertTriangle, ArrowLeft, Calendar, Car, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Navigation, Package, PawPrint, Phone, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Calendar, Car, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Navigation, Package, PawPrint, Phone, Tag, X } from "lucide-react";
 import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
@@ -866,11 +866,13 @@ export default function HaritaBolumu({
                 ? Calendar
                 : tur === "sahiplendirme"
                   ? Heart
-                  : tur === "genel"
-                    ? MessageSquare
-                    : esyaMi
-                      ? Package
-                      : PawPrint;
+                  : tur === "satilik_araniyor"
+                    ? Tag
+                    : tur === "genel"
+                      ? MessageSquare
+                      : esyaMi
+                        ? Package
+                        : PawPrint;
         const rozetRenk = bilgi.rozet;
         const kutuRenk =
           tur === "kayip_hayvan"
@@ -887,9 +889,11 @@ export default function HaritaBolumu({
                       ? "border-[#0D9488]/30 bg-[#0D9488]/10 text-[#0D9488]"
                       : tur === "sahiplendirme"
                         ? "border-[#DB2777]/30 bg-[#DB2777]/10 text-[#DB2777]"
-                        : tur === "genel"
-                          ? "border-slate-300 bg-slate-100 text-slate-600"
-                          : "border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]";
+                        : tur === "satilik_araniyor"
+                          ? "border-[#4F46E5]/30 bg-[#4F46E5]/10 text-[#4F46E5]"
+                          : tur === "genel"
+                            ? "border-slate-300 bg-slate-100 text-slate-600"
+                            : "border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]";
 
         const gorulduNotlari = ilanGordumNotlariBul(seciliIhbar, ihbarlar);
         const hamSecili = (seciliIhbar.aciklama ?? "").trim();
@@ -1288,6 +1292,7 @@ export default function HaritaBolumu({
                 { tur: "etkinlik", etiket: "Etkinlik", renk: "bg-[#0D9488] hover:bg-[#0f766e]" },
                 { tur: "trafik", etiket: "Trafik / Yol", renk: "bg-[#D97706] hover:bg-[#b45309]" },
                 { tur: "kaza", etiket: "Kaza", renk: "bg-[#E11D48] hover:bg-[#be123c]" },
+                { tur: "satilik_araniyor", etiket: "Satılık / Aranıyor", renk: "bg-[#4F46E5] hover:bg-[#4338CA]" },
                 { tur: "genel", etiket: "Genel / Diğer", renk: "bg-[#475569] hover:bg-[#334155]" },
               ] as const).map((b) => (
                 <button
@@ -1301,9 +1306,7 @@ export default function HaritaBolumu({
                       sokakAdi: renderNokta.adres,
                     })
                   }
-                  className={`flex h-8 items-center justify-center whitespace-nowrap rounded-full px-2 text-[11px] font-semibold text-white shadow-sm transition active:scale-95 ${b.renk} ${
-                    b.tur === "genel" ? "col-span-2 w-[calc(50%-0.1875rem)] justify-self-center" : ""
-                  }`}
+                  className={`flex h-8 items-center justify-center whitespace-nowrap rounded-full px-2 text-[11px] font-semibold text-white shadow-sm transition active:scale-95 ${b.renk}`}
                 >
                   {b.etiket}
                 </button>

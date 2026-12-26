@@ -763,6 +763,7 @@ export default function PortalClient({
     if (akisFiltre === "sahiplendirme") return o.ihbarTur === "sahiplendirme";
     if (akisFiltre === "trafik") return o.ihbarTur === "kaza" || o.ihbarTur === "trafik";
     if (akisFiltre === "etkinlik") return o.ihbarTur === "etkinlik";
+    if (akisFiltre === "satilik_araniyor") return o.ihbarTur === "satilik_araniyor";
     if (akisFiltre === "genel") return o.ihbarTur === "genel";
     return true;
   });
@@ -817,6 +818,7 @@ export default function PortalClient({
       if (kayipFiltre === "sahiplendirme") return item.tur === "sahiplendirme";
       if (kayipFiltre === "trafik") return item.tur === "kaza" || item.tur === "trafik";
       if (kayipFiltre === "etkinlik") return item.tur === "etkinlik";
+      if (kayipFiltre === "satilik_araniyor") return item.tur === "satilik_araniyor";
       if (kayipFiltre === "genel") return item.tur === "genel";
       return true;
     });
@@ -1288,6 +1290,7 @@ export default function PortalClient({
               varsayilanSokak={hizliIlanOnDoldur?.sokakAdi}
               varsayilanEnlem={hizliIlanOnDoldur?.enlem ?? null}
               varsayilanBoylam={hizliIlanOnDoldur?.boylam ?? null}
+              aktifMahalle={aktifMahalle}
               onKayitBasarili={() => {
                 setHaritaSecimSifirla((n) => n + 1);
                 canliIhbarlariTazele();

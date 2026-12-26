@@ -42,7 +42,7 @@ function siralaBildirimler(liste: KayipIlanOgesi[], siralama: BildirimSiralama):
   return kopya;
 }
 
-export type KayipFiltre = "tumu" | "hayvan" | "esya" | "sahiplendirme" | "trafik" | "etkinlik" | "genel";
+export type KayipFiltre = "tumu" | "hayvan" | "esya" | "sahiplendirme" | "trafik" | "etkinlik" | "satilik_araniyor" | "genel";
 
 export interface KayipIlanOgesi {
   key: string;
@@ -173,6 +173,7 @@ export default function KayipBulunanSekmesi({
           ["sahiplendirme", "Sahiplendirme"],
           ["trafik", "Kaza / Trafik"],
           ["etkinlik", "Etkinlik"],
+          ["satilik_araniyor", "Satılık / Aranıyor"],
           ["genel", "Genel / Diğer"],
         ] as const).map(([k, ad]) => {
           const aktif = kayipFiltre === k;
@@ -201,9 +202,13 @@ export default function KayipBulunanSekmesi({
                         ? aktif
                           ? "border border-[#0D9488] bg-[#0D9488] text-white"
                           : "border border-teal-300 bg-teal-50/80 text-teal-800 dark:border-teal-800/60 dark:bg-teal-950/50 dark:text-teal-300"
-                        : aktif
-                          ? "border border-[#475569] bg-[#475569] text-white"
-                          : "border border-slate-300 bg-slate-100/80 text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200";
+                        : k === "satilik_araniyor"
+                          ? aktif
+                            ? "border border-[#4F46E5] bg-[#4F46E5] text-white"
+                            : "border border-indigo-300 bg-indigo-50/80 text-indigo-800 dark:border-indigo-800/60 dark:bg-indigo-950/50 dark:text-indigo-300"
+                          : aktif
+                            ? "border border-[#475569] bg-[#475569] text-white"
+                            : "border border-slate-300 bg-slate-100/80 text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200";
           return (
             <button
               key={k}

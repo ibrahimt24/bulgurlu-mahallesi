@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, ZoomIn } from "lucide-react";
+import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, Tag, ZoomIn } from "lucide-react";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { cozulenDurumEtiketi, gordumButonEtiketi, ihbarKalanSureMetni, instagramKullaniciTemizle, kayipBulunanMi, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
@@ -97,11 +97,13 @@ export default function BildirimIlanKarti({
           ? Calendar
           : tur === "sahiplendirme"
             ? Heart
-            : esyaMi
-              ? Package
-              : kb
-                ? PawPrint
-                : MessageSquare;
+            : tur === "satilik_araniyor"
+              ? Tag
+              : esyaMi
+                ? Package
+                : kb
+                  ? PawPrint
+                  : MessageSquare;
   const aciklamaTemiz = aciklama.trim();
   const gosterAciklama = aciklamaTemiz.length > 0 && aciklamaTemiz !== konum.trim();
   const satirIdxKart = aciklamaTemiz.indexOf("\n");

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { Camera, ChevronDown, ChevronUp, Clock, Image as ImageIcon, LocateFixed, MapPin, Send, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type GorselDurumu, type IhbarTuru } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
@@ -30,6 +31,7 @@ const BASLIK_PLACEHOLDER: Record<IhbarTuru, string> = {
   trafik: "Örn: Libadiye Cad. yönü yol çalışması / yoğunluk",
   etkinlik: "Örn: Dostluk Parkı'nda hafta sonu kermesi",
   sahiplendirme: "Örn: 3 aylık tekir kedi, aşıları tam, ücretsiz yuva arıyoruz...",
+  satilik_araniyor: "Örn: Temiz kullanılmış bebek arabası / bisiklet aranıyor...",
 };
 
 const ACIKLAMA_PLACEHOLDER: Record<IhbarTuru, string> = {
@@ -42,6 +44,7 @@ const ACIKLAMA_PLACEHOLDER: Record<IhbarTuru, string> = {
   trafik: "Çalışmanın kapsamı, kapalı şerit veya alternatif güzergah notu...",
   etkinlik: "Tarih, saat, katılım şartları ve kısa etkinlik bilgisi...",
   sahiplendirme: "Yaşı, cinsiyeti, sağlık/aşı durumu, uyumu ve iletişim notu...",
+  satilik_araniyor: "Durumu, fiyatı (satılıksa), teslim şekli ve iletişim notu...",
 };
 
 const CANLI_SPAM_SURESI_MS = 5 * 60_000;
@@ -70,6 +73,7 @@ export default function IhbarForm({
   varsayilanSokak,
   varsayilanEnlem = null,
   varsayilanBoylam = null,
+  aktifMahalle = VARSAYILAN_MAHALLE,
   onBasariliKapat,
   onKayitBasarili,
 }: {
@@ -78,10 +82,12 @@ export default function IhbarForm({
   varsayilanSokak?: string;
   varsayilanEnlem?: number | null;
   varsayilanBoylam?: number | null;
+  aktifMahalle?: MahalleId;
   onBasariliKapat?: () => void;
   onKayitBasarili?: () => void;
 }) {
   const [tur, setTur] = useState<IhbarTuru | null>(varsayilanTur);
+  const [satilikAltTur, setSatilikAltTur] = useState<"satilik" | "araniyor">("satilik");
   const [ad, setAd] = useState("");
   const [iletisim, setIletisim] = useState("");
   const [whatsappTel, setWhatsappTel] = useState("");
@@ -370,12 +376,19 @@ export default function IhbarForm({
           ? "bekliyor"
           : "onaylandi";
 
+      const altEtiket =
+        tur === "satilik_araniyor"
+          ? satilikAltTur === "satilik"
+            ? "[Satılık] "
+            : "[Aranıyor] "
+          : "";
       const tamAciklama = baslik.trim()
-        ? `${baslik.trim()}\n${aciklama.trim()}`
-        : aciklama.trim();
+        ? `${altEtiket}${baslik.trim()}\n${aciklama.trim()}`
+        : `${altEtiket}${aciklama.trim()}`;
 
       const temelKayit: Record<string, unknown> = {
         tur,
+        mahalle_id: aktifMahalle,
         gonderen_ad: ad || null,
         gonderen_iletisim: dogrudanYayin ? null : iletisim.trim() || null,
         telefon_paylas: dogrudanYayin ? false : telefonPaylas && Boolean(iletisim.trim()),
@@ -448,6 +461,7 @@ export default function IhbarForm({
     "etkinlik",
     "trafik",
     "kaza",
+    "satilik_araniyor",
     "genel",
   ];
 
@@ -484,14 +498,15 @@ export default function IhbarForm({
                             ? "border-[#0D9488] bg-[#0D9488] text-white shadow-sm"
                             : t === "sahiplendirme"
                               ? "border-[#DB2777] bg-[#DB2777] text-white shadow-sm"
-                              : "border-[#475569] bg-[#475569] text-white shadow-sm";
-            const tamSatir = t === "genel";
+                              : t === "satilik_araniyor"
+                                ? "border-[#4F46E5] bg-[#4F46E5] text-white shadow-sm"
+                                : "border-[#475569] bg-[#475569] text-white shadow-sm";
             return (
               <button
                 key={t}
                 type="button"
                 onClick={() => setTur(t)}
-                className={`${tamSatir ? "col-span-2 " : ""}flex h-9 w-full items-center justify-center whitespace-nowrap rounded-full border px-3 text-[11px] font-semibold tracking-wide transition-all active:scale-95 ${
+                className={`flex h-9 w-full items-center justify-center whitespace-nowrap rounded-full border px-3 text-[11px] font-semibold tracking-wide transition-all active:scale-95 ${
                   secili ? aktifStil : "border-[#EAE5DC] bg-[#FAF8F5] text-[#1B4332]"
                 }`}
               >
@@ -504,6 +519,32 @@ export default function IhbarForm({
           <p className="mt-1.5 text-xs font-medium text-[#DB2777]">
             Yalnızca ücretsiz sahiplendirme ilanları kabul edilir.
           </p>
+        )}
+        {tur === "satilik_araniyor" && (
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {(
+              [
+                { id: "satilik", etiket: "Satılık" },
+                { id: "araniyor", etiket: "Aranıyor" },
+              ] as const
+            ).map((alt) => {
+              const altSecili = satilikAltTur === alt.id;
+              return (
+                <button
+                  key={alt.id}
+                  type="button"
+                  onClick={() => setSatilikAltTur(alt.id)}
+                  className={`flex h-8 w-full items-center justify-center rounded-full border text-xs font-semibold transition active:scale-95 ${
+                    altSecili
+                      ? "border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5] ring-1 ring-[#4F46E5]/30"
+                      : "border-[#EAE5DC] bg-white text-slate-600 hover:bg-[#FAF8F5]"
+                  }`}
+                >
+                  {alt.etiket}
+                </button>
+              );
+            })}
+          </div>
         )}
       </div>
 

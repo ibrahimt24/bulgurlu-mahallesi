@@ -25,6 +25,7 @@ type IhbarFiltre =
   | "kaza_trafik"
   | "etkinlik"
   | "sahiplendirme"
+  | "satilik_araniyor"
   | "genel";
 
 const DURUM_FILTRELER: { kod: IhbarFiltre; etiket: string }[] = [
@@ -40,6 +41,7 @@ const KATEGORI_FILTRELER: { kod: IhbarFiltre; etiket: string }[] = [
   { kod: "kaza_trafik", etiket: "Kaza / Trafik" },
   { kod: "etkinlik", etiket: "Etkinlik" },
   { kod: "sahiplendirme", etiket: "Sahiplendirme" },
+  { kod: "satilik_araniyor", etiket: "Satılık / Aranıyor" },
   { kod: "genel", etiket: "Genel" },
 ];
 
@@ -173,6 +175,7 @@ export default function IhbarlarYonetimi({
       if (filtre === "kaza_trafik" && tur !== "kaza" && tur !== "trafik") return false;
       if (filtre === "etkinlik" && tur !== "etkinlik") return false;
       if (filtre === "sahiplendirme" && tur !== "sahiplendirme") return false;
+      if (filtre === "satilik_araniyor" && tur !== "satilik_araniyor") return false;
       if (filtre === "genel" && tur !== "genel") return false;
       if (!q) return true;
       const metin = [i.sokak_adi, i.aciklama, i.gonderen_ad ?? "", i.gonderen_iletisim ?? ""]
