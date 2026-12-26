@@ -10,6 +10,7 @@ import { gorselSikistir } from "@/lib/gorselSikistir";
 import { storageGorselSil } from "@/lib/storageSil";
 import { gorselYukle, useListe } from "@/hooks/useAdminListe";
 import { bugunIstanbul, ESNAF_ETIKET, type EsnafKategori, type Sponsor } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
 const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
@@ -21,8 +22,15 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   ),
 });
 
-export default function SponsorlarYonetimi() {
-  const [liste, yenile] = useListe<Sponsor>("sponsor_tanitimlar", "sira_no", true);
+export default function SponsorlarYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+} = {}) {
+  const [liste, yenile] = useListe<Sponsor>("sponsor_tanitimlar", "sira_no", true, {
+    mahalleId: aktifMahalle,
+    ortakDahil: true,
+  });
   const bugun = bugunIstanbul();
   const aktifSayi = liste.filter((s) => s.aktif_mi && s.bitis_tarihi >= bugun).length;
   const bosForm = {
@@ -86,7 +94,7 @@ export default function SponsorlarYonetimi() {
       };
       const { error } = duzenleId
         ? await createClient().from("sponsor_tanitimlar").update(veri).eq("id", duzenleId)
-        : await createClient().from("sponsor_tanitimlar").insert(veri);
+        : await createClient().from("sponsor_tanitimlar").insert({ ...veri, mahalle_id: aktifMahalle });
       if (error) throw error;
       setMesaj(duzenleId ? "Güncellendi." : "Eklendi.");
       setF(bosForm);

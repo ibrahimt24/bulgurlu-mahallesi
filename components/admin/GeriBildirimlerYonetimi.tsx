@@ -7,6 +7,7 @@ import { storageGorselSil, storageGorselleriSil } from "@/lib/storageSil";
 import { useListe } from "@/hooks/useAdminListe";
 import LightboxModal from "@/components/LightboxModal";
 import type { GeriBildirim } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { ADMIN_KART } from "./types";
 
@@ -19,8 +20,16 @@ const GERI_BILDIRIM_FILTRELER: { kod: GeriBildirimFiltre; etiket: string }[] = [
   { kod: "oneri", etiket: "Öneri" },
 ];
 
-export default function GeriBildirimlerYonetimi({ onDegisim }: { onDegisim?: () => void }) {
-  const [liste, yenile] = useListe<GeriBildirim>("geri_bildirimler", "created_at");
+export default function GeriBildirimlerYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+  onDegisim,
+}: {
+  aktifMahalle?: MahalleId;
+  onDegisim?: () => void;
+}) {
+  const [liste, yenile] = useListe<GeriBildirim>("geri_bildirimler", "created_at", false, {
+    mahalleId: aktifMahalle,
+  });
   const [buyukGorsel, setBuyukGorsel] = useState<string | null>(null);
   const [arama, setArama] = useState("");
   const [filtre, setFiltre] = useState<GeriBildirimFiltre>("tumu");

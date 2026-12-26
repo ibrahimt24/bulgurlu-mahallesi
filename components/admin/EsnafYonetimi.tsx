@@ -10,6 +10,7 @@ import { gorselSikistir } from "@/lib/gorselSikistir";
 import { storageGorselSil, storageGorselleriSil } from "@/lib/storageSil";
 import { gorselYukle } from "@/hooks/useAdminListe";
 import { bugunIstanbul, ESNAF_ETIKET, esnafHeroAktifMi, esnafSponsorAktifMi, type Esnaf } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
 const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
@@ -21,16 +22,21 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   ),
 });
 
-export default function EsnafYonetimi() {
+export default function EsnafYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+} = {}) {
   const [liste, setListe] = useState<Esnaf[]>([]);
   const yenile = useCallback(async () => {
     const { data } = await createClient()
       .from("esnaf_rehberi")
       .select("*")
+      .eq("mahalle_id", aktifMahalle)
       .order("sira_no", { ascending: true, nullsFirst: false })
       .order("created_at", { ascending: false });
     setListe((data ?? []) as Esnaf[]);
-  }, []);
+  }, [aktifMahalle]);
   useEffect(() => {
     yenile();
   }, [yenile]);
@@ -165,7 +171,7 @@ export default function EsnafYonetimi() {
       const oncekiKayit = duzenleId ? liste.find((x) => x.id === duzenleId) : null;
       const { error } = duzenleId
         ? await createClient().from("esnaf_rehberi").update(veri).eq("id", duzenleId)
-        : await createClient().from("esnaf_rehberi").insert(veri);
+        : await createClient().from("esnaf_rehberi").insert({ ...veri, mahalle_id: aktifMahalle });
       if (error) throw error;
       if (oncekiKayit?.gorsel_url && oncekiKayit.gorsel_url !== yuklenenUrl) {
         await storageGorselSil("sponsor-gorselleri", oncekiKayit.gorsel_url);

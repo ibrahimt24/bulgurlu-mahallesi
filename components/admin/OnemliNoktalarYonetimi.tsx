@@ -8,6 +8,7 @@ import { telefonMaskele } from "@/lib/formYardimci";
 import { useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import { IMPORTANT_PLACE_BILGI, type ImportantPlace, type ImportantPlaceCategory } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
@@ -18,8 +19,15 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   loading: () => <div className="flex h-64 items-center justify-center rounded-xl bg-gumus-koyu text-sm text-slate-500">Harita yükleniyor…</div>,
 });
 
-export default function OnemliNoktalarYonetimi() {
-  const [liste, yenile] = useListe<ImportantPlace>("important_places", "name", true);
+export default function OnemliNoktalarYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+} = {}) {
+  const [liste, yenile] = useListe<ImportantPlace>("important_places", "name", true, {
+    mahalleId: aktifMahalle,
+    ortakDahil: true,
+  });
   const bos = {
     name: "",
     category: "ECZANE" as ImportantPlaceCategory,
@@ -127,7 +135,7 @@ export default function OnemliNoktalarYonetimi() {
     const db = createClient();
     const { error } = duzenleId
       ? await db.from("important_places").update(payload).eq("id", duzenleId)
-      : await db.from("important_places").insert({ ...payload, is_active: true });
+      : await db.from("important_places").insert({ ...payload, mahalle_id: aktifMahalle, is_active: true });
 
     if (error) {
       setMesaj(error.message);

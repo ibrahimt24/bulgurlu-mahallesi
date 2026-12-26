@@ -5,13 +5,21 @@ import { Check, CheckCircle2, Edit3, Plus, Sparkles, Trash2, X } from "lucide-re
 import { createClient } from "@/lib/supabase/client";
 import { useListe } from "@/hooks/useAdminListe";
 import type { AppUpdate } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
 type GuncellemeFiltre = "tumu" | "aktif" | "pasif";
 
-export default function GuncellemelerYonetimi() {
-  const [liste, yenile] = useListe<AppUpdate>("app_updates", "created_at");
+export default function GuncellemelerYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+} = {}) {
+  const [liste, yenile] = useListe<AppUpdate>("app_updates", "created_at", false, {
+    mahalleId: aktifMahalle,
+    ortakDahil: true,
+  });
   const [duzenleId, setDuzenleId] = useState<string | null>(null);
   const [version, setVersion] = useState("");
   const [title, setTitle] = useState("");
@@ -110,6 +118,7 @@ export default function GuncellemelerYonetimi() {
         if (pasifHata) throw pasifHata;
 
         const { error } = await db.from("app_updates").insert({
+          mahalle_id: "ortak",
           version: temizSurum,
           title: temizBaslik,
           features: temizMaddeler,

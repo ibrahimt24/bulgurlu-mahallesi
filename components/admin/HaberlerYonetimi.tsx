@@ -8,6 +8,7 @@ import { storageGorselSil, storageGorselleriSil } from "@/lib/storageSil";
 import { gorselYukle, useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import type { HaberKategorisi, NeighborhoodNews } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
@@ -22,8 +23,15 @@ const HABER_FILTRELER: { kod: HaberFiltre; etiket: string }[] = [
   { kod: "BELEDİYE", etiket: "BELEDİYE" },
 ];
 
-export default function HaberlerYonetimi() {
-  const [liste, yenile] = useListe<NeighborhoodNews>("neighborhood_news", "created_at");
+export default function HaberlerYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+} = {}) {
+  const [liste, yenile] = useListe<NeighborhoodNews>("neighborhood_news", "created_at", false, {
+    mahalleId: aktifMahalle,
+    ortakDahil: true,
+  });
   const bos = {
     title: "",
     category: "GÜNDEM" as HaberKategorisi,
@@ -154,7 +162,9 @@ export default function HaberlerYonetimi() {
         }
         setMesaj("Haber güncellendi.");
       } else {
-        const { error } = await db.from("neighborhood_news").insert({ ...payload, is_active: true });
+        const { error } = await db
+          .from("neighborhood_news")
+          .insert({ ...payload, mahalle_id: aktifMahalle, is_active: true });
         if (error) throw error;
         setMesaj("Haber yayınlandı.");
       }

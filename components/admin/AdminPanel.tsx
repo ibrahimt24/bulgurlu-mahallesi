@@ -227,15 +227,15 @@ export default function AdminPanel({ email }: { email: string }) {
       <div className="space-y-4 p-4">
         {sekme === "ozet" && <AdminOzet aktifMahalle={aktifMahalle} git={setSekme} onSayacDegisti={rozetleriYenile} />}
         {sekme === "duyurular" && <DuyurularYonetimi aktifMahalle={aktifMahalle} />}
-        {sekme === "haberler" && <HaberlerYonetimi />}
+        {sekme === "haberler" && <HaberlerYonetimi aktifMahalle={aktifMahalle} />}
         {sekme === "ihbarlar" && <IhbarlarYonetimi aktifMahalle={aktifMahalle} onSayacDegisti={rozetleriYenile} />}
         {sekme === "hikayeler" && <HikayelerYonetimi aktifMahalle={aktifMahalle} />}
         {sekme === "eczaneler" && <EczanelerYonetimi />}
-        {sekme === "esnaf" && <EsnafYonetimi />}
+        {sekme === "esnaf" && <EsnafYonetimi aktifMahalle={aktifMahalle} />}
         {sekme === "harita" && <HaritaNoktalariYonetimi aktifMahalle={aktifMahalle} />}
-        {sekme === "onemli_noktalar" && <OnemliNoktalarYonetimi />}
-        {sekme === "guncellemeler" && <GuncellemelerYonetimi />}
-        {sekme === "geri_bildirimler" && <GeriBildirimlerYonetimi onDegisim={bildirimSayisiYenile} />}
+        {sekme === "onemli_noktalar" && <OnemliNoktalarYonetimi aktifMahalle={aktifMahalle} />}
+        {sekme === "guncellemeler" && <GuncellemelerYonetimi aktifMahalle={aktifMahalle} />}
+        {sekme === "geri_bildirimler" && <GeriBildirimlerYonetimi aktifMahalle={aktifMahalle} onDegisim={bildirimSayisiYenile} />}
       </div>
     </main>
   );
