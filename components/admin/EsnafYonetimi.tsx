@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { ChevronDown, ChevronUp, MapPin, Search, Trash2 } from "lucide-react";
+import { Camera, ChevronDown, ChevronUp, ImagePlus, Loader2, LocateFixed, MapPin, Search, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { koordinatCoz, tersGeocodeAdresGetir } from "@/lib/esnaf";
@@ -10,7 +10,7 @@ import { gorselSikistir } from "@/lib/gorselSikistir";
 import { storageGorselSil, storageGorselleriSil } from "@/lib/storageSil";
 import { gorselYukle } from "@/hooks/useAdminListe";
 import { bugunIstanbul, ESNAF_ETIKET, esnafHeroAktifMi, esnafSponsorAktifMi, type Esnaf } from "@/lib/types";
-import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
+import { unalanSinirIcindeMi, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
 const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
@@ -55,6 +55,112 @@ export default function EsnafYonetimi({
   const [mesaj, setMesaj] = useState("");
   const [mesgul, setMesgul] = useState(false);
   const [arama, setArama] = useState("");
+  const [taraniyor, setTaraniyor] = useState(false);
+  const [konumAliniyor, setKonumAliniyor] = useState(false);
+  const [konumUyari, setKonumUyari] = useState("");
+  const kameraInputRef = useRef<HTMLInputElement>(null);
+  const galeriInputRef = useRef<HTMLInputElement>(null);
+
+  const gorselJpegBase64 = async (dosyaGirdi: File): Promise<{ base64: string; mimeType: string }> => {
+    const kaynakUrl = URL.createObjectURL(dosyaGirdi);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("Görsel okunamadı."));
+        el.src = kaynakUrl;
+      });
+      const maxW = 1200;
+      const olcek = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
+      const w = Math.max(1, Math.round(img.naturalWidth * olcek));
+      const h = Math.max(1, Math.round(img.naturalHeight * olcek));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Görsel işlenemedi.");
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+      const base64 = dataUrl.replace(/^data:image\/jpeg;base64,/, "");
+      return { base64, mimeType: "image/jpeg" };
+    } finally {
+      URL.revokeObjectURL(kaynakUrl);
+    }
+  };
+
+  const kartvizitTara = async (secilen: File | null) => {
+    if (!secilen || taraniyor) return;
+    setTaraniyor(true);
+    setMesaj("");
+    try {
+      const { base64, mimeType } = await gorselJpegBase64(secilen);
+      const res = await fetch("/api/admin/kartvizit-tara", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          imageBase64: base64,
+          mimeType,
+          aktifMahalle,
+        }),
+      });
+      const veri = await res.json();
+      if (!res.ok) {
+        setMesaj(veri?.error || "Kartvizit taranamadı.");
+        return;
+      }
+      setF((prev) => ({
+        ...prev,
+        isletme_adi: veri.ad || prev.isletme_adi,
+        kategori: veri.kategori || prev.kategori,
+        telefon: veri.telefon ? telefonMaskele(String(veri.telefon)) : prev.telefon,
+        whatsapp_no: veri.whatsapp_no ? telefonMaskele(String(veri.whatsapp_no)) : prev.whatsapp_no,
+        instagram_url: veri.instagram_url || prev.instagram_url,
+        facebook_url: veri.facebook_url || prev.facebook_url,
+        web_sitesi: veri.web_sitesi || prev.web_sitesi,
+        adres: veri.adres || prev.adres,
+        aciklama: veri.aciklama || prev.aciklama,
+      }));
+      setMesaj("Bilgiler dolduruldu, kontrol edip kaydedebilirsiniz.");
+    } catch (err) {
+      setMesaj(err instanceof Error ? err.message : "Kartvizit tarama sırasında hata oluştu.");
+    } finally {
+      setTaraniyor(false);
+    }
+  };
+
+  const mevcutKonumuLinkYap = () => {
+    if (konumAliniyor) return;
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setMesaj("Tarayıcınız konum özelliğini desteklemiyor.");
+      return;
+    }
+    setKonumAliniyor(true);
+    setKonumUyari("");
+    setMesaj("");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        const link = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+        setF((prev) => ({ ...prev, harita_url: link }));
+        setSecilenKonum([lat, lng]);
+        if (aktifMahalle === "unalan" && !unalanSinirIcindeMi(lat)) {
+          setKonumUyari("Konum Ünalan sınırı (D-100 kuzeyi) dışında görünüyor.");
+        }
+        setMesaj("Mevcut konum harita linki olarak eklendi.");
+        setKonumAliniyor(false);
+      },
+      (err) => {
+        setKonumAliniyor(false);
+        setMesaj(
+          err.code === err.PERMISSION_DENIED
+            ? "Konum izni reddedildi."
+            : "Konum alınamadı, lütfen tekrar deneyin."
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
   const [turFiltre, setTurFiltre] = useState<"tumu" | "sponsor" | "hero" | "normal" | "gizli">("tumu");
   const [tarihFiltre, setTarihFiltre] = useState<"tumu" | "24s" | "7g" | "30g">("tumu");
   const [gorunenAdet, setGorunenAdet] = useState(15);
@@ -236,9 +342,72 @@ export default function EsnafYonetimi({
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-lacivert">{duzenleId ? "İşletme Düzenle" : "Esnaf / Hizmet Ekle"}</h2>
           {duzenleId && (
-            <button type="button" onClick={() => { setDuzenleId(null); setF(bosForm); setDosya(null); setHaritaAcik(false); setSecilenKonum(null); }} className="text-xs font-semibold text-slate-500 underline">
+            <button type="button" onClick={() => { setDuzenleId(null); setF(bosForm); setDosya(null); setHaritaAcik(false); setSecilenKonum(null); setKonumUyari(""); }} className="text-xs font-semibold text-slate-500 underline">
               Vazgeç
             </button>
+          )}
+        </div>
+        <div className="space-y-1.5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                disabled={taraniyor}
+                onClick={() => kameraInputRef.current?.click()}
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-2.5 text-xs font-semibold text-orange-800 transition hover:bg-orange-100 active:scale-[0.99] disabled:opacity-60"
+              >
+                {taraniyor ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
+                <span>{taraniyor ? "Taranıyor..." : "Kartvizit / Tabela Tara"}</span>
+              </button>
+              <button
+                type="button"
+                disabled={taraniyor}
+                onClick={() => galeriInputRef.current?.click()}
+                title="Galeriden Seç"
+                aria-label="Galeriden Seç"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99] disabled:opacity-60"
+              >
+                <ImagePlus size={14} />
+                <span className="hidden sm:inline">Galeri</span>
+              </button>
+            </div>
+            <button
+              type="button"
+              disabled={konumAliniyor}
+              onClick={mevcutKonumuLinkYap}
+              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 active:scale-[0.99] disabled:opacity-60"
+            >
+              {konumAliniyor ? <Loader2 size={14} className="animate-spin" /> : <LocateFixed size={14} />}
+              <span>{konumAliniyor ? "Konum alınıyor..." : "Mevcut Konumumu Harita Linki Yap"}</span>
+            </button>
+          </div>
+          <input
+            ref={kameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => {
+              const fSec = e.target.files?.[0] ?? null;
+              e.target.value = "";
+              void kartvizitTara(fSec);
+            }}
+          />
+          <input
+            ref={galeriInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const fSec = e.target.files?.[0] ?? null;
+              e.target.value = "";
+              void kartvizitTara(fSec);
+            }}
+          />
+          {konumUyari && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">
+              {konumUyari}
+            </p>
           )}
         </div>
         <input className={ADMIN_GIRDI} placeholder="İşletme adı *" required value={f.isletme_adi} onChange={(e) => setF({ ...f, isletme_adi: e.target.value })} />
