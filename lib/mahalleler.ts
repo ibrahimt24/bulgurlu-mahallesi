@@ -3,14 +3,28 @@ export type MahalleSecenekId = MahalleId | "ortak";
 
 export const VARSAYILAN_MAHALLE: MahalleId = "bulgurlu";
 export const ADMIN_MAHALLE_STORAGE_KEY = "bulgurlu_admin_aktif_mahalle";
+export const KULLANICI_MAHALLE_STORAGE_KEY = "bulgurlu_secili_mahalle";
 
-export const MAHALLELER: ReadonlyArray<{
+export interface MahalleBilgi {
   id: MahalleId;
   etiket: string;
   kisa: string;
-}> = [
-  { id: "bulgurlu", etiket: "Bulgurlu Mahallesi", kisa: "Bulgurlu" },
-  { id: "unalan", etiket: "Ünalan Mahallesi", kisa: "Ünalan" },
+  merkez: { lat: number; lng: number; zoom: number };
+}
+
+export const MAHALLELER: ReadonlyArray<MahalleBilgi> = [
+  {
+    id: "bulgurlu",
+    etiket: "Bulgurlu Mahallesi",
+    kisa: "Bulgurlu",
+    merkez: { lat: 41.0155, lng: 29.0765, zoom: 15 },
+  },
+  {
+    id: "unalan",
+    etiket: "Ünalan Mahallesi",
+    kisa: "Ünalan",
+    merkez: { lat: 40.9967, lng: 29.0672, zoom: 15 },
+  },
 ];
 
 export const MAHALLE_SECENEKLERI_ORTAK: ReadonlyArray<{
@@ -18,10 +32,68 @@ export const MAHALLE_SECENEKLERI_ORTAK: ReadonlyArray<{
   etiket: string;
   kisa: string;
 }> = [
-  ...MAHALLELER,
+  ...MAHALLELER.map(({ id, etiket, kisa }) => ({ id, etiket, kisa })),
   { id: "ortak", etiket: "Ortak / İlçe Geneli", kisa: "Ortak" },
 ];
 
 export function gecerliMahalleMi(deger: unknown): deger is MahalleId {
   return deger === "bulgurlu" || deger === "unalan";
+}
+
+export function mahalleMerkeziGetir(id: MahalleId): { lat: number; lng: number; zoom: number } {
+  return MAHALLELER.find((m) => m.id === id)?.merkez ?? MAHALLELER[0].merkez;
+}
+
+function koordinatCikar(url?: string | null): { lat: number; lng: number } | null {
+  if (!url) return null;
+  const m =
+    url.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/) ??
+    url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return { lat, lng };
+}
+
+export function mesafeKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function eczaneleriMesafeyeGoreSirala<
+  T extends { mahalle?: string | null; harita_url?: string | null }
+>(liste: T[], aktifMahalle: MahalleId): T[] {
+  const merkez = mahalleMerkeziGetir(aktifMahalle);
+  const hedefAd =
+    aktifMahalle === "unalan" ? "ünalan" : "bulgurlu";
+
+  return liste
+    .map((item, idx) => {
+      const k = koordinatCikar(item.harita_url);
+      const mesafe = k ? mesafeKm(merkez.lat, merkez.lng, k.lat, k.lng) : null;
+      const ad = (item.mahalle ?? "").toLocaleLowerCase("tr-TR");
+      const ayniMahalle = ad.includes(hedefAd) || ad.includes(aktifMahalle);
+      return { item, idx, mesafe, ayniMahalle };
+    })
+    .sort((a, b) => {
+      if (a.mesafe !== null && b.mesafe !== null) {
+        return a.mesafe - b.mesafe;
+      }
+      if (a.ayniMahalle !== b.ayniMahalle) {
+        return a.ayniMahalle ? -1 : 1;
+      }
+      if (a.mesafe !== null) return -1;
+      if (b.mesafe !== null) return 1;
+      return a.idx - b.idx;
+    })
+    .map((x) => x.item);
 }

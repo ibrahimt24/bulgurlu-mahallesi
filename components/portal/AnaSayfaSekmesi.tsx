@@ -216,8 +216,8 @@ export default function AnaSayfaSekmesi({
 
       {ozelKart?.aktif && ozelKart.gorsel_url && (
         <section aria-label={ozelKart.baslik || "Özel Duyuru"} className="mt-3 mb-2">
-          <div className="relative block w-full rounded-2xl border border-amber-300/60 bg-white p-1.5 shadow-sm dark:border-amber-500/30 dark:bg-[#16221C]">
-            <div className="relative h-48 w-full overflow-hidden rounded-xl">
+          <div className="relative block w-full rounded-2xl bg-gradient-to-br from-yellow-200 via-yellow-400 to-amber-500 p-[3px] shadow-[0_2px_12px_rgba(234,179,8,0.45)]">
+            <div className="relative h-48 w-full overflow-hidden rounded-[13px] bg-black">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={ozelKart.gorsel_url}

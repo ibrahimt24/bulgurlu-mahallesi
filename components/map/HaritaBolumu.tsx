@@ -12,6 +12,7 @@ import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
 import { createClient } from "@/lib/supabase/client";
+import { mahalleMerkeziGetir, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import HaritaHikayeGonderModal from "./HaritaHikayeGonderModal";
 import HaritaHikayeViewerModal from "./HaritaHikayeViewerModal";
 import { bildirimZamanMetni, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
@@ -75,6 +76,7 @@ function haritaKoordinatCoz(url: string | null): [number, number] | null {
 }
 
 export default function HaritaBolumu({
+  aktifMahalle = VARSAYILAN_MAHALLE,
   noktalar,
   onemliNoktalar = [],
   nobetciEczaneler = [],
@@ -91,6 +93,7 @@ export default function HaritaBolumu({
   onHizliIlanBaslat,
   secimSifirlaAnahtari = 0,
 }: {
+  aktifMahalle?: MahalleId;
   noktalar: HaritaNoktasi[];
   onemliNoktalar?: ImportantPlace[];
   nobetciEczaneler?: NobetciEczane[];
@@ -165,6 +168,7 @@ export default function HaritaBolumu({
         .from("harita_hikayeleri")
         .select("*")
         .eq("durum", "onaylandi")
+        .eq("mahalle_id", aktifMahalle)
         .gt("expires_at", simdiIso)
         .order("onay_tarihi", { ascending: false })
         .then(({ data, error }) => {
@@ -195,7 +199,7 @@ export default function HaritaBolumu({
       iptal = true;
       supabase.removeChannel(channel);
     };
-  }, [yenileAnahtari]);
+  }, [yenileAnahtari, aktifMahalle]);
 
   const [simdiMs, setSimdiMs] = useState(() => Date.now());
 
@@ -538,6 +542,7 @@ export default function HaritaBolumu({
       </p>
 
       <HaritaCanvas
+        merkez={mahalleMerkeziGetir(aktifMahalle)}
         noktalar={gorunenNoktalar}
         onSec={(n) => {
           setSecilenNokta(null);

@@ -26,6 +26,11 @@ import EsnafDetayModal from "@/components/EsnafDetayModal";
 import LightboxModal from "@/components/LightboxModal";
 import GordumForm from "@/components/portal/GordumForm";
 import type { OzelKart } from "@/components/admin/OzelKartYonetimi";
+import {
+  eczaneleriMesafeyeGoreSirala,
+  VARSAYILAN_MAHALLE,
+  type MahalleId,
+} from "@/lib/mahalleler";
 import AnaSayfaSekmesi, { type AkisFiltre, type AkisOgesi } from "@/components/portal/AnaSayfaSekmesi";
 import KayipBulunanSekmesi, { type KayipFiltre, type KayipIlanOgesi } from "@/components/portal/KayipBulunanSekmesi";
 import EsnafSekmesi from "@/components/portal/EsnafSekmesi";
@@ -95,6 +100,7 @@ function gordumModalBasligi(tur?: KayipBulunanTuru): string {
 }
 
 export default function PortalClient({
+  aktifMahalle = VARSAYILAN_MAHALLE,
   duyurular,
   eczaneler,
   esnaf,
@@ -108,6 +114,7 @@ export default function PortalClient({
   simdiMs,
   bugun,
 }: {
+  aktifMahalle?: MahalleId;
   duyurular: Duyuru[];
   eczaneler: NobetciEczane[];
   esnaf: Esnaf[];
@@ -352,7 +359,7 @@ export default function PortalClient({
       if (r.ok) {
         const j = await r.json();
         if (Array.isArray(j?.liste) && j.liste.length > 0) {
-          return j.liste as NobetciEczane[];
+          return eczaneleriMesafeyeGoreSirala(j.liste as NobetciEczane[], aktifMahalle);
         }
       }
     } catch {
@@ -365,7 +372,7 @@ export default function PortalClient({
       .eq("nobet_tarihi", nobetTarihi)
       .order("mahalle");
     if (error || !data) return [];
-    return data as NobetciEczane[];
+    return eczaneleriMesafeyeGoreSirala(data as NobetciEczane[], aktifMahalle);
   };
 
   useEffect(() => {
@@ -506,6 +513,7 @@ export default function PortalClient({
       supabase
         .from("onayli_ihbarlar")
         .select("*")
+        .eq("mahalle_id", aktifMahalle)
         .order("created_at", { ascending: false })
         .limit(40)
         .then(({ data, error }) => {
@@ -515,6 +523,7 @@ export default function PortalClient({
         .from("important_places")
         .select("*")
         .eq("is_active", true)
+        .in("mahalle_id", [aktifMahalle, "ortak"])
         .order("name")
         .then(({ data, error }) => {
           if (!error && data) setCanliOnemliNoktalar(data as ImportantPlace[]);
@@ -523,6 +532,7 @@ export default function PortalClient({
         .from("harita_noktalari")
         .select("*")
         .eq("aktif_mi", true)
+        .eq("mahalle_id", aktifMahalle)
         .order("ad")
         .then(({ data, error }) => {
           if (!error && data) setCanliNoktalar(data as HaritaNoktasi[]);
@@ -604,6 +614,7 @@ export default function PortalClient({
     createClient()
       .from("onayli_ihbarlar")
       .select("*")
+      .eq("mahalle_id", aktifMahalle)
       .order("created_at", { ascending: false })
       .limit(40)
       .then(({ data, error }) => {
@@ -618,6 +629,7 @@ export default function PortalClient({
     createClient()
       .from("onayli_ihbarlar")
       .select("*")
+      .eq("mahalle_id", aktifMahalle)
       .order("created_at", { ascending: false })
       .limit(40)
       .then(({ data, error }) => {
@@ -627,7 +639,7 @@ export default function PortalClient({
     return () => {
       iptal = true;
     };
-  }, [sekme]);
+  }, [sekme, aktifMahalle]);
 
   const haritayiYenile = async () => {
     if (haritaYenileniyor) return;
@@ -635,9 +647,9 @@ export default function PortalClient({
     try {
       const supabase = createClient();
       const [haritaNoktaRes, noktaRes, ihbarRes, guncelEczaneler] = await Promise.all([
-        supabase.from("harita_noktalari").select("*").eq("aktif_mi", true).order("ad"),
-        supabase.from("important_places").select("*").eq("is_active", true).order("name"),
-        supabase.from("onayli_ihbarlar").select("*").order("created_at", { ascending: false }).limit(30),
+        supabase.from("harita_noktalari").select("*").eq("aktif_mi", true).eq("mahalle_id", aktifMahalle).order("ad"),
+        supabase.from("important_places").select("*").eq("is_active", true).in("mahalle_id", [aktifMahalle, "ortak"]).order("name"),
+        supabase.from("onayli_ihbarlar").select("*").eq("mahalle_id", aktifMahalle).order("created_at", { ascending: false }).limit(30),
         guncelEczaneleriGetir(),
       ]);
       if (haritaNoktaRes.data) setCanliNoktalar(haritaNoktaRes.data as HaritaNoktasi[]);
@@ -986,6 +998,7 @@ export default function PortalClient({
             </div>
             <div className="mb-2 flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-[#EAE5DC] bg-white p-2.5 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
               <HaritaBolumu
+                aktifMahalle={aktifMahalle}
                 noktalar={canliNoktalar}
                 onemliNoktalar={canliOnemliNoktalar}
                 nobetciEczaneler={canliEczaneler}

@@ -144,6 +144,7 @@ export default function HaritaCanvas({
   ihbarPinleri = [],
   onIhbarSec,
   hedefKoordinat = null,
+  merkez,
   onMerkezeDon,
   yenileAnahtari = 0,
   tamEkran = false,
@@ -165,6 +166,7 @@ export default function HaritaCanvas({
   ihbarPinleri?: OnayliIhbar[];
   onIhbarSec?: (i: OnayliIhbar) => void;
   hedefKoordinat?: [number, number] | null;
+  merkez?: { lat: number; lng: number; zoom: number };
   onMerkezeDon?: () => void;
   yenileAnahtari?: number;
   tamEkran?: boolean;
@@ -785,6 +787,17 @@ export default function HaritaCanvas({
       });
     }
   }, [hedefKoordinat]);
+
+  // Seçili mahalle merkezi değiştiğinde haritayı o mahalleye odakla
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !merkez) return;
+    map.flyTo({
+      center: [merkez.lng, merkez.lat],
+      zoom: merkez.zoom,
+      duration: 700,
+    });
+  }, [merkez?.lat, merkez?.lng, merkez?.zoom]);
 
   // Yenileme butonuna basıldığında harita boyutunu/katmanını tazele
   useEffect(() => {

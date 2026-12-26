@@ -10,7 +10,14 @@ import PushButton from "@/components/PushButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import HeaderGreeting from "@/components/HeaderGreeting";
 import PortalClient from "@/components/PortalClient";
+import MahalleSecici from "@/components/MahalleSecici";
 import type { OzelKart } from "@/components/admin/OzelKartYonetimi";
+import {
+  eczaneleriMesafeyeGoreSirala,
+  gecerliMahalleMi,
+  VARSAYILAN_MAHALLE,
+  type MahalleId,
+} from "@/lib/mahalleler";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -81,7 +88,15 @@ function HavaIkon({ kod, gece }: { kod: number; gece: boolean }) {
   return <Cloud className="h-3 w-3 shrink-0 text-slate-300" />;
 }
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams?: Promise<{ mahalle?: string | string[] }>;
+}) {
+  const params = searchParams ? await searchParams : {};
+  const hamMahalle = Array.isArray(params.mahalle) ? params.mahalle[0] : params.mahalle;
+  const aktifMahalle: MahalleId = gecerliMahalleMi(hamMahalle) ? hamMahalle : VARSAYILAN_MAHALLE;
+
   let supabase: Awaited<ReturnType<typeof createClient>> | null = null;
   try {
     supabase = await createClient();
@@ -107,6 +122,7 @@ export default async function Home() {
               .from("duyurular")
               .select("*")
               .eq("aktif_mi", true)
+              .in("mahalle_id", [aktifMahalle, "ortak"])
               .or(`bitis_zamani.is.null,bitis_zamani.gt.${simdi}`)
               .order("created_at", { ascending: false })
           ),
@@ -124,21 +140,37 @@ export default async function Home() {
               .from("esnaf_rehberi")
               .select("*")
               .eq("aktif_mi", true)
+              .eq("mahalle_id", aktifMahalle)
               .order("sira_no", { ascending: true, nullsFirst: false })
               .order("created_at", { ascending: false })
           ),
           Promise.resolve([] as Esnaf[]),
           guvenli<HaritaNoktasi>(
             "harita_noktalari",
-            supabase.from("harita_noktalari").select("*").eq("aktif_mi", true).order("ad")
+            supabase
+              .from("harita_noktalari")
+              .select("*")
+              .eq("aktif_mi", true)
+              .eq("mahalle_id", aktifMahalle)
+              .order("ad")
           ),
           guvenli<ImportantPlace>(
             "important_places",
-            supabase.from("important_places").select("*").eq("is_active", true).order("name")
+            supabase
+              .from("important_places")
+              .select("*")
+              .eq("is_active", true)
+              .in("mahalle_id", [aktifMahalle, "ortak"])
+              .order("name")
           ),
           guvenli<OnayliIhbar>(
             "onayli_ihbarlar",
-            supabase.from("onayli_ihbarlar").select("*").order("created_at", { ascending: false }).limit(30)
+            supabase
+              .from("onayli_ihbarlar")
+              .select("*")
+              .eq("mahalle_id", aktifMahalle)
+              .order("created_at", { ascending: false })
+              .limit(30)
           ),
           guvenli<MahalleHikayesi>(
             "mahalle_hikayeleri",
@@ -146,6 +178,7 @@ export default async function Home() {
               .from("mahalle_hikayeleri")
               .select("*")
               .eq("onayli", true)
+              .eq("mahalle_id", aktifMahalle)
               .gt("yayin_bitis", simdi)
               .order("created_at", { ascending: true })
           ),
@@ -155,6 +188,7 @@ export default async function Home() {
               .from("neighborhood_news")
               .select("*")
               .eq("is_active", true)
+              .in("mahalle_id", [aktifMahalle, "ortak"])
               .order("sort_order", { ascending: true })
               .order("created_at", { ascending: false })
               .limit(5)
@@ -163,8 +197,8 @@ export default async function Home() {
             try {
               const { data, error } = await supabase
                 .from("ozel_kart")
-                .select("id, aktif, baslik, gorsel_url, updated_at")
-                .eq("id", 1)
+                .select("id, mahalle_id, aktif, baslik, gorsel_url, updated_at")
+                .eq("mahalle_id", aktifMahalle)
                 .maybeSingle();
               if (error) return null;
               return (data as OzelKart | null) ?? null;
@@ -187,9 +221,10 @@ export default async function Home() {
         ]),
   ]);
 
-  const tazeEczaneler = canliEczaneSonuc.liste.length > 0
-    ? canliEczaneSonuc.liste
-    : eczaneler;
+  const tazeEczaneler = eczaneleriMesafeyeGoreSirala(
+    canliEczaneSonuc.liste.length > 0 ? canliEczaneSonuc.liste : eczaneler,
+    aktifMahalle
+  );
   const kalanHaberSlot = Math.max(0, 5 - haberler.length);
   const belediyeHaberleri =
     kalanHaberSlot > 0 ? await uskudarBelediyesiHaberleriniGetir(kalanHaberSlot) : [];
@@ -247,12 +282,14 @@ export default async function Home() {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <MahalleSecici aktifMahalle={aktifMahalle} />
           <PushButton sonDuyuruTarihi={duyurular[0]?.created_at ?? null} />
           <ThemeToggle />
         </div>
       </header>
 
       <PortalClient
+        aktifMahalle={aktifMahalle}
         duyurular={duyurular}
         eczaneler={tazeEczaneler}
         esnaf={esnaf}
