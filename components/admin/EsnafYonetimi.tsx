@@ -235,6 +235,8 @@ export default function EsnafYonetimi() {
         <select className={ADMIN_GIRDI} value={f.kategori} onChange={(e) => setF({ ...f, kategori: e.target.value })}>
           {Object.entries(ESNAF_ETIKET)
             .sort(([kA, vA], [kB, vB]) => {
+              if (kA === "market_bakkal") return -1;
+              if (kB === "market_bakkal") return 1;
               if (kA === "diger") return 1;
               if (kB === "diger") return -1;
               return vA.localeCompare(vB, "tr");

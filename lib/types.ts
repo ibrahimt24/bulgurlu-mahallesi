@@ -1,5 +1,6 @@
 export type DuyuruKategori = "acil_kesinti" | "kayip_ilan" | "yol_ulasim" | "belediye_muhtarlik";
 export type EsnafKategori =
+  | "market_bakkal"
   | "cilingir"
   | "tesisat_kombi"
   | "veteriner"
@@ -11,6 +12,24 @@ export type EsnafKategori =
   | "yeme_icme_kafe"
   | "oto_servis_yikama"
   | "kuru_temizleme_terzi"
+  | "firin_pastane"
+  | "manav_sarkuteri"
+  | "kasap"
+  | "tekel_bufe"
+  | "eczane"
+  | "nalbur_hirdavat"
+  | "kirtasiye_fotokopi"
+  | "telefon_bilgisayar_tamir"
+  | "beyaz_esya_tamir"
+  | "boyaci_tadilat_camci"
+  | "mobilya_doseme"
+  | "nakliyat_kargo"
+  | "cicekci"
+  | "spor_salonu_studyo"
+  | "guzellik_estetik"
+  | "kres_etut_dershane"
+  | "su_tup_bayii"
+  | "internet_elektronik"
   | "diger";
 
 export interface Duyuru {
@@ -265,6 +284,7 @@ export const KATEGORI_ETIKET: Record<DuyuruKategori, string> = {
 };
 
 export const ESNAF_ETIKET: Record<EsnafKategori, string> = {
+  market_bakkal: "Market / Bakkal",
   cilingir: "Çilingir",
   tesisat_kombi: "Tesisat / Kombi",
   veteriner: "Veteriner",
@@ -276,6 +296,24 @@ export const ESNAF_ETIKET: Record<EsnafKategori, string> = {
   yeme_icme_kafe: "Restoran / Kafe",
   oto_servis_yikama: "Oto Servis / Yıkama",
   kuru_temizleme_terzi: "Kuru Temizleme / Terzi",
+  firin_pastane: "Fırın / Pastane",
+  manav_sarkuteri: "Manav / Şarküteri",
+  kasap: "Kasap",
+  tekel_bufe: "Tekel / Büfe",
+  eczane: "Eczane",
+  nalbur_hirdavat: "Nalbur / Hırdavat",
+  kirtasiye_fotokopi: "Kırtasiye / Fotokopi",
+  telefon_bilgisayar_tamir: "Telefon / Bilgisayar Tamir",
+  beyaz_esya_tamir: "Beyaz Eşya / Elektronik Tamir",
+  boyaci_tadilat_camci: "Boyacı / Tadilat / Camcı",
+  mobilya_doseme: "Mobilya / Döşeme",
+  nakliyat_kargo: "Nakliyat / Kargo",
+  cicekci: "Çiçekçi",
+  spor_salonu_studyo: "Spor Salonu / Stüdyo",
+  guzellik_estetik: "Güzellik / Estetik",
+  kres_etut_dershane: "Kreş / Etüt / Dershane",
+  su_tup_bayii: "Su / Tüp Bayii",
+  internet_elektronik: "İnternet / Elektrik-Elektronik",
   diger: "Diğer",
 };
 

@@ -6,23 +6,40 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import {
+  Apple,
   ArrowUpDown,
+  Beef,
+  BookOpen,
   Car,
   CarFront,
   Cat,
   Check,
+  Croissant,
+  Droplets,
+  Dumbbell,
   ExternalLink,
+  Flower2,
+  GraduationCap,
+  Hammer,
   KeyRound,
   MapPin,
   MessageCircle,
+  Paintbrush,
   PawPrint,
   Phone,
+  Pill,
+  PlugZap,
   Scissors,
   Shirt,
+  ShoppingBasket,
+  Smartphone,
+  Sofa,
   Sparkles,
   Store,
   Tag,
+  Truck,
   Utensils,
+  Wifi,
   Wrench,
   Zap,
   type LucideIcon,
@@ -32,6 +49,7 @@ import { ESNAF_ETIKET, haritaAra, instagramUrlOlustur, waLink, type Esnaf, type 
 import { PORTAL_KART, PORTAL_PILL } from "./portalStiller";
 
 const ESNAF_IKON: Record<EsnafKategori, LucideIcon> = {
+  market_bakkal: ShoppingBasket,
   cilingir: KeyRound,
   tesisat_kombi: Wrench,
   veteriner: PawPrint,
@@ -43,6 +61,24 @@ const ESNAF_IKON: Record<EsnafKategori, LucideIcon> = {
   yeme_icme_kafe: Utensils,
   oto_servis_yikama: CarFront,
   kuru_temizleme_terzi: Shirt,
+  firin_pastane: Croissant,
+  manav_sarkuteri: Apple,
+  kasap: Beef,
+  tekel_bufe: Store,
+  eczane: Pill,
+  nalbur_hirdavat: Hammer,
+  kirtasiye_fotokopi: BookOpen,
+  telefon_bilgisayar_tamir: Smartphone,
+  beyaz_esya_tamir: PlugZap,
+  boyaci_tadilat_camci: Paintbrush,
+  mobilya_doseme: Sofa,
+  nakliyat_kargo: Truck,
+  cicekci: Flower2,
+  spor_salonu_studyo: Dumbbell,
+  guzellik_estetik: Sparkles,
+  kres_etut_dershane: GraduationCap,
+  su_tup_bayii: Droplets,
+  internet_elektronik: Wifi,
   diger: Tag,
 };
 
@@ -190,6 +226,8 @@ export default function EsnafSekmesi({
         </button>
         {(Object.entries(ESNAF_ETIKET) as [EsnafKategori, string][])
           .sort(([ka, a], [kb, b]) => {
+            if (ka === "market_bakkal") return -1;
+            if (kb === "market_bakkal") return 1;
             if (ka === "diger") return 1;
             if (kb === "diger") return -1;
             return a.localeCompare(b, "tr");
