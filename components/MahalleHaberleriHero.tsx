@@ -42,6 +42,49 @@ export default function MahalleHaberleriHero({
 
   const seciliHaber = aktifHaberIdx !== null ? haberler[aktifHaberIdx] ?? null : null;
   const modalDismiss = useSwipeToDismiss(() => setAktifHaberIdx(null), Boolean(seciliHaber));
+  const [modalGirdi, setModalGirdi] = useState(false);
+  const haberGeriRef = useRef(false);
+
+  // GPU hızlandırmalı yumuşak açılış animasyonu + popstate geri kapatma
+  useEffect(() => {
+    if (!seciliHaber) {
+      setModalGirdi(false);
+      if (typeof document !== "undefined") {
+        delete document.body.dataset.haberModalAcik;
+      }
+      return;
+    }
+
+    if (typeof document !== "undefined") {
+      document.body.dataset.haberModalAcik = "1";
+    }
+
+    const raf = requestAnimationFrame(() => setModalGirdi(true));
+
+    if (!haberGeriRef.current) {
+      try {
+        window.history.pushState({ haberModalAcik: true }, "");
+        haberGeriRef.current = true;
+      } catch {
+        // yoksay
+      }
+    }
+
+    const onPopState = () => {
+      if (!haberGeriRef.current) return;
+      haberGeriRef.current = false;
+      setAktifHaberIdx(null);
+    };
+
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("popstate", onPopState);
+      if (typeof document !== "undefined") {
+        delete document.body.dataset.haberModalAcik;
+      }
+    };
+  }, [seciliHaber]);
 
   const duraklat = useCallback(() => {
     if (devamTimerRef.current) {
@@ -355,13 +398,26 @@ export default function MahalleHaberleriHero({
           >
             <div
               aria-hidden="true"
-              style={modalDismiss.backdropStyle}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+              style={
+                modalDismiss.backdropStyle ?? {
+                  opacity: modalGirdi ? 1 : 0,
+                  transition: "opacity 240ms cubic-bezier(0.22, 1, 0.36, 1)",
+                }
+              }
+              className="fixed inset-0 bg-black/50 sm:backdrop-blur-sm"
               onClick={modalDismiss.dismiss}
             />
             <div
               ref={modalDismiss.sheetRef}
-              style={modalDismiss.sheetProps.style}
+              style={
+                modalDismiss.sheetProps.style ?? {
+                  transform: modalGirdi ? "translate3d(0, 0, 0)" : "translate3d(0, 20px, 0)",
+                  opacity: modalGirdi ? 1 : 0,
+                  transition:
+                    "transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  willChange: "transform, opacity",
+                }
+              }
               role="dialog"
               aria-modal="true"
               aria-labelledby="haber-modal-baslik"

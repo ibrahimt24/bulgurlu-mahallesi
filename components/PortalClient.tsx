@@ -844,7 +844,10 @@ export default function PortalClient({
     setAcikAkisKartlar((prev) => ({ ...prev, [key]: acik }));
 
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
-  const portalGeriRef = useRef(false);
+  const sekmeGecmisiRef = useRef<PortalSekme[]>([]);
+  const oncekiSekmeRef = useRef<PortalSekme>(sekme);
+  const sekmeGeriDonusRef = useRef(false);
+  const portalModalGeriRef = useRef(false);
   const geriDurumRef = useRef({
     buyukGorsel: false,
     gordumHedef: false,
@@ -852,13 +855,14 @@ export default function PortalClient({
     seciliAcilDuyuru: false,
     modalMod: false,
     hikayeEkleAcik: false,
+    hikayeAcik: false,
     sekme: "ana" as PortalSekme,
   });
 
   const baskaModalAcik = Boolean(
     buyukGorsel || gordumHedef || seciliEsnaf || seciliAcilDuyuru || modalMod || hikayeEkleAcik
   );
-  const geriKorumaAktif = aktifHikayeIdx === null && (baskaModalAcik || sekme !== "ana");
+  const modalGeriKorumaAktif = aktifHikayeIdx === null && baskaModalAcik;
 
   geriDurumRef.current = {
     buyukGorsel: Boolean(buyukGorsel),
@@ -867,40 +871,85 @@ export default function PortalClient({
     seciliAcilDuyuru: Boolean(seciliAcilDuyuru),
     modalMod: Boolean(modalMod),
     hikayeEkleAcik,
+    hikayeAcik: aktifHikayeIdx !== null,
     sekme,
   };
 
+  // Alt sekme geçmiş yığını (maks. 15 adım) + history.pushState eşleştirmesi
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (geriKorumaAktif && !portalGeriRef.current) {
+    const onceki = oncekiSekmeRef.current;
+    if (onceki === sekme) return;
+    oncekiSekmeRef.current = sekme;
+    if (sekmeGeriDonusRef.current) {
+      sekmeGeriDonusRef.current = false;
+      return;
+    }
+    const yigin = sekmeGecmisiRef.current;
+    if (yigin[yigin.length - 1] !== onceki) {
+      yigin.push(onceki);
+      if (yigin.length > 15) yigin.shift();
+    }
+    try {
+      window.history.pushState({ portalSekme: sekme }, "");
+    } catch {
+      // yoksay
+    }
+  }, [sekme]);
+
+  // Açık modal için tek sanal geri adımı
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (modalGeriKorumaAktif && !portalModalGeriRef.current) {
       try {
-        window.history.pushState({ portalGeri: true }, "");
-        portalGeriRef.current = true;
+        window.history.pushState({ portalModal: true }, "");
+        portalModalGeriRef.current = true;
       } catch {
         // yoksay
       }
+    } else if (!modalGeriKorumaAktif) {
+      portalModalGeriRef.current = false;
     }
-  }, [geriKorumaAktif]);
+  }, [modalGeriKorumaAktif]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onPopState = () => {
-      if (!portalGeriRef.current) return;
-      portalGeriRef.current = false;
+      if (typeof document !== "undefined" && document.body.dataset.haberModalAcik === "1") {
+        return;
+      }
       const d = geriDurumRef.current;
+      if (d.hikayeAcik) {
+        return;
+      }
       if (d.buyukGorsel) {
+        portalModalGeriRef.current = false;
         setBuyukGorsel(null);
       } else if (d.gordumHedef) {
+        portalModalGeriRef.current = false;
         gordumModalSwipe.dismiss();
       } else if (d.seciliEsnaf) {
+        portalModalGeriRef.current = false;
         setSeciliEsnaf(null);
       } else if (d.seciliAcilDuyuru) {
+        portalModalGeriRef.current = false;
         acilModalKapat();
       } else if (d.modalMod) {
+        portalModalGeriRef.current = false;
         formModalSwipe.dismiss();
       } else if (d.hikayeEkleAcik) {
+        portalModalGeriRef.current = false;
         setHikayeEkleAcik(false);
+      } else if (sekmeGecmisiRef.current.length > 0) {
+        const hedefSekme = sekmeGecmisiRef.current.pop()!;
+        sekmeGeriDonusRef.current = true;
+        setOdakIlanId(null);
+        setOdakEczaneId(null);
+        setVurgulananIlanId(null);
+        setSekme(hedefSekme);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } else if (d.sekme !== "ana") {
+        sekmeGeriDonusRef.current = true;
         setOdakIlanId(null);
         setOdakEczaneId(null);
         setVurgulananIlanId(null);
