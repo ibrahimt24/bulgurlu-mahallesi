@@ -551,7 +551,7 @@ export default function HaritaBolumu({
 
   return (
     <div className={tamEkran ? "flex min-h-0 flex-1 flex-col overflow-hidden" : ""}>
-      <div className="mb-2.5 grid w-full shrink-0 grid-cols-5 gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mb-2.5 flex w-full shrink-0 items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {sekmeler.map(([k, ad]) => {
           const aktif = filtre === k;
           const pasifStil =
@@ -584,7 +584,7 @@ export default function HaritaBolumu({
                   return yeni;
                 })
               }
-              className={`whitespace-nowrap rounded-full border px-2 py-1 text-center text-[11px] font-semibold tracking-wide transition-all duration-200 active:scale-95 sm:px-2.5 sm:text-xs ${
+              className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-center text-[11px] font-semibold tracking-wide transition-all duration-200 active:scale-95 sm:px-3 sm:text-xs ${
                 aktif ? aktifStil : pasifStil
               }`}
             >
