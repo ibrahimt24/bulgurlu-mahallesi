@@ -384,8 +384,51 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
       return "okul_egitim";
     case "nakliyat_kargo":
       return "ptt_kargo";
-    default:
+    case "berber_kuafor":
+      return "berber_kuafor";
+    case "guzellik_estetik":
+      return "guzellik_estetik";
+    case "yeme_icme_kafe":
+      return "yeme_icme_kafe";
+    case "firin_pastane":
+      return "firin_pastane";
+    case "cilingir":
+      return "cilingir";
+    case "tesisat_kombi":
+      return "tesisat_kombi";
+    case "elektrikci":
+      return "elektrikci";
+    case "oto_servis_yikama":
+      return "oto_servis_yikama";
+    case "kuru_temizleme_terzi":
+      return "kuru_temizleme_terzi";
+    case "nalbur_hirdavat":
+      return "nalbur_hirdavat";
+    case "kirtasiye_fotokopi":
+      return "kirtasiye_fotokopi";
+    case "telefon_bilgisayar_tamir":
+      return "telefon_bilgisayar_tamir";
+    case "beyaz_esya_tamir":
+      return "beyaz_esya_tamir";
+    case "boyaci_tadilat_camci":
+      return "boyaci_tadilat_camci";
+    case "mobilya_doseme":
+      return "mobilya_doseme";
+    case "cicekci":
+      return "cicekci";
+    case "su_tup_bayii":
+      return "su_tup_bayii";
+    case "internet_elektronik":
+      return "internet_elektronik";
+    case "market_bakkal":
+    case "nobetci_market_firin":
+    case "manav_sarkuteri":
+    case "kasap":
+    case "tekel_bufe":
+    case "pet_shop":
       return "market_pazar";
+    default:
+      return "esnaf_diger";
   }
 }
 
