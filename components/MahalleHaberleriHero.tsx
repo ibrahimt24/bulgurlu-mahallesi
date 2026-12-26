@@ -271,14 +271,17 @@ export default function MahalleHaberleriHero({
                     : isManual
                       ? "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)"
                       : "transform 1100ms cubic-bezier(0.25, 0.85, 0.35, 1)",
-                  willChange: surukleniyor || isManual ? "transform" : "auto",
+                  willChange: "transform",
                   backfaceVisibility: "hidden",
                 }
           }
           className="flex w-full"
         >
         {haberler.map((h, i) => {
-          const onYukle = i === aktifIdx || i === 0;
+          const onYukle =
+            i === 0 ||
+            i === aktifIdx ||
+            i === (aktifIdx + 1) % haberler.length;
           const disBaglanti = gecerliManuelDisBaglanti(h);
 
           return (
