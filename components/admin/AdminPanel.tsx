@@ -4,6 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { duzeltmeTalebiMi, gordumBilgisiMi } from "@/lib/ihbarYardimci";
+import {
+  ADMIN_MAHALLE_STORAGE_KEY,
+  gecerliMahalleMi,
+  MAHALLELER,
+  VARSAYILAN_MAHALLE,
+  type MahalleId,
+} from "@/lib/mahalleler";
 import AdminOzet from "./AdminOzet";
 import AdminPwaInstallBar from "./AdminPwaInstallBar";
 import DuyurularYonetimi from "./DuyurularYonetimi";
@@ -20,25 +27,49 @@ import { SEKMELER, type Sekme } from "./types";
 
 export default function AdminPanel({ email }: { email: string }) {
   const [sekme, setSekme] = useState<Sekme>("ozet");
+  const [aktifMahalle, setAktifMahalle] = useState<MahalleId>(VARSAYILAN_MAHALLE);
   const [bekleyenBildirim, setBekleyenBildirim] = useState(0);
   const [ihbarRozetSayisi, setIhbarRozetSayisi] = useState(0);
   const [ihbarDetay, setIhbarDetay] = useState({ ihbar: 0, mesaj: 0 });
   const [hikayeRozetSayisi, setHikayeRozetSayisi] = useState(0);
 
+  useEffect(() => {
+    try {
+      const kayitli = window.localStorage.getItem(ADMIN_MAHALLE_STORAGE_KEY);
+      if (gecerliMahalleMi(kayitli)) {
+        setAktifMahalle(kayitli);
+      }
+    } catch {
+      // yoksay
+    }
+  }, []);
+
+  const mahalleDegistir = (m: MahalleId) => {
+    setAktifMahalle(m);
+    try {
+      window.localStorage.setItem(ADMIN_MAHALLE_STORAGE_KEY, m);
+    } catch {
+      // yoksay
+    }
+  };
+
   const bildirimSayisiYenile = useCallback(async () => {
-    const { data } = await createClient().from("geri_bildirimler").select("id, okundu, durum");
+    const { data } = await createClient()
+      .from("geri_bildirimler")
+      .select("id, okundu, durum")
+      .eq("mahalle_id", aktifMahalle);
     if (!data) return;
     const bekleyen = data.filter((g: { okundu?: boolean; durum?: string | null }) => g.durum !== "cozuldu" && !g.okundu).length;
     setBekleyenBildirim(bekleyen);
-  }, []);
+  }, [aktifMahalle]);
 
   const rozetleriYenile = useCallback(async () => {
     const db = createClient();
     const [ihbarRes, mesajRes, mahalleHikayeRes, haritaHikayeRes] = await Promise.all([
-      db.from("ihbarlar").select("id, durum, aciklama"),
-      db.from("ilan_mesajlari").select("id, ana_ihbar_id").eq("okundu_mu", false),
-      db.from("mahalle_hikayeleri").select("*", { count: "exact", head: true }).eq("onayli", false),
-      db.from("harita_hikayeleri").select("*", { count: "exact", head: true }).eq("durum", "beklemede"),
+      db.from("ihbarlar").select("id, durum, aciklama").eq("mahalle_id", aktifMahalle),
+      db.from("ilan_mesajlari").select("id, ana_ihbar_id").eq("okundu_mu", false).eq("mahalle_id", aktifMahalle),
+      db.from("mahalle_hikayeleri").select("*", { count: "exact", head: true }).eq("onayli", false).eq("mahalle_id", aktifMahalle),
+      db.from("harita_hikayeleri").select("*", { count: "exact", head: true }).eq("durum", "beklemede").eq("mahalle_id", aktifMahalle),
     ]);
 
     const gecerliIhbarIdSet = new Set<string>();
@@ -62,7 +93,7 @@ export default function AdminPanel({ email }: { email: string }) {
 
     const bekleyenHikayeSayisi = (mahalleHikayeRes.count ?? 0) + (haritaHikayeRes.count ?? 0);
     setHikayeRozetSayisi(bekleyenHikayeSayisi);
-  }, []);
+  }, [aktifMahalle]);
 
   useEffect(() => {
     bildirimSayisiYenile();
@@ -142,10 +173,32 @@ export default function AdminPanel({ email }: { email: string }) {
       <header className="flex items-center justify-between bg-lacivert px-4 py-3 text-white">
         <div className="min-w-0">
           <h1 className="text-base font-extrabold uppercase tracking-wide">Yönetici Paneli</h1>
-          <p className="truncate text-[11px] text-white/60">Bulgurlu Mahallesi · {email}</p>
+          <p className="truncate text-[11px] text-white/60">
+            {MAHALLELER.find((m) => m.id === aktifMahalle)?.etiket ?? "Bulgurlu Mahallesi"} · {email}
+          </p>
         </div>
         <button onClick={cikis} className="flex items-center gap-1 rounded-lg bg-white/10 px-3 py-1.5 text-sm"><LogOut size={14} /> Çıkış</button>
       </header>
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-3 py-2">
+        <span className="text-xs font-bold uppercase tracking-wide text-slate-600">Aktif Mahalle</span>
+        <div className="inline-flex rounded-full bg-gumus p-0.5" role="group" aria-label="Aktif Mahalle">
+          {MAHALLELER.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => mahalleDegistir(m.id)}
+              aria-pressed={aktifMahalle === m.id}
+              className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                aktifMahalle === m.id
+                  ? "bg-lacivert text-white shadow-sm"
+                  : "text-slate-600 hover:text-lacivert"
+              }`}
+            >
+              {m.kisa}
+            </button>
+          ))}
+        </div>
+      </div>
       <nav className="sticky top-0 z-[1100] flex gap-1.5 overflow-x-auto bg-gumus px-3 py-2 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {SEKMELER.map(([k, ad]) => (
           <button key={k} onClick={() => setSekme(k)} className={`inline-flex items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ${sekme === k ? "bg-vurgu text-white" : "bg-white text-lacivert"}`}>
@@ -173,10 +226,10 @@ export default function AdminPanel({ email }: { email: string }) {
       </nav>
       <div className="space-y-4 p-4">
         {sekme === "ozet" && <AdminOzet git={setSekme} onSayacDegisti={rozetleriYenile} />}
-        {sekme === "duyurular" && <DuyurularYonetimi />}
+        {sekme === "duyurular" && <DuyurularYonetimi aktifMahalle={aktifMahalle} />}
         {sekme === "haberler" && <HaberlerYonetimi />}
-        {sekme === "ihbarlar" && <IhbarlarYonetimi onSayacDegisti={rozetleriYenile} />}
-        {sekme === "hikayeler" && <HikayelerYonetimi />}
+        {sekme === "ihbarlar" && <IhbarlarYonetimi aktifMahalle={aktifMahalle} onSayacDegisti={rozetleriYenile} />}
+        {sekme === "hikayeler" && <HikayelerYonetimi aktifMahalle={aktifMahalle} />}
         {sekme === "eczaneler" && <EczanelerYonetimi />}
         {sekme === "esnaf" && <EsnafYonetimi />}
         {sekme === "harita" && <HaritaNoktalariYonetimi />}

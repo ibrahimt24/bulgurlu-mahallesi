@@ -9,6 +9,7 @@ import { telefonMaskele } from "@/lib/formYardimci";
 import { useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import { kalanSureMetni, type MahalleHikayesi } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { AdminListeKontrol, AdminSayfalamaButonu } from "./AdminListeAraclari";
 import HaritaHikayeleriYonetimi from "./HaritaHikayeleriYonetimi";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
@@ -21,8 +22,14 @@ const HIKAYE_FILTRELER: { kod: HikayeFiltre; etiket: string }[] = [
   { kod: "dolan", etiket: "Süresi Dolan" },
 ];
 
-export default function HikayelerYonetimi() {
-  const [liste, yenile] = useListe<MahalleHikayesi>("mahalle_hikayeleri", "created_at");
+export default function HikayelerYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+}) {
+  const [liste, yenile] = useListe<MahalleHikayesi>("mahalle_hikayeleri", "created_at", false, {
+    mahalleId: aktifMahalle,
+  });
   const [f, setF] = useState({ baslik: "", aciklama: "", telefon: "", whatsapp_no: "", link_url: "", konum: "" });
   const [hemenYayinla, setHemenYayinla] = useState(true);
   const [dosya, setDosya] = useState<File | null>(null);
@@ -102,6 +109,7 @@ export default function HikayelerYonetimi() {
         whatsapp_no: f.whatsapp_no.trim() || null,
         link_url: f.link_url.trim() || null,
         konum: f.konum.trim() || null,
+        mahalle_id: aktifMahalle,
         onayli: hemenYayinla,
         yayin_bitis: hemenYayinla ? yirmiDortSaatSonra() : null,
       });
@@ -249,7 +257,7 @@ export default function HikayelerYonetimi() {
 
   return (
     <>
-      <HaritaHikayeleriYonetimi />
+      <HaritaHikayeleriYonetimi aktifMahalle={aktifMahalle} />
       <form onSubmit={ekle} className={`${ADMIN_KART} space-y-2.5`}>
         <h2 className="font-bold text-lacivert">Yeni Mahalle Hikayesi Ekle</h2>
         <div>

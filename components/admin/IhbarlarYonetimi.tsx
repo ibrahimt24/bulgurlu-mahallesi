@@ -8,6 +8,7 @@ import { storageGorselleriSil } from "@/lib/storageSil";
 import { useListe } from "@/hooks/useAdminListe";
 import { useMesajSilGeriAl } from "@/hooks/useMesajSilGeriAl";
 import type { Ihbar, IlanMesaji } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { AdminSayfalamaButonu } from "./AdminListeAraclari";
 import { IhbarKarti } from "./AdminOzet";
 import IhbarDuzenleModal from "./IhbarDuzenleModal";
@@ -42,8 +43,16 @@ const KATEGORI_FILTRELER: { kod: IhbarFiltre; etiket: string }[] = [
   { kod: "genel", etiket: "Genel" },
 ];
 
-export default function IhbarlarYonetimi({ onSayacDegisti }: { onSayacDegisti?: () => void }) {
-  const [liste, yenile] = useListe<Ihbar>("ihbarlar", "created_at");
+export default function IhbarlarYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+  onSayacDegisti,
+}: {
+  aktifMahalle?: MahalleId;
+  onSayacDegisti?: () => void;
+}) {
+  const [liste, yenile] = useListe<Ihbar>("ihbarlar", "created_at", false, {
+    mahalleId: aktifMahalle,
+  });
   const [duzenlenen, setDuzenlenen] = useState<Ihbar | null>(null);
   const [arama, setArama] = useState("");
   const [filtre, setFiltre] = useState<IhbarFiltre>("tumu");
@@ -57,11 +66,12 @@ export default function IhbarlarYonetimi({ onSayacDegisti }: { onSayacDegisti?: 
     const { data, error } = await createClient()
       .from("ilan_mesajlari")
       .select("*")
+      .eq("mahalle_id", aktifMahalle)
       .order("created_at", { ascending: false });
     if (!error && Array.isArray(data)) {
       setIlanMesajlari(data as IlanMesaji[]);
     }
-  }, []);
+  }, [aktifMahalle]);
 
   useEffect(() => {
     mesajlariYukle();

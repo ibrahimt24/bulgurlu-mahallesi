@@ -8,12 +8,39 @@ import { storageGorselSil, storageGorselleriSil } from "@/lib/storageSil";
 import { gorselYukle, useListe } from "@/hooks/useAdminListe";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import { KATEGORI_ETIKET, type Duyuru } from "@/lib/types";
+import {
+  MAHALLE_SECENEKLERI_ORTAK,
+  VARSAYILAN_MAHALLE,
+  type MahalleId,
+  type MahalleSecenekId,
+} from "@/lib/mahalleler";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 import OzelKartYonetimi from "./OzelKartYonetimi";
 
-export default function DuyurularYonetimi() {
-  const [liste, yenile] = useListe<Duyuru>("duyurular", "created_at");
-  const [f, setF] = useState({ baslik: "", aciklama: "", kategori: "acil_kesinti", kurum_adi: "", etkilenen_sokaklar: "", instagram_url: "", bitis_zamani: "" });
+export default function DuyurularYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+}) {
+  const [liste, yenile] = useListe<Duyuru>("duyurular", "created_at", false, {
+    mahalleId: aktifMahalle,
+    ortakDahil: true,
+  });
+  const [f, setF] = useState({
+    baslik: "",
+    aciklama: "",
+    kategori: "acil_kesinti",
+    kurum_adi: "",
+    etkilenen_sokaklar: "",
+    instagram_url: "",
+    bitis_zamani: "",
+    mahalle_id: aktifMahalle as MahalleSecenekId,
+  });
+
+  useEffect(() => {
+    setF((prev) => (duzenlenenId ? prev : { ...prev, mahalle_id: aktifMahalle }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aktifMahalle]);
   const [dosya, setDosya] = useState<File | null>(null);
   const [push, setPush] = useState(false);
   const [duzenlenenId, setDuzenlenenId] = useState<string | null>(null);
@@ -97,7 +124,16 @@ export default function DuyurularYonetimi() {
 
   const formuSifirla = () => {
     setDuzenlenenId(null);
-    setF({ baslik: "", aciklama: "", kategori: "acil_kesinti", kurum_adi: "", etkilenen_sokaklar: "", instagram_url: "", bitis_zamani: "" });
+    setF({
+      baslik: "",
+      aciklama: "",
+      kategori: "acil_kesinti",
+      kurum_adi: "",
+      etkilenen_sokaklar: "",
+      instagram_url: "",
+      bitis_zamani: "",
+      mahalle_id: aktifMahalle,
+    });
     setDosya(null);
     setPush(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -122,6 +158,7 @@ export default function DuyurularYonetimi() {
       etkilenen_sokaklar: d.etkilenen_sokaklar ?? "",
       instagram_url: d.instagram_url ?? "",
       bitis_zamani: bitisYerel,
+      mahalle_id: ((d as Duyuru & { mahalle_id?: MahalleSecenekId }).mahalle_id ?? aktifMahalle) as MahalleSecenekId,
     });
     setDosya(null);
     setPush(false);
@@ -150,6 +187,7 @@ export default function DuyurularYonetimi() {
           etkilenen_sokaklar: f.etkilenen_sokaklar || null,
           instagram_url: f.instagram_url || null,
           bitis_zamani: f.bitis_zamani ? new Date(f.bitis_zamani).toISOString() : null,
+          mahalle_id: f.mahalle_id,
         };
         if (yeniGorsel) guncel.gorsel_url = yeniGorsel;
         const oncekiKayit = liste.find((x) => x.id === duzenlenenId);
@@ -172,6 +210,7 @@ export default function DuyurularYonetimi() {
           kurum_adi: f.kurum_adi || null, etkilenen_sokaklar: f.etkilenen_sokaklar || null,
           instagram_url: f.instagram_url || null, gorsel_url,
           bitis_zamani: f.bitis_zamani ? new Date(f.bitis_zamani).toISOString() : null,
+          mahalle_id: f.mahalle_id,
         }).select("id").single();
         if (error) throw error;
         formuSifirla();
@@ -216,9 +255,23 @@ export default function DuyurularYonetimi() {
 
   return (
     <>
-      <OzelKartYonetimi />
+      <OzelKartYonetimi aktifMahalle={aktifMahalle} />
       <form ref={formRef} onSubmit={ekle} className={`${ADMIN_KART} scroll-mt-16 space-y-2.5`}>
         <h2 className="font-bold text-lacivert">{duzenlenenId ? "Duyuruyu Düzenle" : "Yeni Duyuru Ekle"}</h2>
+        <div>
+          <label className="mb-1 block text-xs font-semibold text-slate-600">Yayınlanacağı Mahalle</label>
+          <select
+            className={ADMIN_GIRDI}
+            value={f.mahalle_id}
+            onChange={(e) => setF({ ...f, mahalle_id: e.target.value as MahalleSecenekId })}
+          >
+            {MAHALLE_SECENEKLERI_ORTAK.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.etiket}
+              </option>
+            ))}
+          </select>
+        </div>
         <div>
           <span className="mb-1 block text-xs font-semibold text-slate-600">Kategori Seçimi</span>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

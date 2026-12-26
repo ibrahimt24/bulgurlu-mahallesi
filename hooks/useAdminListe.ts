@@ -3,12 +3,27 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export function useListe<T>(tablo: string, siralama: string, asc = false) {
+export function useListe<T>(
+  tablo: string,
+  siralama: string,
+  asc = false,
+  mahalleFiltre?: { mahalleId: string; ortakDahil?: boolean }
+) {
   const [liste, setListe] = useState<T[]>([]);
+  const mahalleId = mahalleFiltre?.mahalleId;
+  const ortakDahil = Boolean(mahalleFiltre?.ortakDahil);
   const yenile = useCallback(async () => {
-    const { data } = await createClient().from(tablo).select("*").order(siralama, { ascending: asc });
+    let query = createClient().from(tablo).select("*");
+    if (mahalleId) {
+      if (ortakDahil) {
+        query = query.in("mahalle_id", [mahalleId, "ortak"]);
+      } else {
+        query = query.eq("mahalle_id", mahalleId);
+      }
+    }
+    const { data } = await query.order(siralama, { ascending: asc });
     setListe((data ?? []) as T[]);
-  }, [tablo, siralama, asc]);
+  }, [tablo, siralama, asc, mahalleId, ortakDahil]);
   useEffect(() => {
     yenile();
   }, [yenile]);

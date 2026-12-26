@@ -12,6 +12,7 @@ import KarakterSayaci from "@/components/KarakterSayaci";
 import LightboxModal from "@/components/LightboxModal";
 import { OPENFREEMAP_POSITRON, OSM_YEDEK_STIL, uberStilUygula } from "@/components/map/uberStilUygula";
 import type { HaritaHikayeSureSaat, HaritaHikayesi } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { ADMIN_GIRDI, ADMIN_KART } from "./types";
 
 const SURELER: HaritaHikayeSureSaat[] = [1, 3, 6, 12];
@@ -193,8 +194,14 @@ export function MiniKonumHaritasi({
   );
 }
 
-export default function HaritaHikayeleriYonetimi() {
-  const [liste, yenile] = useListe<HaritaHikayesi>("harita_hikayeleri", "created_at");
+export default function HaritaHikayeleriYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+}) {
+  const [liste, yenile] = useListe<HaritaHikayesi>("harita_hikayeleri", "created_at", false, {
+    mahalleId: aktifMahalle,
+  });
   const [mesaj, setMesaj] = useState("");
   const [islemId, setIslemId] = useState<string | null>(null);
   const [dolanlarAcik, setDolanlarAcik] = useState(false);

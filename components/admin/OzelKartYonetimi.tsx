@@ -6,17 +6,23 @@ import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import { storageGorselSil } from "@/lib/storageSil";
 import { gorselYukle } from "@/hooks/useAdminListe";
+import { MAHALLELER, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "./types";
 
 export interface OzelKart {
   id: number;
+  mahalle_id?: MahalleId;
   aktif: boolean;
   baslik: string | null;
   gorsel_url: string | null;
   updated_at?: string | null;
 }
 
-export default function OzelKartYonetimi() {
+export default function OzelKartYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+}) {
   const [aktif, setAktif] = useState(false);
   const [baslik, setBaslik] = useState("");
   const [gorselUrl, setGorselUrl] = useState<string | null>(null);
@@ -29,26 +35,34 @@ export default function OzelKartYonetimi() {
 
   useEffect(() => {
     let iptal = false;
+    setYukleniyor(true);
+    setMesaj("");
+    setDosya(null);
+    if (inputRef.current) inputRef.current.value = "";
     createClient()
       .from("ozel_kart")
-      .select("id, aktif, baslik, gorsel_url, updated_at")
-      .eq("id", 1)
+      .select("id, mahalle_id, aktif, baslik, gorsel_url, updated_at")
+      .eq("mahalle_id", aktifMahalle)
       .maybeSingle()
       .then(({ data, error }) => {
         if (iptal) return;
         if (error) {
-          setMesaj("Özel kart tablosu henüz oluşturulmadıysa supabase/ozel_kart.sql dosyasını çalıştırın.");
+          setMesaj("Özel kart tablosu henüz oluşturulmadıysa supabase/ozel_kart.sql ve coklu_mahalle_faz1.sql dosyalarını çalıştırın.");
         } else if (data) {
           setAktif(Boolean(data.aktif));
           setBaslik(data.baslik ?? "");
           setGorselUrl(data.gorsel_url ?? null);
+        } else {
+          setAktif(false);
+          setBaslik("");
+          setGorselUrl(null);
         }
         setYukleniyor(false);
       });
     return () => {
       iptal = true;
     };
-  }, []);
+  }, [aktifMahalle]);
 
   useEffect(() => {
     if (!dosya) {
@@ -75,17 +89,19 @@ export default function OzelKartYonetimi() {
         yeniUrl = await gorselYukle("duyuru-gorselleri", sikisik);
       }
 
+      const rowId = aktifMahalle === "unalan" ? 2 : 1;
       const { error } = await createClient()
         .from("ozel_kart")
         .upsert(
           {
-            id: 1,
+            id: rowId,
+            mahalle_id: aktifMahalle,
             aktif,
             baslik: baslik.trim() || null,
             gorsel_url: yeniUrl,
             updated_at: new Date().toISOString(),
           },
-          { onConflict: "id" }
+          { onConflict: "mahalle_id" }
         );
 
       if (error) throw error;
@@ -116,17 +132,19 @@ export default function OzelKartYonetimi() {
     setMesaj("");
     try {
       const silinecek = gorselUrl;
+      const rowId = aktifMahalle === "unalan" ? 2 : 1;
       const { error } = await createClient()
         .from("ozel_kart")
         .upsert(
           {
-            id: 1,
+            id: rowId,
+            mahalle_id: aktifMahalle,
             aktif: false,
             baslik: baslik.trim() || null,
             gorsel_url: null,
             updated_at: new Date().toISOString(),
           },
-          { onConflict: "id" }
+          { onConflict: "mahalle_id" }
         );
       if (error) throw error;
       if (silinecek) {
@@ -148,7 +166,7 @@ export default function OzelKartYonetimi() {
         <div>
           <h2 className="font-bold text-lacivert">Özel Kart / Duyuru Görseli</h2>
           <p className="text-[11px] text-slate-500">
-            Ana sayfada en üstte opsiyonel haber vitrini boyutunda (h-48) görsel kartı gösterir.
+            {MAHALLELER.find((m) => m.id === aktifMahalle)?.etiket ?? "Bulgurlu Mahallesi"} ana sayfasında en üstte opsiyonel haber vitrini boyutunda (h-48) görsel kartı gösterir.
           </p>
         </div>
         <button
