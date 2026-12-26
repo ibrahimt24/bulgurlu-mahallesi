@@ -66,6 +66,14 @@ export function mahalleMerkeziGetir(id: MahalleId): { lat: number; lng: number; 
   return MAHALLELER.find((m) => m.id === id)?.merkez ?? MAHALLELER[0].merkez;
 }
 
+/** D-100 Karayolu'nun güneyini (Dumlupınar / Fikirtepe / Merdivenköy / Örnek) Ünalan dışında bırakır. */
+export const UNALAN_GUNEY_SINIR_LAT = 40.9968;
+
+export function unalanSinirIcindeMi(lat?: number | null): boolean {
+  if (typeof lat !== "number" || !Number.isFinite(lat)) return true;
+  return lat >= UNALAN_GUNEY_SINIR_LAT;
+}
+
 function koordinatCikar(url?: string | null): { lat: number; lng: number } | null {
   if (!url) return null;
   const m =

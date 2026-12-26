@@ -12,7 +12,7 @@ import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
 import { createClient } from "@/lib/supabase/client";
-import { mahalleMerkeziGetir, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
+import { mahalleMerkeziGetir, unalanSinirIcindeMi, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import HaritaHikayeGonderModal from "./HaritaHikayeGonderModal";
 import HaritaHikayeViewerModal from "./HaritaHikayeViewerModal";
 import { bildirimZamanMetni, cozulduGorunurMu, cozulduRozetEtiketi, dogrudanIletisimVarMi, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, ilanLinkiCikar, ilanUcretsizAyir, satilikOnEkAyir, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
@@ -336,6 +336,7 @@ export default function HaritaBolumu({
         !ihbarSuresiDolduMu(i.bitis_zamani) &&
         Number.isFinite(i.enlem) &&
         Number.isFinite(i.boylam) &&
+        (aktifMahalle !== "unalan" || unalanSinirIcindeMi(i.enlem)) &&
         !gordumBilgisiMi(i.aciklama) &&
         !duzeltmeTalebiMi(i.aciklama)
     );
@@ -354,19 +355,21 @@ export default function HaritaBolumu({
         boylam: Number((i.boylam + Math.cos(aci) * yaricap).toFixed(6)),
       };
     });
-  }, [ihbarlar]);
+  }, [ihbarlar, aktifMahalle]);
 
-  const gorunenNoktalar = useMemo(
-    () =>
-      filtre === null
-        ? noktalar
-        : filtre === "mahalle"
-          ? noktalar.filter((n) => n.kategori !== "afet_toplanma_alani")
-          : filtre === "toplanma"
-            ? noktalar.filter((n) => n.kategori === "afet_toplanma_alani")
-            : [],
-    [filtre, noktalar]
-  );
+  const gorunenNoktalar = useMemo(() => {
+    const sinirli =
+      aktifMahalle === "unalan"
+        ? noktalar.filter((n) => unalanSinirIcindeMi(n.enlem))
+        : noktalar;
+    return filtre === null
+      ? sinirli
+      : filtre === "mahalle"
+        ? sinirli.filter((n) => n.kategori !== "afet_toplanma_alani")
+        : filtre === "toplanma"
+          ? sinirli.filter((n) => n.kategori === "afet_toplanma_alani")
+          : [];
+  }, [filtre, noktalar, aktifMahalle]);
 
   const senkronOnemli = useMemo(() => {
     const muhtarlikMevcut =
@@ -459,18 +462,23 @@ export default function HaritaBolumu({
       (p.category as string) === "AFET_TOPLANMA_ALANI" ||
       (p.category === "MUHTARLIK" && normAd(p.name).includes("toplanma"));
 
+    const sinirli =
+      aktifMahalle === "unalan"
+        ? senkronOnemli.filter((p) => p.is_on_duty || unalanSinirIcindeMi(p.lat))
+        : senkronOnemli;
+
     return filtre === null
-      ? senkronOnemli
+      ? sinirli
       : filtre === "saglik"
-        ? senkronOnemli.filter((p) => p.category === "ECZANE" || p.category === "SAGLIK_OCAGI")
+        ? sinirli.filter((p) => p.category === "ECZANE" || p.category === "SAGLIK_OCAGI")
         : filtre === "mahalle"
-          ? senkronOnemli.filter(
+          ? sinirli.filter(
               (p) => p.category !== "ECZANE" && p.category !== "SAGLIK_OCAGI" && !toplanmaAlaniMi(p)
             )
           : filtre === "toplanma"
-            ? senkronOnemli.filter(toplanmaAlaniMi)
+            ? sinirli.filter(toplanmaAlaniMi)
             : [];
-  }, [filtre, senkronOnemli]);
+  }, [filtre, senkronOnemli, aktifMahalle]);
 
   const aktifOdakIhbar = odakIhbar ?? sonOdakIhbar;
 
