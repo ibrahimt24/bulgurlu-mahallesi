@@ -1262,7 +1262,7 @@ export default function PortalClient({
             transition: "opacity 400ms ease",
             opacity: acilModalActive ? 1 : 0,
           }}
-          className="fixed inset-0 z-[3000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[3000] flex items-center justify-center bg-black/60 p-4 sm:backdrop-blur-sm"
           onClick={acilModalKapat}
         >
           <article

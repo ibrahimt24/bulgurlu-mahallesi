@@ -276,17 +276,14 @@ export default function MahalleHaberleriHero({
                     : isManual
                       ? "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)"
                       : "transform 1100ms cubic-bezier(0.25, 0.85, 0.35, 1)",
-                  willChange: "transform",
+                  willChange: surukleniyor || isManual ? "transform" : "auto",
                   backfaceVisibility: "hidden",
                 }
           }
           className="flex w-full"
         >
         {haberler.map((h, i) => {
-          const onYukle =
-            i === aktifIdx ||
-            i === (aktifIdx + 1) % haberler.length ||
-            i === (aktifIdx - 1 + haberler.length) % haberler.length;
+          const onYukle = i === aktifIdx || i === 0;
           const disBaglanti = gecerliManuelDisBaglanti(h);
 
           return (
@@ -415,7 +412,7 @@ export default function MahalleHaberleriHero({
                   opacity: modalGirdi ? 1 : 0,
                   transition:
                     "transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms cubic-bezier(0.22, 1, 0.36, 1)",
-                  willChange: "transform, opacity",
+                  willChange: modalGirdi ? "auto" : "transform, opacity",
                 }
               }
               role="dialog"
@@ -511,7 +508,7 @@ export default function MahalleHaberleriHero({
                         type="button"
                         aria-label="Önceki haber"
                         onClick={() => setAktifHaberIdx(aktifHaberIdx - 1)}
-                        className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white backdrop-blur-sm transition active:scale-95 hover:bg-black/75"
+                        className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/55 p-1.5 text-white transition hover:bg-black/75 active:scale-95 sm:backdrop-blur-sm"
                       >
                         <ChevronLeft size={18} />
                       </button>
@@ -521,7 +518,7 @@ export default function MahalleHaberleriHero({
                         type="button"
                         aria-label="Sonraki haber"
                         onClick={() => setAktifHaberIdx(aktifHaberIdx + 1)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white backdrop-blur-sm transition active:scale-95 hover:bg-black/75"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/55 p-1.5 text-white transition hover:bg-black/75 active:scale-95 sm:backdrop-blur-sm"
                       >
                         <ChevronRight size={18} />
                       </button>

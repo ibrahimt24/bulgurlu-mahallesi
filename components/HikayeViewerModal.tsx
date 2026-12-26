@@ -793,7 +793,7 @@ export default function HikayeViewerModal({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-black/45 backdrop-blur-md"
+        className="pointer-events-none fixed inset-0 bg-black/75 sm:bg-black/45 sm:backdrop-blur-md"
         style={{
           opacity:
             cikisYon === "down"
