@@ -40,7 +40,7 @@ export default function GordumForm({
   const gonderiliyorRef = useRef(false);
   const kameraId = useId();
   const galeriId = useId();
-  const fotoIzinli = hedef.tur !== "sahiplendirme";
+  const fotoIzinli = hedef.tur !== "sahiplendirme" && hedef.tur !== "satilik_araniyor";
 
   useEffect(() => {
     const urller = dosyalar.map((d) => URL.createObjectURL(d));

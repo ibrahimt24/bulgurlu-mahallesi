@@ -378,22 +378,6 @@ export default function BildirimIlanKarti({
           </div>
         );
       })()}
-      {tur === "satilik_araniyor" && ilanDisUrl && ilanDisEtiket && (
-        <div className="mt-2 w-full">
-          <a
-            href={ilanDisUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            draggable={false}
-            onContextMenu={(e) => e.preventDefault()}
-            onClick={(e) => disBaglantiTikla(e, ilanDisUrl)}
-            className="inline-flex max-w-full select-none [-webkit-touch-callout:none] items-center gap-1.5 rounded-full border border-[#92400E]/30 bg-[#92400E]/10 px-2.5 py-1 text-xs font-semibold text-[#92400E] transition hover:bg-[#92400E]/15 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-950/70"
-          >
-            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{ilanDisEtiket}</span>
-          </a>
-        </div>
-      )}
       {tur === "sahiplendirme" && (() => {
         const temizIg = instagramKullaniciTemizle(instagramKullanici);
         if (!temizIg) return null;
@@ -478,14 +462,20 @@ export default function BildirimIlanKarti({
           <span className="font-bold">Son Görülme Notu:</span> {sonGorulme}
         </p>
       )}
-      {(!cozuldu || link) && (link || waUrl || konumButonVar || sagButonVar) && (() => {
+      {(!cozuldu || link || (tur === "satilik_araniyor" && Boolean(ilanDisUrl && ilanDisEtiket))) && (link || (tur === "satilik_araniyor" && Boolean(ilanDisUrl && ilanDisEtiket)) || waUrl || konumButonVar || sagButonVar) && (() => {
         const telefonHedef = !cozuldu && gosterilecekTelefon ? guvenliDisUrl(`tel:${gosterilecekTelefon}`) : null;
         const waHedef = !cozuldu && waUrl ? guvenliDisUrl(waUrl) : null;
         const detayHedef = link ? guvenliDisUrl(link) : null;
+        const satilikDisHedef = tur === "satilik_araniyor" && ilanDisUrl && ilanDisEtiket ? guvenliDisUrl(ilanDisUrl) : null;
         const konumVar = Boolean(konumButonVar && ihbarId);
-        const gordumButonVar = Boolean(!cozuldu && kb && ihbarId);
+        const gordumButonVar = Boolean(
+          !cozuldu &&
+            kb &&
+            ihbarId &&
+            !(tur === "satilik_araniyor" && (satilikDisHedef || waHedef))
+        );
 
-        if (!detayHedef && !waHedef && !telefonHedef && !konumVar && !gordumButonVar) {
+        if (!detayHedef && !satilikDisHedef && !waHedef && !telefonHedef && !konumVar && !gordumButonVar) {
           return null;
         }
 
@@ -499,8 +489,22 @@ export default function BildirimIlanKarti({
 
         return (
           <div className="mt-3 flex w-full flex-col gap-2">
-            {(waHedef || telefonHedef || gordumButonVar || konumVar) && (
+            {(satilikDisHedef || waHedef || telefonHedef || gordumButonVar || konumVar) && (
               <div className="flex w-full items-center gap-2">
+                {satilikDisHedef && (
+                  <a
+                    href={satilikDisHedef}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
+                    onClick={(e) => disBaglantiTikla(e, satilikDisHedef)}
+                    className="btn-bevel-light inline-flex h-10 min-w-0 flex-1 select-none [-webkit-touch-callout:none] items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full border border-[#92400E]/30 bg-[#92400E]/10 px-3 text-xs font-semibold text-[#92400E] transition-transform hover:bg-[#92400E]/15 active:scale-95 dark:border-amber-700/60 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-950/70"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate whitespace-nowrap">{ilanDisEtiket}</span>
+                  </a>
+                )}
                 {waHedef ? (
                   <a
                     href={waHedef}
@@ -513,10 +517,10 @@ export default function BildirimIlanKarti({
                   >
                     <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate whitespace-nowrap">
-                      {telefonHedef ? "WhatsApp" : "WhatsApp'tan Yaz"}
+                      {telefonHedef || satilikDisHedef ? "WhatsApp" : "WhatsApp'tan Yaz"}
                     </span>
                   </a>
-                ) : telefonHedef ? (
+                ) : telefonHedef && !satilikDisHedef ? (
                   <a
                     href={telefonHedef}
                     draggable={false}
@@ -527,7 +531,7 @@ export default function BildirimIlanKarti({
                     <Phone className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate whitespace-nowrap">Ara</span>
                   </a>
-                ) : gordumButonVar ? (
+                ) : !satilikDisHedef && gordumButonVar ? (
                   <button
                     type="button"
                     onClick={gordumAc}
@@ -550,7 +554,7 @@ export default function BildirimIlanKarti({
                   </button>
                 ) : null}
 
-                {waHedef && telefonHedef && (
+                {(waHedef || satilikDisHedef) && telefonHedef && (
                   <a
                     href={telefonHedef}
                     draggable={false}
