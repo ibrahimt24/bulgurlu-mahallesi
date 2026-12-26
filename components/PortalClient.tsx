@@ -8,7 +8,7 @@ import { MapPin, Plus, TriangleAlert, X, ExternalLink, RefreshCw } from "lucide-
 import { createClient } from "@/lib/supabase/client";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
-import { duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarSuresiDolduMu, ilanGordumNotlariBul, kayipBulunanMi } from "@/lib/ihbarYardimci";
+import { duzeltmeTalebiMi, gordumBilgisiMi, gordumModalBasligi, gorselleriGetir, ihbarSuresiDolduMu, ilanGordumNotlariBul, kayipBulunanMi } from "@/lib/ihbarYardimci";
 import DragHandle from "@/components/DragHandle";
 import {
   bugunIstanbul, esnafSponsorAktifMi,
@@ -90,13 +90,6 @@ function aktifNobetTarihiIstanbul(simdiMs = Date.now()): string {
     );
   }
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(d);
-}
-
-function gordumModalBasligi(tur?: KayipBulunanTuru): string {
-  if (tur === "sahiplendirme") return "Sahiplendirme İletişimi";
-  if (tur === "bulunan_esya") return "Bana Ait / Haber Ver";
-  if (tur === "bulunan_hayvan") return "Benim / Sahibi Benim";
-  return "Görüldü / Bilgi Ver";
 }
 
 export default function PortalClient({

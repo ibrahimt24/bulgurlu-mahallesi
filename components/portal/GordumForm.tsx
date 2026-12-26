@@ -160,13 +160,15 @@ export default function GordumForm({
   const placeholderMetni =
     hedef.tur === "sahiplendirme"
       ? "Kendinizden ve yaşam koşullarınızdan kısaca bahsedin... *"
-      : hedef.tur === "bulunan_hayvan"
-        ? "Ayırt edici özellik, isim veya tasma bilgisi yazın... *"
-        : hedef.tur === "bulunan_esya"
-          ? "Eşyanın size ait olduğunu gösteren detayları yazın... *"
-          : duzeltmeMi
-            ? "Düzeltme notu yazın (ör. Saat 19:00 yerine 20:00 olacak veya iptal)... *"
-            : "Nerede, ne zaman gördünüz? Kısa bilgi yazın... *";
+      : hedef.tur === "satilik_araniyor"
+        ? "İlanla ilgili sorunuzu veya iletişim bilginizi yazın... *"
+        : hedef.tur === "bulunan_hayvan"
+          ? "Ayırt edici özellik, isim veya tasma bilgisi yazın... *"
+          : hedef.tur === "bulunan_esya"
+            ? "Eşyanın size ait olduğunu gösteren detayları yazın... *"
+            : duzeltmeMi
+              ? "Düzeltme notu yazın (ör. Saat 19:00 yerine 20:00 olacak veya iptal)... *"
+              : "Nerede, ne zaman gördünüz? Kısa bilgi yazın... *";
 
   const konumTemiz = (hedef.konum ?? "").trim();
   const ozetTemiz = (hedef.ozet ?? "").trim();
