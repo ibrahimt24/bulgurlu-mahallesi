@@ -212,8 +212,8 @@ export default function HaritaCanvas({
     const map = new maplibregl.Map({
       container: el,
       style: OPENFREEMAP_POSITRON,
-      center: HARITA_MERKEZ_LNGLAT,
-      zoom: 14,
+      center: merkez ? [merkez.lng, merkez.lat] : HARITA_MERKEZ_LNGLAT,
+      zoom: merkez?.zoom ?? 14,
       minZoom: 10,
       maxZoom: 18,
       pixelRatio: typeof window !== "undefined" ? Math.max(window.devicePixelRatio || 1, 2) : 2,
@@ -915,7 +915,8 @@ export default function HaritaCanvas({
         type="button"
         onClick={() => {
           onMerkezeDon?.();
-          mapRef.current?.flyTo({ center: HARITA_MERKEZ_LNGLAT, zoom: 14, duration: 700 });
+          const hedef = merkez ?? { lat: BULGURLU_MERKEZ.lat, lng: BULGURLU_MERKEZ.lng, zoom: 14 };
+          mapRef.current?.flyTo({ center: [hedef.lng, hedef.lat], zoom: hedef.zoom, duration: 700 });
         }}
         className="btn-bevel-solid absolute right-3 top-3 z-[1100] flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-white/25 bg-[#1B4332]/80 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm hover:bg-[#1B4332]/90"
       >

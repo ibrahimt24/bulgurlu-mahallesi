@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, MapPin } from "lucide-react";
 import {
   gecerliMahalleMi,
   KULLANICI_MAHALLE_STORAGE_KEY,
@@ -78,10 +78,11 @@ export default function MahalleSecici({
         aria-haspopup="listbox"
         aria-expanded={acik}
         aria-label="Mahalle seç"
-        className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-white/15 bg-white/10 px-2.5 text-[11px] font-semibold text-white transition hover:bg-white/20 active:scale-95"
+        className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/90 bg-white px-4 py-2 text-sm font-bold text-[#143d2c] shadow-md transition-colors hover:bg-orange-50 active:scale-95 sm:text-[15px]"
       >
+        <MapPin className="h-4 w-4 shrink-0 text-orange-500" />
         <span>{aktifBilgi.kisa}</span>
-        <ChevronDown size={13} className={`transition-transform ${acik ? "rotate-180" : ""}`} />
+        <ChevronDown className={`h-4 w-4 shrink-0 text-[#143d2c]/80 transition-transform ${acik ? "rotate-180" : ""}`} />
       </button>
 
       {acik && (
