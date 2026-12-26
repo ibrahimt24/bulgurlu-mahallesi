@@ -1349,6 +1349,7 @@ export default function HaritaBolumu({
         document.body
       )}
       <HaritaHikayeGonderModal
+        aktifMahalle={aktifMahalle}
         konum={hikayeGonderKonum}
         onKapat={() => setHikayeGonderKonum(null)}
         onBasarili={() => setHikayeKonumModu(false)}

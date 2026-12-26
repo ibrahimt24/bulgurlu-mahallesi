@@ -9,6 +9,7 @@ import { storageGorselleriSil } from "@/lib/storageSil";
 import type { GordumHedef, IlanMesajiTuru } from "@/lib/types";
 import KarakterSayaci from "@/components/KarakterSayaci";
 import FormOnayModal from "@/components/FormOnayModal";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 
 function getCihazId(): string {
   if (typeof window === "undefined") return "";
@@ -26,9 +27,11 @@ function getCihazId(): string {
 export default function GordumForm({
   hedef,
   onBasariliKapat,
+  aktifMahalle = VARSAYILAN_MAHALLE,
 }: {
   hedef: GordumHedef;
   onBasariliKapat?: () => void;
+  aktifMahalle?: MahalleId;
 }) {
   const [mesaj, setMesaj] = useState("");
   const [adSoyad, setAdSoyad] = useState("");
@@ -123,6 +126,7 @@ export default function GordumForm({
       }
 
       const { error } = await supabase.from("ilan_mesajlari").insert({
+        mahalle_id: aktifMahalle,
         ana_ihbar_id: anaIlanId,
         ilan_turu: hedef.tur,
         mesaj_turu: mesajTuru,

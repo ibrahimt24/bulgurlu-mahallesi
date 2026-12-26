@@ -7,6 +7,7 @@ import { gorselSikistir } from '@/lib/gorselSikistir';
 import FormOnayModal from '@/components/FormOnayModal';
 import KarakterSayaci from '@/components/KarakterSayaci';
 import type { GeriBildirimTuru } from '@/lib/types';
+import { VARSAYILAN_MAHALLE, type MahalleId } from '@/lib/mahalleler';
 
 function getCihazId(): string {
   if (typeof window === 'undefined') return '';
@@ -21,7 +22,11 @@ function getCihazId(): string {
   return id;
 }
 
-export default function GeriBildirimKart() {
+export default function GeriBildirimKart({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+} = {}) {
   const [tur, setTur] = useState<GeriBildirimTuru>('sikayet');
   const [mesaj, setMesaj] = useState('');
   const [dosya, setDosya] = useState<File | null>(null);
@@ -82,6 +87,7 @@ export default function GeriBildirimKart() {
       }
 
       const { error } = await supabase.from('geri_bildirimler').insert({
+        mahalle_id: aktifMahalle,
         tur,
         mesaj: temizMesaj,
         gorsel_url,

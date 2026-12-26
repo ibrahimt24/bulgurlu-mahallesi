@@ -135,6 +135,7 @@ export default function PortalClient({
       .from("duyurular")
       .select("*")
       .eq("aktif_mi", true)
+      .in("mahalle_id", [aktifMahalle, "ortak"])
       .or(`bitis_zamani.is.null,bitis_zamani.gt.${simdiIso}`)
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
@@ -144,7 +145,7 @@ export default function PortalClient({
     return () => {
       iptal = true;
     };
-  }, []);
+  }, [aktifMahalle]);
 
   useEffect(() => {
     const aralik = setInterval(() => setGuncelMs(Date.now()), 60_000);
@@ -292,20 +293,25 @@ export default function PortalClient({
   const [duyuruFiltre, setDuyuruFiltre] = useState<DuyuruKategori | "tumu">("tumu");
   const [okunanDuyurular, setOkunanDuyurular] = useState<string[]>([]);
 
+  const okunanDuyuruKey = `bulgurlu_read_announcements_${aktifMahalle}`;
+  const sonGorulenBildirimKey = `bulgurlu_last_seen_notification_at_${aktifMahalle}`;
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const ham = localStorage.getItem("bulgurlu_read_announcements");
+      const ham = localStorage.getItem(okunanDuyuruKey);
       if (ham) {
         const parsed = JSON.parse(ham);
         if (Array.isArray(parsed)) {
           setOkunanDuyurular(parsed.filter((x): x is string => typeof x === "string"));
+          return;
         }
       }
+      setOkunanDuyurular([]);
     } catch {
-      // Yoksay
+      setOkunanDuyurular([]);
     }
-  }, []);
+  }, [okunanDuyuruKey]);
 
   const duyuruOkunduIsaretle = (id: string) => {
     rozetTemizle();
@@ -314,7 +320,7 @@ export default function PortalClient({
       .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at))[0];
     try {
       localStorage.setItem(LAST_SEEN_DUYURU_KEY, enGuncel?.id || id);
-      localStorage.setItem("bulgurlu_last_seen_notification_at", new Date().toISOString());
+      localStorage.setItem(sonGorulenBildirimKey, new Date().toISOString());
     } catch {
       // Yoksay
     }
@@ -330,7 +336,7 @@ export default function PortalClient({
       if (prev.includes(id)) return prev;
       const guncel = [...prev, id];
       try {
-        localStorage.setItem("bulgurlu_read_announcements", JSON.stringify(guncel));
+        localStorage.setItem(okunanDuyuruKey, JSON.stringify(guncel));
       } catch {
         // Yoksay
       }
@@ -542,6 +548,7 @@ export default function PortalClient({
         .from("duyurular")
         .select("*")
         .eq("aktif_mi", true)
+        .in("mahalle_id", [aktifMahalle, "ortak"])
         .or(`bitis_zamani.is.null,bitis_zamani.gt.${simdiIso}`)
         .order("created_at", { ascending: false })
         .then(({ data, error }) => {
@@ -1208,6 +1215,7 @@ export default function PortalClient({
         {/* ==================== 5. DUYURULAR SEKMESİ ==================== */}
         {sekme === "duyurular" && (
           <DuyurularSekmesi
+            aktifMahalle={aktifMahalle}
             duyurularBolumRef={duyurularBolumRef}
             duyuruFiltre={duyuruFiltre}
             onDuyuruFiltreDegistir={setDuyuruFiltre}
@@ -1451,7 +1459,7 @@ export default function PortalClient({
                 <X size={18} />
               </button>
             </div>
-            <GordumForm key={gordumHedef.key} hedef={gordumHedef} onBasariliKapat={gordumModalSwipe.dismiss} />
+            <GordumForm key={gordumHedef.key} hedef={gordumHedef} aktifMahalle={aktifMahalle} onBasariliKapat={gordumModalSwipe.dismiss} />
           </div>
         </div>
       )}
@@ -1495,7 +1503,7 @@ export default function PortalClient({
       )}
 
       {/* Hikaye Gönderme Modalı */}
-      {hikayeEkleAcik && <HikayeEkleModal onKapat={() => setHikayeEkleAcik(false)} />}
+      {hikayeEkleAcik && <HikayeEkleModal aktifMahalle={aktifMahalle} onKapat={() => setHikayeEkleAcik(false)} />}
 
       {/* 5 Sekmeli Sabit Alt Menü */}
       <BottomNav

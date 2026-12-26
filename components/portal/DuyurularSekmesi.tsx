@@ -11,6 +11,7 @@ import GeriBildirimKart from "@/components/GeriBildirimKart";
 import LightboxModal from "@/components/LightboxModal";
 import UzunMetin from "@/components/portal/UzunMetin";
 import { PORTAL_FILTRE_SATIR, PORTAL_KAT_STIL, PORTAL_PILL } from "./portalStiller";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 
 export interface DuyurularSekmesiProps {
   duyurularBolumRef: RefObject<HTMLDivElement | null>;
@@ -23,6 +24,7 @@ export interface DuyurularSekmesiProps {
   kirikGorseller: Record<string, boolean>;
   onGorselHata: (key: string) => void;
   odakDuyuruId?: string | null;
+  aktifMahalle?: MahalleId;
 }
 
 const STRIP_DISMISS_KEY = "bulgurlu_push_strip_dismissed_at";
@@ -39,6 +41,7 @@ export default function DuyurularSekmesi({
   kirikGorseller,
   onGorselHata,
   odakDuyuruId = null,
+  aktifMahalle = VARSAYILAN_MAHALLE,
 }: DuyurularSekmesiProps) {
   const [buyukGorsel, setBuyukGorsel] = useState<{ url: string; alt: string } | null>(null);
   const [gorunenDuyuruAdet, setGorunenDuyuruAdet] = useState(5);
@@ -366,7 +369,7 @@ export default function DuyurularSekmesi({
         </div>
       )}
 
-      <GeriBildirimKart />
+      <GeriBildirimKart aktifMahalle={aktifMahalle} />
 
       <LightboxModal
         url={buyukGorsel?.url ?? null}

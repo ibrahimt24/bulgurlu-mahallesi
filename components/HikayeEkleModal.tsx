@@ -12,6 +12,7 @@ import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import FormOnayModal from "@/components/FormOnayModal";
 import KarakterSayaci from "@/components/KarakterSayaci";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 
 const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   ssr: false,
@@ -27,7 +28,13 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
  * Seçilen dikey afişi yüklemeden önce <canvas> üzerinden sıkıştırır (max 1080px, 0.82 kalite)
  * ve hikaye-gorselleri bucket'ına yükleyip onayli=false olarak kaydeder.
  */
-export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
+export default function HikayeEkleModal({
+  onKapat,
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  onKapat: () => void;
+  aktifMahalle?: MahalleId;
+}) {
   const swipe = useSwipeToDismiss(onKapat, true);
   const [baslik, setBaslik] = useState("");
   const [aciklama, setAciklama] = useState("");
@@ -205,6 +212,7 @@ export default function HikayeEkleModal({ onKapat }: { onKapat: () => void }) {
         .getPublicUrl(yol).data.publicUrl;
 
       const { error } = await supabase.from("mahalle_hikayeleri").insert({
+        mahalle_id: aktifMahalle,
         baslik: baslik.trim(),
         aciklama: aciklama.trim() || null,
         gorsel_url,

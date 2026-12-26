@@ -31,13 +31,15 @@ export default function PushButton({
   const [enYeniTarih, setEnYeniTarih] = useState<string | null>(sonDuyuruTarihi);
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
 
+  const sonGorulenZamanKey = `bulgurlu_last_seen_notification_at_${aktifMahalle}`;
+
   const okunmamisHesapla = useCallback((tarih: string | null) => {
     if (typeof window === "undefined" || !tarih) {
       setHasUnreadNotifications(false);
       return;
     }
     try {
-      const sonGorulen = localStorage.getItem(SON_GORULEN_ZAMAN_KEY);
+      const sonGorulen = localStorage.getItem(sonGorulenZamanKey);
       if (!sonGorulen) {
         setHasUnreadNotifications(true);
         return;
@@ -48,7 +50,7 @@ export default function PushButton({
     } catch {
       setHasUnreadNotifications(false);
     }
-  }, []);
+  }, [sonGorulenZamanKey]);
 
   const sonDuyuruyuKontrolEt = useCallback(async () => {
     try {
@@ -57,6 +59,7 @@ export default function PushButton({
         .from("duyurular")
         .select("created_at")
         .eq("aktif_mi", true)
+        .in("mahalle_id", [aktifMahalle, "ortak"])
         .order("created_at", { ascending: false })
         .limit(1);
 
@@ -67,7 +70,7 @@ export default function PushButton({
     } catch {
       // Ağ hatasında mevcut değer korunur
     }
-  }, [okunmamisHesapla]);
+  }, [aktifMahalle, okunmamisHesapla]);
 
   useEffect(() => {
     setEnYeniTarih(sonDuyuruTarihi);
@@ -93,7 +96,7 @@ export default function PushButton({
     };
     const onGoruldu = () => {
       try {
-        localStorage.setItem(SON_GORULEN_ZAMAN_KEY, new Date().toISOString());
+        localStorage.setItem(sonGorulenZamanKey, new Date().toISOString());
       } catch {
         // Yoksay
       }
@@ -109,7 +112,7 @@ export default function PushButton({
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("bulgurlu:duyurular-goruldu", onGoruldu);
     };
-  }, [sonDuyuruyuKontrolEt]);
+  }, [sonDuyuruyuKontrolEt, sonGorulenZamanKey]);
 
   useEffect(() => {
     try {
@@ -227,7 +230,7 @@ export default function PushButton({
 
   const ac = () => {
     try {
-      localStorage.setItem(SON_GORULEN_ZAMAN_KEY, new Date().toISOString());
+      localStorage.setItem(sonGorulenZamanKey, new Date().toISOString());
     } catch {
       // Yoksay
     }

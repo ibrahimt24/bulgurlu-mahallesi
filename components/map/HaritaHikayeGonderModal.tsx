@@ -9,6 +9,7 @@ import { storageGorselSil } from "@/lib/storageSil";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import type { HaritaHikayeSureSaat } from "@/lib/types";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 
 const SURELER: HaritaHikayeSureSaat[] = [1, 3, 6, 12];
 
@@ -16,10 +17,12 @@ export default function HaritaHikayeGonderModal({
   konum,
   onKapat,
   onBasarili,
+  aktifMahalle = VARSAYILAN_MAHALLE,
 }: {
   konum: { enlem: number; boylam: number } | null;
   onKapat: () => void;
   onBasarili?: () => void;
+  aktifMahalle?: MahalleId;
 }) {
   const acik = Boolean(konum);
   const swipe = useSwipeToDismiss(onKapat, acik);
@@ -114,6 +117,7 @@ export default function HaritaHikayeGonderModal({
       const cihazId = localStorage.getItem("cihaz_id") || null;
 
       const { error } = await supabase.from("harita_hikayeleri").insert({
+        mahalle_id: aktifMahalle,
         fotograf_url,
         kisa_not: kisaNot.trim() || null,
         gonderen_adi: gonderenAdi.trim() || null,
