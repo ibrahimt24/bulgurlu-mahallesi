@@ -40,8 +40,17 @@ export default function DuzeltmeOneriModal({
       }
       setGosterilenPin(pinAd);
       setKapaniyor(false);
-      const raf = requestAnimationFrame(() => setGorunur(true));
-      return () => cancelAnimationFrame(raf);
+      setGorunur(false);
+      let raf2: number | null = null;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          setGorunur(true);
+        });
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        if (raf2 !== null) cancelAnimationFrame(raf2);
+      };
     } else if (gosterilenPin) {
       setGorunur(false);
     }

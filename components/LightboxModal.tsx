@@ -97,7 +97,7 @@ export default function LightboxModal({
         kapanisTimerRef.current = null;
         setKapaniyor(false);
         setGorunenGorseller([]);
-      }, 350);
+      }, 390);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [acik, gorsellerKey]);
@@ -119,7 +119,7 @@ export default function LightboxModal({
       setGorunenGorseller([]);
       zoomSifirla();
       onKapat();
-    }, 350);
+    }, 390);
   };
 
   useEffect(() => {

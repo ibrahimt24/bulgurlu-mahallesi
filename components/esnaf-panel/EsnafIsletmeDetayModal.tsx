@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Clock, MapPin, MessageCircle, Phone, Store, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
@@ -29,9 +29,13 @@ export default function EsnafIsletmeDetayModal({
   const swipe = useSwipeToDismiss(onKapat, true);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
-  const gorseller = Array.isArray(isletme.menu_gorselleri)
-    ? isletme.menu_gorselleri.filter((u) => typeof u === "string" && u.trim().length > 0)
-    : [];
+  const gorseller = useMemo(
+    () =>
+      Array.isArray(isletme.menu_gorselleri)
+        ? isletme.menu_gorselleri.filter((u) => typeof u === "string" && u.trim().length > 0)
+        : [],
+    [isletme.menu_gorselleri]
+  );
 
   const waBase = waLink(isletme.whatsapp);
   const waMesaj = encodeURIComponent(
