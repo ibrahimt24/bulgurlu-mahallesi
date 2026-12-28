@@ -75,13 +75,20 @@ export default function EsnafIsletmeDetayModal({
                 type="button"
                 onClick={() => setVitrinLightboxAcik(true)}
                 aria-label="Vitrin görselini büyüt"
-                className="mb-3 block h-40 w-full overflow-hidden rounded-2xl border border-[#EAE5DC] bg-stone-100 transition active:scale-[0.99] sm:h-44 dark:border-white/10 dark:bg-white/5"
+                className="relative mb-3 block h-40 w-full overflow-hidden rounded-2xl border border-[#EAE5DC] bg-black/5 transition active:scale-[0.99] sm:h-44 dark:border-white/10 dark:bg-white/5"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={vitrinUrl}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-55 blur-xl"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={vitrinUrl}
                   alt={`${isletme.ad} vitrin görseli`}
-                  className="h-full w-full object-cover object-center"
+                  className="relative z-10 h-full w-full object-contain object-center"
                 />
               </button>
             )}

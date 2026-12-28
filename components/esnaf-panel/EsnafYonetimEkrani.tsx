@@ -381,9 +381,14 @@ function esnafGorselTemizle(url?: string | null): void {
         {/* Vitrin Görseli (Tek Görsel) */}
         <section className="space-y-2.5 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#1B4332] dark:text-emerald-300">
-              Vitrin Görseli
-            </h3>
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1B4332] dark:text-emerald-300">
+                Vitrin Görseli
+              </h3>
+              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-stone-400">
+                Yatay (16:9) görseller en iyi görünümü verir; dikey görseller kesilmeden sığdırılır.
+              </p>
+            </div>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
