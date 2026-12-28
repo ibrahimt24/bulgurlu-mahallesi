@@ -19,6 +19,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { koordinatCoz, tersGeocodeAdresGetir } from "@/lib/esnaf";
+import { esnafInstagramEtiketi, esnafKategoriYardimci } from "@/lib/esnafSistemi";
 import FormOnayModal from "@/components/FormOnayModal";
 import LightboxModal from "@/components/LightboxModal";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "../types";
@@ -43,6 +44,7 @@ interface EsnafFormState {
   lng: number | null;
   telefon: string;
   whatsapp: string;
+  instagram: string;
   calisma_saatleri: string;
   aciklama: string;
   gel_al_aktif: boolean;
@@ -65,6 +67,7 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   lng: null,
   telefon: "",
   whatsapp: "",
+  instagram: "",
   calisma_saatleri: "",
   aciklama: "",
   gel_al_aktif: false,
@@ -198,6 +201,7 @@ export default function EsnaflarAltSekmesi({
       lng: typeof e.lng === "number" && Number.isFinite(e.lng) ? e.lng : null,
       telefon: e.telefon ?? "",
       whatsapp: e.whatsapp ?? "",
+      instagram: e.instagram ?? "",
       calisma_saatleri: e.calisma_saatleri ?? "",
       aciklama: e.aciklama ?? "",
       gel_al_aktif: Boolean(e.gel_al_aktif),
@@ -348,6 +352,7 @@ export default function EsnaflarAltSekmesi({
         lng: konumVar ? f.lng : null,
         telefon: f.telefon.trim() || null,
         whatsapp: f.whatsapp.trim() || null,
+        instagram: f.instagram.trim() || null,
         calisma_saatleri: f.calisma_saatleri.trim() || null,
         aciklama: f.aciklama.trim() || null,
         gel_al_aktif: f.gel_al_aktif,
@@ -355,7 +360,9 @@ export default function EsnaflarAltSekmesi({
         min_paket_tutari: minTutar,
         kapida_nakit: f.kapida_nakit,
         kapida_kart: f.kapida_kart,
-        yemek_karti: f.yemek_karti,
+        yemek_karti: esnafKategoriYardimci(kategoriler.find((k) => k.id === f.kategori_id)).yemekKartiGoster
+          ? f.yemek_karti
+          : false,
         hayvan_dostu: f.hayvan_dostu,
         aktif: f.aktif,
       };
@@ -592,7 +599,17 @@ export default function EsnaflarAltSekmesi({
               className={ADMIN_GIRDI}
               required
               value={f.kategori_id}
-              onChange={(e) => setF({ ...f, kategori_id: e.target.value })}
+              onChange={(e) => {
+                const yeniKatId = e.target.value;
+                const yeniYardimci = esnafKategoriYardimci(
+                  kategoriler.find((k) => k.id === yeniKatId)
+                );
+                setF((prev) => ({
+                  ...prev,
+                  kategori_id: yeniKatId,
+                  yemek_karti: yeniYardimci.yemekKartiGoster ? prev.yemek_karti : false,
+                }));
+              }}
             >
               <option value="">Kategori seçiniz *</option>
               {kategoriler.map((k) => (
@@ -717,6 +734,12 @@ export default function EsnaflarAltSekmesi({
               onChange={(e) => setF({ ...f, whatsapp: telefonMaskele(e.target.value) })}
             />
           </div>
+          <input
+            className={ADMIN_GIRDI}
+            placeholder="Instagram (@kullaniciadi veya link)"
+            value={f.instagram}
+            onChange={(e) => setF({ ...f, instagram: e.target.value })}
+          />
 
           <input
             className={ADMIN_GIRDI}
@@ -749,7 +772,7 @@ export default function EsnaflarAltSekmesi({
                 onChange={(e) => setF({ ...f, paket_aktif: e.target.checked })}
                 className="h-4 w-4 accent-vurgu"
               />
-              Paket Servis
+              {esnafKategoriYardimci(kategoriler.find((k) => k.id === f.kategori_id)).paketServisEtiketi}
             </label>
           </div>
 
@@ -782,15 +805,17 @@ export default function EsnaflarAltSekmesi({
               />
               Kapıda Kart
             </label>
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
-              <input
-                type="checkbox"
-                checked={f.yemek_karti}
-                onChange={(e) => setF({ ...f, yemek_karti: e.target.checked })}
-                className="h-4 w-4 accent-vurgu"
-              />
-              Yemek Kartı
-            </label>
+            {esnafKategoriYardimci(kategoriler.find((k) => k.id === f.kategori_id)).yemekKartiGoster && (
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
+                <input
+                  type="checkbox"
+                  checked={f.yemek_karti}
+                  onChange={(e) => setF({ ...f, yemek_karti: e.target.checked })}
+                  className="h-4 w-4 accent-vurgu"
+                />
+                Yemek Kartı
+              </label>
+            )}
           </div>
 
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-2 text-xs font-semibold text-amber-900">
@@ -853,6 +878,11 @@ export default function EsnaflarAltSekmesi({
                     {e.telefon && (
                       <p className="text-[11px] font-medium text-slate-600">{e.telefon}</p>
                     )}
+                    {esnafInstagramEtiketi(e.instagram) && (
+                      <p className="text-[11px] font-medium text-rose-700">
+                        {esnafInstagramEtiketi(e.instagram)}
+                      </p>
+                    )}
                   </div>
                   <span
                     className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
@@ -865,10 +895,17 @@ export default function EsnaflarAltSekmesi({
 
                 <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold text-slate-600">
                   {e.gel_al_aktif && <span className="rounded-full bg-gumus px-2 py-0.5">Gel-Al</span>}
-                  {e.paket_aktif && <span className="rounded-full bg-gumus px-2 py-0.5">Paket</span>}
+                  {e.paket_aktif && (
+                    <span className="rounded-full bg-gumus px-2 py-0.5">
+                      {esnafKategoriYardimci(kategoriler.find((k) => k.id === e.kategori_id)).paketServisEtiketi}
+                    </span>
+                  )}
                   {e.kapida_nakit && <span className="rounded-full bg-gumus px-2 py-0.5">Nakit</span>}
                   {e.kapida_kart && <span className="rounded-full bg-gumus px-2 py-0.5">Kart</span>}
-                  {e.yemek_karti && <span className="rounded-full bg-gumus px-2 py-0.5">Yemek Kartı</span>}
+                  {e.yemek_karti &&
+                    esnafKategoriYardimci(kategoriler.find((k) => k.id === e.kategori_id)).yemekKartiGoster && (
+                      <span className="rounded-full bg-gumus px-2 py-0.5">Yemek Kartı</span>
+                    )}
                   {gorseller.length > 0 && (
                     <button
                       type="button"

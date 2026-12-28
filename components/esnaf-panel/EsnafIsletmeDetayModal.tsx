@@ -6,7 +6,11 @@ import { Clock, MapPin, MessageCircle, Phone, Store, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
-import { esnafHareketKaydet } from "@/lib/esnafSistemi";
+import {
+  esnafHareketKaydet,
+  esnafInstagramLinki,
+  esnafKategoriYardimci,
+} from "@/lib/esnafSistemi";
 import { APP_NAME } from "@/lib/uygulamaAyarlari";
 import { waLink } from "@/lib/types";
 import type {
@@ -39,6 +43,8 @@ export default function EsnafIsletmeDetayModal({
     [isletme.menu_gorselleri]
   );
 
+  const katYardimci = esnafKategoriYardimci(kategori);
+  const igHref = esnafInstagramLinki(isletme.instagram);
   const waBase = waLink(isletme.whatsapp);
   const waMesaj = encodeURIComponent(
     `Merhaba ${isletme.ad}, ${APP_NAME} üzerinden ulaşıyorum. Sipariş / bilgi almak istiyorum.`
@@ -160,7 +166,7 @@ export default function EsnafIsletmeDetayModal({
                 )}
                 {isletme.paket_aktif && (
                   <span className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-[#EA580C] dark:border-orange-700/50 dark:bg-orange-950/50 dark:text-orange-200">
-                    Paket Servis
+                    {katYardimci.paketServisEtiketi}
                     {isletme.min_paket_tutari != null
                       ? ` (Min. ${isletme.min_paket_tutari} ₺)`
                       : ""}
@@ -176,7 +182,7 @@ export default function EsnafIsletmeDetayModal({
                     Kapıda Kart
                   </span>
                 )}
-                {isletme.yemek_karti && (
+                {isletme.yemek_karti && katYardimci.yemekKartiGoster && (
                   <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
                     Yemek Kartı
                   </span>
@@ -211,7 +217,7 @@ export default function EsnafIsletmeDetayModal({
             )}
 
             {/* Aksiyon Butonları */}
-            {(waHref || telHref) && (
+            {(waHref || telHref || igHref) && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {waHref && (
                   <a
@@ -233,6 +239,21 @@ export default function EsnafIsletmeDetayModal({
                   >
                     <Phone size={15} className="shrink-0" />
                     Hemen Ara
+                  </a>
+                )}
+                {igHref && (
+                  <a
+                    href={igHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-bevel-light flex min-w-fit flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50/90 px-3 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </svg>
+                    Instagram
                   </a>
                 )}
               </div>

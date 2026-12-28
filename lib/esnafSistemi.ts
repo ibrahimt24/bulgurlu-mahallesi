@@ -9,12 +9,64 @@ import type {
 } from "@/components/admin/esnaf-sistemi/tipler";
 
 export const GUVENLI_ISLETME_SUTUNLARI =
-  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,calisma_saatleri,aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,hayvan_dostu,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
+  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,calisma_saatleri,aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,hayvan_dostu,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
 
 export interface EsnafSistemiVeri {
   bolgeler: EsnafBolge[];
   kategoriler: EsnafKategoriKayit[];
   isletmeler: EsnafIsletme[];
+}
+
+export function esnafInstagramLinki(deger?: string | null): string | null {
+  const temiz = (deger ?? "").trim();
+  if (!temiz) return null;
+  if (/^https?:\/\//i.test(temiz)) {
+    try {
+      const u = new URL(temiz);
+      if (!/(^|\.)instagram\.com$/i.test(u.hostname)) return null;
+      const kullanici = u.pathname.replace(/^\/+|\/+$/g, "").split("/")[0];
+      if (!kullanici || !/^[a-zA-Z0-9._]{1,60}$/.test(kullanici)) return null;
+      return `https://instagram.com/${kullanici}`;
+    } catch {
+      return null;
+    }
+  }
+  const kullanici = temiz.replace(/^@+/, "").replace(/^\/+|\/+$/g, "").split("/")[0];
+  if (!kullanici || !/^[a-zA-Z0-9._]{1,60}$/.test(kullanici)) return null;
+  return `https://instagram.com/${kullanici}`;
+}
+
+export function esnafInstagramEtiketi(deger?: string | null): string | null {
+  const link = esnafInstagramLinki(deger);
+  if (!link) return null;
+  const parca = link.split("/").pop();
+  return parca ? `@${parca}` : null;
+}
+
+export function esnafKategoriYardimci(kategori?: { ad?: string | null; slug?: string | null } | null): {
+  marketMi: boolean;
+  petShopMu: boolean;
+  paketServisEtiketi: string;
+  yemekKartiGoster: boolean;
+} {
+  const norm = (s: string) =>
+    s
+      .toLocaleLowerCase("tr-TR")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/ı/g, "i")
+      .replace(/[_\s-]+/g, "")
+      .trim();
+  const adN = norm(kategori?.ad ?? "");
+  const slugN = norm(kategori?.slug ?? "");
+  const marketMi = adN.includes("market") || slugN.includes("market");
+  const petShopMu = adN.includes("petshop") || slugN.includes("petshop");
+  return {
+    marketMi,
+    petShopMu,
+    paketServisEtiketi: marketMi || petShopMu ? "Adrese Teslim" : "Paket Servis",
+    yemekKartiGoster: !petShopMu,
+  };
 }
 
 export function esnafSistemiHaritaKategori(slug?: string | null): HaritaKategori {
