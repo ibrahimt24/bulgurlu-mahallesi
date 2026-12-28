@@ -33,6 +33,7 @@ export default function OnemliNoktalarYonetimi({
     category: "ECZANE" as ImportantPlaceCategory,
     address: "",
     phone: "",
+    aciklama: "",
     lat: "",
     lng: "",
   };
@@ -60,7 +61,7 @@ export default function OnemliNoktalarYonetimi({
       }
       if (!q) return true;
       const etiket = IMPORTANT_PLACE_BILGI[p.category]?.etiket ?? p.category;
-      const metin = [p.name, p.address ?? "", p.phone ?? "", etiket].join(" ").toLocaleLowerCase("tr");
+      const metin = [p.name, p.address ?? "", p.phone ?? "", p.aciklama ?? "", etiket].join(" ").toLocaleLowerCase("tr");
       return metin.includes(q);
     });
   }, [liste, arama, filtre]);
@@ -128,6 +129,7 @@ export default function OnemliNoktalarYonetimi({
       category: f.category,
       address: f.address.trim() || null,
       phone: f.phone.trim() || null,
+      aciklama: f.aciklama.trim() || null,
       lat: enlem,
       lng: boylam,
     };
@@ -186,6 +188,7 @@ export default function OnemliNoktalarYonetimi({
       category: p.category,
       address: p.address ?? "",
       phone: p.phone ?? "",
+      aciklama: p.aciklama ?? "",
       lat: String(p.lat),
       lng: String(p.lng),
     });
@@ -263,6 +266,14 @@ export default function OnemliNoktalarYonetimi({
           placeholder="Telefon (05XX XXX XX XX)"
           value={f.phone}
           onChange={(e) => setF({ ...f, phone: telefonMaskele(e.target.value) })}
+        />
+        <textarea
+          className={ADMIN_GIRDI}
+          rows={2}
+          maxLength={300}
+          placeholder="Kısa not / açıklama (opsiyonel · ör. çalışma saati, aktarma bilgisi)"
+          value={f.aciklama}
+          onChange={(e) => setF({ ...f, aciklama: e.target.value })}
         />
 
         <MapPicker
@@ -364,6 +375,7 @@ export default function OnemliNoktalarYonetimi({
                 </div>
                 <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-sm font-bold text-lacivert">{p.name}</p>
                 {p.address && <p className="min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-500">{p.address}</p>}
+                {p.aciklama && <p className="mt-0.5 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-600">{p.aciklama}</p>}
                 {p.phone && <p className="mt-0.5 shrink-0 whitespace-nowrap text-xs font-medium text-slate-600">{p.phone}</p>}
               </div>
               <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 text-xs">

@@ -11,6 +11,7 @@ import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
+import GeriBildirimKart from "@/components/GeriBildirimKart";
 import { createClient } from "@/lib/supabase/client";
 import { mahalleMerkeziGetir, unalanSinirIcindeMi, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import HaritaHikayeGonderModal from "./HaritaHikayeGonderModal";
@@ -150,6 +151,7 @@ export default function HaritaBolumu({
   const [secili, setSecili] = useState<HaritaNoktasi | null>(null);
   const [seciliOnemli, setSeciliOnemli] = useState<ImportantPlace | null>(null);
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
+  const [duzeltmePinAd, setDuzeltmePinAd] = useState<string | null>(null);
   const [sayfaGecisKapaniyor, setSayfaGecisKapaniyor] = useState(false);
   const sayfaGecisTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [karttanGeldiId, setKarttanGeldiId] = useState<string | null>(null);
@@ -897,6 +899,19 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
                     <Navigation size={16} className="shrink-0" /> Yol Tarifi Al
                   </a>
                 </div>
+                <div className="mt-2.5 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const ad = secili.ad;
+                      seciliSwipe.dismiss();
+                      setDuzeltmePinAd(ad);
+                    }}
+                    className="text-[11px] font-medium text-slate-500 underline-offset-2 transition hover:text-[#1B4332] hover:underline dark:text-stone-400 dark:hover:text-emerald-300"
+                  >
+                    Bilgi düzeltme öner
+                  </button>
+                </div>
               </div>
             </div>
           </div>,
@@ -990,6 +1005,19 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
                 >
                   <Navigation size={14} className="shrink-0" /> Yol Tarifi Al
                 </a>
+              </div>
+              <div className="mt-2.5 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ad = seciliOnemli.name;
+                    onemliSwipe.dismiss();
+                    setDuzeltmePinAd(ad);
+                  }}
+                  className="text-[11px] font-medium text-slate-500 underline-offset-2 transition hover:text-[#1B4332] hover:underline dark:text-stone-400 dark:hover:text-emerald-300"
+                >
+                  Bilgi düzeltme öner
+                </button>
               </div>
             </div>
           </div>,
@@ -1503,6 +1531,40 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
         hikayeler={seciliHikayeGrubu}
         onKapat={() => setSeciliHikayeGrubu(null)}
       />
+      {duzeltmePinAd && typeof document !== "undefined" && createPortal(
+        <div
+          className="fixed inset-0 z-[100000] flex items-end justify-center bg-black/55 p-3 sm:items-center sm:backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Bilgi düzeltme öner"
+          onClick={() => setDuzeltmePinAd(null)}
+        >
+          <div
+            className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[#FAF8F5] p-3 shadow-2xl dark:bg-[#0F1A15]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setDuzeltmePinAd(null)}
+                aria-label="Kapat"
+                className="rounded-full bg-white p-1.5 text-[#1B4332] shadow-sm transition hover:bg-stone-100 dark:bg-white/10 dark:text-white"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <GeriBildirimKart
+              key={duzeltmePinAd}
+              aktifMahalle={aktifMahalle}
+              varsayilanTur="oneri"
+              varsayilanMesaj={`Pin: ${duzeltmePinAd} (${aktifMahalle === "unalan" ? "Ünalan" : "Bulgurlu"}) — Düzeltme: `}
+              modalIcinde
+              onTamamKapat={() => setDuzeltmePinAd(null)}
+            />
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }

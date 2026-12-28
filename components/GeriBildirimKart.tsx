@@ -29,11 +29,19 @@ function getCihazId(): string {
 
 export default function GeriBildirimKart({
   aktifMahalle = VARSAYILAN_MAHALLE,
+  varsayilanTur = 'sikayet',
+  varsayilanMesaj = '',
+  onTamamKapat,
+  modalIcinde = false,
 }: {
   aktifMahalle?: MahalleId;
+  varsayilanTur?: GeriBildirimTuru;
+  varsayilanMesaj?: string;
+  onTamamKapat?: () => void;
+  modalIcinde?: boolean;
 } = {}) {
-  const [tur, setTur] = useState<GeriBildirimTuru>('sikayet');
-  const [mesaj, setMesaj] = useState('');
+  const [tur, setTur] = useState<GeriBildirimTuru>(varsayilanTur);
+  const [mesaj, setMesaj] = useState(varsayilanMesaj);
   const [dosya, setDosya] = useState<File | null>(null);
   const [onizleme, setOnizleme] = useState<string | null>(null);
   const [durum, setDurum] = useState<'bos' | 'gonderiliyor' | 'tamam' | 'hata'>('bos');
@@ -129,7 +137,7 @@ export default function GeriBildirimKart({
 
   return (
     <section
-      className={`relative mt-6 rounded-3xl border p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-colors ${
+      className={`relative ${modalIcinde ? 'mt-0' : 'mt-6'} rounded-3xl border p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] transition-colors ${
         sikayetMi
           ? 'border-rose-200 bg-rose-50/90 dark:border-rose-500/30 dark:bg-rose-950/30'
           : 'border-sky-200 bg-sky-50/90 dark:border-sky-500/30 dark:bg-sky-950/30'
@@ -279,6 +287,7 @@ export default function GeriBildirimKart({
         onKapat={() => {
           setDurum('bos');
           setBilgi('');
+          onTamamKapat?.();
         }}
       />
     </section>
