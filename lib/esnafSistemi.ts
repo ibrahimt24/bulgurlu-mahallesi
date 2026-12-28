@@ -9,12 +9,27 @@ import type {
 } from "@/components/admin/esnaf-sistemi/tipler";
 
 export const GUVENLI_ISLETME_SUTUNLARI =
-  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,calisma_saatleri,aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,hayvan_dostu,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
+  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,calisma_saatleri,aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,vitrin_odak,hayvan_dostu,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
 
 export interface EsnafSistemiVeri {
   bolgeler: EsnafBolge[];
   kategoriler: EsnafKategoriKayit[];
   isletmeler: EsnafIsletme[];
+}
+
+export function vitrinOdakParse(deger?: string | null): { x: number; y: number } {
+  const m = (deger ?? "").trim().match(/^(\d{1,3})%\s+(\d{1,3})%$/);
+  if (!m) return { x: 50, y: 50 };
+  const x = Math.max(0, Math.min(100, Number(m[1])));
+  const y = Math.max(0, Math.min(100, Number(m[2])));
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return { x: 50, y: 50 };
+  return { x, y };
+}
+
+export function vitrinOdakFormatla(x: number, y: number): string {
+  const cx = Math.max(0, Math.min(100, Math.round(x)));
+  const cy = Math.max(0, Math.min(100, Math.round(y)));
+  return `${cx}% ${cy}%`;
 }
 
 export function esnafInstagramLinki(deger?: string | null): string | null {

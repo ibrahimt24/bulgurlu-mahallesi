@@ -40,6 +40,7 @@ export interface EsnafIsletme {
   randevu_aktif: boolean;
   menu_gorselleri: string[];
   vitrin_gorseli_url?: string | null;
+  vitrin_odak?: string | null;
   hayvan_dostu?: boolean;
   menu_guncelleme_tarihi: string | null;
   pin_hatali_deneme?: number;

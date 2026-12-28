@@ -10,6 +10,7 @@ import {
   esnafHareketKaydet,
   esnafInstagramLinki,
   esnafKategoriYardimci,
+  vitrinOdakParse,
 } from "@/lib/esnafSistemi";
 import { APP_NAME } from "@/lib/uygulamaAyarlari";
 import { waLink } from "@/lib/types";
@@ -35,6 +36,9 @@ export default function EsnafIsletmeDetayModal({
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [vitrinLightboxAcik, setVitrinLightboxAcik] = useState(false);
   const vitrinUrl = isletme.vitrin_gorseli_url?.trim() || null;
+  const vitrinOdak = vitrinOdakParse(isletme.vitrin_odak);
+  const ozelVitrinOdak = vitrinOdak.x !== 50 || vitrinOdak.y !== 50;
+  const vitrinPosition = `${vitrinOdak.x}% ${vitrinOdak.y}%`;
 
   const gorseller = useMemo(
     () =>
@@ -106,19 +110,32 @@ export default function EsnafIsletmeDetayModal({
                   aria-label="Vitrin görselini büyüt"
                   className="relative block h-full w-full overflow-hidden transition active:scale-[0.99]"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={vitrinUrl}
-                    alt=""
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-55 blur-xl"
-                  />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={vitrinUrl}
-                    alt={`${isletme.ad} vitrin görseli`}
-                    className="relative z-10 h-full w-full object-contain object-center"
-                  />
+                  {ozelVitrinOdak ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={vitrinUrl}
+                      alt={`${isletme.ad} vitrin görseli`}
+                      style={{ objectPosition: vitrinPosition }}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={vitrinUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-55 blur-xl"
+                      />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={vitrinUrl}
+                        alt={`${isletme.ad} vitrin görseli`}
+                        style={{ objectPosition: vitrinPosition }}
+                        className="relative z-10 h-full w-full object-contain object-center"
+                      />
+                    </>
+                  )}
                 </button>
               </div>
             ) : (

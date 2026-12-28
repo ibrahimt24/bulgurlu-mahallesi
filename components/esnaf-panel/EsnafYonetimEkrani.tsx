@@ -5,7 +5,11 @@ import { ImagePlus, Loader2, LogOut, Save, Store, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
-import { esnafKategoriYardimci } from "@/lib/esnafSistemi";
+import {
+  esnafKategoriYardimci,
+  vitrinOdakFormatla,
+  vitrinOdakParse,
+} from "@/lib/esnafSistemi";
 import FormOnayModal from "@/components/FormOnayModal";
 import LightboxModal from "@/components/LightboxModal";
 import type {
@@ -55,6 +59,17 @@ export default function EsnafYonetimEkrani({
   const [vitrinGorseliUrl, setVitrinGorseliUrl] = useState<string>(
     isletme.vitrin_gorseli_url ?? ""
   );
+  const [vitrinOdak, setVitrinOdak] = useState<{ x: number; y: number }>(() =>
+    vitrinOdakParse(isletme.vitrin_odak)
+  );
+  const surukleBasRef = useRef<{
+    pointerX: number;
+    pointerY: number;
+    startX: number;
+    startY: number;
+    w: number;
+    h: number;
+  } | null>(null);
 
   const [yukleniyor, setYukleniyor] = useState(false);
   const [gorselYukleniyor, setGorselYukleniyor] = useState(false);
@@ -115,6 +130,7 @@ function esnafGorselTemizle(url?: string | null): void {
       const publicUrl = supabase.storage.from(ESNAF_BUCKET).getPublicUrl(yol).data.publicUrl;
       const eskiUrl = vitrinGorseliUrl;
       setVitrinGorseliUrl(publicUrl);
+      setVitrinOdak({ x: 50, y: 50 });
       if (eskiUrl && eskiUrl !== publicUrl) {
         esnafGorselTemizle(eskiUrl);
       }
@@ -186,6 +202,9 @@ function esnafGorselTemizle(url?: string | null): void {
         p_menu_gorselleri: menuGorselleri,
         p_vitrin_gorseli_url: vitrinGorseliUrl.trim() || null,
         p_instagram: instagram.trim() || null,
+        p_vitrin_odak: vitrinGorseliUrl.trim()
+          ? vitrinOdakFormatla(vitrinOdak.x, vitrinOdak.y)
+          : "50% 50%",
       });
 
       if (error) {
@@ -214,6 +233,9 @@ function esnafGorselTemizle(url?: string | null): void {
         yemek_karti: katYardimci.yemekKartiGoster ? yemekKarti : false,
         menu_gorselleri: menuGorselleri,
         vitrin_gorseli_url: vitrinGorseliUrl.trim() || null,
+        vitrin_odak: vitrinGorseliUrl.trim()
+          ? vitrinOdakFormatla(vitrinOdak.x, vitrinOdak.y)
+          : "50% 50%",
       });
 
       setOnayModal({
@@ -431,6 +453,7 @@ function esnafGorselTemizle(url?: string | null): void {
                   onClick={() => {
                     esnafGorselTemizle(vitrinGorseliUrl);
                     setVitrinGorseliUrl("");
+                    setVitrinOdak({ x: 50, y: 50 });
                   }}
                   className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 active:scale-95 disabled:opacity-50 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300"
                 >
@@ -452,19 +475,96 @@ function esnafGorselTemizle(url?: string | null): void {
           </div>
 
           {vitrinGorseliUrl ? (
-            <button
-              type="button"
-              onClick={() => setVitrinLightboxAcik(true)}
-              aria-label="Vitrin görselini büyüt"
-              className="block h-36 w-full overflow-hidden rounded-2xl border border-[#EAE5DC] bg-stone-100 transition active:scale-[0.99] dark:border-white/10 dark:bg-white/5"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={vitrinGorseliUrl}
-                alt={`${isletme.ad} vitrin görseli`}
-                className="h-full w-full object-cover object-center"
-              />
-            </button>
+            <div className="space-y-2">
+              <div
+                onPointerDown={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  surukleBasRef.current = {
+                    pointerX: e.clientX,
+                    pointerY: e.clientY,
+                    startX: vitrinOdak.x,
+                    startY: vitrinOdak.y,
+                    w: Math.max(1, rect.width),
+                    h: Math.max(1, rect.height),
+                  };
+                }}
+                onPointerMove={(e) => {
+                  const bas = surukleBasRef.current;
+                  if (!bas) return;
+                  const dxPct = ((bas.pointerX - e.clientX) / bas.w) * 100;
+                  const dyPct = ((bas.pointerY - e.clientY) / bas.h) * 100;
+                  setVitrinOdak({
+                    x: Math.max(0, Math.min(100, Math.round(bas.startX + dxPct))),
+                    y: Math.max(0, Math.min(100, Math.round(bas.startY + dyPct))),
+                  });
+                }}
+                onPointerUp={() => {
+                  surukleBasRef.current = null;
+                }}
+                onPointerCancel={() => {
+                  surukleBasRef.current = null;
+                }}
+                className="relative h-40 w-full cursor-grab touch-none select-none overflow-hidden rounded-2xl border border-[#EAE5DC] bg-stone-100 active:cursor-grabbing dark:border-white/10 dark:bg-white/5"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={vitrinGorseliUrl}
+                  alt={`${isletme.ad} vitrin görseli`}
+                  draggable={false}
+                  style={{ objectPosition: `${vitrinOdak.x}% ${vitrinOdak.y}%` }}
+                  className="pointer-events-none h-full w-full select-none object-cover"
+                />
+                <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm">
+                  Kadraj için sürükleyin
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-1.5 dark:border-white/10 dark:bg-white/5">
+                <div className="flex items-center gap-1">
+                  {([
+                    ["←", -5, 0, "Sola kaydır"],
+                    ["↑", 0, -5, "Yukarı kaydır"],
+                    ["↓", 0, 5, "Aşağı kaydır"],
+                    ["→", 5, 0, "Sağa kaydır"],
+                  ] as const).map(([ikon, dx, dy, label]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-label={label}
+                      onClick={() =>
+                        setVitrinOdak((prev) => ({
+                          x: Math.max(0, Math.min(100, prev.x + dx)),
+                          y: Math.max(0, Math.min(100, prev.y + dy)),
+                        }))
+                      }
+                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#EAE5DC] bg-white text-xs font-bold text-[#1B4332] transition hover:bg-stone-100 active:scale-95 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+                    >
+                      {ikon}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-[11px] font-semibold tabular-nums text-slate-600 dark:text-stone-300">
+                  {vitrinOdak.x}% {vitrinOdak.y}%
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setVitrinOdak({ x: 50, y: 50 })}
+                    className="rounded-lg border border-[#EAE5DC] bg-white px-2 py-1 text-[11px] font-semibold text-[#1B4332] transition hover:bg-stone-100 active:scale-95 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+                  >
+                    Ortala
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVitrinLightboxAcik(true)}
+                    className="rounded-lg border border-[#EAE5DC] bg-white px-2 py-1 text-[11px] font-semibold text-[#1B4332] transition hover:bg-stone-100 active:scale-95 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+                  >
+                    Büyüt
+                  </button>
+                </div>
+              </div>
+            </div>
           ) : (
             <p className="rounded-xl border border-dashed border-[#EAE5DC] py-4 text-center text-xs text-slate-500 dark:border-white/10 dark:text-stone-400">
               İsteğe bağlı: İşletmenizin harita kartında üstte görünecek kapak fotoğrafını ekleyin.
