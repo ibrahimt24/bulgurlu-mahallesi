@@ -12,6 +12,13 @@ import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
 import GeriBildirimKart from "@/components/GeriBildirimKart";
+import EsnafIsletmeDetayModal from "@/components/esnaf-panel/EsnafIsletmeDetayModal";
+import {
+  aktifEsnafSistemiGetir,
+  esnafSistemiHaritaKategori,
+  type EsnafSistemiVeri,
+} from "@/lib/esnafSistemi";
+import type { EsnafIsletme } from "@/components/admin/esnaf-sistemi/tipler";
 import { createClient } from "@/lib/supabase/client";
 import { mahalleMerkeziGetir, unalanSinirIcindeMi, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import HaritaHikayeGonderModal from "./HaritaHikayeGonderModal";
@@ -152,6 +159,22 @@ export default function HaritaBolumu({
   const [seciliOnemli, setSeciliOnemli] = useState<ImportantPlace | null>(null);
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
   const [duzeltmePinAd, setDuzeltmePinAd] = useState<string | null>(null);
+  const [esnafSisVeri, setEsnafSisVeri] = useState<EsnafSistemiVeri>({
+    bolgeler: [],
+    kategoriler: [],
+    isletmeler: [],
+  });
+  const [seciliEsnafIsletme, setSeciliEsnafIsletme] = useState<EsnafIsletme | null>(null);
+
+  useEffect(() => {
+    let iptal = false;
+    void aktifEsnafSistemiGetir(aktifMahalle).then((veri) => {
+      if (!iptal) setEsnafSisVeri(veri);
+    });
+    return () => {
+      iptal = true;
+    };
+  }, [aktifMahalle]);
   const [sayfaGecisKapaniyor, setSayfaGecisKapaniyor] = useState(false);
   const sayfaGecisTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [karttanGeldiId, setKarttanGeldiId] = useState<string | null>(null);
@@ -456,8 +479,28 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
         created_at: e.created_at,
       });
     }
+    for (const isl of esnafSisVeri.isletmeler) {
+      if (!isl.aktif) continue;
+      if (typeof isl.lat !== "number" || typeof isl.lng !== "number" || !Number.isFinite(isl.lat) || !Number.isFinite(isl.lng)) continue;
+      if (aktifMahalle === "unalan" && !unalanSinirIcindeMi(isl.lat)) continue;
+      const kat = esnafSisVeri.kategoriler.find((x) => x.id === isl.kategori_id);
+      sonuc.push({
+        id: `esnaf-sis-${isl.id}`,
+        ad: isl.ad,
+        kategori: esnafSistemiHaritaKategori(kat?.slug),
+        telefon: isl.telefon || null,
+        calisma_saatleri: isl.calisma_saatleri || null,
+        adres: isl.adres || null,
+        aciklama: isl.aciklama || null,
+        enlem: isl.lat,
+        boylam: isl.lng,
+        aktif_mi: true,
+        gorsel_url: Array.isArray(isl.menu_gorselleri) && isl.menu_gorselleri.length > 0 ? isl.menu_gorselleri[0] : null,
+        created_at: isl.olusturma_tarihi,
+      });
+    }
     return sonuc;
-  }, [esnaflar, aktifMahalle]);
+  }, [esnaflar, esnafSisVeri, aktifMahalle]);
 
   const gorunenNoktalar = useMemo(() => {
     const sinirli =
@@ -666,6 +709,20 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
         merkez={mahalleMerkeziGetir(aktifMahalle)}
         noktalar={gorunenNoktalar}
         onSec={(n) => {
+          if (n.id.startsWith("esnaf-sis-")) {
+            const islId = n.id.slice("esnaf-sis-".length);
+            const bulunan = esnafSisVeri.isletmeler.find((x) => x.id === islId);
+            if (bulunan) {
+              setSecilenNokta(null);
+              setSeciliIhbar(null);
+              setKarttanGeldiId(null);
+              setKarttanGeldiKaynak(null);
+              setSeciliOnemli(null);
+              setSecili(null);
+              setSeciliEsnafIsletme(bulunan);
+              return;
+            }
+          }
           if (n.id.startsWith("esnaf-")) {
             const bulunanEsnaf = esnafPinMap.get(n.id);
             if (bulunanEsnaf && onEsnafSec) {
@@ -1531,6 +1588,14 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
         hikayeler={seciliHikayeGrubu}
         onKapat={() => setSeciliHikayeGrubu(null)}
       />
+      {seciliEsnafIsletme && (
+        <EsnafIsletmeDetayModal
+          isletme={seciliEsnafIsletme}
+          kategori={esnafSisVeri.kategoriler.find((k) => k.id === seciliEsnafIsletme.kategori_id) ?? null}
+          bolge={esnafSisVeri.bolgeler.find((b) => b.id === seciliEsnafIsletme.bolge_id) ?? null}
+          onKapat={() => setSeciliEsnafIsletme(null)}
+        />
+      )}
       {duzeltmePinAd && typeof document !== "undefined" && createPortal(
         <div
           className="fixed inset-0 z-[100000] flex items-end justify-center bg-black/55 p-3 sm:items-center sm:backdrop-blur-sm"

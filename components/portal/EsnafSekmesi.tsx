@@ -48,6 +48,9 @@ import {
 import { esnafTiklaSay } from "@/lib/esnaf";
 import { ESNAF_ETIKET, facebookUrlOlustur, haritaAra, instagramUrlOlustur, waLink, webSitesiUrlOlustur, type Esnaf, type EsnafKategori } from "@/lib/types";
 import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
+import { aktifEsnafSistemiGetir, type EsnafSistemiVeri } from "@/lib/esnafSistemi";
+import EsnafIsletmeDetayModal from "@/components/esnaf-panel/EsnafIsletmeDetayModal";
+import type { EsnafIsletme } from "@/components/admin/esnaf-sistemi/tipler";
 import { PORTAL_KART, PORTAL_PILL } from "./portalStiller";
 
 const ESNAF_IKON: Record<EsnafKategori, LucideIcon> = {
@@ -152,6 +155,28 @@ export default function EsnafSekmesi({
   const standartBasRef = useRef<HTMLDivElement>(null);
   const filtreRef = useRef<HTMLDivElement>(null);
   const [filtreKayma, setFiltreKayma] = useState({ sol: false, sag: false });
+  const [esnafSisVeri, setEsnafSisVeri] = useState<EsnafSistemiVeri>({
+    bolgeler: [],
+    kategoriler: [],
+    isletmeler: [],
+  });
+  const [esnafSisKat, setEsnafSisKat] = useState("tumu");
+  const [seciliEsnafIsletme, setSeciliEsnafIsletme] = useState<EsnafIsletme | null>(null);
+
+  useEffect(() => {
+    let iptal = false;
+    void aktifEsnafSistemiGetir(aktifMahalle).then((veri) => {
+      if (!iptal) setEsnafSisVeri(veri);
+    });
+    return () => {
+      iptal = true;
+    };
+  }, [aktifMahalle]);
+
+  const filtreliEsnafIsletmeler = useMemo(() => {
+    if (esnafSisKat === "tumu") return esnafSisVeri.isletmeler;
+    return esnafSisVeri.isletmeler.filter((e) => e.kategori_id === esnafSisKat);
+  }, [esnafSisVeri.isletmeler, esnafSisKat]);
 
   const filtreKaymaOlc = useCallback(() => {
     const el = filtreRef.current;
@@ -548,6 +573,117 @@ export default function EsnafSekmesi({
             </button>
           )}
         </div>
+      )}
+
+      {/* YENİ ESNAF SİSTEMİ İŞLETMELERİ (İzole) */}
+      {esnafSisVeri.isletmeler.length > 0 && (
+        <section className="mt-5 space-y-2.5">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#1B4332] dark:text-emerald-300">
+            Doğrulanmış Yerel İşletmeler
+          </p>
+          <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <button
+              type="button"
+              onClick={() => setEsnafSisKat("tumu")}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                esnafSisKat === "tumu"
+                  ? "border-[#EA580C] bg-[#EA580C] text-white"
+                  : "border-[#EAE5DC] bg-white text-[#1B4332] dark:border-white/10 dark:bg-[#16221C] dark:text-stone-200"
+              }`}
+            >
+              Tümü
+            </button>
+            {esnafSisVeri.kategoriler.map((k) => (
+              <button
+                key={k.id}
+                type="button"
+                onClick={() => setEsnafSisKat(k.id)}
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                  esnafSisKat === k.id
+                    ? "border-[#EA580C] bg-[#EA580C] text-white"
+                    : "border-[#EAE5DC] bg-white text-[#1B4332] dark:border-white/10 dark:bg-[#16221C] dark:text-stone-200"
+                }`}
+              >
+                {k.ad}
+              </button>
+            ))}
+          </div>
+          <div className="space-y-2.5">
+            {filtreliEsnafIsletmeler.map((isl) => {
+              const kat = esnafSisVeri.kategoriler.find((k) => k.id === isl.kategori_id);
+              return (
+                <div
+                  key={isl.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSeciliEsnafIsletme(isl)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSeciliEsnafIsletme(isl);
+                    }
+                  }}
+                  className={`${PORTAL_KART} cursor-pointer transition-transform duration-200 active:scale-[0.99]`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+                      {isl.ad}
+                    </p>
+                    {kat?.ad && (
+                      <span className="inline-flex shrink-0 items-center rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:border-white/10 dark:bg-white/10 dark:text-stone-300">
+                        {kat.ad}
+                      </span>
+                    )}
+                  </div>
+                  {isl.adres && (
+                    <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">{isl.adres}</p>
+                  )}
+                  {(isl.gel_al_aktif || isl.paket_aktif) && (
+                    <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                      {isl.gel_al_aktif && (
+                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
+                          Gel-Al
+                        </span>
+                      )}
+                      {isl.paket_aktif && (
+                        <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[#EA580C] dark:bg-orange-950/50 dark:text-orange-200">
+                          Paket Servis
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Esnaf Sahibi Giriş Kartı */}
+      <div className={`${PORTAL_KART} mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between`}>
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+            İşletme sahibi misiniz?
+          </p>
+          <p className="text-[11px] text-slate-500 dark:text-stone-400">
+            Menü görsellerinizi ve çalışma saatlerinizi güncelleyin.
+          </p>
+        </div>
+        <a
+          href="/esnaf-panel"
+          className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#1B4332] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#143326] active:scale-95"
+        >
+          Esnaf Girişi / Bilgi Güncelle
+        </a>
+      </div>
+
+      {seciliEsnafIsletme && (
+        <EsnafIsletmeDetayModal
+          isletme={seciliEsnafIsletme}
+          kategori={esnafSisVeri.kategoriler.find((k) => k.id === seciliEsnafIsletme.kategori_id) ?? null}
+          bolge={esnafSisVeri.bolgeler.find((b) => b.id === seciliEsnafIsletme.bolge_id) ?? null}
+          onKapat={() => setSeciliEsnafIsletme(null)}
+        />
       )}
     </div>
   );

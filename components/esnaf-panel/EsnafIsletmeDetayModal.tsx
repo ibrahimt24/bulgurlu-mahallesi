@@ -1,0 +1,218 @@
+"use client";
+
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import { Clock, MapPin, MessageCircle, Phone, Store, X } from "lucide-react";
+import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
+import DragHandle from "@/components/DragHandle";
+import LightboxModal from "@/components/LightboxModal";
+import { esnafHareketKaydet } from "@/lib/esnafSistemi";
+import { APP_NAME } from "@/lib/uygulamaAyarlari";
+import { waLink } from "@/lib/types";
+import type {
+  EsnafBolge,
+  EsnafIsletme,
+  EsnafKategoriKayit,
+} from "@/components/admin/esnaf-sistemi/tipler";
+
+export default function EsnafIsletmeDetayModal({
+  isletme,
+  kategori,
+  bolge,
+  onKapat,
+}: {
+  isletme: EsnafIsletme;
+  kategori?: EsnafKategoriKayit | null;
+  bolge?: EsnafBolge | null;
+  onKapat: () => void;
+}) {
+  const swipe = useSwipeToDismiss(onKapat, true);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+
+  const gorseller = Array.isArray(isletme.menu_gorselleri)
+    ? isletme.menu_gorselleri.filter((u) => typeof u === "string" && u.trim().length > 0)
+    : [];
+
+  const waBase = waLink(isletme.whatsapp);
+  const waMesaj = encodeURIComponent(
+    `Merhaba ${isletme.ad}, ${APP_NAME} üzerinden ulaşıyorum. Sipariş / bilgi almak istiyorum.`
+  );
+  const waHref = waBase ? `${waBase}?text=${waMesaj}` : null;
+  const telHref = isletme.telefon?.trim()
+    ? `tel:${isletme.telefon.replace(/\s+/g, "")}`
+    : null;
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <>
+      <div className="fixed inset-0 z-[3350] flex items-end justify-center sm:items-center sm:p-3">
+        <div
+          aria-hidden="true"
+          style={swipe.backdropStyle}
+          className="fixed inset-0 bg-black/50"
+          onClick={swipe.dismiss}
+        />
+        <div
+          {...swipe.sheetProps}
+          role="dialog"
+          aria-modal="true"
+          aria-label={isletme.ad}
+          className="relative z-10 max-h-[88dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl [scrollbar-gutter:stable] sm:rounded-3xl sm:pb-5 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
+
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {kategori?.ad && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#EAE5DC] bg-white px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#1B4332] dark:border-white/10 dark:bg-white/10 dark:text-emerald-200">
+                    <Store size={11} /> {kategori.ad}
+                  </span>
+                )}
+                {bolge?.mahalle && (
+                  <span className="rounded-full bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-semibold text-[#1B4332] dark:bg-emerald-500/20 dark:text-emerald-200">
+                    {bolge.mahalle}
+                  </span>
+                )}
+              </div>
+              <h3 className="mt-2 break-words [overflow-wrap:anywhere] text-lg font-bold leading-snug text-[#1B4332] dark:text-[#FAF8F5]">
+                {isletme.ad}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={swipe.dismiss}
+              aria-label="Kapat"
+              className="shrink-0 rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition hover:bg-stone-100 dark:bg-white/10 dark:text-white"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          <div className="mt-3 space-y-2 text-xs text-slate-700 dark:text-stone-300">
+            {isletme.calisma_saatleri && (
+              <p className="flex items-start gap-2">
+                <Clock size={15} className="mt-0.5 shrink-0 text-[#EA580C]" />
+                <span>{isletme.calisma_saatleri}</span>
+              </p>
+            )}
+            {isletme.adres && (
+              <p className="flex items-start gap-2">
+                <MapPin size={15} className="mt-0.5 shrink-0 text-[#EA580C]" />
+                <span>{isletme.adres}</span>
+              </p>
+            )}
+            {isletme.aciklama && (
+              <p className="whitespace-pre-line leading-relaxed text-slate-600 dark:text-stone-300">
+                {isletme.aciklama}
+              </p>
+            )}
+          </div>
+
+          {/* Hizmet ve Ödeme Rozetleri */}
+          {(isletme.gel_al_aktif ||
+            isletme.paket_aktif ||
+            isletme.kapida_nakit ||
+            isletme.kapida_kart ||
+            isletme.yemek_karti) && (
+            <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+              {isletme.gel_al_aktif && (
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-emerald-800 dark:border-emerald-700/50 dark:bg-emerald-950/50 dark:text-emerald-200">
+                  Gel-Al
+                </span>
+              )}
+              {isletme.paket_aktif && (
+                <span className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-[#EA580C] dark:border-orange-700/50 dark:bg-orange-950/50 dark:text-orange-200">
+                  Paket Servis
+                  {isletme.min_paket_tutari != null
+                    ? ` (Min. ${isletme.min_paket_tutari} ₺)`
+                    : ""}
+                </span>
+              )}
+              {isletme.kapida_nakit && (
+                <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
+                  Kapıda Nakit
+                </span>
+              )}
+              {isletme.kapida_kart && (
+                <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
+                  Kapıda Kart
+                </span>
+              )}
+              {isletme.yemek_karti && (
+                <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
+                  Yemek Kartı
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Menü / Ürün Görselleri */}
+          {gorseller.length > 0 && (
+            <div className="mt-4">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#1B4332] dark:text-emerald-300">
+                Menü / Ürün Görselleri ({gorseller.length})
+              </p>
+              <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {gorseller.map((src, idx) => (
+                  <button
+                    key={`${src}-${idx}`}
+                    type="button"
+                    onClick={() => {
+                      esnafHareketKaydet(isletme.id, "menu_goruntuleme");
+                      setLightboxIdx(idx);
+                    }}
+                    className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[#EAE5DC] bg-stone-100 transition active:scale-95 dark:border-white/10 dark:bg-white/5"
+                    aria-label={`Menü görseli ${idx + 1} büyüt`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`${isletme.ad} menü ${idx + 1}`} className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Aksiyon Butonları */}
+          {(waHref || telHref) && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {waHref && (
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => esnafHareketKaydet(isletme.id, "whatsapp_siparis")}
+                  className="btn-bevel-light flex min-w-fit flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
+                >
+                  <MessageCircle size={15} className="shrink-0" />
+                  WhatsApp ile Sipariş
+                </a>
+              )}
+              {telHref && (
+                <a
+                  href={telHref}
+                  onClick={() => esnafHareketKaydet(isletme.id, "telefon_ara")}
+                  className="btn-bevel-light flex min-w-fit flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 py-2.5 text-xs font-bold text-orange-800 transition hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                >
+                  <Phone size={15} className="shrink-0" />
+                  Hemen Ara
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <LightboxModal
+        url={lightboxIdx !== null ? gorseller[lightboxIdx] ?? null : null}
+        urls={lightboxIdx !== null ? gorseller : null}
+        baslangicIdx={lightboxIdx ?? 0}
+        alt={`${isletme.ad} menü görseli`}
+        onKapat={() => setLightboxIdx(null)}
+      />
+    </>,
+    document.body
+  );
+}
