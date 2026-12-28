@@ -3,7 +3,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Camera, ImagePlus, Send, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { telefonMaskele } from "@/lib/formYardimci";
+import {
+  ACIKLAMA_TELEFON_UYARI,
+  KVKK_TOPLULUK_METNI,
+  metindeTelefonVarMi,
+  telefonMaskele,
+} from "@/lib/formYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import type { GordumHedef, IlanMesajiTuru } from "@/lib/types";
@@ -40,6 +45,7 @@ export default function GordumForm({
   const [onizlemeler, setOnizlemeler] = useState<string[]>([]);
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
   const [hata, setHata] = useState("");
+  const [toplulukKabul, setToplulukKabul] = useState(false);
   const gonderiliyorRef = useRef(false);
   const kameraId = useId();
   const galeriId = useId();
@@ -68,6 +74,16 @@ export default function GordumForm({
       return;
     }
     if (!mesaj.trim()) return;
+    if (metindeTelefonVarMi(mesaj)) {
+      setDurum("hata");
+      setHata(ACIKLAMA_TELEFON_UYARI);
+      return;
+    }
+    if (!toplulukKabul) {
+      setDurum("hata");
+      setHata("Lütfen gönderim öncesi onay kutusunu işaretleyin.");
+      return;
+    }
     gonderiliyorRef.current = true;
     setDurum("gonderiliyor");
     setHata("");
@@ -152,6 +168,7 @@ export default function GordumForm({
       setAdSoyad("");
       setIletisim("");
       setDosyalar([]);
+      setToplulukKabul(false);
     } finally {
       gonderiliyorRef.current = false;
     }
@@ -310,8 +327,18 @@ export default function GordumForm({
           value={iletisim}
           onChange={(e) => setIletisim(telefonMaskele(e.target.value))}
         />
+        <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-2 text-[11px] leading-snug text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-200">
+          <input
+            type="checkbox"
+            required
+            checked={toplulukKabul}
+            onChange={(e) => setToplulukKabul(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#1B4332]"
+          />
+          <span>{KVKK_TOPLULUK_METNI}</span>
+        </label>
         <button
-          disabled={durum === "gonderiliyor"}
+          disabled={durum === "gonderiliyor" || !toplulukKabul}
           className="btn-bevel-solid flex w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] py-2.5 text-sm font-semibold text-white hover:bg-[#143326] disabled:opacity-60"
         >
           <Send size={15} /> {durum === "gonderiliyor" ? "Gönderiliyor…" : "Yöneticiye İlet"}

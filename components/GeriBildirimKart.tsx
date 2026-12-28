@@ -4,6 +4,11 @@ import { useEffect, useState } from 'react';
 import { AlertCircle, ImagePlus, Lightbulb, Send, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { gorselSikistir } from '@/lib/gorselSikistir';
+import {
+  ACIKLAMA_TELEFON_UYARI,
+  KVKK_TOPLULUK_METNI,
+  metindeTelefonVarMi,
+} from '@/lib/formYardimci';
 import FormOnayModal from '@/components/FormOnayModal';
 import KarakterSayaci from '@/components/KarakterSayaci';
 import type { GeriBildirimTuru } from '@/lib/types';
@@ -33,6 +38,7 @@ export default function GeriBildirimKart({
   const [onizleme, setOnizleme] = useState<string | null>(null);
   const [durum, setDurum] = useState<'bos' | 'gonderiliyor' | 'tamam' | 'hata'>('bos');
   const [bilgi, setBilgi] = useState('');
+  const [toplulukKabul, setToplulukKabul] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -64,6 +70,16 @@ export default function GeriBildirimKart({
     if (temizMesaj.length < 3) {
       setDurum('hata');
       setBilgi('Lütfen en az 3 karakter yazın.');
+      return;
+    }
+    if (metindeTelefonVarMi(temizMesaj)) {
+      setDurum('hata');
+      setBilgi(ACIKLAMA_TELEFON_UYARI);
+      return;
+    }
+    if (!toplulukKabul) {
+      setDurum('hata');
+      setBilgi('Lütfen gönderim öncesi onay kutusunu işaretleyin.');
       return;
     }
 
@@ -103,6 +119,7 @@ export default function GeriBildirimKart({
       setDurum('tamam');
       setBilgi('Geri bildiriminiz iletildi, teşekkür ederiz!');
       setMesaj('');
+      setToplulukKabul(false);
       dosyaKaldir();
     } catch {
       setDurum('hata');
@@ -233,9 +250,20 @@ export default function GeriBildirimKart({
           </div>
         )}
 
+        <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-stone-200/90 bg-white/80 px-3 py-2 text-[11px] leading-snug text-slate-700 dark:border-white/15 dark:bg-[#16221C]/70 dark:text-stone-200">
+          <input
+            type="checkbox"
+            required
+            checked={toplulukKabul}
+            onChange={(e) => setToplulukKabul(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#1B4332]"
+          />
+          <span>{KVKK_TOPLULUK_METNI}</span>
+        </label>
+
         <button
           type="submit"
-          disabled={durum === 'gonderiliyor' || mesaj.trim().length < 3}
+          disabled={durum === 'gonderiliyor' || mesaj.trim().length < 3 || !toplulukKabul}
           className={`flex h-10 w-full items-center justify-center gap-1.5 rounded-full text-xs font-bold text-white shadow-sm transition active:scale-[0.99] disabled:opacity-50 ${
             sikayetMi ? 'bg-rose-600 hover:bg-rose-700' : 'bg-sky-600 hover:bg-sky-700'
           }`}

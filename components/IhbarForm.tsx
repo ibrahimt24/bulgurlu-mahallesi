@@ -6,7 +6,12 @@ import { Camera, ChevronDown, ChevronUp, Clock, Image as ImageIcon, LocateFixed,
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type GorselDurumu, type IhbarTuru } from "@/lib/types";
 import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
-import { telefonMaskele } from "@/lib/formYardimci";
+import {
+  ACIKLAMA_TELEFON_UYARI,
+  KVKK_TOPLULUK_METNI,
+  metindeTelefonVarMi,
+  telefonMaskele,
+} from "@/lib/formYardimci";
 import { fiyatFormatla, instagramKullaniciTemizle, whatsappNumaraTemizle } from "@/lib/ihbarYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import FormOnayModal from "@/components/FormOnayModal";
@@ -98,6 +103,7 @@ export default function IhbarForm({
   const [instagramKullanici, setInstagramKullanici] = useState("");
   const [ilanLinki, setIlanLinki] = useState("");
   const [telefonPaylas, setTelefonPaylas] = useState(false);
+  const [toplulukKabul, setToplulukKabul] = useState(false);
   const [sokak, setSokak] = useState((varsayilanSokak ?? "").slice(0, 70));
   const [baslik, setBaslik] = useState("");
   const [aciklama, setAciklama] = useState("");
@@ -284,6 +290,18 @@ export default function IhbarForm({
     if (!tur) {
       setDurum("hata");
       setMesaj("Lütfen bir bildirim türü (kategori) seçin.");
+      return;
+    }
+
+    if (metindeTelefonVarMi(baslik) || metindeTelefonVarMi(aciklama)) {
+      setDurum("hata");
+      setMesaj(ACIKLAMA_TELEFON_UYARI);
+      return;
+    }
+
+    if (!toplulukKabul) {
+      setDurum("hata");
+      setMesaj("Lütfen gönderim öncesi onay kutusunu işaretleyin.");
       return;
     }
 
@@ -485,6 +503,7 @@ export default function IhbarForm({
       setSatilikUcretsiz(false);
       setSatilikFiyat("");
       setTelefonPaylas(false);
+      setToplulukKabul(false);
       setSokak("");
       setBaslik("");
       setAciklama("");
@@ -1088,8 +1107,23 @@ export default function IhbarForm({
         )}
       </div>
 
+      <p className="rounded-xl border border-stone-200/80 bg-stone-50/70 px-3 py-2 text-[11px] leading-snug text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-stone-300">
+        Not: Ticari işletme ve hizmet şikayetleriniz için Tüketici Hakem Heyeti veya CİMER&apos;i kullanabilirsiniz.
+      </p>
+
+      <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-2 text-[11px] leading-snug text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-200">
+        <input
+          type="checkbox"
+          required
+          checked={toplulukKabul}
+          onChange={(e) => setToplulukKabul(e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[#EA580C]"
+        />
+        <span>{KVKK_TOPLULUK_METNI}</span>
+      </label>
+
       <button
-        disabled={durum === "gonderiliyor"}
+        disabled={durum === "gonderiliyor" || !toplulukKabul}
         className="btn-bevel-solid flex w-full items-center justify-center gap-2 rounded-full bg-[#EA580C] py-2.5 text-sm font-semibold text-white disabled:opacity-60"
       >
         <Send size={15} />{" "}

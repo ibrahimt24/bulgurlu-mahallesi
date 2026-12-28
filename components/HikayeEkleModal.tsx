@@ -7,7 +7,12 @@ import { Camera, Image as ImageIcon, LocateFixed, MapPin, Send, X } from "lucide
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import { storageGorselSil } from "@/lib/storageSil";
-import { telefonMaskele } from "@/lib/formYardimci";
+import {
+  ACIKLAMA_TELEFON_UYARI,
+  KVKK_TOPLULUK_METNI,
+  metindeTelefonVarMi,
+  telefonMaskele,
+} from "@/lib/formYardimci";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import FormOnayModal from "@/components/FormOnayModal";
@@ -52,6 +57,7 @@ export default function HikayeEkleModal({
   const [onizleme, setOnizleme] = useState<string | null>(null);
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
   const [mesaj, setMesaj] = useState("");
+  const [toplulukKabul, setToplulukKabul] = useState(false);
 
   const kameraRef = useRef<HTMLInputElement>(null);
   const galeriRef = useRef<HTMLInputElement>(null);
@@ -181,6 +187,16 @@ export default function HikayeEkleModal({
       setMesaj("Lütfen bir dikey afiş veya fotoğraf seçin.");
       return;
     }
+    if (metindeTelefonVarMi(baslik) || metindeTelefonVarMi(aciklama)) {
+      setDurum("hata");
+      setMesaj(ACIKLAMA_TELEFON_UYARI);
+      return;
+    }
+    if (!toplulukKabul) {
+      setDurum("hata");
+      setMesaj("Lütfen gönderim öncesi onay kutusunu işaretleyin.");
+      return;
+    }
     const son = Number(localStorage.getItem("son_hikaye") || 0);
     if (Date.now() - son < 60_000) {
       setDurum("hata");
@@ -243,6 +259,7 @@ export default function HikayeEkleModal({
       setBoylam(null);
       setHaritaAcik(false);
       setKonumHata("");
+      setToplulukKabul(false);
       dosyaSec(null);
     } catch (err) {
       console.error("[HikayeEkle] Beklenmeyen hata:", err instanceof Error ? err.message : err, err);
@@ -478,9 +495,20 @@ export default function HikayeEkleModal({
             </div>
           </div>
 
+          <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-2 text-[11px] leading-snug text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-200">
+            <input
+              type="checkbox"
+              required
+              checked={toplulukKabul}
+              onChange={(e) => setToplulukKabul(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#1B4332]"
+            />
+            <span>{KVKK_TOPLULUK_METNI}</span>
+          </label>
+
           <button
             type="submit"
-            disabled={durum === "gonderiliyor"}
+            disabled={durum === "gonderiliyor" || !toplulukKabul}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:bg-[#143326] active:scale-95 disabled:opacity-60"
           >
             <Send size={15} /> {durum === "gonderiliyor" ? "Sıkıştırılıyor ve Gönderiliyor…" : "Hikayeyi Gönder"}

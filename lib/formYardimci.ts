@@ -18,3 +18,21 @@ export function telefonMaskele(deger: string): string {
   const p4 = rakamlar.slice(9, 11);
   return [p1, p2, p3, p4].filter(Boolean).join(" ");
 }
+
+/**
+ * Serbest metin / açıklama alanlarında Türkiye cep ve sabit telefon
+ * numaralarını (05xx, +90 5xx, boşluklu/tireli yazımlar dahil) yakalar.
+ */
+const TR_TELEFON_REGEX =
+  /(?<!\d)(?:(?:\+|00)?90[\s.-]*)?(?:\(?0?5\d{2}\)?|\(?0?[2-4]\d{2}\)?)(?:[\s.-]*\d){7}(?!\d)/;
+
+export const ACIKLAMA_TELEFON_UYARI =
+  "Kişisel veri gizliliği için açıklama alanına telefon numarası yazmayın.";
+
+export const KVKK_TOPLULUK_METNI =
+  "İçerikte üçüncü şahıslara ait kişisel veri bulunmadığını ve topluluk kurallarını kabul ediyorum.";
+
+export function metindeTelefonVarMi(metin: string | null | undefined): boolean {
+  if (!metin) return false;
+  return TR_TELEFON_REGEX.test(metin);
+}

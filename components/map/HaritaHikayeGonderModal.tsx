@@ -5,6 +5,11 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Camera, CheckCircle2, Clock, ImagePlus, Loader2, MapPin, Send, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
+import {
+  ACIKLAMA_TELEFON_UYARI,
+  KVKK_TOPLULUK_METNI,
+  metindeTelefonVarMi,
+} from "@/lib/formYardimci";
 import { storageGorselSil } from "@/lib/storageSil";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
@@ -34,6 +39,7 @@ export default function HaritaHikayeGonderModal({
   const [sureSaat, setSureSaat] = useState<HaritaHikayeSureSaat>(1);
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "tamam" | "hata">("bos");
   const [mesaj, setMesaj] = useState("");
+  const [toplulukKabul, setToplulukKabul] = useState(false);
 
   const kameraInputId = useId();
   const galeriInputId = useId();
@@ -46,6 +52,7 @@ export default function HaritaHikayeGonderModal({
     setGonderenAdi("");
     setSureSaat(1);
     setDosya(null);
+    setToplulukKabul(false);
   }, [acik]);
 
   useEffect(() => {
@@ -65,6 +72,16 @@ export default function HaritaHikayeGonderModal({
     if (!dosya) {
       setDurum("hata");
       setMesaj("Lütfen bir fotoğraf seçin veya çekin.");
+      return;
+    }
+    if (metindeTelefonVarMi(kisaNot)) {
+      setDurum("hata");
+      setMesaj(ACIKLAMA_TELEFON_UYARI);
+      return;
+    }
+    if (!toplulukKabul) {
+      setDurum("hata");
+      setMesaj("Lütfen gönderim öncesi onay kutusunu işaretleyin.");
       return;
     }
     const son = Number(localStorage.getItem("son_harita_hikaye") || 0);
@@ -333,6 +350,17 @@ export default function HaritaHikayeGonderModal({
                     <p className="text-xs font-semibold text-red-400">{mesaj}</p>
                   )}
 
+                  <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-white/15 bg-white/10 px-2.5 py-2 text-[11px] leading-snug text-white/90">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={toplulukKabul}
+                      onChange={(e) => setToplulukKabul(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#EA580C]"
+                    />
+                    <span>{KVKK_TOPLULUK_METNI}</span>
+                  </label>
+
                   <div className="flex items-center gap-2.5 pt-0.5">
                     <input
                       type="text"
@@ -347,7 +375,7 @@ export default function HaritaHikayeGonderModal({
                     </span>
                     <button
                       type="submit"
-                      disabled={durum === "gonderiliyor"}
+                      disabled={durum === "gonderiliyor" || !toplulukKabul}
                       aria-label="Onaya Gönder"
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EA580C] text-white shadow-lg transition hover:bg-[#d44d08] active:scale-95 disabled:opacity-60"
                     >
@@ -432,9 +460,20 @@ export default function HaritaHikayeGonderModal({
                   <p className="text-xs font-semibold text-red-600 dark:text-red-400">{mesaj}</p>
                 )}
 
+                <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-[#EAE5DC] bg-white px-3 py-2 text-[11px] leading-snug text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-200">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={toplulukKabul}
+                    onChange={(e) => setToplulukKabul(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#1B4332]"
+                  />
+                  <span>{KVKK_TOPLULUK_METNI}</span>
+                </label>
+
                 <button
                   type="submit"
-                  disabled={durum === "gonderiliyor"}
+                  disabled={durum === "gonderiliyor" || !toplulukKabul}
                   className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1B4332] py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#143326] active:scale-95 disabled:opacity-60"
                 >
                   <Send size={15} />
