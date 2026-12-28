@@ -160,19 +160,19 @@ export default function EsnafIsletmeDetayModal({
             <div className={vitrinUrl ? "px-5 pt-4" : ""}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {kategori?.ad && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-[#EAE5DC] bg-white px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#1B4332] dark:border-white/10 dark:bg-white/10 dark:text-emerald-200">
-                      <Store size={11} /> {kategori.ad}
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-white px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-[#1B4332] dark:border-white/10 dark:bg-white/10 dark:text-emerald-200">
+                      <Store size={11} className="shrink-0" /> {kategori.ad}
                     </span>
                   )}
                   {bolge?.mahalle && (
-                    <span className="rounded-full bg-[#1B4332]/10 px-2 py-0.5 text-[10px] font-semibold text-[#1B4332] dark:bg-emerald-500/20 dark:text-emerald-200">
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-[#1B4332]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#1B4332] dark:bg-emerald-500/20 dark:text-emerald-200">
                       {bolge.mahalle}
                     </span>
                   )}
                   {isletme.hayvan_dostu === true && (
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#E7C666] bg-gradient-to-r from-[#FFFDF2] to-[#FFF6D6] px-2.5 py-0.5 text-[10px] font-semibold text-[#7A5200] dark:border-[#C99B2E]/60 dark:from-[#332914] dark:to-[#292110] dark:text-[#FDE6A0]">
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#E7C666] bg-gradient-to-r from-[#FFFDF2] to-[#FFF6D6] px-2 py-0.5 text-[10.5px] font-semibold text-[#7A5200] dark:border-[#C99B2E]/60 dark:from-[#332914] dark:to-[#292110] dark:text-[#FDE6A0]">
                       <svg
                         viewBox="0 0 24 24"
                         className="h-3.5 w-3.5 shrink-0 drop-shadow-[0_1px_1px_rgba(180,120,0,0.35)]"
@@ -271,21 +271,6 @@ export default function EsnafIsletmeDetayModal({
                       : ""}
                   </span>
                 )}
-                {isletme.kapida_nakit && (
-                  <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
-                    Kapıda Nakit
-                  </span>
-                )}
-                {isletme.kapida_kart && (
-                  <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
-                    Kapıda Kart
-                  </span>
-                )}
-                {isletme.yemek_karti && katYardimci.yemekKartiGoster && (
-                  <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
-                    Yemek Kartı
-                  </span>
-                )}
                 {isletme.nakit && (
                   <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
                     Nakit
@@ -299,6 +284,21 @@ export default function EsnafIsletmeDetayModal({
                 {isletme.banka_karti && (
                   <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
                     Banka Kartı
+                  </span>
+                )}
+                {isletme.yemek_karti && katYardimci.yemekKartiGoster && (
+                  <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
+                    Yemek Kartı
+                  </span>
+                )}
+                {isletme.kapida_nakit && (
+                  <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
+                    Kapıda Nakit
+                  </span>
+                )}
+                {isletme.kapida_kart && (
+                  <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
+                    Kapıda Kart
                   </span>
                 )}
               </div>

@@ -1224,8 +1224,6 @@ export default function EsnaflarAltSekmesi({
                       {esnafKategoriYardimci(kategoriler.find((k) => k.id === e.kategori_id)).paketServisEtiketi}
                     </span>
                   )}
-                  {e.kapida_nakit && <span className="rounded-full bg-gumus px-2 py-0.5">Kapıda Nakit</span>}
-                  {e.kapida_kart && <span className="rounded-full bg-gumus px-2 py-0.5">Kapıda Kart</span>}
                   {e.nakit && <span className="rounded-full bg-gumus px-2 py-0.5">Nakit</span>}
                   {e.kredi_karti && <span className="rounded-full bg-gumus px-2 py-0.5">Kredi Kartı</span>}
                   {e.banka_karti && <span className="rounded-full bg-gumus px-2 py-0.5">Banka Kartı</span>}
@@ -1233,6 +1231,8 @@ export default function EsnaflarAltSekmesi({
                     esnafKategoriYardimci(kategoriler.find((k) => k.id === e.kategori_id)).yemekKartiGoster && (
                       <span className="rounded-full bg-gumus px-2 py-0.5">Yemek Kartı</span>
                     )}
+                  {e.kapida_nakit && <span className="rounded-full bg-gumus px-2 py-0.5">Kapıda Nakit</span>}
+                  {e.kapida_kart && <span className="rounded-full bg-gumus px-2 py-0.5">Kapıda Kart</span>}
                   {gorseller.length > 0 && (
                     <button
                       type="button"
