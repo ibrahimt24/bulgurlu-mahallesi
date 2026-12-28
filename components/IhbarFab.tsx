@@ -7,10 +7,15 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import IhbarForm from "./IhbarForm";
 
 /** Sağ altta yüzen "Sorun Bildir" butonu; tıklanınca IhbarForm alt çekmecede açılır. */
-export default function IhbarFab() {
+export default function IhbarFab({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+} = {}) {
   const [acik, setAcik] = useState(false);
   const swipe = useSwipeToDismiss(() => setAcik(false), acik);
 
@@ -52,7 +57,7 @@ export default function IhbarFab() {
               </div>
               <button onClick={swipe.dismiss} aria-label="Kapat" className="rounded-full bg-white p-2 text-lacivert shadow-sm backdrop-blur-sm dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"><X size={18} /></button>
             </div>
-            <IhbarForm />
+            <IhbarForm aktifMahalle={aktifMahalle} />
           </div>
         </div>
       )}

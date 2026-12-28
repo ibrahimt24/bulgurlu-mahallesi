@@ -18,12 +18,14 @@ export default function MapPicker({
   onSec,
   yukseklik = "h-64",
   merkezPinModu = false,
+  merkez = BULGURLU_MERKEZ,
 }: {
   enlem: number | null;
   boylam: number | null;
   onSec: (lat: number, lng: number) => void;
   yukseklik?: string;
   merkezPinModu?: boolean;
+  merkez?: { lat: number; lng: number; zoom: number };
 }) {
   const kapsayiciRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -33,16 +35,19 @@ export default function MapPicker({
   const merkezPinRef = useRef(merkezPinModu);
   merkezPinRef.current = merkezPinModu;
   const sonMerkezRef = useRef<{ lat: number; lng: number } | null>(null);
+  const baslangicMerkezRef = useRef(merkez);
+  const sonAktifMerkezRef = useRef(merkez);
 
   useEffect(() => {
     const el = kapsayiciRef.current;
     if (!el || mapRef.current) return;
 
+    const ilkMerkez = baslangicMerkezRef.current ?? BULGURLU_MERKEZ;
     const map = new maplibregl.Map({
       container: el,
       style: OPENFREEMAP_POSITRON,
-      center: MERKEZ_LNGLAT,
-      zoom: BULGURLU_MERKEZ.zoom,
+      center: [ilkMerkez.lng, ilkMerkez.lat],
+      zoom: ilkMerkez.zoom,
       minZoom: 10,
       maxZoom: 18,
       pixelRatio: typeof window !== "undefined" ? Math.max(window.devicePixelRatio || 1, 2) : 2,
@@ -147,6 +152,25 @@ export default function MapPicker({
       }
     };
   }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const onceki = sonAktifMerkezRef.current;
+    const degisti =
+      onceki.lat !== merkez.lat ||
+      onceki.lng !== merkez.lng ||
+      onceki.zoom !== merkez.zoom;
+    sonAktifMerkezRef.current = merkez;
+    if (!degisti) return;
+    if (enlem != null && boylam != null) return;
+    try {
+      map.flyTo({ center: [merkez.lng, merkez.lat], zoom: merkez.zoom, duration: 350 });
+    } catch {
+      // yoksay
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [merkez.lat, merkez.lng, merkez.zoom, enlem, boylam]);
 
   useEffect(() => {
     const map = mapRef.current;

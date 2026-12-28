@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { Camera, ChevronDown, ChevronUp, Clock, Image as ImageIcon, LocateFixed, MapPin, Send, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type GorselDurumu, type IhbarTuru } from "@/lib/types";
-import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
+import { mahalleMerkeziGetir, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import {
   ACIKLAMA_TELEFON_UYARI,
   metindeTelefonVarMi,
@@ -868,6 +868,7 @@ export default function IhbarForm({
             <MapPicker
               enlem={enlem}
               boylam={boylam}
+              merkez={mahalleMerkeziGetir(aktifMahalle)}
               yukseklik="h-48"
               onSec={(la, lo) => {
                 const lat = Number(la.toFixed(6));
