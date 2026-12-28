@@ -76,11 +76,12 @@ export function esnafKategoriYardimci(kategori?: { ad?: string | null; slug?: st
   const slugN = norm(kategori?.slug ?? "");
   const marketMi = adN.includes("market") || slugN.includes("market");
   const petShopMu = adN.includes("petshop") || slugN.includes("petshop");
+  const takiMi = slugN.includes("takibijuteri") || adN.includes("takibijuteri") || adN.includes("bijuteri");
   return {
     marketMi,
     petShopMu,
     paketServisEtiketi: marketMi || petShopMu ? "Adrese Teslim" : "Paket Servis",
-    yemekKartiGoster: !petShopMu,
+    yemekKartiGoster: !petShopMu && !takiMi,
   };
 }
 
@@ -108,6 +109,7 @@ export function esnafSistemiHaritaKategori(
   pinIkonu?: string | null
 ): HaritaKategori {
   if (pinIkonu === "kahve") return "esnaf_kahve";
+  if (pinIkonu === "taki") return "esnaf_taki";
   switch (slug) {
     case "restoran":
     case "kafe":
@@ -116,6 +118,8 @@ export function esnafSistemiHaritaKategori(
       return "market_pazar";
     case "pet_shop":
       return "veteriner";
+    case "taki-bijuteri":
+      return "esnaf_taki";
     default:
       return "esnaf_diger";
   }

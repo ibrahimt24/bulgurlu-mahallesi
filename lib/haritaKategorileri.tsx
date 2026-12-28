@@ -9,6 +9,7 @@ import {
   FileText,
   Flame,
   Flower2,
+  Gem,
   GraduationCap,
   Hammer,
   Hospital,
@@ -85,6 +86,7 @@ export type HaritaKategori =
   | "su_tup_bayii"
   | "internet_elektronik"
   | "esnaf_kahve"
+  | "esnaf_taki"
   | "esnaf_diger";
 
 export interface HaritaKategoriBilgi {
@@ -483,6 +485,15 @@ export const HARITA_KATEGORI: Record<HaritaKategori, HaritaKategoriBilgi> = {
     svg: svgWrap('<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>'),
     sadeceEsnaf: true,
   },
+  esnaf_taki: {
+    kod: "esnaf_taki",
+    etiket: "Takı / Bijuteri",
+    renk: "#6B4E9B",
+    rozetSinif: "bg-purple-100 text-purple-900 border-purple-200 dark:bg-purple-950/60 dark:text-purple-200 dark:border-purple-700/50",
+    ikon: "💎",
+    svg: svgWrap('<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>'),
+    sadeceEsnaf: true,
+  },
   esnaf_diger: {
     kod: "esnaf_diger",
     etiket: "Esnaf / İşletme",
@@ -653,6 +664,8 @@ export function HaritaKategoriIkon({
       return <Wifi size={size} className={className} />;
     case "esnaf_kahve":
       return <Coffee size={size} className={className} />;
+    case "esnaf_taki":
+      return <Gem size={size} className={className} />;
     case "esnaf_diger":
       return <Store size={size} className={className} />;
     default:

@@ -78,7 +78,7 @@ interface EsnafFormState {
   whatsapp: string;
   instagram: string;
   web_sitesi: string;
-  pin_ikonu: "varsayilan" | "kahve";
+  pin_ikonu: "varsayilan" | "kahve" | "taki";
   calisma_saatleri: string;
   aciklama: string;
   gel_al_aktif: boolean;
@@ -270,7 +270,7 @@ export default function EsnaflarAltSekmesi({
       whatsapp: e.whatsapp ?? "",
       instagram: e.instagram ?? "",
       web_sitesi: e.web_sitesi ?? "",
-      pin_ikonu: e.pin_ikonu === "kahve" ? "kahve" : "varsayilan",
+      pin_ikonu: e.pin_ikonu === "kahve" ? "kahve" : e.pin_ikonu === "taki" ? "taki" : "varsayilan",
       calisma_saatleri: e.calisma_saatleri ?? "",
       aciklama: e.aciklama ?? "",
       gel_al_aktif: Boolean(e.gel_al_aktif),
@@ -427,7 +427,7 @@ export default function EsnaflarAltSekmesi({
         whatsapp: f.whatsapp.trim() || null,
         instagram: f.instagram.trim() || null,
         web_sitesi: f.web_sitesi.trim() || null,
-        pin_ikonu: f.pin_ikonu === "kahve" ? "kahve" : "varsayilan",
+        pin_ikonu: f.pin_ikonu === "kahve" ? "kahve" : f.pin_ikonu === "taki" ? "taki" : "varsayilan",
         calisma_saatleri: f.calisma_saatleri.trim() || null,
         aciklama: f.aciklama.trim() || null,
         gel_al_aktif: f.gel_al_aktif,
@@ -867,7 +867,7 @@ export default function EsnaflarAltSekmesi({
             <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
               Harita Pini İkonu
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               <button
                 type="button"
                 onClick={() => setF((prev) => ({ ...prev, pin_ikonu: "varsayilan" }))}
@@ -910,6 +910,34 @@ export default function EsnaflarAltSekmesi({
                   </svg>
                 </span>
                 <span className="leading-tight">Kahve Fincanı</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setF((prev) => ({ ...prev, pin_ikonu: "taki" }))}
+                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                  f.pin_ikonu === "taki"
+                    ? "border-[#6B4E9B] bg-[#6B4E9B]/10 text-[#47306C] ring-1 ring-[#6B4E9B]/30"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#6B4E9B] text-white shadow-sm">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 3h12l4 6-10 13L2 9Z" />
+                    <path d="M11 3 8 9l4 13 4-13-3-6" />
+                    <path d="M2 9h20" />
+                  </svg>
+                </span>
+                <span className="leading-tight">Takı / Elmas</span>
               </button>
             </div>
           </div>
