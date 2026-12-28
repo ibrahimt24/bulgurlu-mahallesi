@@ -24,7 +24,6 @@ ORDER BY category, name;
 -- ============================================================
 
 -- public.harita_noktalari (17 kayıt)
-DELETE FROM public.harita_noktalari WHERE mahalle_id = 'unalan' AND id = '0f253e04-8393-41a8-a861-f900919d6566' AND lower(ad) = lower('İETT Uzunçayır Metrobüs Peronları'); -- ulasim | (40.997804, 29.057059) | sınır dışı ~85m
 DELETE FROM public.harita_noktalari WHERE mahalle_id = 'unalan' AND id = 'd179ae87-383f-4a28-9392-a1d35166fb24' AND lower(ad) = lower('Ataşehir Remzi Bayraktar Mesleki ve Teknik Anadolu Lisesi'); -- egitim_cami | (41.002217, 29.073206) | sınır dışı ~62m
 DELETE FROM public.harita_noktalari WHERE mahalle_id = 'unalan' AND id = '19252531-e7b2-4889-8182-c9ce5abc6095' AND lower(ad) = lower('Tahralı Hacı Halil Bakır Câmii'); -- egitim_cami | (41.002383, 29.075019) | sınır dışı ~209m
 DELETE FROM public.harita_noktalari WHERE mahalle_id = 'unalan' AND id = '53c4ec11-866b-4786-92cd-5c9ef3e34bda' AND lower(ad) = lower('Açelya Park'); -- park_spor | (41.001321, 29.075865) | sınır dışı ~239m

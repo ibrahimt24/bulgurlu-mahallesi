@@ -955,6 +955,20 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
                 </p>
               )}
 
+              {seciliOnemli.aciklama && (
+                <p
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onTouchMove={(e) => e.stopPropagation()}
+                  onTouchEnd={(e) => e.stopPropagation()}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onPointerMove={(e) => e.stopPropagation()}
+                  onPointerUp={(e) => e.stopPropagation()}
+                  className="mt-2.5 max-h-28 w-full min-w-0 overflow-y-auto overscroll-contain whitespace-pre-line break-words [overflow-wrap:anywhere] pr-3 [scrollbar-gutter:stable] text-sm leading-relaxed text-slate-600 dark:text-stone-300"
+                >
+                  {seciliOnemli.aciklama}
+                </p>
+              )}
+
               <div className="mt-4 flex flex-wrap gap-2">
                 {seciliOnemli.phone && (
                   <a

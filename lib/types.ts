@@ -504,6 +504,7 @@ export interface ImportantPlace {
   category: ImportantPlaceCategory;
   address: string | null;
   phone: string | null;
+  aciklama?: string | null;
   lat: number;
   lng: number;
   is_active: boolean;
