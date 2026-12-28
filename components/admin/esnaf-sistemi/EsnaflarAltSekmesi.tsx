@@ -34,6 +34,38 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   ),
 });
 
+type TarihFiltre = "tumu" | "bugun" | "son7" | "son30" | "ozel";
+type TarihSiralama = "yeni" | "eski";
+
+function bugunTarihInput(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function isoToTarihInput(iso?: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function tarihInputToIso(deger: string): string {
+  const [y, m, g] = deger.split("-").map(Number);
+  if (!y || !m || !g) return new Date().toISOString();
+  return new Date(y, m - 1, g, 12, 0, 0).toISOString();
+}
+
+function tarihTrFormat(iso?: string | null): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("tr-TR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
 interface EsnafFormState {
   bolge_id: string;
   kategori_id: string;
@@ -57,6 +89,7 @@ interface EsnafFormState {
   yemek_karti: boolean;
   hayvan_dostu: boolean;
   aktif: boolean;
+  olusturma_tarihi: string;
   menu_gorselleri: string[];
 }
 
@@ -83,6 +116,7 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   yemek_karti: false,
   hayvan_dostu: false,
   aktif: true,
+  olusturma_tarihi: bugunTarihInput(),
   menu_gorselleri: [],
 });
 
@@ -135,6 +169,10 @@ export default function EsnaflarAltSekmesi({
   const [arama, setArama] = useState("");
   const [bolgeFiltre, setBolgeFiltre] = useState("tumu");
   const [katFiltre, setKatFiltre] = useState("tumu");
+  const [tarihFiltre, setTarihFiltre] = useState<TarihFiltre>("tumu");
+  const [ozelTarih, setOzelTarih] = useState("");
+  const [tarihSiralama, setTarihSiralama] = useState<TarihSiralama>("yeni");
+  const [duzenleOrijinalTarih, setDuzenleOrijinalTarih] = useState<string | null>(null);
   const [onayModal, setOnayModal] = useState<{ baslik: string; aciklama: string } | null>(null);
   const [lightbox, setLightbox] = useState<{ url: string; urls: string[]; alt: string } | null>(null);
 
@@ -156,20 +194,41 @@ export default function EsnaflarAltSekmesi({
 
   const filtrelenmis = useMemo(() => {
     const q = arama.trim().toLocaleLowerCase("tr-TR");
-    return isletmeler.filter((e) => {
+    const simdi = new Date();
+    const bugunStr = bugunTarihInput();
+    const gunBas = new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate()).getTime();
+
+    const sonuc = isletmeler.filter((e) => {
       if (bolgeFiltre !== "tumu" && e.bolge_id !== bolgeFiltre) return false;
       if (katFiltre !== "tumu" && e.kategori_id !== katFiltre) return false;
+
+      if (tarihFiltre !== "tumu") {
+        const kayitTarih = isoToTarihInput(e.olusturma_tarihi);
+        const kayitMs = e.olusturma_tarihi ? new Date(e.olusturma_tarihi).getTime() : Number.NaN;
+        if (tarihFiltre === "bugun" && kayitTarih !== bugunStr) return false;
+        if (tarihFiltre === "son7" && (Number.isNaN(kayitMs) || kayitMs < gunBas - 6 * 86_400_000)) return false;
+        if (tarihFiltre === "son30" && (Number.isNaN(kayitMs) || kayitMs < gunBas - 29 * 86_400_000)) return false;
+        if (tarihFiltre === "ozel" && ozelTarih && kayitTarih !== ozelTarih) return false;
+      }
+
       if (!q) return true;
       const ad = e.ad.toLocaleLowerCase("tr-TR");
       const bolge = bolgeAdi(e.bolge_id).toLocaleLowerCase("tr-TR");
       const kat = katAdi(e.kategori_id).toLocaleLowerCase("tr-TR");
       return ad.includes(q) || bolge.includes(q) || kat.includes(q);
     });
-  }, [isletmeler, arama, bolgeFiltre, katFiltre, bolgeler, kategoriler]);
+
+    return sonuc.sort((a, b) => {
+      const ta = a.olusturma_tarihi ? new Date(a.olusturma_tarihi).getTime() : 0;
+      const tb = b.olusturma_tarihi ? new Date(b.olusturma_tarihi).getTime() : 0;
+      return tarihSiralama === "yeni" ? tb - ta : ta - tb;
+    });
+  }, [isletmeler, arama, bolgeFiltre, katFiltre, tarihFiltre, ozelTarih, tarihSiralama, bolgeler, kategoriler]);
 
   const formSifirla = () => {
     setFormAcik(false);
     setDuzenleId(null);
+    setDuzenleOrijinalTarih(null);
     setF(BOS_FORM());
     setHata("");
     setTaraHata("");
@@ -180,6 +239,7 @@ export default function EsnaflarAltSekmesi({
 
   const yeniAc = () => {
     setDuzenleId(null);
+    setDuzenleOrijinalTarih(null);
     setHata("");
     setTaraHata("");
     setTaraBasari("");
@@ -192,6 +252,7 @@ export default function EsnaflarAltSekmesi({
 
   const duzenleAc = (e: EsnafIsletme) => {
     setDuzenleId(e.id);
+    setDuzenleOrijinalTarih(e.olusturma_tarihi ?? null);
     setHata("");
     setTaraHata("");
     setTaraBasari("");
@@ -220,6 +281,7 @@ export default function EsnaflarAltSekmesi({
       yemek_karti: Boolean(e.yemek_karti),
       hayvan_dostu: Boolean(e.hayvan_dostu),
       aktif: Boolean(e.aktif),
+      olusturma_tarihi: isoToTarihInput(e.olusturma_tarihi) || bugunTarihInput(),
       menu_gorselleri: Array.isArray(e.menu_gorselleri) ? [...e.menu_gorselleri] : [],
     });
     setFormAcik(true);
@@ -352,6 +414,8 @@ export default function EsnaflarAltSekmesi({
 
     setKaydediliyor(true);
     try {
+      const orijinalTarihInput = isoToTarihInput(duzenleOrijinalTarih);
+      const tarihDegisti = !duzenleId || (f.olusturma_tarihi && f.olusturma_tarihi !== orijinalTarihInput);
       const payload = {
         bolge_id: f.bolge_id,
         kategori_id: f.kategori_id,
@@ -376,6 +440,9 @@ export default function EsnaflarAltSekmesi({
           : false,
         hayvan_dostu: f.hayvan_dostu,
         aktif: f.aktif,
+        ...(tarihDegisti && f.olusturma_tarihi
+          ? { olusturma_tarihi: tarihInputToIso(f.olusturma_tarihi) }
+          : {}),
         ...(duzenleId ? { menu_gorselleri: f.menu_gorselleri } : {}),
       };
 
@@ -503,6 +570,43 @@ export default function EsnaflarAltSekmesi({
                 {k.ad}
               </option>
             ))}
+          </select>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            className={`${ADMIN_GIRDI} min-w-[130px] flex-1`}
+            value={tarihFiltre}
+            onChange={(e) => {
+              const yeni = e.target.value as TarihFiltre;
+              setTarihFiltre(yeni);
+              if (yeni !== "ozel") setOzelTarih("");
+            }}
+            aria-label="Tarihe göre filtrele"
+          >
+            <option value="tumu">Tüm Tarihler</option>
+            <option value="bugun">Bugün</option>
+            <option value="son7">Son 7 Gün</option>
+            <option value="son30">Son 30 Gün</option>
+            <option value="ozel">Özel Tarih</option>
+          </select>
+          {tarihFiltre === "ozel" && (
+            <input
+              type="date"
+              className={`${ADMIN_GIRDI} min-w-[140px] flex-1`}
+              value={ozelTarih}
+              onChange={(e) => setOzelTarih(e.target.value)}
+              aria-label="Özel tarih seçin"
+            />
+          )}
+          <select
+            className={`${ADMIN_GIRDI} min-w-[110px] flex-1`}
+            value={tarihSiralama}
+            onChange={(e) => setTarihSiralama(e.target.value as TarihSiralama)}
+            aria-label="Tarihe göre sırala"
+          >
+            <option value="yeni">En Yeni</option>
+            <option value="eski">En Eski</option>
           </select>
         </div>
       </div>
@@ -897,6 +1001,18 @@ export default function EsnaflarAltSekmesi({
             ★ Hayvan Dostu İşletme
           </label>
 
+          <div>
+            <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-600">
+              Eklenen Tarih
+            </label>
+            <input
+              type="date"
+              className={ADMIN_GIRDI}
+              value={f.olusturma_tarihi}
+              onChange={(e) => setF({ ...f, olusturma_tarihi: e.target.value })}
+            />
+          </div>
+
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-lacivert">
             <input
               type="checkbox"
@@ -1006,7 +1122,7 @@ export default function EsnaflarAltSekmesi({
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold text-lacivert">{e.ad}</p>
                     <p className="text-[11px] text-slate-500">
-                      {bolgeAdi(e.bolge_id)} · {katAdi(e.kategori_id)}
+                      {bolgeAdi(e.bolge_id)} · {katAdi(e.kategori_id)} · Eklenen: {tarihTrFormat(e.olusturma_tarihi)}
                     </p>
                     {e.telefon && (
                       <p className="text-[11px] font-medium text-slate-600">{e.telefon}</p>
