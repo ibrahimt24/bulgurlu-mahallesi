@@ -253,7 +253,10 @@ export default function EsnafIsletmeDetayModal({
               isletme.paket_aktif ||
               isletme.kapida_nakit ||
               isletme.kapida_kart ||
-              isletme.yemek_karti) && (
+              isletme.yemek_karti ||
+              isletme.nakit ||
+              isletme.kredi_karti ||
+              isletme.banka_karti) && (
               <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
                 {isletme.gel_al_aktif && (
                   <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-emerald-800 dark:border-emerald-700/50 dark:bg-emerald-950/50 dark:text-emerald-200">
@@ -281,6 +284,21 @@ export default function EsnafIsletmeDetayModal({
                 {isletme.yemek_karti && katYardimci.yemekKartiGoster && (
                   <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
                     Yemek Kartı
+                  </span>
+                )}
+                {isletme.nakit && (
+                  <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
+                    Nakit
+                  </span>
+                )}
+                {isletme.kredi_karti && (
+                  <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
+                    Kredi Kartı
+                  </span>
+                )}
+                {isletme.banka_karti && (
+                  <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
+                    Banka Kartı
                   </span>
                 )}
               </div>

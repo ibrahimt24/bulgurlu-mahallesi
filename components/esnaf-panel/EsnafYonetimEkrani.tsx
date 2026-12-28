@@ -54,6 +54,9 @@ export default function EsnafYonetimEkrani({
   const [kapidaNakit, setKapidaNakit] = useState(Boolean(isletme.kapida_nakit));
   const [kapidaKart, setKapidaKart] = useState(Boolean(isletme.kapida_kart));
   const [yemekKarti, setYemekKarti] = useState(Boolean(isletme.yemek_karti));
+  const [nakit, setNakit] = useState(Boolean(isletme.nakit));
+  const [krediKarti, setKrediKarti] = useState(Boolean(isletme.kredi_karti));
+  const [bankaKarti, setBankaKarti] = useState(Boolean(isletme.banka_karti));
   const [menuGorselleri, setMenuGorselleri] = useState<string[]>(
     Array.isArray(isletme.menu_gorselleri) ? isletme.menu_gorselleri : []
   );
@@ -207,6 +210,9 @@ function esnafGorselTemizle(url?: string | null): void {
           ? vitrinOdakFormatla(vitrinOdak.x, vitrinOdak.y)
           : "50% 50%",
         p_web_sitesi: webSitesi.trim() || null,
+        p_nakit: nakit,
+        p_kredi_karti: krediKarti,
+        p_banka_karti: bankaKarti,
       });
 
       if (error) {
@@ -234,6 +240,9 @@ function esnafGorselTemizle(url?: string | null): void {
         kapida_nakit: kapidaNakit,
         kapida_kart: kapidaKart,
         yemek_karti: katYardimci.yemekKartiGoster ? yemekKarti : false,
+        nakit,
+        kredi_karti: krediKarti,
+        banka_karti: bankaKarti,
         menu_gorselleri: menuGorselleri,
         vitrin_gorseli_url: vitrinGorseliUrl.trim() || null,
         vitrin_odak: vitrinGorseliUrl.trim()
@@ -432,6 +441,38 @@ function esnafGorselTemizle(url?: string | null): void {
                 />
               </label>
             )}
+          </div>
+          <p className="pt-1 text-[11px] font-semibold text-slate-600 dark:text-stone-300">
+            Ödeme Şekilleri
+          </p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <label className={TOGGLE_KUTU}>
+              <span>Nakit</span>
+              <input
+                type="checkbox"
+                checked={nakit}
+                onChange={(e) => setNakit(e.target.checked)}
+                className="h-4 w-4 accent-[#1B4332]"
+              />
+            </label>
+            <label className={TOGGLE_KUTU}>
+              <span>Kredi Kartı</span>
+              <input
+                type="checkbox"
+                checked={krediKarti}
+                onChange={(e) => setKrediKarti(e.target.checked)}
+                className="h-4 w-4 accent-[#1B4332]"
+              />
+            </label>
+            <label className={TOGGLE_KUTU}>
+              <span>Banka Kartı</span>
+              <input
+                type="checkbox"
+                checked={bankaKarti}
+                onChange={(e) => setBankaKarti(e.target.checked)}
+                className="h-4 w-4 accent-[#1B4332]"
+              />
+            </label>
           </div>
         </section>
 

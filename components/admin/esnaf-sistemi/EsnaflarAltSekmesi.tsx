@@ -87,6 +87,9 @@ interface EsnafFormState {
   kapida_nakit: boolean;
   kapida_kart: boolean;
   yemek_karti: boolean;
+  nakit: boolean;
+  kredi_karti: boolean;
+  banka_karti: boolean;
   hayvan_dostu: boolean;
   aktif: boolean;
   olusturma_tarihi: string;
@@ -114,6 +117,9 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   kapida_nakit: false,
   kapida_kart: false,
   yemek_karti: false,
+  nakit: false,
+  kredi_karti: false,
+  banka_karti: false,
   hayvan_dostu: false,
   aktif: true,
   olusturma_tarihi: bugunTarihInput(),
@@ -279,6 +285,9 @@ export default function EsnaflarAltSekmesi({
       kapida_nakit: Boolean(e.kapida_nakit),
       kapida_kart: Boolean(e.kapida_kart),
       yemek_karti: Boolean(e.yemek_karti),
+      nakit: Boolean(e.nakit),
+      kredi_karti: Boolean(e.kredi_karti),
+      banka_karti: Boolean(e.banka_karti),
       hayvan_dostu: Boolean(e.hayvan_dostu),
       aktif: Boolean(e.aktif),
       olusturma_tarihi: isoToTarihInput(e.olusturma_tarihi) || bugunTarihInput(),
@@ -438,6 +447,9 @@ export default function EsnaflarAltSekmesi({
         yemek_karti: esnafKategoriYardimci(kategoriler.find((k) => k.id === f.kategori_id)).yemekKartiGoster
           ? f.yemek_karti
           : false,
+        nakit: f.nakit,
+        kredi_karti: f.kredi_karti,
+        banka_karti: f.banka_karti,
         hayvan_dostu: f.hayvan_dostu,
         aktif: f.aktif,
         ...(tarihDegisti && f.olusturma_tarihi
@@ -1019,6 +1031,41 @@ export default function EsnaflarAltSekmesi({
             )}
           </div>
 
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
+              Ödeme Şekilleri
+            </p>
+            <div className="grid grid-cols-1 gap-2 text-xs font-semibold text-lacivert sm:grid-cols-3">
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
+                <input
+                  type="checkbox"
+                  checked={f.nakit}
+                  onChange={(e) => setF({ ...f, nakit: e.target.checked })}
+                  className="h-4 w-4 accent-vurgu"
+                />
+                Nakit
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
+                <input
+                  type="checkbox"
+                  checked={f.kredi_karti}
+                  onChange={(e) => setF({ ...f, kredi_karti: e.target.checked })}
+                  className="h-4 w-4 accent-vurgu"
+                />
+                Kredi Kartı
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
+                <input
+                  type="checkbox"
+                  checked={f.banka_karti}
+                  onChange={(e) => setF({ ...f, banka_karti: e.target.checked })}
+                  className="h-4 w-4 accent-vurgu"
+                />
+                Banka Kartı
+              </label>
+            </div>
+          </div>
+
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-2 text-xs font-semibold text-amber-900">
             <input
               type="checkbox"
@@ -1177,8 +1224,11 @@ export default function EsnaflarAltSekmesi({
                       {esnafKategoriYardimci(kategoriler.find((k) => k.id === e.kategori_id)).paketServisEtiketi}
                     </span>
                   )}
-                  {e.kapida_nakit && <span className="rounded-full bg-gumus px-2 py-0.5">Nakit</span>}
-                  {e.kapida_kart && <span className="rounded-full bg-gumus px-2 py-0.5">Kart</span>}
+                  {e.kapida_nakit && <span className="rounded-full bg-gumus px-2 py-0.5">Kapıda Nakit</span>}
+                  {e.kapida_kart && <span className="rounded-full bg-gumus px-2 py-0.5">Kapıda Kart</span>}
+                  {e.nakit && <span className="rounded-full bg-gumus px-2 py-0.5">Nakit</span>}
+                  {e.kredi_karti && <span className="rounded-full bg-gumus px-2 py-0.5">Kredi Kartı</span>}
+                  {e.banka_karti && <span className="rounded-full bg-gumus px-2 py-0.5">Banka Kartı</span>}
                   {e.yemek_karti &&
                     esnafKategoriYardimci(kategoriler.find((k) => k.id === e.kategori_id)).yemekKartiGoster && (
                       <span className="rounded-full bg-gumus px-2 py-0.5">Yemek Kartı</span>

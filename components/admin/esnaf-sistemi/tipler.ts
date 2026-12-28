@@ -39,6 +39,9 @@ export interface EsnafIsletme {
   kapida_nakit: boolean;
   kapida_kart: boolean;
   yemek_karti: boolean;
+  nakit?: boolean;
+  kredi_karti?: boolean;
+  banka_karti?: boolean;
   randevu_aktif: boolean;
   menu_gorselleri: string[];
   vitrin_gorseli_url?: string | null;
