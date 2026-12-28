@@ -51,6 +51,7 @@ interface EsnafFormState {
   kapida_nakit: boolean;
   kapida_kart: boolean;
   yemek_karti: boolean;
+  hayvan_dostu: boolean;
   aktif: boolean;
 }
 
@@ -72,6 +73,7 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   kapida_nakit: false,
   kapida_kart: false,
   yemek_karti: false,
+  hayvan_dostu: false,
   aktif: true,
 });
 
@@ -204,6 +206,7 @@ export default function EsnaflarAltSekmesi({
       kapida_nakit: Boolean(e.kapida_nakit),
       kapida_kart: Boolean(e.kapida_kart),
       yemek_karti: Boolean(e.yemek_karti),
+      hayvan_dostu: Boolean(e.hayvan_dostu),
       aktif: Boolean(e.aktif),
     });
     setFormAcik(true);
@@ -353,6 +356,7 @@ export default function EsnaflarAltSekmesi({
         kapida_nakit: f.kapida_nakit,
         kapida_kart: f.kapida_kart,
         yemek_karti: f.yemek_karti,
+        hayvan_dostu: f.hayvan_dostu,
         aktif: f.aktif,
       };
 
@@ -404,6 +408,26 @@ export default function EsnaflarAltSekmesi({
       await onYenile();
     } catch {
       setHata("Durum güncellenirken hata oluştu.");
+    } finally {
+      setDurumDegisenId(null);
+    }
+  };
+
+  const hayvanDostuDegistir = async (e: EsnafIsletme) => {
+    setDurumDegisenId(e.id);
+    setHata("");
+    try {
+      const { error } = await createClient()
+        .from("esnaf_isletmeler")
+        .update({ hayvan_dostu: !e.hayvan_dostu })
+        .eq("id", e.id);
+      if (error) {
+        setHata(`Hayvan Dostu durumu güncellenemedi: ${error.message}`);
+        return;
+      }
+      await onYenile();
+    } catch {
+      setHata("Hayvan Dostu durumu güncellenirken hata oluştu.");
     } finally {
       setDurumDegisenId(null);
     }
@@ -769,6 +793,16 @@ export default function EsnaflarAltSekmesi({
             </label>
           </div>
 
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-2 text-xs font-semibold text-amber-900">
+            <input
+              type="checkbox"
+              checked={f.hayvan_dostu}
+              onChange={(e) => setF({ ...f, hayvan_dostu: e.target.checked })}
+              className="h-4 w-4 accent-amber-600"
+            />
+            ★ Hayvan Dostu İşletme
+          </label>
+
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-lacivert">
             <input
               type="checkbox"
@@ -846,7 +880,7 @@ export default function EsnaflarAltSekmesi({
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 pt-0.5 text-xs">
+                <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => duzenleAc(e)}
@@ -866,6 +900,18 @@ export default function EsnaflarAltSekmesi({
                   >
                     {isleniyor && <Loader2 size={12} className="animate-spin" />}
                     {e.aktif ? "Pasif Yap" : "Aktif Yap"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isleniyor}
+                    onClick={() => void hayvanDostuDegistir(e)}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-semibold transition disabled:opacity-50 ${
+                      e.hayvan_dostu
+                        ? "border-amber-300 bg-amber-100 text-amber-900 hover:bg-amber-200"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    {e.hayvan_dostu ? "★ Hayvan Dostu" : "☆ Hayvan Dostu Yap"}
                   </button>
                 </div>
               </div>

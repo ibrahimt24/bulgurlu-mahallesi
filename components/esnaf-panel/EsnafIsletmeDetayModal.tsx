@@ -106,6 +106,11 @@ export default function EsnafIsletmeDetayModal({
                       {bolge.mahalle}
                     </span>
                   )}
+                  {isletme.hayvan_dostu && (
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-900 dark:border-amber-600/50 dark:bg-amber-950/50 dark:text-amber-200">
+                      ★ Hayvan Dostu İşletme
+                    </span>
+                  )}
                 </div>
                 <h3 className="mt-2 break-words [overflow-wrap:anywhere] text-lg font-bold leading-snug text-[#1B4332] dark:text-[#FAF8F5]">
                   {isletme.ad}

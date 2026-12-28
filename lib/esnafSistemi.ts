@@ -9,7 +9,7 @@ import type {
 } from "@/components/admin/esnaf-sistemi/tipler";
 
 export const GUVENLI_ISLETME_SUTUNLARI =
-  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,calisma_saatleri,aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
+  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,calisma_saatleri,aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,hayvan_dostu,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
 
 export interface EsnafSistemiVeri {
   bolgeler: EsnafBolge[];
