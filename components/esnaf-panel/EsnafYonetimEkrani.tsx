@@ -60,6 +60,33 @@ export default function EsnafYonetimEkrani({
   const dosyaRef = useRef<HTMLInputElement>(null);
   const vitrinDosyaRef = useRef<HTMLInputElement>(null);
 
+const ESNAF_BUCKET = "esnaf-gorselleri";
+
+function esnafBucketYoluCikar(url?: string | null): string | null {
+  if (!url) return null;
+  const isaret = `/storage/v1/object/public/${ESNAF_BUCKET}/`;
+  const idx = url.indexOf(isaret);
+  if (idx === -1) return null;
+  try {
+    const hamYol = url.slice(idx + isaret.length).split("?")[0];
+    return decodeURIComponent(hamYol) || null;
+  } catch {
+    return null;
+  }
+}
+
+function esnafGorselTemizle(url?: string | null): void {
+  const dosyaYolu = esnafBucketYoluCikar(url);
+  if (!dosyaYolu) return;
+  void createClient()
+    .storage.from(ESNAF_BUCKET)
+    .remove([dosyaYolu])
+    .then(
+      () => undefined,
+      () => undefined
+    );
+}
+
   const vitrinGorselYukle = async (dosya: File | null) => {
     if (!dosya) return;
     setHata("");
@@ -67,11 +94,11 @@ export default function EsnafYonetimEkrani({
     try {
       const sikisik = await gorselSikistir(dosya, 1080, 0.82);
       const uzanti = sikisik.name.split(".").pop() || "webp";
-      const yol = `esnaf-menu/${isletme.id}/vitrin-${crypto.randomUUID()}.${uzanti}`;
+      const yol = `${isletme.id}/vitrin-${Date.now()}.${uzanti}`;
       const supabase = createClient();
 
       const { error: uploadErr } = await supabase.storage
-        .from("sponsor-gorselleri")
+        .from(ESNAF_BUCKET)
         .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
 
       if (uploadErr) {
@@ -79,8 +106,12 @@ export default function EsnafYonetimEkrani({
         return;
       }
 
-      const publicUrl = supabase.storage.from("sponsor-gorselleri").getPublicUrl(yol).data.publicUrl;
+      const publicUrl = supabase.storage.from(ESNAF_BUCKET).getPublicUrl(yol).data.publicUrl;
+      const eskiUrl = vitrinGorseliUrl;
       setVitrinGorseliUrl(publicUrl);
+      if (eskiUrl && eskiUrl !== publicUrl) {
+        esnafGorselTemizle(eskiUrl);
+      }
     } catch {
       setHata("Vitrin görseli sıkıştırılamadı veya yüklenemedi.");
     } finally {
@@ -99,11 +130,11 @@ export default function EsnafYonetimEkrani({
     try {
       const sikisik = await gorselSikistir(dosya, 1080, 0.82);
       const uzanti = sikisik.name.split(".").pop() || "webp";
-      const yol = `esnaf-menu/${isletme.id}/${crypto.randomUUID()}.${uzanti}`;
+      const yol = `${isletme.id}/menu-${Date.now()}-${menuGorselleri.length}.${uzanti}`;
       const supabase = createClient();
 
       const { error: uploadErr } = await supabase.storage
-        .from("sponsor-gorselleri")
+        .from(ESNAF_BUCKET)
         .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
 
       if (uploadErr) {
@@ -111,7 +142,7 @@ export default function EsnafYonetimEkrani({
         return;
       }
 
-      const publicUrl = supabase.storage.from("sponsor-gorselleri").getPublicUrl(yol).data.publicUrl;
+      const publicUrl = supabase.storage.from(ESNAF_BUCKET).getPublicUrl(yol).data.publicUrl;
       setMenuGorselleri((prev) => [...prev, publicUrl]);
     } catch {
       setHata("Görsel sıkıştırılamadı veya yüklenemedi.");
@@ -371,7 +402,10 @@ export default function EsnafYonetimEkrani({
                 <button
                   type="button"
                   disabled={vitrinYukleniyor}
-                  onClick={() => setVitrinGorseliUrl("")}
+                  onClick={() => {
+                    esnafGorselTemizle(vitrinGorseliUrl);
+                    setVitrinGorseliUrl("");
+                  }}
                   className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 active:scale-95 disabled:opacity-50 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300"
                 >
                   <Trash2 size={12} /> Kaldır
@@ -469,6 +503,7 @@ export default function EsnafYonetimEkrani({
                     aria-label="Görseli sil"
                     onClick={(e) => {
                       e.stopPropagation();
+                      esnafGorselTemizle(url);
                       setMenuGorselleri((prev) => prev.filter((_, i) => i !== idx));
                     }}
                     className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white shadow transition hover:bg-red-600"
