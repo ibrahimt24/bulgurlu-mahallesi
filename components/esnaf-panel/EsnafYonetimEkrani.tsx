@@ -366,9 +366,10 @@ export default function EsnafYonetimEkrani({
                   <button
                     type="button"
                     aria-label="Görseli sil"
-                    onClick={() =>
-                      setMenuGorselleri((prev) => prev.filter((_, i) => i !== idx))
-                    }
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMenuGorselleri((prev) => prev.filter((_, i) => i !== idx));
+                    }}
                     className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white shadow transition hover:bg-red-600"
                   >
                     <Trash2 size={12} />
@@ -397,7 +398,8 @@ export default function EsnafYonetimEkrani({
 
       <LightboxModal
         url={lightbox?.url ?? null}
-        urls={menuGorselleri}
+        urls={lightbox ? menuGorselleri : null}
+        baslangicIdx={lightbox?.idx ?? 0}
         alt={`${isletme.ad} menü görseli`}
         onKapat={() => setLightbox(null)}
       />
