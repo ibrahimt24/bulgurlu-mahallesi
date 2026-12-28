@@ -1,0 +1,413 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { ImagePlus, Loader2, LogOut, Save, Store, Trash2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { telefonMaskele } from "@/lib/formYardimci";
+import { gorselSikistir } from "@/lib/gorselSikistir";
+import FormOnayModal from "@/components/FormOnayModal";
+import LightboxModal from "@/components/LightboxModal";
+import type {
+  EsnafBolge,
+  EsnafIsletme,
+} from "@/components/admin/esnaf-sistemi/tipler";
+
+const GIRDI_SINIF =
+  "w-full rounded-xl border border-[#EAE5DC] bg-white px-3 py-2 text-sm text-[#1B4332] outline-none transition focus:border-[#EA580C] dark:border-white/10 dark:bg-[#111C17] dark:text-[#FAF8F5]";
+
+const TOGGLE_KUTU =
+  "flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-2.5 text-xs font-semibold text-[#1B4332] dark:border-white/10 dark:bg-white/5 dark:text-[#FAF8F5]";
+
+export default function EsnafYonetimEkrani({
+  bolge,
+  isletme,
+  pin,
+  onGuncellendi,
+  onCikis,
+}: {
+  bolge: EsnafBolge;
+  isletme: EsnafIsletme;
+  pin: string;
+  onGuncellendi: (yeni: EsnafIsletme) => void;
+  onCikis: () => void;
+}) {
+  const [calismaSaatleri, setCalismaSaatleri] = useState(isletme.calisma_saatleri ?? "");
+  const [aciklama, setAciklama] = useState(isletme.aciklama ?? "");
+  const [telefon, setTelefon] = useState(isletme.telefon ?? "");
+  const [whatsapp, setWhatsapp] = useState(isletme.whatsapp ?? "");
+  const [gelAlAktif, setGelAlAktif] = useState(Boolean(isletme.gel_al_aktif));
+  const [paketAktif, setPaketAktif] = useState(Boolean(isletme.paket_aktif));
+  const [minPaketTutari, setMinPaketTutari] = useState(
+    isletme.min_paket_tutari != null ? String(isletme.min_paket_tutari) : ""
+  );
+  const [kapidaNakit, setKapidaNakit] = useState(Boolean(isletme.kapida_nakit));
+  const [kapidaKart, setKapidaKart] = useState(Boolean(isletme.kapida_kart));
+  const [yemekKarti, setYemekKarti] = useState(Boolean(isletme.yemek_karti));
+  const [menuGorselleri, setMenuGorselleri] = useState<string[]>(
+    Array.isArray(isletme.menu_gorselleri) ? isletme.menu_gorselleri : []
+  );
+
+  const [yukleniyor, setYukleniyor] = useState(false);
+  const [gorselYukleniyor, setGorselYukleniyor] = useState(false);
+  const [hata, setHata] = useState("");
+  const [onayModal, setOnayModal] = useState<{ baslik: string; aciklama: string } | null>(null);
+  const [lightbox, setLightbox] = useState<{ url: string; idx: number } | null>(null);
+  const dosyaRef = useRef<HTMLInputElement>(null);
+
+  const gorselEkle = async (dosya: File | null) => {
+    if (!dosya) return;
+    if (menuGorselleri.length >= 10) {
+      setHata("En fazla 10 menü/ürün görseli ekleyebilirsiniz.");
+      return;
+    }
+    setHata("");
+    setGorselYukleniyor(true);
+    try {
+      const sikisik = await gorselSikistir(dosya, 1080, 0.82);
+      const uzanti = sikisik.name.split(".").pop() || "webp";
+      const yol = `esnaf-menu/${isletme.id}/${crypto.randomUUID()}.${uzanti}`;
+      const supabase = createClient();
+
+      const { error: uploadErr } = await supabase.storage
+        .from("sponsor-gorselleri")
+        .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
+
+      if (uploadErr) {
+        setHata("Görsel yüklenemedi. Storage yükleme izni tanımlı olmayabilir.");
+        return;
+      }
+
+      const publicUrl = supabase.storage.from("sponsor-gorselleri").getPublicUrl(yol).data.publicUrl;
+      setMenuGorselleri((prev) => [...prev, publicUrl]);
+    } catch {
+      setHata("Görsel sıkıştırılamadı veya yüklenemedi.");
+    } finally {
+      setGorselYukleniyor(false);
+    }
+  };
+
+  const kaydet = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setHata("");
+    setYukleniyor(true);
+    try {
+      const minTutar =
+        paketAktif && minPaketTutari.trim() !== "" ? Number(minPaketTutari.replace(",", ".")) : null;
+      if (minTutar !== null && (!Number.isFinite(minTutar) || minTutar < 0)) {
+        setHata("Geçerli bir minimum paket tutarı girin.");
+        setYukleniyor(false);
+        return;
+      }
+
+      const { data, error } = await createClient().rpc("esnaf_bilgi_guncelle", {
+        p_isletme_id: isletme.id,
+        p_pin: pin,
+        p_calisma_saatleri: calismaSaatleri.trim() || null,
+        p_aciklama: aciklama.trim() || null,
+        p_telefon: telefon.trim() || null,
+        p_whatsapp: whatsapp.trim() || null,
+        p_gel_al_aktif: gelAlAktif,
+        p_paket_aktif: paketAktif,
+        p_min_paket_tutari: minTutar,
+        p_kapida_nakit: kapidaNakit,
+        p_kapida_kart: kapidaKart,
+        p_yemek_karti: yemekKarti,
+        p_menu_gorselleri: menuGorselleri,
+      });
+
+      if (error) {
+        setHata("Kayıt sırasında bir hata oluştu.");
+        return;
+      }
+
+      const sonuc = (data ?? {}) as { ok?: boolean; mesaj?: string };
+      if (!sonuc.ok) {
+        setHata(sonuc.mesaj ?? "Bilgiler güncellenemedi.");
+        return;
+      }
+
+      onGuncellendi({
+        ...isletme,
+        calisma_saatleri: calismaSaatleri.trim() || null,
+        aciklama: aciklama.trim() || null,
+        telefon: telefon.trim() || null,
+        whatsapp: whatsapp.trim() || null,
+        gel_al_aktif: gelAlAktif,
+        paket_aktif: paketAktif,
+        min_paket_tutari: minTutar,
+        kapida_nakit: kapidaNakit,
+        kapida_kart: kapidaKart,
+        yemek_karti: yemekKarti,
+        menu_gorselleri: menuGorselleri,
+      });
+
+      setOnayModal({
+        baslik: "Kaydedildi",
+        aciklama: sonuc.mesaj ?? "İşletme bilgileriniz başarıyla güncellendi.",
+      });
+    } catch {
+      setHata("Beklenmeyen bir hata oluştu.");
+    } finally {
+      setYukleniyor(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Üst Bilgi ve Çıkış */}
+      <div className="flex items-center justify-between gap-2 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#1B4332]/10 text-[#1B4332] dark:bg-emerald-500/20 dark:text-emerald-300">
+            <Store size={19} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="truncate text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+              {isletme.ad}
+            </h2>
+            <p className="truncate text-[11px] text-slate-500 dark:text-stone-400">
+              {bolge.mahalle} · {bolge.ilce} / {bolge.il}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onCikis}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 active:scale-95 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300"
+        >
+          <LogOut size={13} /> Çıkış Yap
+        </button>
+      </div>
+
+      <form onSubmit={kaydet} className="space-y-4">
+        {/* İletişim ve Çalışma Saatleri */}
+        <section className="space-y-2.5 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#1B4332] dark:text-emerald-300">
+            Temel Bilgiler
+          </h3>
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-stone-300">
+              Çalışma Saatleri
+            </label>
+            <input
+              className={GIRDI_SINIF}
+              placeholder="Ör. Her gün 09:00 – 22:00"
+              value={calismaSaatleri}
+              onChange={(e) => setCalismaSaatleri(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-stone-300">
+              Açıklama / Kısa Tanıtım
+            </label>
+            <textarea
+              rows={3}
+              maxLength={400}
+              className={GIRDI_SINIF}
+              placeholder="Hizmetleriniz ve mahalle sakinlerine özel notlarınız…"
+              value={aciklama}
+              onChange={(e) => setAciklama(e.target.value)}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-stone-300">
+                Telefon
+              </label>
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={14}
+                className={GIRDI_SINIF}
+                placeholder="05XX XXX XX XX"
+                value={telefon}
+                onChange={(e) => setTelefon(telefonMaskele(e.target.value))}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-stone-300">
+                WhatsApp Numarası
+              </label>
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={14}
+                className={GIRDI_SINIF}
+                placeholder="05XX XXX XX XX"
+                value={whatsapp}
+                onChange={(e) => setWhatsapp(telefonMaskele(e.target.value))}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Sipariş ve Ödeme Seçenekleri */}
+        <section className="space-y-2.5 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#1B4332] dark:text-emerald-300">
+            Sipariş ve Ödeme
+          </h3>
+          <div className="grid grid-cols-2 gap-2">
+            <label className={TOGGLE_KUTU}>
+              <span>Gel-Al</span>
+              <input
+                type="checkbox"
+                checked={gelAlAktif}
+                onChange={(e) => setGelAlAktif(e.target.checked)}
+                className="h-4 w-4 accent-[#1B4332]"
+              />
+            </label>
+            <label className={TOGGLE_KUTU}>
+              <span>Paket Servis</span>
+              <input
+                type="checkbox"
+                checked={paketAktif}
+                onChange={(e) => setPaketAktif(e.target.checked)}
+                className="h-4 w-4 accent-[#1B4332]"
+              />
+            </label>
+          </div>
+          {paketAktif && (
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-stone-300">
+                Minimum Paket Tutarı (₺)
+              </label>
+              <input
+                type="text"
+                inputMode="decimal"
+                className={GIRDI_SINIF}
+                placeholder="Ör. 250"
+                value={minPaketTutari}
+                onChange={(e) => setMinPaketTutari(e.target.value)}
+              />
+            </div>
+          )}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <label className={TOGGLE_KUTU}>
+              <span>Kapıda Nakit</span>
+              <input
+                type="checkbox"
+                checked={kapidaNakit}
+                onChange={(e) => setKapidaNakit(e.target.checked)}
+                className="h-4 w-4 accent-[#1B4332]"
+              />
+            </label>
+            <label className={TOGGLE_KUTU}>
+              <span>Kapıda Kart</span>
+              <input
+                type="checkbox"
+                checked={kapidaKart}
+                onChange={(e) => setKapidaKart(e.target.checked)}
+                className="h-4 w-4 accent-[#1B4332]"
+              />
+            </label>
+            <label className={TOGGLE_KUTU}>
+              <span>Yemek Kartı</span>
+              <input
+                type="checkbox"
+                checked={yemekKarti}
+                onChange={(e) => setYemekKarti(e.target.checked)}
+                className="h-4 w-4 accent-[#1B4332]"
+              />
+            </label>
+          </div>
+        </section>
+
+        {/* Menü / Ürün Görselleri */}
+        <section className="space-y-2.5 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#1B4332] dark:text-emerald-300">
+              Menü / Ürün Görselleri ({menuGorselleri.length}/10)
+            </h3>
+            <button
+              type="button"
+              disabled={gorselYukleniyor || menuGorselleri.length >= 10}
+              onClick={() => dosyaRef.current?.click()}
+              className="inline-flex items-center gap-1 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#1B4332] transition hover:bg-stone-100 active:scale-95 disabled:opacity-50 dark:border-white/10 dark:bg-white/5 dark:text-[#FAF8F5]"
+            >
+              {gorselYukleniyor ? <Loader2 size={13} className="animate-spin" /> : <ImagePlus size={13} />}
+              {gorselYukleniyor ? "Yükleniyor…" : "Görsel Ekle"}
+            </button>
+            <input
+              ref={dosyaRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const secilen = e.target.files?.[0] ?? null;
+                e.target.value = "";
+                void gorselEkle(secilen);
+              }}
+            />
+          </div>
+
+          {menuGorselleri.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-[#EAE5DC] py-5 text-center text-xs text-slate-500 dark:border-white/10 dark:text-stone-400">
+              Henüz menü veya ürün görseli eklenmemiş.
+            </p>
+          ) : (
+            <div className="grid grid-cols-3 gap-2">
+              {menuGorselleri.map((url, idx) => (
+                <div
+                  key={`${url}-${idx}`}
+                  className="group relative aspect-square overflow-hidden rounded-xl border border-[#EAE5DC] bg-stone-100 dark:border-white/10 dark:bg-white/5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setLightbox({ url, idx })}
+                    className="block h-full w-full"
+                    aria-label={`Görsel ${idx + 1} büyüt`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url}
+                      alt={`${isletme.ad} menü ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Görseli sil"
+                    onClick={() =>
+                      setMenuGorselleri((prev) => prev.filter((_, i) => i !== idx))
+                    }
+                    className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white shadow transition hover:bg-red-600"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {hata && (
+          <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300">
+            {hata}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={yukleniyor || gorselYukleniyor}
+          className="btn-bevel-solid flex w-full items-center justify-center gap-2 rounded-full bg-[#EA580C] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#DC4C06] active:scale-[0.99] disabled:opacity-60"
+        >
+          {yukleniyor ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+          {yukleniyor ? "Kaydediliyor…" : "Değişiklikleri Kaydet"}
+        </button>
+      </form>
+
+      <LightboxModal
+        url={lightbox?.url ?? null}
+        urls={menuGorselleri}
+        alt={`${isletme.ad} menü görseli`}
+        onKapat={() => setLightbox(null)}
+      />
+
+      <FormOnayModal
+        acik={Boolean(onayModal)}
+        baslik={onayModal?.baslik ?? "Bilgi"}
+        aciklama={onayModal?.aciklama ?? ""}
+        onKapat={() => setOnayModal(null)}
+      />
+    </div>
+  );
+}
