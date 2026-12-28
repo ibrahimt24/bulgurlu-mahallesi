@@ -71,34 +71,49 @@ export default function EsnafIsletmeDetayModal({
             role="dialog"
             aria-modal="true"
             aria-label={isletme.ad}
-            className="relative z-10 max-h-[88dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-2xl [scrollbar-gutter:stable] sm:rounded-3xl sm:pb-5 dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
+            className={`relative z-10 max-h-[88dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl [scrollbar-gutter:stable] sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] ${
+              vitrinUrl
+                ? "p-0 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5"
+                : "p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5"
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
-            <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
-
-            {vitrinUrl && (
-              <button
-                type="button"
-                onClick={() => setVitrinLightboxAcik(true)}
-                aria-label="Vitrin görselini büyüt"
-                className="relative mb-3 block h-40 w-full overflow-hidden rounded-2xl border border-[#EAE5DC] bg-black/5 transition active:scale-[0.99] sm:h-44 dark:border-white/10 dark:bg-white/5"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={vitrinUrl}
-                  alt=""
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-55 blur-xl"
-                />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={vitrinUrl}
-                  alt={`${isletme.ad} vitrin görseli`}
-                  className="relative z-10 h-full w-full object-contain object-center"
-                />
-              </button>
+            {vitrinUrl ? (
+              <div className="relative h-44 w-full overflow-hidden rounded-t-3xl bg-black/5 sm:h-48 dark:bg-white/5">
+                <button
+                  type="button"
+                  onClick={swipe.handleClick}
+                  aria-label="Pencereyi kapatmak için sürükleyin veya dokunun"
+                  className="absolute left-1/2 top-2.5 z-20 flex h-5 w-14 -translate-x-1/2 cursor-grab items-center justify-center sm:hidden"
+                >
+                  <span className="h-1.5 w-11 rounded-full bg-white/75 shadow-sm backdrop-blur-sm" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVitrinLightboxAcik(true)}
+                  aria-label="Vitrin görselini büyüt"
+                  className="relative block h-full w-full overflow-hidden transition active:scale-[0.99]"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={vitrinUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-55 blur-xl"
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={vitrinUrl}
+                    alt={`${isletme.ad} vitrin görseli`}
+                    className="relative z-10 h-full w-full object-contain object-center"
+                  />
+                </button>
+              </div>
+            ) : (
+              <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
             )}
 
+            <div className={vitrinUrl ? "px-5 pt-4" : ""}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -112,7 +127,7 @@ export default function EsnafIsletmeDetayModal({
                       {bolge.mahalle}
                     </span>
                   )}
-                  {isletme.hayvan_dostu && (
+                  {isletme.hayvan_dostu === true && (
                     <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-900 dark:border-amber-600/50 dark:bg-amber-950/50 dark:text-amber-200">
                       ★ Hayvan Dostu İşletme
                     </span>
@@ -258,6 +273,7 @@ export default function EsnafIsletmeDetayModal({
                 )}
               </div>
             )}
+            </div>
           </div>
         </div>,
         document.body
