@@ -563,7 +563,7 @@ function Istatistik({ deger, etiket, vurgu }: { deger: number | string; etiket: 
   );
 }
 
-type Hedef = "duyurular" | "ihbarlar" | "eczaneler" | "esnaf" | "harita" | "hikayeler";
+type Hedef = "duyurular" | "ihbarlar" | "eczaneler" | "esnaf" | "esnaf_sistemi" | "harita" | "hikayeler";
 
 /** Yönetici özet ekranı: 3'lü istatistik, hızlı aksiyonlar, onay bekleyen ihbarlar, aktif duyurular. */
 export default function AdminOzet({
@@ -776,6 +776,7 @@ export default function AdminOzet({
 
   const aksiyonlar: { ad: string; Ikon: LucideIcon; renk: string; hedef: Hedef }[] = [
     { ad: "Yeni Duyuru Ekle", Ikon: PlusCircle, renk: "text-vurgu", hedef: "duyurular" },
+    { ad: "Esnaf Sistemi", Ikon: Store, renk: "text-vurgu", hedef: "esnaf_sistemi" },
     { ad: "Esnaf / İlan Yönetimi", Ikon: Store, renk: "text-lacivert", hedef: "esnaf" },
     { ad: "Nöbetçi Eczaneler", Ikon: Pill, renk: "text-acil", hedef: "eczaneler" },
     { ad: "Harita Noktaları", Ikon: Map, renk: "text-green-700", hedef: "harita" },
