@@ -531,14 +531,14 @@ export default function AnaSayfaSekmesi({
                 aktifEczane.harita_url || haritaAra(`${aktifEczane.eczane_adi} ${aktifEczane.adres}`)
               );
               return (
-              <div className="mt-3 flex items-center gap-1.5">
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 {eczaneTel && (
                   <a
                     href={eczaneTel}
                     draggable={false}
                     onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => disBaglantiTikla(e, eczaneTel)}
-                    className="inline-flex h-9 flex-1 select-none [-webkit-touch-callout:none] items-center justify-center gap-1 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:px-2.5 sm:text-xs dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                    className="inline-flex h-9 min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] items-center justify-center gap-1 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2.5 text-[11px] font-semibold text-orange-800 transition-all duration-200 hover:bg-orange-200/80 active:scale-95 sm:text-xs dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                   >
                     <Phone size={12} className="shrink-0" /> Ara
                   </a>
@@ -551,7 +551,7 @@ export default function AnaSayfaSekmesi({
                     draggable={false}
                     onContextMenu={(e) => e.preventDefault()}
                     onClick={(e) => disBaglantiTikla(e, eczaneHarita)}
-                    className="inline-flex h-9 flex-1 select-none [-webkit-touch-callout:none] items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:px-2.5 sm:text-xs dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
+                    className="inline-flex h-9 min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2.5 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-xs dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
                   >
                     <Navigation size={12} className="shrink-0" /> Yol Tarifi
                   </a>
@@ -559,7 +559,7 @@ export default function AnaSayfaSekmesi({
                 <button
                   type="button"
                   onClick={() => onEczaneHaritadaGor(aktifEczane.id)}
-                  className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:px-2.5 sm:text-xs dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
+                  className="inline-flex h-9 min-w-fit flex-1 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#d5d0c8] bg-white px-2.5 text-[11px] font-semibold text-stone-700 shadow-sm transition-all duration-200 hover:bg-stone-50 active:scale-[0.98] sm:text-xs dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12"
                 >
                   <MapPin size={12} className="shrink-0" /> Haritada Gör
                 </button>

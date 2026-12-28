@@ -21,7 +21,7 @@ export default function BottomNav({
   onDegistir: (s: PortalSekme) => void;
 }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg rounded-t-3xl border-t border-[#EAE5DC]/90 bg-white/85 px-2 pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-6px_24px_rgba(27,67,50,0.08)] backdrop-blur-lg dark:border-white/10 dark:bg-[#111C17]/85">
+    <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg rounded-t-3xl border-t border-[#EAE5DC]/90 bg-white/85 px-2 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1 shadow-[0_-6px_24px_rgba(27,67,50,0.08)] backdrop-blur-lg dark:border-white/10 dark:bg-[#111C17]/85">
       <ul className="grid grid-cols-5">
         {SEKMELER.map(({ id, ad, Ikon }) => {
           const secili = aktif === id;
@@ -33,7 +33,7 @@ export default function BottomNav({
                   onDegistir(id);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="relative flex w-full flex-col items-center gap-0.5 rounded-2xl py-2 text-[10px] font-semibold transition-all duration-300 ease-out active:scale-95"
+                className="relative flex min-h-[52px] w-full flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[10px] font-semibold transition-all duration-300 ease-out active:scale-95"
               >
                 <span
                   className={`mb-0.5 h-1 w-6 rounded-full bg-[#EA580C] transition-all duration-300 ease-out ${
@@ -48,7 +48,7 @@ export default function BottomNav({
                   <Ikon size={19} strokeWidth={secili ? 2.4 : 1.9} />
                 </span>
                 <span
-                  className={`max-w-full truncate whitespace-nowrap transition-colors duration-300 ease-out ${
+                  className={`max-w-full truncate whitespace-nowrap pb-0.5 leading-tight transition-colors duration-300 ease-out ${
                     secili ? "font-bold text-[#EA580C]" : "text-[#1B4332]/60 dark:text-stone-300"
                   }`}
                 >

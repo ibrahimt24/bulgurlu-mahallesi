@@ -421,7 +421,7 @@ export default function EsnafSekmesi({
                       esnafTiklaSay(x.id);
                       disBaglantiTikla(e, `tel:${x.telefon}`);
                     }}
-                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25`}
+                    className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25`}
                   >
                     <Phone size={13} className="shrink-0" /> Ara
                   </a>
@@ -437,7 +437,7 @@ export default function EsnafSekmesi({
                       esnafTiklaSay(x.id);
                       disBaglantiTikla(e, wa);
                     }}
-                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-emerald-200 bg-emerald-50 text-emerald-800 shadow-sm hover:bg-emerald-100 active:scale-[0.98] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50`}
+                    className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-emerald-200 bg-emerald-50 text-emerald-800 shadow-sm hover:bg-emerald-100 active:scale-[0.98] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50`}
                   >
                     <MessageCircle size={13} className="shrink-0" /> WhatsApp
                   </a>
@@ -454,7 +454,7 @@ export default function EsnafSekmesi({
                       esnafTiklaSay(x.id);
                       disBaglantiTikla(e, ig);
                     }}
-                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-rose-200 bg-rose-50/80 text-rose-700 shadow-sm hover:bg-rose-100 active:scale-[0.98] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25`}
+                    className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-rose-200 bg-rose-50/80 text-rose-700 shadow-sm hover:bg-rose-100 active:scale-[0.98] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25`}
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                       <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -476,7 +476,7 @@ export default function EsnafSekmesi({
                       esnafTiklaSay(x.id);
                       disBaglantiTikla(e, fb);
                     }}
-                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-sky-200 bg-sky-50/80 text-sky-700 shadow-sm hover:bg-sky-100 active:scale-[0.98] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200 dark:hover:bg-sky-500/25`}
+                    className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-sky-200 bg-sky-50/80 text-sky-700 shadow-sm hover:bg-sky-100 active:scale-[0.98] dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200 dark:hover:bg-sky-500/25`}
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                       <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
@@ -496,7 +496,7 @@ export default function EsnafSekmesi({
                       esnafTiklaSay(x.id);
                       disBaglantiTikla(e, web);
                     }}
-                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
+                    className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
                   >
                     <Globe size={13} className="shrink-0" aria-hidden="true" />
                     Web Sitesi
@@ -513,7 +513,7 @@ export default function EsnafSekmesi({
                       esnafTiklaSay(x.id);
                       disBaglantiTikla(e, haritaHref);
                     }}
-                    className={`${PORTAL_PILL} min-w-[96px] flex-1 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
+                    className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-[#d5d0c8] bg-white text-stone-700 shadow-sm hover:bg-stone-50 active:scale-[0.98] dark:border-white/12 dark:bg-white/8 dark:text-stone-200 dark:hover:bg-white/12`}
                   >
                     <MapPin size={13} className="shrink-0" /> Haritada konumu gör
                   </a>

@@ -491,7 +491,7 @@ export default function BildirimIlanKarti({
         return (
           <div className="mt-3 flex w-full flex-col gap-2">
             {(satilikDisHedef || waHedef || telefonHedef || gordumButonVar || konumVar) && (
-              <div className="flex w-full items-center gap-2">
+              <div className="flex w-full flex-wrap items-center gap-2">
                 {satilikDisHedef && (
                   <a
                     href={satilikDisHedef}
