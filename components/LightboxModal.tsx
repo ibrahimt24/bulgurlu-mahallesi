@@ -196,7 +196,8 @@ export default function LightboxModal({
       aria-label="Fotoğraf önizleme"
       data-no-swipe="true"
       data-closing={kapaniyor ? "true" : undefined}
-      className="fixed inset-0 z-[100000] flex touch-none overscroll-none flex-col items-center justify-center bg-black/95 backdrop-blur-sm"
+      style={{ WebkitBackdropFilter: "blur(12px)" }}
+      className="fixed inset-0 z-[100000] flex touch-none overscroll-none flex-col items-center justify-center bg-black/40 backdrop-blur-md"
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => kapatBaslat(e, true)}
       onTouchStart={(e) => {
@@ -402,7 +403,7 @@ export default function LightboxModal({
         type="button"
         onClick={(e) => kapatBaslat(e)}
         aria-label="Fotoğrafı kapat"
-        className="absolute right-4 top-4 z-30 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/15 p-2.5 text-white backdrop-blur transition hover:bg-white/25 active:scale-95"
+        className="absolute right-4 top-4 z-30 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/45 p-2.5 text-white shadow-sm backdrop-blur-sm transition hover:bg-black/60 active:scale-95"
       >
         <X size={22} />
       </button>
