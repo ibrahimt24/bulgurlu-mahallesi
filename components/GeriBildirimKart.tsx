@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { AlertCircle, ImagePlus, Lightbulb, Send, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ImagePlus, Lightbulb, Send, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { gorselSikistir } from '@/lib/gorselSikistir';
 import {
@@ -53,6 +53,14 @@ export default function GeriBildirimKart({
       if (onizleme) URL.revokeObjectURL(onizleme);
     };
   }, [onizleme]);
+
+  useEffect(() => {
+    if (!modalIcinde || !onTamamKapat || durum !== 'tamam') return;
+    const t = setTimeout(() => {
+      onTamamKapat();
+    }, 1300);
+    return () => clearTimeout(t);
+  }, [modalIcinde, onTamamKapat, durum]);
 
   const sikayetMi = tur === 'sikayet';
 
@@ -125,15 +133,37 @@ export default function GeriBildirimKart({
       }
 
       setDurum('tamam');
-      setBilgi('Geri bildiriminiz iletildi, teşekkür ederiz!');
-      setMesaj('');
-      setToplulukKabul(false);
-      dosyaKaldir();
+      setBilgi(
+        modalIcinde
+          ? 'Teşekkürler, öneriniz iletildi.'
+          : 'Geri bildiriminiz iletildi, teşekkür ederiz!'
+      );
+      if (!modalIcinde) {
+        setMesaj('');
+        setToplulukKabul(false);
+        dosyaKaldir();
+      }
     } catch {
       setDurum('hata');
       setBilgi('Beklenmeyen bir hata oluştu.');
     }
   };
+
+  if (modalIcinde && durum === 'tamam') {
+    return (
+      <section className="rounded-3xl border border-emerald-200 bg-emerald-50/90 p-6 text-center shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-emerald-700/50 dark:bg-emerald-950/40">
+        <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+          <CheckCircle2 size={24} />
+        </div>
+        <p className="text-sm font-bold text-[#1B4332] dark:text-emerald-100">
+          Teşekkürler, öneriniz iletildi.
+        </p>
+        <p className="mt-1 text-xs text-emerald-800/80 dark:text-emerald-200/80">
+          Pencere otomatik olarak kapanıyor…
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section

@@ -1559,7 +1559,11 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
               varsayilanTur="oneri"
               varsayilanMesaj={`Pin: ${duzeltmePinAd} (${aktifMahalle === "unalan" ? "Ünalan" : "Bulgurlu"}) — Düzeltme: `}
               modalIcinde
-              onTamamKapat={() => setDuzeltmePinAd(null)}
+              onTamamKapat={() => {
+                setDuzeltmePinAd(null);
+                setSecili(null);
+                setSeciliOnemli(null);
+              }}
             />
           </div>
         </div>,
