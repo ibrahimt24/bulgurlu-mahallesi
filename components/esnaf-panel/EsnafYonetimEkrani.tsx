@@ -5,11 +5,13 @@ import { ImagePlus, Loader2, LogOut, Save, Store, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
+import { esnafKategoriYardimci } from "@/lib/esnafSistemi";
 import FormOnayModal from "@/components/FormOnayModal";
 import LightboxModal from "@/components/LightboxModal";
 import type {
   EsnafBolge,
   EsnafIsletme,
+  EsnafKategoriKayit,
 } from "@/components/admin/esnaf-sistemi/tipler";
 
 const GIRDI_SINIF =
@@ -20,21 +22,25 @@ const TOGGLE_KUTU =
 
 export default function EsnafYonetimEkrani({
   bolge,
+  kategori,
   isletme,
   pin,
   onGuncellendi,
   onCikis,
 }: {
   bolge: EsnafBolge;
+  kategori?: EsnafKategoriKayit | null;
   isletme: EsnafIsletme;
   pin: string;
   onGuncellendi: (yeni: EsnafIsletme) => void;
   onCikis: () => void;
 }) {
+  const katYardimci = esnafKategoriYardimci(kategori);
   const [calismaSaatleri, setCalismaSaatleri] = useState(isletme.calisma_saatleri ?? "");
   const [aciklama, setAciklama] = useState(isletme.aciklama ?? "");
   const [telefon, setTelefon] = useState(isletme.telefon ?? "");
   const [whatsapp, setWhatsapp] = useState(isletme.whatsapp ?? "");
+  const [instagram, setInstagram] = useState(isletme.instagram ?? "");
   const [gelAlAktif, setGelAlAktif] = useState(Boolean(isletme.gel_al_aktif));
   const [paketAktif, setPaketAktif] = useState(Boolean(isletme.paket_aktif));
   const [minPaketTutari, setMinPaketTutari] = useState(
@@ -176,9 +182,10 @@ function esnafGorselTemizle(url?: string | null): void {
         p_min_paket_tutari: minTutar,
         p_kapida_nakit: kapidaNakit,
         p_kapida_kart: kapidaKart,
-        p_yemek_karti: yemekKarti,
+        p_yemek_karti: katYardimci.yemekKartiGoster ? yemekKarti : false,
         p_menu_gorselleri: menuGorselleri,
         p_vitrin_gorseli_url: vitrinGorseliUrl.trim() || null,
+        p_instagram: instagram.trim() || null,
       });
 
       if (error) {
@@ -198,12 +205,13 @@ function esnafGorselTemizle(url?: string | null): void {
         aciklama: aciklama.trim() || null,
         telefon: telefon.trim() || null,
         whatsapp: whatsapp.trim() || null,
+        instagram: instagram.trim() || null,
         gel_al_aktif: gelAlAktif,
         paket_aktif: paketAktif,
         min_paket_tutari: minTutar,
         kapida_nakit: kapidaNakit,
         kapida_kart: kapidaKart,
-        yemek_karti: yemekKarti,
+        yemek_karti: katYardimci.yemekKartiGoster ? yemekKarti : false,
         menu_gorselleri: menuGorselleri,
         vitrin_gorseli_url: vitrinGorseliUrl.trim() || null,
       });
@@ -305,6 +313,17 @@ function esnafGorselTemizle(url?: string | null): void {
               />
             </div>
           </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-stone-300">
+              Instagram (@kullaniciadi veya link)
+            </label>
+            <input
+              className={GIRDI_SINIF}
+              placeholder="@isletmeadi veya https://instagram.com/..."
+              value={instagram}
+              onChange={(e) => setInstagram(e.target.value)}
+            />
+          </div>
         </section>
 
         {/* Sipariş ve Ödeme Seçenekleri */}
@@ -323,7 +342,7 @@ function esnafGorselTemizle(url?: string | null): void {
               />
             </label>
             <label className={TOGGLE_KUTU}>
-              <span>Paket Servis</span>
+              <span>{katYardimci.paketServisEtiketi}</span>
               <input
                 type="checkbox"
                 checked={paketAktif}
@@ -366,15 +385,17 @@ function esnafGorselTemizle(url?: string | null): void {
                 className="h-4 w-4 accent-[#1B4332]"
               />
             </label>
-            <label className={TOGGLE_KUTU}>
-              <span>Yemek Kartı</span>
-              <input
-                type="checkbox"
-                checked={yemekKarti}
-                onChange={(e) => setYemekKarti(e.target.checked)}
-                className="h-4 w-4 accent-[#1B4332]"
-              />
-            </label>
+            {katYardimci.yemekKartiGoster && (
+              <label className={TOGGLE_KUTU}>
+                <span>Yemek Kartı</span>
+                <input
+                  type="checkbox"
+                  checked={yemekKarti}
+                  onChange={(e) => setYemekKarti(e.target.checked)}
+                  className="h-4 w-4 accent-[#1B4332]"
+                />
+              </label>
+            )}
           </div>
         </section>
 
@@ -503,6 +524,9 @@ function esnafGorselTemizle(url?: string | null): void {
                       className="h-full w-full object-cover"
                     />
                   </button>
+                  <span className="pointer-events-none absolute left-1.5 top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-black/70 px-1 text-[10px] font-bold tabular-nums text-white shadow">
+                    {idx + 1}
+                  </span>
                   <button
                     type="button"
                     aria-label="Görseli sil"
@@ -515,6 +539,44 @@ function esnafGorselTemizle(url?: string | null): void {
                   >
                     <Trash2 size={12} />
                   </button>
+                  {menuGorselleri.length > 1 && (
+                    <div className="absolute inset-x-1 bottom-1 flex items-center justify-between gap-1">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        aria-label="Sola taşı"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (idx === 0) return;
+                          setMenuGorselleri((prev) => {
+                            const kopya = [...prev];
+                            [kopya[idx - 1], kopya[idx]] = [kopya[idx], kopya[idx - 1]];
+                            return kopya;
+                          });
+                        }}
+                        className="flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs font-bold text-white shadow transition hover:bg-black/90 disabled:opacity-35"
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === menuGorselleri.length - 1}
+                        aria-label="Sağa taşı"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (idx >= menuGorselleri.length - 1) return;
+                          setMenuGorselleri((prev) => {
+                            const kopya = [...prev];
+                            [kopya[idx], kopya[idx + 1]] = [kopya[idx + 1], kopya[idx]];
+                            return kopya;
+                          });
+                        }}
+                        className="flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs font-bold text-white shadow transition hover:bg-black/90 disabled:opacity-35"
+                      >
+                        →
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

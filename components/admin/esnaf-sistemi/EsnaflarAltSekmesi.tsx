@@ -55,6 +55,7 @@ interface EsnafFormState {
   yemek_karti: boolean;
   hayvan_dostu: boolean;
   aktif: boolean;
+  menu_gorselleri: string[];
 }
 
 const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
@@ -78,6 +79,7 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   yemek_karti: false,
   hayvan_dostu: false,
   aktif: true,
+  menu_gorselleri: [],
 });
 
 async function gorselJpegBase64(dosyaGirdi: File): Promise<{ base64: string; mimeType: string }> {
@@ -212,6 +214,7 @@ export default function EsnaflarAltSekmesi({
       yemek_karti: Boolean(e.yemek_karti),
       hayvan_dostu: Boolean(e.hayvan_dostu),
       aktif: Boolean(e.aktif),
+      menu_gorselleri: Array.isArray(e.menu_gorselleri) ? [...e.menu_gorselleri] : [],
     });
     setFormAcik(true);
     requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -365,6 +368,7 @@ export default function EsnaflarAltSekmesi({
           : false,
         hayvan_dostu: f.hayvan_dostu,
         aktif: f.aktif,
+        ...(duzenleId ? { menu_gorselleri: f.menu_gorselleri } : {}),
       };
 
       const db = createClient();
@@ -837,6 +841,70 @@ export default function EsnaflarAltSekmesi({
             />
             Aktif (yayında görünsün)
           </label>
+
+          {duzenleId && f.menu_gorselleri.length > 0 && (
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-gumus/40 p-2.5">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-lacivert">
+                Menü / Ürün Görselleri Sıralaması ({f.menu_gorselleri.length})
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {f.menu_gorselleri.map((url, idx) => (
+                  <div
+                    key={`${url}-${idx}`}
+                    className="relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-white"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url}
+                      alt={`Menü ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="pointer-events-none absolute left-1 top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-black/70 px-1 text-[10px] font-bold tabular-nums text-white">
+                      {idx + 1}
+                    </span>
+                    {f.menu_gorselleri.length > 1 && (
+                      <div className="absolute inset-x-1 bottom-1 flex items-center justify-between gap-1">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          aria-label="Sola taşı"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (idx === 0) return;
+                            setF((prev) => {
+                              const kopya = [...prev.menu_gorselleri];
+                              [kopya[idx - 1], kopya[idx]] = [kopya[idx], kopya[idx - 1]];
+                              return { ...prev, menu_gorselleri: kopya };
+                            });
+                          }}
+                          className="flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs font-bold text-white shadow hover:bg-black/90 disabled:opacity-35"
+                        >
+                          ←
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === f.menu_gorselleri.length - 1}
+                          aria-label="Sağa taşı"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (idx >= f.menu_gorselleri.length - 1) return;
+                            setF((prev) => {
+                              const kopya = [...prev.menu_gorselleri];
+                              [kopya[idx], kopya[idx + 1]] = [kopya[idx + 1], kopya[idx]];
+                              return { ...prev, menu_gorselleri: kopya };
+                            });
+                          }}
+                          className="flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs font-bold text-white shadow hover:bg-black/90 disabled:opacity-35"
+                        >
+                          →
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {hata && <p className="text-xs font-semibold text-red-600">{hata}</p>}
 
