@@ -1,0 +1,56 @@
+export type EsnafSistemiAltSekme = "bolgeler" | "esnaflar" | "pin" | "hareketler";
+
+export interface EsnafBolge {
+  id: string;
+  il: string;
+  ilce: string;
+  mahalle: string;
+  slug: string;
+  aktif: boolean;
+  olusturma_tarihi: string;
+}
+
+export interface EsnafKategoriKayit {
+  id: string;
+  slug: string;
+  ad: string;
+  sira: number;
+  aktif: boolean;
+}
+
+export interface EsnafIsletme {
+  id: string;
+  bolge_id: string;
+  kategori_id: string;
+  ad: string;
+  adres: string | null;
+  lat: number | null;
+  lng: number | null;
+  telefon: string | null;
+  whatsapp: string | null;
+  calisma_saatleri: string | null;
+  aciklama: string | null;
+  gel_al_aktif: boolean;
+  paket_aktif: boolean;
+  min_paket_tutari: number | null;
+  kapida_nakit: boolean;
+  kapida_kart: boolean;
+  yemek_karti: boolean;
+  randevu_aktif: boolean;
+  menu_gorselleri: string[];
+  menu_guncelleme_tarihi: string | null;
+  pin_hatali_deneme?: number;
+  kilit_bitis_zamani?: string | null;
+  aktif: boolean;
+  olusturma_tarihi: string;
+  guncelleme_tarihi: string;
+}
+
+export type EsnafHareketTuru = "whatsapp_siparis" | "telefon_ara" | "menu_goruntuleme";
+
+export interface EsnafHareket {
+  id: string;
+  isletme_id: string;
+  tur: EsnafHareketTuru;
+  olusturma_tarihi: string;
+}

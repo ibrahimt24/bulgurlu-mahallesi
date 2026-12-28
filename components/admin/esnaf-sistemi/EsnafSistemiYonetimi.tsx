@@ -1,0 +1,148 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { RefreshCw } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { APP_NAME, SITE_URL } from "@/lib/uygulamaAyarlari";
+import { ADMIN_KART } from "../types";
+import BolgelerAltSekmesi from "./BolgelerAltSekmesi";
+import EsnaflarAltSekmesi from "./EsnaflarAltSekmesi";
+import HareketlerAltSekmesi from "./HareketlerAltSekmesi";
+import PinYonetimiAltSekmesi from "./PinYonetimiAltSekmesi";
+import type {
+  EsnafBolge,
+  EsnafHareket,
+  EsnafIsletme,
+  EsnafKategoriKayit,
+  EsnafSistemiAltSekme,
+} from "./tipler";
+
+const ALT_SEKMELER: [EsnafSistemiAltSekme, string][] = [
+  ["bolgeler", "Bölgeler"],
+  ["esnaflar", "Esnaflar"],
+  ["pin", "PIN Yönetimi"],
+  ["hareketler", "Hareketler"],
+];
+
+export default function EsnafSistemiYonetimi() {
+  const [altSekme, setAltSekme] = useState<EsnafSistemiAltSekme>("bolgeler");
+  const [yukleniyor, setYukleniyor] = useState(true);
+  const [uyari, setUyari] = useState("");
+  const [bolgeler, setBolgeler] = useState<EsnafBolge[]>([]);
+  const [kategoriler, setKategoriler] = useState<EsnafKategoriKayit[]>([]);
+  const [isletmeler, setIsletmeler] = useState<EsnafIsletme[]>([]);
+  const [hareketler, setHareketler] = useState<EsnafHareket[]>([]);
+
+  const yenile = useCallback(async () => {
+    setYukleniyor(true);
+    setUyari("");
+    try {
+      const db = createClient();
+      const [bolgeRes, katRes, islRes, harRes] = await Promise.all([
+        db.from("esnaf_bolgeler").select("*").order("il").order("ilce").order("mahalle"),
+        db.from("esnaf_kategorileri").select("*").order("sira"),
+        db
+          .from("esnaf_isletmeler")
+          .select(
+            "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,calisma_saatleri,aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,randevu_aktif,menu_gorselleri,menu_guncelleme_tarihi,pin_hatali_deneme,kilit_bitis_zamani,aktif,olusturma_tarihi,guncelleme_tarihi"
+          )
+          .order("olusturma_tarihi", { ascending: false }),
+        db
+          .from("esnaf_hareketler")
+          .select("*")
+          .order("olusturma_tarihi", { ascending: false })
+          .limit(50),
+      ]);
+
+      const ilkHata = bolgeRes.error || katRes.error || islRes.error || harRes.error;
+      if (ilkHata) {
+        setUyari(
+          "Yeni Esnaf Sistemi tabloları henüz veritabanında bulunamadı. Önce `supabase/migrations/20261228_esnaf_sistemi_faz1.sql` dosyasını çalıştırın."
+        );
+      }
+
+      setBolgeler((bolgeRes.data ?? []) as EsnafBolge[]);
+      setKategoriler((katRes.data ?? []) as EsnafKategoriKayit[]);
+      setIsletmeler((islRes.data ?? []) as EsnafIsletme[]);
+      setHareketler((harRes.data ?? []) as EsnafHareket[]);
+    } catch {
+      setUyari("Veriler yüklenirken beklenmeyen bir hata oluştu.");
+    } finally {
+      setYukleniyor(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void yenile();
+  }, [yenile]);
+
+  return (
+    <section className="space-y-3">
+      <div className={`${ADMIN_KART} flex items-center justify-between gap-2`}>
+        <div className="min-w-0">
+          <h2 className="text-sm font-extrabold uppercase tracking-wide text-lacivert">
+            Esnaf Sistemi
+          </h2>
+          <p className="truncate text-[11px] text-slate-500">
+            {APP_NAME}
+            {SITE_URL ? ` · ${SITE_URL.replace(/^https?:\/\//, "")}` : ""}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void yenile()}
+          disabled={yukleniyor}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-lacivert transition hover:bg-gumus disabled:opacity-60"
+        >
+          <RefreshCw size={13} className={yukleniyor ? "animate-spin" : ""} />
+          Yenile
+        </button>
+      </div>
+
+      <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {ALT_SEKMELER.map(([id, etiket]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setAltSekme(id)}
+            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              altSekme === id
+                ? "bg-lacivert text-white shadow-sm"
+                : "border border-slate-200/80 bg-white text-lacivert hover:bg-slate-50"
+            }`}
+          >
+            {etiket}
+          </button>
+        ))}
+      </div>
+
+      {uyari && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900">
+          {uyari}
+        </div>
+      )}
+
+      {altSekme === "bolgeler" && (
+        <BolgelerAltSekmesi bolgeler={bolgeler} yukleniyor={yukleniyor} />
+      )}
+      {altSekme === "esnaflar" && (
+        <EsnaflarAltSekmesi
+          isletmeler={isletmeler}
+          bolgeler={bolgeler}
+          kategoriler={kategoriler}
+          yukleniyor={yukleniyor}
+        />
+      )}
+      {altSekme === "pin" && (
+        <PinYonetimiAltSekmesi isletmeler={isletmeler} yukleniyor={yukleniyor} />
+      )}
+      {altSekme === "hareketler" && (
+        <HareketlerAltSekmesi
+          hareketler={hareketler}
+          isletmeler={isletmeler}
+          yukleniyor={yukleniyor}
+        />
+      )}
+    </section>
+  );
+}

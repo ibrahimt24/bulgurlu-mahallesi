@@ -6,6 +6,7 @@ export type Sekme =
   | "hikayeler"
   | "eczaneler"
   | "esnaf"
+  | "esnaf_sistemi"
   | "sponsorlar"
   | "harita"
   | "onemli_noktalar"
@@ -24,6 +25,7 @@ export const SEKMELER: [Sekme, string][] = [
   ["onemli_noktalar", "Önemli Noktalar"],
   ["guncellemeler", "Uygulama Güncellemeleri"],
   ["geri_bildirimler", "Şikayet & Öneriler"],
+  ["esnaf_sistemi", "Esnaf Sistemi"],
 ];
 
 export const ADMIN_GIRDI =
