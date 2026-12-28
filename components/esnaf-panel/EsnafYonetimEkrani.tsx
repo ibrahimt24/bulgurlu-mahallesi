@@ -46,13 +46,47 @@ export default function EsnafYonetimEkrani({
   const [menuGorselleri, setMenuGorselleri] = useState<string[]>(
     Array.isArray(isletme.menu_gorselleri) ? isletme.menu_gorselleri : []
   );
+  const [vitrinGorseliUrl, setVitrinGorseliUrl] = useState<string>(
+    isletme.vitrin_gorseli_url ?? ""
+  );
 
   const [yukleniyor, setYukleniyor] = useState(false);
   const [gorselYukleniyor, setGorselYukleniyor] = useState(false);
+  const [vitrinYukleniyor, setVitrinYukleniyor] = useState(false);
   const [hata, setHata] = useState("");
   const [onayModal, setOnayModal] = useState<{ baslik: string; aciklama: string } | null>(null);
   const [lightbox, setLightbox] = useState<{ url: string; idx: number } | null>(null);
+  const [vitrinLightboxAcik, setVitrinLightboxAcik] = useState(false);
   const dosyaRef = useRef<HTMLInputElement>(null);
+  const vitrinDosyaRef = useRef<HTMLInputElement>(null);
+
+  const vitrinGorselYukle = async (dosya: File | null) => {
+    if (!dosya) return;
+    setHata("");
+    setVitrinYukleniyor(true);
+    try {
+      const sikisik = await gorselSikistir(dosya, 1080, 0.82);
+      const uzanti = sikisik.name.split(".").pop() || "webp";
+      const yol = `esnaf-menu/${isletme.id}/vitrin-${crypto.randomUUID()}.${uzanti}`;
+      const supabase = createClient();
+
+      const { error: uploadErr } = await supabase.storage
+        .from("sponsor-gorselleri")
+        .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
+
+      if (uploadErr) {
+        setHata("Vitrin görseli yüklenemedi. Storage yükleme izni tanımlı olmayabilir.");
+        return;
+      }
+
+      const publicUrl = supabase.storage.from("sponsor-gorselleri").getPublicUrl(yol).data.publicUrl;
+      setVitrinGorseliUrl(publicUrl);
+    } catch {
+      setHata("Vitrin görseli sıkıştırılamadı veya yüklenemedi.");
+    } finally {
+      setVitrinYukleniyor(false);
+    }
+  };
 
   const gorselEkle = async (dosya: File | null) => {
     if (!dosya) return;
@@ -113,6 +147,7 @@ export default function EsnafYonetimEkrani({
         p_kapida_kart: kapidaKart,
         p_yemek_karti: yemekKarti,
         p_menu_gorselleri: menuGorselleri,
+        p_vitrin_gorseli_url: vitrinGorseliUrl.trim() || null,
       });
 
       if (error) {
@@ -139,6 +174,7 @@ export default function EsnafYonetimEkrani({
         kapida_kart: kapidaKart,
         yemek_karti: yemekKarti,
         menu_gorselleri: menuGorselleri,
+        vitrin_gorseli_url: vitrinGorseliUrl.trim() || null,
       });
 
       setOnayModal({
@@ -311,6 +347,71 @@ export default function EsnafYonetimEkrani({
           </div>
         </section>
 
+        {/* Vitrin Görseli (Tek Görsel) */}
+        <section className="space-y-2.5 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#1B4332] dark:text-emerald-300">
+              Vitrin Görseli
+            </h3>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={vitrinYukleniyor}
+                onClick={() => vitrinDosyaRef.current?.click()}
+                className="inline-flex items-center gap-1 rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#1B4332] transition hover:bg-stone-100 active:scale-95 disabled:opacity-50 dark:border-white/10 dark:bg-white/5 dark:text-[#FAF8F5]"
+              >
+                {vitrinYukleniyor ? <Loader2 size={13} className="animate-spin" /> : <ImagePlus size={13} />}
+                {vitrinYukleniyor
+                  ? "Yükleniyor…"
+                  : vitrinGorseliUrl
+                    ? "Değiştir"
+                    : "Görsel Ekle"}
+              </button>
+              {vitrinGorseliUrl && (
+                <button
+                  type="button"
+                  disabled={vitrinYukleniyor}
+                  onClick={() => setVitrinGorseliUrl("")}
+                  className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-100 active:scale-95 disabled:opacity-50 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300"
+                >
+                  <Trash2 size={12} /> Kaldır
+                </button>
+              )}
+            </div>
+            <input
+              ref={vitrinDosyaRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const secilen = e.target.files?.[0] ?? null;
+                e.target.value = "";
+                void vitrinGorselYukle(secilen);
+              }}
+            />
+          </div>
+
+          {vitrinGorseliUrl ? (
+            <button
+              type="button"
+              onClick={() => setVitrinLightboxAcik(true)}
+              aria-label="Vitrin görselini büyüt"
+              className="block h-36 w-full overflow-hidden rounded-2xl border border-[#EAE5DC] bg-stone-100 transition active:scale-[0.99] dark:border-white/10 dark:bg-white/5"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={vitrinGorseliUrl}
+                alt={`${isletme.ad} vitrin görseli`}
+                className="h-full w-full object-cover object-center"
+              />
+            </button>
+          ) : (
+            <p className="rounded-xl border border-dashed border-[#EAE5DC] py-4 text-center text-xs text-slate-500 dark:border-white/10 dark:text-stone-400">
+              İsteğe bağlı: İşletmenizin harita kartında üstte görünecek kapak fotoğrafını ekleyin.
+            </p>
+          )}
+        </section>
+
         {/* Menü / Ürün Görselleri */}
         <section className="space-y-2.5 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
           <div className="flex items-center justify-between gap-2">
@@ -388,7 +489,7 @@ export default function EsnafYonetimEkrani({
 
         <button
           type="submit"
-          disabled={yukleniyor || gorselYukleniyor}
+          disabled={yukleniyor || gorselYukleniyor || vitrinYukleniyor}
           className="btn-bevel-solid flex w-full items-center justify-center gap-2 rounded-full bg-[#EA580C] py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#DC4C06] active:scale-[0.99] disabled:opacity-60"
         >
           {yukleniyor ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
@@ -402,6 +503,12 @@ export default function EsnafYonetimEkrani({
         baslangicIdx={lightbox?.idx ?? 0}
         alt={`${isletme.ad} menü görseli`}
         onKapat={() => setLightbox(null)}
+      />
+
+      <LightboxModal
+        url={vitrinLightboxAcik && vitrinGorseliUrl ? vitrinGorseliUrl : null}
+        alt={`${isletme.ad} vitrin görseli`}
+        onKapat={() => setVitrinLightboxAcik(false)}
       />
 
       <FormOnayModal

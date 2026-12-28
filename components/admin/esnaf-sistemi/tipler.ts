@@ -38,6 +38,7 @@ export interface EsnafIsletme {
   yemek_karti: boolean;
   randevu_aktif: boolean;
   menu_gorselleri: string[];
+  vitrin_gorseli_url?: string | null;
   menu_guncelleme_tarihi: string | null;
   pin_hatali_deneme?: number;
   kilit_bitis_zamani?: string | null;

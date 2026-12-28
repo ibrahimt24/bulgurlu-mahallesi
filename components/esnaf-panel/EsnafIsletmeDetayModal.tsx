@@ -28,6 +28,8 @@ export default function EsnafIsletmeDetayModal({
 }) {
   const swipe = useSwipeToDismiss(onKapat, true);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [vitrinLightboxAcik, setVitrinLightboxAcik] = useState(false);
+  const vitrinUrl = isletme.vitrin_gorseli_url?.trim() || null;
 
   const gorseller = useMemo(
     () =>
@@ -51,7 +53,7 @@ export default function EsnafIsletmeDetayModal({
   return (
     <>
       {createPortal(
-        <div className={`fixed inset-0 z-[3350] flex items-end justify-center sm:items-center sm:p-3 ${lightboxIdx !== null ? "pointer-events-none" : ""}`}>
+        <div className={`fixed inset-0 z-[3350] flex items-end justify-center sm:items-center sm:p-3 ${lightboxIdx !== null || vitrinLightboxAcik ? "pointer-events-none" : ""}`}>
           <div
             aria-hidden="true"
             style={swipe.backdropStyle}
@@ -67,6 +69,22 @@ export default function EsnafIsletmeDetayModal({
             onClick={(e) => e.stopPropagation()}
           >
             <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
+
+            {vitrinUrl && (
+              <button
+                type="button"
+                onClick={() => setVitrinLightboxAcik(true)}
+                aria-label="Vitrin görselini büyüt"
+                className="mb-3 block h-40 w-full overflow-hidden rounded-2xl border border-[#EAE5DC] bg-stone-100 transition active:scale-[0.99] sm:h-44 dark:border-white/10 dark:bg-white/5"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={vitrinUrl}
+                  alt={`${isletme.ad} vitrin görseli`}
+                  className="h-full w-full object-cover object-center"
+                />
+              </button>
+            )}
 
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -218,6 +236,12 @@ export default function EsnafIsletmeDetayModal({
         baslangicIdx={lightboxIdx ?? 0}
         alt={`${isletme.ad} menü görseli`}
         onKapat={() => setLightboxIdx(null)}
+      />
+
+      <LightboxModal
+        url={vitrinLightboxAcik && vitrinUrl ? vitrinUrl : null}
+        alt={`${isletme.ad} vitrin görseli`}
+        onKapat={() => setVitrinLightboxAcik(false)}
       />
     </>
   );
