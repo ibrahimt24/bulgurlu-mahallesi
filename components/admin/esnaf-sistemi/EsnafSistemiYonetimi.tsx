@@ -135,7 +135,11 @@ export default function EsnafSistemiYonetimi() {
         />
       )}
       {altSekme === "pin" && (
-        <PinYonetimiAltSekmesi isletmeler={isletmeler} yukleniyor={yukleniyor} />
+        <PinYonetimiAltSekmesi
+          isletmeler={isletmeler}
+          yukleniyor={yukleniyor}
+          onYenile={yenile}
+        />
       )}
       {altSekme === "hareketler" && (
         <HareketlerAltSekmesi
