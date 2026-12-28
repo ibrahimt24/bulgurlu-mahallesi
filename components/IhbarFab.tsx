@@ -50,7 +50,7 @@ export default function IhbarFab() {
                 <h2 className="text-lg font-bold text-lacivert">Mahallende Ne Var?</h2>
                 <p className="text-xs text-slate-500">Gördüğün sorunu bildir; yönetici onayından sonra yayınlanır.</p>
               </div>
-              <button onClick={swipe.dismiss} aria-label="Kapat" className="rounded-full bg-white p-2 text-lacivert shadow-sm"><X size={18} /></button>
+              <button onClick={swipe.dismiss} aria-label="Kapat" className="rounded-full bg-white p-2 text-lacivert shadow-sm backdrop-blur-sm dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"><X size={18} /></button>
             </div>
             <IhbarForm />
           </div>

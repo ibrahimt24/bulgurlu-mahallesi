@@ -870,7 +870,7 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
                     <HaritaKategoriIkon kategori={secili.kategori} size={13} />
                     {k.etiket}
                   </span>
-                  <button onClick={seciliSwipe.dismiss} aria-label="Kapat" className="rounded-full bg-gumus p-2 text-lacivert dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/15"><X size={18} /></button>
+                  <button onClick={seciliSwipe.dismiss} aria-label="Kapat" className="rounded-full bg-gumus p-2 text-lacivert backdrop-blur-sm dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"><X size={18} /></button>
                 </div>
 
                 {fotoGoster ? (
@@ -1014,7 +1014,7 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
                   type="button"
                   onClick={onemliSwipe.dismiss}
                   aria-label="Kapat"
-                  className="rounded-full bg-gumus p-1.5 text-lacivert dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/15"
+                  className="rounded-full bg-gumus p-1.5 text-lacivert backdrop-blur-sm dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"
                 >
                   <X size={16} />
                 </button>
@@ -1278,7 +1278,7 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
                         type="button"
                         onClick={ihbarSwipe.dismiss}
                         aria-label="Kapat"
-                        className="rounded-full bg-gumus p-1.5 text-lacivert dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/15"
+                        className="rounded-full bg-gumus p-1.5 text-lacivert backdrop-blur-sm dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"
                       >
                         <X size={16} />
                       </button>

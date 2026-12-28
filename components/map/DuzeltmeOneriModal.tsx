@@ -106,7 +106,7 @@ export default function DuzeltmeOneriModal({
             disabled={kapaniyor}
             onClick={kapatBaslat}
             aria-label="Kapat"
-            className="rounded-full bg-white p-1.5 text-[#1B4332] shadow-sm transition hover:bg-stone-100 active:scale-95 disabled:opacity-60 dark:bg-white/10 dark:text-white"
+            className="rounded-full bg-white p-1.5 text-[#1B4332] shadow-sm backdrop-blur-sm transition hover:bg-stone-100 active:scale-95 disabled:opacity-60 dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"
           >
             <X size={16} />
           </button>

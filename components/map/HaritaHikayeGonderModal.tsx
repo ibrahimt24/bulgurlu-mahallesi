@@ -209,7 +209,7 @@ export default function HaritaHikayeGonderModal({
                 type="button"
                 onClick={swipe.dismiss}
                 aria-label="Kapat"
-                className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition active:scale-95 dark:bg-white/10 dark:text-[#FAF8F5]"
+                className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm backdrop-blur-sm transition active:scale-95 dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"
               >
                 <X size={17} />
               </button>

@@ -218,7 +218,7 @@ export default function PushPromptSheet() {
             type="button"
             onClick={swipe.dismiss}
             aria-label="Kapat"
-            className="shrink-0 rounded-full bg-white p-1.5 text-slate-500 shadow-sm transition-transform active:scale-95 dark:bg-white/10 dark:text-stone-300"
+            className="shrink-0 rounded-full bg-white p-1.5 text-slate-500 shadow-sm backdrop-blur-sm transition-transform active:scale-95 dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"
           >
             <X size={16} />
           </button>

@@ -1309,7 +1309,7 @@ export default function PortalClient({
                   type="button"
                   onClick={acilModalKapat}
                   aria-label="Kapat"
-                  className="shrink-0 rounded-full bg-white p-2 text-[#1B4332] shadow-sm dark:bg-white/10 dark:text-[#FAF8F5]"
+                  className="shrink-0 rounded-full bg-white p-2 text-[#1B4332] shadow-sm backdrop-blur-sm dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"
                 >
                   <X size={16} />
                 </button>
@@ -1404,7 +1404,7 @@ export default function PortalClient({
                 type="button"
                 onClick={formModalSwipe.dismiss}
                 aria-label="Kapat"
-                className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition-transform duration-200 active:scale-95"
+                className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm backdrop-blur-sm transition-transform duration-200 active:scale-95 dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"
               >
                 <X size={18} />
               </button>
@@ -1457,7 +1457,7 @@ export default function PortalClient({
                 type="button"
                 onClick={gordumModalSwipe.dismiss}
                 aria-label="Kapat"
-                className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition-transform duration-200 active:scale-95"
+                className="rounded-full bg-white p-2 text-[#1B4332] shadow-sm backdrop-blur-sm transition-transform duration-200 active:scale-95 dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"
               >
                 <X size={18} />
               </button>

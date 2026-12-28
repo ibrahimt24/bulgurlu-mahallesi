@@ -85,7 +85,7 @@ export default function EsnafDetayModal({
                   swipe.dismiss();
                 }}
                 aria-label="Kapat"
-                className="absolute right-2.5 top-2.5 z-10 rounded-full bg-white/90 p-1.5 text-lacivert shadow backdrop-blur-sm transition hover:bg-white dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-900"
+                className="absolute right-2.5 top-2.5 z-10 rounded-full bg-white/90 p-1.5 text-lacivert shadow backdrop-blur-sm transition hover:bg-white dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"
               >
                 <X size={18} />
               </button>
@@ -97,7 +97,7 @@ export default function EsnafDetayModal({
               type="button"
               onClick={swipe.dismiss}
               aria-label="Kapat"
-              className="rounded-full bg-gumus p-2 text-lacivert dark:bg-white/10 dark:text-white"
+              className="rounded-full bg-gumus p-2 text-lacivert backdrop-blur-sm dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"
             >
               <X size={18} />
             </button>
