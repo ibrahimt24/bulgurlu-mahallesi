@@ -45,6 +45,7 @@ export default function EsnafYonetimEkrani({
   const [telefon, setTelefon] = useState(isletme.telefon ?? "");
   const [whatsapp, setWhatsapp] = useState(isletme.whatsapp ?? "");
   const [instagram, setInstagram] = useState(isletme.instagram ?? "");
+  const [webSitesi, setWebSitesi] = useState(isletme.web_sitesi ?? "");
   const [gelAlAktif, setGelAlAktif] = useState(Boolean(isletme.gel_al_aktif));
   const [paketAktif, setPaketAktif] = useState(Boolean(isletme.paket_aktif));
   const [minPaketTutari, setMinPaketTutari] = useState(
@@ -205,6 +206,7 @@ function esnafGorselTemizle(url?: string | null): void {
         p_vitrin_odak: vitrinGorseliUrl.trim()
           ? vitrinOdakFormatla(vitrinOdak.x, vitrinOdak.y)
           : "50% 50%",
+        p_web_sitesi: webSitesi.trim() || null,
       });
 
       if (error) {
@@ -225,6 +227,7 @@ function esnafGorselTemizle(url?: string | null): void {
         telefon: telefon.trim() || null,
         whatsapp: whatsapp.trim() || null,
         instagram: instagram.trim() || null,
+        web_sitesi: webSitesi.trim() || null,
         gel_al_aktif: gelAlAktif,
         paket_aktif: paketAktif,
         min_paket_tutari: minTutar,
@@ -344,6 +347,17 @@ function esnafGorselTemizle(url?: string | null): void {
               placeholder="@isletmeadi veya https://instagram.com/..."
               value={instagram}
               onChange={(e) => setInstagram(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-stone-300">
+              Web Sitesi
+            </label>
+            <input
+              className={GIRDI_SINIF}
+              placeholder="https://www.isletmeadi.com"
+              value={webSitesi}
+              onChange={(e) => setWebSitesi(e.target.value)}
             />
           </div>
         </section>

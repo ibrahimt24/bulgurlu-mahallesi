@@ -29,6 +29,8 @@ export interface EsnafIsletme {
   telefon: string | null;
   whatsapp: string | null;
   instagram?: string | null;
+  web_sitesi?: string | null;
+  pin_ikonu?: string | null;
   calisma_saatleri: string | null;
   aciklama: string | null;
   gel_al_aktif: boolean;

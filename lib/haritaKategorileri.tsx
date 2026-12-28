@@ -3,6 +3,7 @@ import {
   BookOpen,
   Bus,
   Car,
+  Coffee,
   Croissant,
   Droplets,
   FileText,
@@ -83,6 +84,7 @@ export type HaritaKategori =
   | "cicekci"
   | "su_tup_bayii"
   | "internet_elektronik"
+  | "esnaf_kahve"
   | "esnaf_diger";
 
 export interface HaritaKategoriBilgi {
@@ -472,6 +474,15 @@ export const HARITA_KATEGORI: Record<HaritaKategori, HaritaKategoriBilgi> = {
     svg: svgWrap('<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/>'),
     sadeceEsnaf: true,
   },
+  esnaf_kahve: {
+    kod: "esnaf_kahve",
+    etiket: "Kafe / Kahve",
+    renk: "#6F4E37",
+    rozetSinif: "bg-amber-100 text-amber-950 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700/50",
+    ikon: "☕",
+    svg: svgWrap('<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>'),
+    sadeceEsnaf: true,
+  },
   esnaf_diger: {
     kod: "esnaf_diger",
     etiket: "Esnaf / İşletme",
@@ -640,6 +651,8 @@ export function HaritaKategoriIkon({
       return <Droplets size={size} className={className} />;
     case "internet_elektronik":
       return <Wifi size={size} className={className} />;
+    case "esnaf_kahve":
+      return <Coffee size={size} className={className} />;
     case "esnaf_diger":
       return <Store size={size} className={className} />;
     default:

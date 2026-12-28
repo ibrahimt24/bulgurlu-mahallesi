@@ -487,7 +487,7 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
       sonuc.push({
         id: `esnaf-sis-${isl.id}`,
         ad: isl.ad,
-        kategori: esnafSistemiHaritaKategori(kat?.slug),
+        kategori: esnafSistemiHaritaKategori(kat?.slug, isl.pin_ikonu),
         telefon: isl.telefon || null,
         calisma_saatleri: isl.calisma_saatleri || null,
         adres: isl.adres || null,

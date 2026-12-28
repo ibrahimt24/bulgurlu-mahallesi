@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Clock, MapPin, MessageCircle, Phone, Store, X } from "lucide-react";
+import { Clock, Globe, MapPin, MessageCircle, Phone, Store, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
@@ -10,10 +10,11 @@ import {
   esnafHareketKaydet,
   esnafInstagramLinki,
   esnafKategoriYardimci,
+  esnafWebSitesiLinki,
   vitrinOdakParse,
 } from "@/lib/esnafSistemi";
 import { APP_NAME } from "@/lib/uygulamaAyarlari";
-import { waLink } from "@/lib/types";
+import { haritaAra, waLink, yolTarifi } from "@/lib/types";
 import type {
   EsnafBolge,
   EsnafIsletme,
@@ -24,11 +25,13 @@ export default function EsnafIsletmeDetayModal({
   isletme,
   kategori,
   bolge,
+  onHaritaGit,
   onKapat,
 }: {
   isletme: EsnafIsletme;
   kategori?: EsnafKategoriKayit | null;
   bolge?: EsnafBolge | null;
+  onHaritaGit?: () => void;
   onKapat: () => void;
 }) {
   const swipe = useSwipeToDismiss(onKapat, true);
@@ -50,6 +53,18 @@ export default function EsnafIsletmeDetayModal({
 
   const katYardimci = esnafKategoriYardimci(kategori);
   const igHref = esnafInstagramLinki(isletme.instagram);
+  const webHref = esnafWebSitesiLinki(isletme.web_sitesi);
+  const haritaHref =
+    typeof isletme.lat === "number" &&
+    typeof isletme.lng === "number" &&
+    Number.isFinite(isletme.lat) &&
+    Number.isFinite(isletme.lng)
+      ? yolTarifi(isletme.lat, isletme.lng)
+      : isletme.adres?.trim()
+        ? haritaAra(
+            `${isletme.adres.trim()}, ${bolge?.mahalle ?? "Bulgurlu"}, Üsküdar, İstanbul`
+          )
+        : null;
   const waBase = waLink(isletme.whatsapp);
   const waMesaj = encodeURIComponent(
     `Merhaba ${isletme.ad}, ${APP_NAME} üzerinden ulaşıyorum. Sipariş / bilgi almak istiyorum.`
@@ -218,6 +233,21 @@ export default function EsnafIsletmeDetayModal({
               )}
             </div>
 
+            {/* Web Sitesi Rozeti */}
+            {webHref && (
+              <div className="mt-3">
+                <a
+                  href={webHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-white/15 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15"
+                >
+                  <Globe size={12} className="shrink-0" />
+                  Web Sitesi
+                </a>
+              </div>
+            )}
+
             {/* Hizmet ve Ödeme Rozetleri */}
             {(isletme.gel_al_aktif ||
               isletme.paket_aktif ||
@@ -283,8 +313,8 @@ export default function EsnafIsletmeDetayModal({
             )}
 
             {/* Aksiyon Butonları */}
-            {(waHref || telHref || igHref) && (
-              <div className="mt-4 flex flex-wrap gap-2">
+            {(waHref || telHref || igHref || onHaritaGit || haritaHref) && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 {waHref && (
                   <a
                     href={waHref}
@@ -321,6 +351,30 @@ export default function EsnafIsletmeDetayModal({
                     </svg>
                     Instagram
                   </a>
+                )}
+                {onHaritaGit ? (
+                  <button
+                    type="button"
+                    onClick={onHaritaGit}
+                    aria-label="Haritada Gör"
+                    title="Haritada Gör"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#EAE5DC] bg-white text-[#1B4332] shadow-sm transition hover:bg-stone-50 active:scale-95 dark:border-white/15 dark:bg-white/10 dark:text-[#FAF8F5] dark:hover:bg-white/15"
+                  >
+                    <MapPin size={18} />
+                  </button>
+                ) : (
+                  haritaHref && (
+                    <a
+                      href={haritaHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Haritada Gör"
+                      title="Haritada Gör"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#EAE5DC] bg-white text-[#1B4332] shadow-sm transition hover:bg-stone-50 active:scale-95 dark:border-white/15 dark:bg-white/10 dark:text-[#FAF8F5] dark:hover:bg-white/15"
+                    >
+                      <MapPin size={18} />
+                    </a>
+                  )
                 )}
               </div>
             )}

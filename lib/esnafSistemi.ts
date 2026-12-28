@@ -9,7 +9,7 @@ import type {
 } from "@/components/admin/esnaf-sistemi/tipler";
 
 export const GUVENLI_ISLETME_SUTUNLARI =
-  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,calisma_saatleri,aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,vitrin_odak,hayvan_dostu,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
+  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,web_sitesi,pin_ikonu,calisma_saatleri,aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,vitrin_odak,hayvan_dostu,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
 
 export interface EsnafSistemiVeri {
   bolgeler: EsnafBolge[];
@@ -84,7 +84,30 @@ export function esnafKategoriYardimci(kategori?: { ad?: string | null; slug?: st
   };
 }
 
-export function esnafSistemiHaritaKategori(slug?: string | null): HaritaKategori {
+export function esnafWebSitesiLinki(deger?: string | null): string | null {
+  const temiz = (deger ?? "").trim();
+  if (!temiz) return null;
+  const aday = /^https?:\/\//i.test(temiz)
+    ? temiz
+    : /^[a-z][a-z0-9+.-]*:/i.test(temiz)
+      ? ""
+      : `https://${temiz}`;
+  if (!aday) return null;
+  try {
+    const u = new URL(aday);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+    if (!u.hostname || !u.hostname.includes(".")) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+export function esnafSistemiHaritaKategori(
+  slug?: string | null,
+  pinIkonu?: string | null
+): HaritaKategori {
+  if (pinIkonu === "kahve") return "esnaf_kahve";
   switch (slug) {
     case "restoran":
     case "kafe":

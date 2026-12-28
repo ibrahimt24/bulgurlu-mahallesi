@@ -45,6 +45,8 @@ interface EsnafFormState {
   telefon: string;
   whatsapp: string;
   instagram: string;
+  web_sitesi: string;
+  pin_ikonu: "varsayilan" | "kahve";
   calisma_saatleri: string;
   aciklama: string;
   gel_al_aktif: boolean;
@@ -69,6 +71,8 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   telefon: "",
   whatsapp: "",
   instagram: "",
+  web_sitesi: "",
+  pin_ikonu: "varsayilan",
   calisma_saatleri: "",
   aciklama: "",
   gel_al_aktif: false,
@@ -204,6 +208,8 @@ export default function EsnaflarAltSekmesi({
       telefon: e.telefon ?? "",
       whatsapp: e.whatsapp ?? "",
       instagram: e.instagram ?? "",
+      web_sitesi: e.web_sitesi ?? "",
+      pin_ikonu: e.pin_ikonu === "kahve" ? "kahve" : "varsayilan",
       calisma_saatleri: e.calisma_saatleri ?? "",
       aciklama: e.aciklama ?? "",
       gel_al_aktif: Boolean(e.gel_al_aktif),
@@ -356,6 +362,8 @@ export default function EsnaflarAltSekmesi({
         telefon: f.telefon.trim() || null,
         whatsapp: f.whatsapp.trim() || null,
         instagram: f.instagram.trim() || null,
+        web_sitesi: f.web_sitesi.trim() || null,
+        pin_ikonu: f.pin_ikonu === "kahve" ? "kahve" : "varsayilan",
         calisma_saatleri: f.calisma_saatleri.trim() || null,
         aciklama: f.aciklama.trim() || null,
         gel_al_aktif: f.gel_al_aktif,
@@ -744,6 +752,63 @@ export default function EsnaflarAltSekmesi({
             value={f.instagram}
             onChange={(e) => setF({ ...f, instagram: e.target.value })}
           />
+          <input
+            className={ADMIN_GIRDI}
+            placeholder="Web Sitesi (https://...)"
+            value={f.web_sitesi}
+            onChange={(e) => setF({ ...f, web_sitesi: e.target.value })}
+          />
+
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
+              Harita Pini İkonu
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setF((prev) => ({ ...prev, pin_ikonu: "varsayilan" }))}
+                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                  f.pin_ikonu === "varsayilan"
+                    ? "border-vurgu bg-orange-50 text-lacivert ring-1 ring-vurgu/30"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#1B4332] text-white shadow-sm">
+                  <Store size={15} />
+                </span>
+                <span className="leading-tight">Varsayılan (Kategori)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setF((prev) => ({ ...prev, pin_ikonu: "kahve" }))}
+                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                  f.pin_ikonu === "kahve"
+                    ? "border-[#6F4E37] bg-[#6F4E37]/10 text-[#4B3222] ring-1 ring-[#6F4E37]/30"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#6F4E37] text-white shadow-sm">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M10 2v2" />
+                    <path d="M14 2v2" />
+                    <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                    <path d="M6 2v2" />
+                  </svg>
+                </span>
+                <span className="leading-tight">Kahve Fincanı</span>
+              </button>
+            </div>
+          </div>
 
           <input
             className={ADMIN_GIRDI}
