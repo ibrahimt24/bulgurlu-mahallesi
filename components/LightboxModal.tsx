@@ -469,7 +469,7 @@ export default function LightboxModal({
           }}
         >
           {aktifGorseller.map((gorselUrl, i) => (
-            <div key={`${gorselUrl}-${i}`} className="flex h-full w-full shrink-0 items-center justify-center bg-transparent">
+            <div key={`${gorselUrl}-${i}`} className="flex h-full w-full shrink-0 items-center justify-center bg-transparent p-0 sm:p-4">
               <div
                 style={
                   i === guvenliIdx && (scale !== 1 || pan.x !== 0 || pan.y !== 0 || pinchBasRef.current || panBasRef.current)
@@ -480,7 +480,7 @@ export default function LightboxModal({
                       }
                     : undefined
                 }
-                className="flex items-center justify-center will-change-transform"
+                className="flex w-full items-center justify-center will-change-transform"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -490,8 +490,8 @@ export default function LightboxModal({
                   decoding="async"
                   draggable={false}
                   onClick={(e) => e.stopPropagation()}
-                  className={`max-h-[85vh] max-w-[90vw] select-none bg-transparent object-contain ${
-                    scale > 1 ? "" : "rounded-lg"
+                  className={`max-h-[90dvh] w-full max-w-full select-none bg-transparent object-contain sm:max-w-[90vw] ${
+                    scale > 1 ? "" : "rounded-none sm:rounded-xl"
                   }`}
                 />
               </div>
