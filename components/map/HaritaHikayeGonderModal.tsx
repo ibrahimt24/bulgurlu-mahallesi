@@ -7,9 +7,9 @@ import { createClient } from "@/lib/supabase/client";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import {
   ACIKLAMA_TELEFON_UYARI,
-  KVKK_TOPLULUK_METNI,
   metindeTelefonVarMi,
 } from "@/lib/formYardimci";
+import KvkkToplulukEtiket from "@/components/KvkkToplulukEtiket";
 import { storageGorselSil } from "@/lib/storageSil";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
@@ -358,7 +358,7 @@ export default function HaritaHikayeGonderModal({
                       onChange={(e) => setToplulukKabul(e.target.checked)}
                       className="mt-0.5 h-4 w-4 shrink-0 accent-[#EA580C]"
                     />
-                    <span>{KVKK_TOPLULUK_METNI}</span>
+                    <KvkkToplulukEtiket />
                   </label>
 
                   <div className="flex items-center gap-2.5 pt-0.5">
@@ -468,7 +468,7 @@ export default function HaritaHikayeGonderModal({
                     onChange={(e) => setToplulukKabul(e.target.checked)}
                     className="mt-0.5 h-4 w-4 shrink-0 accent-[#1B4332]"
                   />
-                  <span>{KVKK_TOPLULUK_METNI}</span>
+                  <KvkkToplulukEtiket />
                 </label>
 
                 <button

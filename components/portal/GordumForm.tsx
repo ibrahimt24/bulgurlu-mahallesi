@@ -5,10 +5,10 @@ import { Camera, ImagePlus, Send, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
   ACIKLAMA_TELEFON_UYARI,
-  KVKK_TOPLULUK_METNI,
   metindeTelefonVarMi,
   telefonMaskele,
 } from "@/lib/formYardimci";
+import KvkkToplulukEtiket from "@/components/KvkkToplulukEtiket";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import { storageGorselleriSil } from "@/lib/storageSil";
 import type { GordumHedef, IlanMesajiTuru } from "@/lib/types";
@@ -335,7 +335,7 @@ export default function GordumForm({
             onChange={(e) => setToplulukKabul(e.target.checked)}
             className="mt-0.5 h-4 w-4 shrink-0 accent-[#1B4332]"
           />
-          <span>{KVKK_TOPLULUK_METNI}</span>
+          <KvkkToplulukEtiket />
         </label>
         <button
           disabled={durum === "gonderiliyor" || !toplulukKabul}

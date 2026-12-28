@@ -581,6 +581,14 @@ export default function AnaSayfaSekmesi({
           </button>
         </div>
       )}
+      <div className="flex justify-center pb-2 pt-3">
+        <a
+          href="/kvkk"
+          className="text-[11px] font-medium text-slate-500 underline-offset-2 transition hover:text-[#1B4332] hover:underline dark:text-stone-400 dark:hover:text-emerald-300"
+        >
+          KVKK ve Topluluk Kuralları
+        </a>
+      </div>
     </>
   );
 }

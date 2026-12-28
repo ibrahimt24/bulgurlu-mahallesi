@@ -6,9 +6,9 @@ import { createClient } from '@/lib/supabase/client';
 import { gorselSikistir } from '@/lib/gorselSikistir';
 import {
   ACIKLAMA_TELEFON_UYARI,
-  KVKK_TOPLULUK_METNI,
   metindeTelefonVarMi,
 } from '@/lib/formYardimci';
+import KvkkToplulukEtiket from '@/components/KvkkToplulukEtiket';
 import FormOnayModal from '@/components/FormOnayModal';
 import KarakterSayaci from '@/components/KarakterSayaci';
 import type { GeriBildirimTuru } from '@/lib/types';
@@ -258,7 +258,7 @@ export default function GeriBildirimKart({
             onChange={(e) => setToplulukKabul(e.target.checked)}
             className="mt-0.5 h-4 w-4 shrink-0 accent-[#1B4332]"
           />
-          <span>{KVKK_TOPLULUK_METNI}</span>
+          <KvkkToplulukEtiket />
         </label>
 
         <button
