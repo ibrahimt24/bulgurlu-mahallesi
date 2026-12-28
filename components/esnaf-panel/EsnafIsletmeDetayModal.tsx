@@ -46,11 +46,11 @@ export default function EsnafIsletmeDetayModal({
 
   return createPortal(
     <>
-      <div className="fixed inset-0 z-[3350] flex items-end justify-center sm:items-center sm:p-3">
+      <div className={`fixed inset-0 z-[3350] flex items-end justify-center sm:items-center sm:p-3 ${lightboxIdx !== null ? "pointer-events-none" : ""}`}>
         <div
           aria-hidden="true"
           style={swipe.backdropStyle}
-          className="fixed inset-0 bg-black/50"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm"
           onClick={swipe.dismiss}
         />
         <div

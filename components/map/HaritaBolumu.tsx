@@ -11,7 +11,7 @@ import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
-import GeriBildirimKart from "@/components/GeriBildirimKart";
+import DuzeltmeOneriModal from "./DuzeltmeOneriModal";
 import EsnafIsletmeDetayModal from "@/components/esnaf-panel/EsnafIsletmeDetayModal";
 import {
   aktifEsnafSistemiGetir,
@@ -1596,44 +1596,15 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
           onKapat={() => setSeciliEsnafIsletme(null)}
         />
       )}
-      {duzeltmePinAd && typeof document !== "undefined" && createPortal(
-        <div
-          className="fixed inset-0 z-[100000] flex items-end justify-center bg-black/55 p-3 sm:items-center sm:backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Bilgi düzeltme öner"
-          onClick={() => setDuzeltmePinAd(null)}
-        >
-          <div
-            className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[#FAF8F5] p-3 shadow-2xl dark:bg-[#0F1A15]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-2 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setDuzeltmePinAd(null)}
-                aria-label="Kapat"
-                className="rounded-full bg-white p-1.5 text-[#1B4332] shadow-sm transition hover:bg-stone-100 dark:bg-white/10 dark:text-white"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <GeriBildirimKart
-              key={duzeltmePinAd}
-              aktifMahalle={aktifMahalle}
-              varsayilanTur="oneri"
-              varsayilanMesaj={`Pin: ${duzeltmePinAd} (${aktifMahalle === "unalan" ? "Ünalan" : "Bulgurlu"}) — Düzeltme: `}
-              modalIcinde
-              onTamamKapat={() => {
-                setDuzeltmePinAd(null);
-                setSecili(null);
-                setSeciliOnemli(null);
-              }}
-            />
-          </div>
-        </div>,
-        document.body
-      )}
+      <DuzeltmeOneriModal
+        pinAd={duzeltmePinAd}
+        aktifMahalle={aktifMahalle}
+        onKapat={() => {
+          setDuzeltmePinAd(null);
+          setSecili(null);
+          setSeciliOnemli(null);
+        }}
+      />
     </div>
   );
 }
