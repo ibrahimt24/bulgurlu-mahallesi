@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Clock, MapPin, MessageCircle, Phone, Store, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
@@ -31,6 +31,7 @@ export default function EsnafIsletmeDetayModal({
   onKapat: () => void;
 }) {
   const swipe = useSwipeToDismiss(onKapat, true);
+  const yildizGradId = useId();
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [vitrinLightboxAcik, setVitrinLightboxAcik] = useState(false);
   const vitrinUrl = isletme.vitrin_gorseli_url?.trim() || null;
@@ -90,6 +91,17 @@ export default function EsnafIsletmeDetayModal({
                 </button>
                 <button
                   type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    swipe.dismiss();
+                  }}
+                  aria-label="Kapat"
+                  className="absolute right-3 top-3 z-20 rounded-full bg-white/85 p-2 text-[#1c3b2c] shadow-sm backdrop-blur-sm transition hover:bg-white active:scale-95"
+                >
+                  <X size={18} />
+                </button>
+                <button
+                  type="button"
                   onClick={() => setVitrinLightboxAcik(true)}
                   aria-label="Vitrin görselini büyüt"
                   className="relative block h-full w-full overflow-hidden transition active:scale-[0.99]"
@@ -128,8 +140,28 @@ export default function EsnafIsletmeDetayModal({
                     </span>
                   )}
                   {isletme.hayvan_dostu === true && (
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-900 dark:border-amber-600/50 dark:bg-amber-950/50 dark:text-amber-200">
-                      ★ Hayvan Dostu İşletme
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#E7C666] bg-gradient-to-r from-[#FFFDF2] to-[#FFF6D6] px-2.5 py-0.5 text-[10px] font-semibold text-[#7A5200] dark:border-[#C99B2E]/60 dark:from-[#332914] dark:to-[#292110] dark:text-[#FDE6A0]">
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-3.5 w-3.5 shrink-0 drop-shadow-[0_1px_1px_rgba(180,120,0,0.35)]"
+                        aria-hidden="true"
+                      >
+                        <defs>
+                          <linearGradient id={yildizGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#FFF4B8" />
+                            <stop offset="50%" stopColor="#F5C542" />
+                            <stop offset="100%" stopColor="#D99B1E" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          d="M12 2.4l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.29 6.16 20.36l1.11-6.5-4.72-4.6 6.53-.95L12 2.4z"
+                          fill={`url(#${yildizGradId})`}
+                          stroke="#B8820E"
+                          strokeWidth="0.6"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      Hayvan Dostu İşletme
                     </span>
                   )}
                 </div>
@@ -137,14 +169,16 @@ export default function EsnafIsletmeDetayModal({
                   {isletme.ad}
                 </h3>
               </div>
-              <button
-                type="button"
-                onClick={swipe.dismiss}
-                aria-label="Kapat"
-                className="shrink-0 rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition hover:bg-stone-100 dark:bg-white/10 dark:text-white"
-              >
-                <X size={18} />
-              </button>
+              {!vitrinUrl && (
+                <button
+                  type="button"
+                  onClick={swipe.dismiss}
+                  aria-label="Kapat"
+                  className="shrink-0 rounded-full bg-white p-2 text-[#1B4332] shadow-sm transition hover:bg-stone-100 dark:bg-white/10 dark:text-white"
+                >
+                  <X size={18} />
+                </button>
+              )}
             </div>
 
             <div className="mt-3 space-y-2 text-xs text-slate-700 dark:text-stone-300">
