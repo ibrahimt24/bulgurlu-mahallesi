@@ -131,6 +131,7 @@ export default function EsnafSistemiYonetimi() {
           bolgeler={bolgeler}
           kategoriler={kategoriler}
           yukleniyor={yukleniyor}
+          onYenile={yenile}
         />
       )}
       {altSekme === "pin" && (
