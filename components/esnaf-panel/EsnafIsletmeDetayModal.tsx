@@ -210,17 +210,17 @@ export default function EsnafIsletmeDetayModal({
               <div className="min-w-0">
                 <div className={`flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-1.5 ${vitrinUrl ? "" : "pr-1"}`}>
                   {kategori?.ad && (
-                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-white px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#1B4332] sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-emerald-200">
-                      <Store size={11} className="shrink-0" /> {kategori.ad}
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-white px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-[#1B4332] sm:text-[11px] dark:border-white/10 dark:bg-white/10 dark:text-emerald-200">
+                      <Store className="h-3 w-3 shrink-0" /> {kategori.ad}
                     </span>
                   )}
                   {bolge?.mahalle && (
-                    <span className="shrink-0 whitespace-nowrap rounded-full bg-[#1B4332]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#1B4332] sm:px-2.5 sm:text-xs dark:bg-emerald-500/20 dark:text-emerald-200">
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-[#1B4332]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#1B4332] sm:text-xs dark:bg-emerald-500/20 dark:text-emerald-200">
                       {bolge.mahalle}
                     </span>
                   )}
                   {isletme.hayvan_dostu === true && (
-                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#E7C666] bg-gradient-to-r from-[#FFFDF2] to-[#FFF6D6] px-1.5 py-0.5 text-[10px] font-semibold text-[#7A5200] sm:px-2.5 sm:text-xs dark:border-[#C99B2E]/60 dark:from-[#332914] dark:to-[#292110] dark:text-[#FDE6A0]">
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#E7C666] bg-gradient-to-r from-[#FFFDF2] to-[#FFF6D6] px-2 py-0.5 text-[10.5px] font-semibold text-[#7A5200] sm:text-xs dark:border-[#C99B2E]/60 dark:from-[#332914] dark:to-[#292110] dark:text-[#FDE6A0]">
                       <svg
                         viewBox="0 0 24 24"
                         className="h-3.5 w-3.5 shrink-0 drop-shadow-[0_1px_1px_rgba(180,120,0,0.35)]"
@@ -241,7 +241,7 @@ export default function EsnafIsletmeDetayModal({
                           strokeLinejoin="round"
                         />
                       </svg>
-                      Hayvan Dostu<span className="hidden sm:inline"> İşletme</span>
+                      Hayvan Dostu İşletme
                     </span>
                   )}
                 </div>
