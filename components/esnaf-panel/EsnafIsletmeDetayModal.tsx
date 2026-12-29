@@ -13,8 +13,34 @@ import {
   esnafWebSitesiLinki,
   vitrinOdakParse,
 } from "@/lib/esnafSistemi";
-import { APP_NAME } from "@/lib/uygulamaAyarlari";
-import { haritaAra, waLink, yolTarifi } from "@/lib/types";
+import { haritaAra, yolTarifi } from "@/lib/types";
+
+function turkiyeWhatsAppNumara(ham?: string | null): string | null {
+  const rakam = (ham ?? "").replace(/\D/g, "");
+  if (!rakam) return null;
+  let temiz = rakam;
+  if (temiz.startsWith("0090")) temiz = temiz.slice(2);
+  else if (temiz.startsWith("0") && temiz.length === 11) temiz = `90${temiz.slice(1)}`;
+  else if (temiz.length === 10 && temiz.startsWith("5")) temiz = `90${temiz}`;
+  return /^905\d{9}$/.test(temiz) ? temiz : null;
+}
+
+function esnafWhatsAppMesaji(
+  mahalleAdi: string,
+  isletmeAdi: string,
+  paketAktif: boolean,
+  gelAlAktif: boolean
+): string {
+  const hizmet =
+    paketAktif && gelAlAktif
+      ? " için Gel-Al / Paket Servis"
+      : paketAktif
+        ? " için Paket Servis"
+        : gelAlAktif
+          ? " için Gel-Al"
+          : "";
+  return `Merhaba, ${mahalleAdi} Mahallesi uygulamasından ulaşıyorum. ${isletmeAdi}${hizmet} hakkında bilgi alabilir miyim?`;
+}
 import type {
   EsnafBolge,
   EsnafIsletme,
@@ -65,11 +91,18 @@ export default function EsnafIsletmeDetayModal({
             `${isletme.adres.trim()}, ${bolge?.mahalle ?? "Bulgurlu"}, Üsküdar, İstanbul`
           )
         : null;
-  const waBase = waLink(isletme.whatsapp);
+  const waNumara =
+    turkiyeWhatsAppNumara(isletme.whatsapp) ?? turkiyeWhatsAppNumara(isletme.telefon);
+  const mahalleAdi = (bolge?.mahalle ?? "Bulgurlu").replace(/\s*Mahallesi$/i, "").trim() || "Bulgurlu";
   const waMesaj = encodeURIComponent(
-    `Merhaba ${isletme.ad}, ${APP_NAME} üzerinden ulaşıyorum. Sipariş / bilgi almak istiyorum.`
+    esnafWhatsAppMesaji(
+      mahalleAdi,
+      isletme.ad,
+      Boolean(isletme.paket_aktif),
+      Boolean(isletme.gel_al_aktif)
+    )
   );
-  const waHref = waBase ? `${waBase}?text=${waMesaj}` : null;
+  const waHref = waNumara ? `https://wa.me/${waNumara}?text=${waMesaj}` : null;
   const telHref = isletme.telefon?.trim()
     ? `tel:${isletme.telefon.replace(/\s+/g, "")}`
     : null;
@@ -342,7 +375,7 @@ export default function EsnafIsletmeDetayModal({
                     className="btn-bevel-light flex min-w-fit flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
                   >
                     <MessageCircle size={15} className="shrink-0" />
-                    WhatsApp ile Sipariş
+                    WhatsApp&apos;tan Sor
                   </a>
                 )}
                 {telHref && (
