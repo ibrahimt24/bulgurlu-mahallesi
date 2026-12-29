@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, Globe, MapPin, MessageCircle, Phone, Sparkles, Tag, X, ZoomIn } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink, FileText, Globe, MapPin, MessageCircle, Phone, Sparkles, Tag, X, ZoomIn } from "lucide-react";
 import { esnafTiklaSay } from "@/lib/esnaf";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
 import { instagramUygulamasindaAc } from "@/lib/instagram";
@@ -24,6 +24,11 @@ export default function EsnafDetayModal({
   const sponsorAktif = esnafSponsorAktifMi(esnaf);
   const swipe = useSwipeToDismiss(onKapat, Boolean(esnaf));
   const [gorselBuyuk, setGorselBuyuk] = useState(false);
+  const [ekAciklamaAcik, setEkAciklamaAcik] = useState(false);
+
+  useEffect(() => {
+    setEkAciklamaAcik(false);
+  }, [esnaf.id]);
 
   useEffect(() => {
     if (!gorselBuyuk) return;
@@ -135,9 +140,40 @@ export default function EsnafDetayModal({
                 <span>{esnaf.adres}</span>
               </p>
             )}
-            {esnaf.aciklama && (
-              <p className="whitespace-pre-line text-xs leading-relaxed text-slate-600">{esnaf.aciklama}</p>
-            )}
+            {esnaf.aciklama && (() => {
+              const temizAciklama = esnaf.aciklama.trim();
+              const uzunMu = temizAciklama.length > 120 || temizAciklama.split(/\r?\n/).length > 3;
+              if (!uzunMu) {
+                return (
+                  <p className="whitespace-pre-line text-xs leading-relaxed text-slate-600 dark:text-stone-300">
+                    {temizAciklama}
+                  </p>
+                );
+              }
+              return (
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    aria-expanded={ekAciklamaAcik}
+                    onClick={() => setEkAciklamaAcik((v) => !v)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-200 dark:border-white/15 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15"
+                  >
+                    <FileText size={12} className="shrink-0" />
+                    <span>Ek Açıklama</span>
+                    {ekAciklamaAcik ? (
+                      <ChevronUp size={13} className="shrink-0" />
+                    ) : (
+                      <ChevronDown size={13} className="shrink-0" />
+                    )}
+                  </button>
+                  {ekAciklamaAcik && (
+                    <div className="rounded-xl border border-stone-200 bg-stone-50/80 p-3 text-sm leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-200">
+                      <p className="whitespace-pre-line">{temizAciklama}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">

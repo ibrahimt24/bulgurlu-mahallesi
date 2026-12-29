@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { Clock, Globe, MapPin, MessageCircle, Phone, Store, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock, FileText, Globe, MapPin, MessageCircle, Phone, Store, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
@@ -67,6 +67,15 @@ export default function EsnafIsletmeDetayModal({
   const yildizGradId = useId();
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [vitrinLightboxAcik, setVitrinLightboxAcik] = useState(false);
+  const [ekAciklamaAcik, setEkAciklamaAcik] = useState(false);
+
+  useEffect(() => {
+    setEkAciklamaAcik(false);
+  }, [isletme.id]);
+
+  const temizAciklama = (isletme.aciklama ?? "").trim();
+  const uzunAciklamaMi =
+    temizAciklama.length > 120 || temizAciklama.split(/\r?\n/).length > 3;
   const vitrinUrl = isletme.vitrin_gorseli_url?.trim() || null;
   const vitrinOdak = vitrinOdakParse(isletme.vitrin_odak);
   const ozelVitrinOdak = vitrinOdak.x !== 50 || vitrinOdak.y !== 50;
@@ -265,25 +274,50 @@ export default function EsnafIsletmeDetayModal({
                   <span>{isletme.adres}</span>
                 </p>
               )}
-              {isletme.aciklama && (
+              {temizAciklama && !uzunAciklamaMi && (
                 <p className="whitespace-pre-line leading-relaxed text-slate-600 dark:text-stone-300">
-                  {isletme.aciklama}
+                  {temizAciklama}
                 </p>
               )}
             </div>
 
-            {/* Web Sitesi Rozeti */}
-            {webHref && (
-              <div className="mt-3">
-                <a
-                  href={webHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-white/15 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15"
-                >
-                  <Globe size={12} className="shrink-0" />
-                  Web Sitesi
-                </a>
+            {/* Web Sitesi & Ek Açıklama Rozetleri */}
+            {(webHref || uzunAciklamaMi) && (
+              <div className="mt-3 space-y-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {uzunAciklamaMi && (
+                    <button
+                      type="button"
+                      aria-expanded={ekAciklamaAcik}
+                      onClick={() => setEkAciklamaAcik((v) => !v)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-200 dark:border-white/15 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15"
+                    >
+                      <FileText size={12} className="shrink-0" />
+                      <span>Ek Açıklama</span>
+                      {ekAciklamaAcik ? (
+                        <ChevronUp size={13} className="shrink-0" />
+                      ) : (
+                        <ChevronDown size={13} className="shrink-0" />
+                      )}
+                    </button>
+                  )}
+                  {webHref && (
+                    <a
+                      href={webHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-200 dark:border-white/15 dark:bg-white/10 dark:text-stone-200 dark:hover:bg-white/15"
+                    >
+                      <Globe size={12} className="shrink-0" />
+                      Web Sitesi
+                    </a>
+                  )}
+                </div>
+                {uzunAciklamaMi && ekAciklamaAcik && (
+                  <div className="rounded-xl border border-stone-200 bg-stone-50/80 p-3 text-sm leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-200">
+                    <p className="whitespace-pre-line">{temizAciklama}</p>
+                  </div>
+                )}
               </div>
             )}
 
