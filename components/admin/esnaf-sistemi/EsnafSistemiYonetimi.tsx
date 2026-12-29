@@ -8,6 +8,7 @@ import { ADMIN_KART } from "../types";
 import BolgelerAltSekmesi from "./BolgelerAltSekmesi";
 import EsnaflarAltSekmesi from "./EsnaflarAltSekmesi";
 import HareketlerAltSekmesi from "./HareketlerAltSekmesi";
+import KategorilerAltSekmesi from "./KategorilerAltSekmesi";
 import PinYonetimiAltSekmesi from "./PinYonetimiAltSekmesi";
 import type {
   EsnafBolge,
@@ -20,6 +21,7 @@ import type {
 const ALT_SEKMELER: [EsnafSistemiAltSekme, string][] = [
   ["bolgeler", "Bölgeler"],
   ["esnaflar", "Esnaflar"],
+  ["kategoriler", "Kategoriler"],
   ["pin", "PIN Yönetimi"],
   ["hareketler", "Hareketler"],
 ];
@@ -129,6 +131,13 @@ export default function EsnafSistemiYonetimi() {
         <EsnaflarAltSekmesi
           isletmeler={isletmeler}
           bolgeler={bolgeler}
+          kategoriler={kategoriler}
+          yukleniyor={yukleniyor}
+          onYenile={yenile}
+        />
+      )}
+      {altSekme === "kategoriler" && (
+        <KategorilerAltSekmesi
           kategoriler={kategoriler}
           yukleniyor={yukleniyor}
           onYenile={yenile}

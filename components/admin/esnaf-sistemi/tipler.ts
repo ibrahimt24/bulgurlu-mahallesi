@@ -1,4 +1,4 @@
-export type EsnafSistemiAltSekme = "bolgeler" | "esnaflar" | "pin" | "hareketler";
+export type EsnafSistemiAltSekme = "bolgeler" | "esnaflar" | "kategoriler" | "pin" | "hareketler";
 
 export interface EsnafBolge {
   id: string;
@@ -16,6 +16,14 @@ export interface EsnafKategoriKayit {
   ad: string;
   sira: number;
   aktif: boolean;
+  ikon?: string | null;
+  renk?: string | null;
+  gel_al_destegi?: boolean;
+  paket_servis_destegi?: boolean;
+  nakit_destegi?: boolean;
+  kredi_karti_destegi?: boolean;
+  banka_karti_destegi?: boolean;
+  yemek_karti_destegi?: boolean;
 }
 
 export interface EsnafIsletme {

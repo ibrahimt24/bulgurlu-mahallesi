@@ -74,10 +74,24 @@ export function esnafInstagramEtiketi(deger?: string | null): string | null {
   return parca ? `@${parca}` : null;
 }
 
-export function esnafKategoriYardimci(kategori?: { ad?: string | null; slug?: string | null } | null): {
+export function esnafKategoriYardimci(kategori?: {
+  ad?: string | null;
+  slug?: string | null;
+  gel_al_destegi?: boolean;
+  paket_servis_destegi?: boolean;
+  nakit_destegi?: boolean;
+  kredi_karti_destegi?: boolean;
+  banka_karti_destegi?: boolean;
+  yemek_karti_destegi?: boolean;
+} | null): {
   marketMi: boolean;
   petShopMu: boolean;
   paketServisEtiketi: string;
+  gelAlGoster: boolean;
+  paketServisGoster: boolean;
+  nakitGoster: boolean;
+  krediKartiGoster: boolean;
+  bankaKartiGoster: boolean;
   yemekKartiGoster: boolean;
 } {
   const norm = (s: string) =>
@@ -93,16 +107,21 @@ export function esnafKategoriYardimci(kategori?: { ad?: string | null; slug?: st
   const marketMi = adN.includes("market") || slugN.includes("market");
   const petShopMu = adN.includes("petshop") || slugN.includes("petshop");
   const takiMi = slugN.includes("takibijuteri") || adN.includes("takibijuteri") || adN.includes("bijuteri");
-  const hizmetDisiYemekKarti =
-    petShopMu ||
-    takiMi ||
-    slugN.includes("surucukursu") ||
-    slugN.includes("fotografci");
+  const varsayilanYemekKarti =
+    !petShopMu &&
+    !takiMi &&
+    !slugN.includes("surucukursu") &&
+    !slugN.includes("fotografci");
   return {
     marketMi,
     petShopMu,
     paketServisEtiketi: marketMi || petShopMu ? "Adrese Teslim" : "Paket Servis",
-    yemekKartiGoster: !hizmetDisiYemekKarti,
+    gelAlGoster: kategori?.gel_al_destegi ?? true,
+    paketServisGoster: kategori?.paket_servis_destegi ?? true,
+    nakitGoster: kategori?.nakit_destegi ?? true,
+    krediKartiGoster: kategori?.kredi_karti_destegi ?? true,
+    bankaKartiGoster: kategori?.banka_karti_destegi ?? true,
+    yemekKartiGoster: kategori?.yemek_karti_destegi ?? varsayilanYemekKarti,
   };
 }
 
@@ -176,7 +195,7 @@ export async function aktifEsnafSistemiGetir(mahalleId?: MahalleId): Promise<Esn
         .order("mahalle"),
       db
         .from("esnaf_kategorileri")
-        .select("id,slug,ad,sira,aktif")
+        .select("*")
         .eq("aktif", true)
         .order("sira"),
       db

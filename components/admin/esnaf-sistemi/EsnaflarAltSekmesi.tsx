@@ -973,28 +973,40 @@ export default function EsnaflarAltSekmesi({
             onChange={(e) => setF({ ...f, aciklama: e.target.value })}
           />
 
-          <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-lacivert">
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
-              <input
-                type="checkbox"
-                checked={f.gel_al_aktif}
-                onChange={(e) => setF({ ...f, gel_al_aktif: e.target.checked })}
-                className="h-4 w-4 accent-vurgu"
-              />
-              Gel-Al
-            </label>
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
-              <input
-                type="checkbox"
-                checked={f.paket_aktif}
-                onChange={(e) => setF({ ...f, paket_aktif: e.target.checked })}
-                className="h-4 w-4 accent-vurgu"
-              />
-              {esnafKategoriYardimci(kategoriler.find((k) => k.id === f.kategori_id)).paketServisEtiketi}
-            </label>
-          </div>
+          {(() => {
+            const seciliKatYardimci = esnafKategoriYardimci(
+              kategoriler.find((k) => k.id === f.kategori_id)
+            );
+            if (!seciliKatYardimci.gelAlGoster && !seciliKatYardimci.paketServisGoster) return null;
+            return (
+              <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-lacivert">
+                {seciliKatYardimci.gelAlGoster && (
+                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
+                    <input
+                      type="checkbox"
+                      checked={f.gel_al_aktif}
+                      onChange={(e) => setF({ ...f, gel_al_aktif: e.target.checked })}
+                      className="h-4 w-4 accent-vurgu"
+                    />
+                    Gel-Al
+                  </label>
+                )}
+                {seciliKatYardimci.paketServisGoster && (
+                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
+                    <input
+                      type="checkbox"
+                      checked={f.paket_aktif}
+                      onChange={(e) => setF({ ...f, paket_aktif: e.target.checked })}
+                      className="h-4 w-4 accent-vurgu"
+                    />
+                    {seciliKatYardimci.paketServisEtiketi}
+                  </label>
+                )}
+              </div>
+            );
+          })()}
 
-          {f.paket_aktif && (
+          {f.paket_aktif && esnafKategoriYardimci(kategoriler.find((k) => k.id === f.kategori_id)).paketServisGoster && (
             <input
               className={ADMIN_GIRDI}
               placeholder="Minimum Paket Tutarı (₺)"
@@ -1036,40 +1048,58 @@ export default function EsnaflarAltSekmesi({
             )}
           </div>
 
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
-              Ödeme Şekilleri
-            </p>
-            <div className="grid grid-cols-1 gap-2 text-xs font-semibold text-lacivert sm:grid-cols-3">
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
-                <input
-                  type="checkbox"
-                  checked={f.nakit}
-                  onChange={(e) => setF({ ...f, nakit: e.target.checked })}
-                  className="h-4 w-4 accent-vurgu"
-                />
-                Nakit
-              </label>
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
-                <input
-                  type="checkbox"
-                  checked={f.kredi_karti}
-                  onChange={(e) => setF({ ...f, kredi_karti: e.target.checked })}
-                  className="h-4 w-4 accent-vurgu"
-                />
-                Kredi Kartı
-              </label>
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
-                <input
-                  type="checkbox"
-                  checked={f.banka_karti}
-                  onChange={(e) => setF({ ...f, banka_karti: e.target.checked })}
-                  className="h-4 w-4 accent-vurgu"
-                />
-                Banka Kartı
-              </label>
-            </div>
-          </div>
+          {(() => {
+            const seciliKatYardimci = esnafKategoriYardimci(
+              kategoriler.find((k) => k.id === f.kategori_id)
+            );
+            const gosterOdeme =
+              seciliKatYardimci.nakitGoster ||
+              seciliKatYardimci.krediKartiGoster ||
+              seciliKatYardimci.bankaKartiGoster;
+            if (!gosterOdeme) return null;
+            return (
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                  Ödeme Şekilleri
+                </p>
+                <div className="grid grid-cols-1 gap-2 text-xs font-semibold text-lacivert sm:grid-cols-3">
+                  {seciliKatYardimci.nakitGoster && (
+                    <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
+                      <input
+                        type="checkbox"
+                        checked={f.nakit}
+                        onChange={(e) => setF({ ...f, nakit: e.target.checked })}
+                        className="h-4 w-4 accent-vurgu"
+                      />
+                      Nakit
+                    </label>
+                  )}
+                  {seciliKatYardimci.krediKartiGoster && (
+                    <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
+                      <input
+                        type="checkbox"
+                        checked={f.kredi_karti}
+                        onChange={(e) => setF({ ...f, kredi_karti: e.target.checked })}
+                        className="h-4 w-4 accent-vurgu"
+                      />
+                      Kredi Kartı
+                    </label>
+                  )}
+                  {seciliKatYardimci.bankaKartiGoster && (
+                    <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-gumus/50 px-2.5 py-2">
+                      <input
+                        type="checkbox"
+                        checked={f.banka_karti}
+                        onChange={(e) => setF({ ...f, banka_karti: e.target.checked })}
+                        className="h-4 w-4 accent-vurgu"
+                      />
+                      Banka Kartı
+                    </label>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
 
           <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-2 text-xs font-semibold text-amber-900">
             <input

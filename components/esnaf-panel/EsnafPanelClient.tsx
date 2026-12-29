@@ -48,7 +48,7 @@ export default function EsnafPanelClient() {
           .order("mahalle"),
         db
           .from("esnaf_kategorileri")
-          .select("id,slug,ad,sira,aktif")
+          .select("*")
           .eq("aktif", true)
           .order("sira"),
         db
