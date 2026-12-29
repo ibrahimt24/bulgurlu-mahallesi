@@ -39,6 +39,7 @@ export interface EsnafIsletme {
   instagram?: string | null;
   web_sitesi?: string | null;
   pin_ikonu?: string | null;
+  pin_rengi?: string | null;
   calisma_saatleri: string | null;
   aciklama: string | null;
   gel_al_aktif: boolean;

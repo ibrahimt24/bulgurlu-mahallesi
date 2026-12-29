@@ -89,6 +89,18 @@ export function esnafPinIkonuNormalize(deger?: string | null): string | null {
   return null;
 }
 
+export const ESNAF_PIN_RENKLERI: ReadonlyArray<{ hex: string; ad: string }> = [
+  { hex: "#164E3B", ad: "Koyu Yeşil" },
+  { hex: "#0F766E", ad: "Zümrüt / Teal" },
+  { hex: "#059669", ad: "Açık Zümrüt" },
+  { hex: "#9A3412", ad: "Kahverengi" },
+  { hex: "#B45309", ad: "Hardal / Altın" },
+  { hex: "#EA580C", ad: "Turuncu" },
+  { hex: "#0284C7", ad: "Mavi / Petrol" },
+  { hex: "#DB2777", ad: "Pembe / Fuşya" },
+  { hex: "#DC2626", ad: "Kırmızı" },
+];
+
 export const ESNAF_RENK_PALETI: ReadonlyArray<{ hex: string; ad: string }> = [
   { hex: "#0F766E", ad: "Petrol Yeşili" },
   { hex: "#1B4332", ad: "Koyu Yeşil" },

@@ -538,6 +538,7 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
         aktif_mi: true,
         gorsel_url: Array.isArray(isl.menu_gorselleri) && isl.menu_gorselleri.length > 0 ? isl.menu_gorselleri[0] : null,
         created_at: isl.olusturma_tarihi,
+        ...(isl.pin_rengi || kat?.renk ? { pin_rengi: isl.pin_rengi || kat?.renk } : {}),
       });
     }
     return sonuc;

@@ -27,6 +27,7 @@ import {
 } from "@/lib/esnafSistemi";
 import {
   ESNAF_IKON_HAVUZU,
+  ESNAF_PIN_RENKLERI,
   EsnafKategoriIkon,
   esnafPinIkonuNormalize,
 } from "@/lib/esnafKategorileriIkon";
@@ -89,6 +90,7 @@ interface EsnafFormState {
   instagram: string;
   web_sitesi: string;
   pin_ikonu: string;
+  pin_rengi: string;
   calisma_saatleri: string;
   aciklama: string;
   gel_al_aktif: boolean;
@@ -119,6 +121,7 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   instagram: "",
   web_sitesi: "",
   pin_ikonu: "varsayilan",
+  pin_rengi: "",
   calisma_saatleri: "",
   aciklama: "",
   gel_al_aktif: false,
@@ -287,6 +290,7 @@ export default function EsnaflarAltSekmesi({
       instagram: e.instagram ?? "",
       web_sitesi: e.web_sitesi ?? "",
       pin_ikonu: esnafPinIkonuNormalize(e.pin_ikonu) ?? "varsayilan",
+      pin_rengi: e.pin_rengi ?? "",
       calisma_saatleri: e.calisma_saatleri ?? "",
       aciklama: e.aciklama ?? "",
       gel_al_aktif: Boolean(e.gel_al_aktif),
@@ -447,6 +451,7 @@ export default function EsnaflarAltSekmesi({
         instagram: f.instagram.trim() || null,
         web_sitesi: f.web_sitesi.trim() || null,
         pin_ikonu: esnafPinIkonuNormalize(f.pin_ikonu) ?? "varsayilan",
+        pin_rengi: f.pin_rengi.trim() || null,
         calisma_saatleri: f.calisma_saatleri.trim() || null,
         aciklama: f.aciklama.trim() || null,
         gel_al_aktif: f.gel_al_aktif,
@@ -887,7 +892,7 @@ export default function EsnaflarAltSekmesi({
 
           {(() => {
             const seciliKategori = kategoriler.find((k) => k.id === f.kategori_id);
-            const pinRenk = seciliKategori?.renk || "#1B4332";
+            const pinRenk = f.pin_rengi.trim() || seciliKategori?.renk || "#1B4332";
             const varsayilanSecili = !f.pin_ikonu || f.pin_ikonu === "varsayilan";
             return (
               <div className="space-y-2">
@@ -914,6 +919,39 @@ export default function EsnaflarAltSekmesi({
                     </span>
                     <span>Varsayılan</span>
                   </button>
+                </div>
+
+                {/* Renk Seçici (Canlı Önizleme) */}
+                <div className="flex flex-wrap items-center gap-2 py-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setF((prev) => ({ ...prev, pin_rengi: "" }))}
+                    title="Varsayılan kategori rengi"
+                    aria-label="Varsayılan kategori rengi"
+                    className={`inline-flex h-6 items-center rounded-full border px-2 text-[10px] font-semibold transition ${
+                      !f.pin_rengi
+                        ? "border-lacivert bg-white text-lacivert ring-2 ring-lacivert/30 ring-offset-2"
+                        : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                    }`}
+                  >
+                    Varsayılan
+                  </button>
+                  {ESNAF_PIN_RENKLERI.map((r) => {
+                    const secili = f.pin_rengi.toLowerCase() === r.hex.toLowerCase();
+                    return (
+                      <button
+                        key={r.hex}
+                        type="button"
+                        title={r.ad}
+                        aria-label={r.ad}
+                        onClick={() => setF((prev) => ({ ...prev, pin_rengi: r.hex }))}
+                        style={{ backgroundColor: r.hex }}
+                        className={`h-6 w-6 shrink-0 rounded-full border-2 border-white shadow-sm transition hover:scale-105 ${
+                          secili ? "ring-2 ring-lacivert ring-offset-2" : ""
+                        }`}
+                      />
+                    );
+                  })}
                 </div>
 
                 <div className="grid grid-cols-6 gap-2 sm:grid-cols-8">

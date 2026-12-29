@@ -490,7 +490,7 @@ export default function HaritaCanvas({
     for (const n of noktalar) {
       const k = haritaKategoriBilgi(n.kategori);
       const el = rozetElemaniOlustur(
-        k.renk,
+        (n as HaritaNoktasi & { pin_rengi?: string | null }).pin_rengi || k.renk,
         "rgba(27,67,50,0.22)",
         k.svg,
         () => onSecRef.current(n),
