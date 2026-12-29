@@ -387,27 +387,29 @@ export default function EsnafIsletmeDetayModal({
 
             {/* Aksiyon Butonları */}
             {(waHref || telHref || igHref || onHaritaGit || haritaHref) && (
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              <div className="mt-4 flex flex-nowrap items-center gap-1.5 sm:gap-2">
                 {waHref && (
                   <a
                     href={waHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => esnafHareketKaydet(isletme.id, "whatsapp_siparis")}
-                    className="btn-bevel-light flex min-w-fit flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
+                    className="btn-bevel-light flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-2.5 text-[11.5px] font-bold text-emerald-800 transition hover:bg-emerald-100 sm:gap-1.5 sm:px-3 sm:text-[13px] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
                   >
                     <MessageCircle size={15} className="shrink-0" />
-                    WhatsApp&apos;tan Sor
+                    <span className="sm:hidden">WhatsApp</span>
+                    <span className="hidden sm:inline">WhatsApp&apos;tan Sor</span>
                   </a>
                 )}
                 {telHref && (
                   <a
                     href={telHref}
                     onClick={() => esnafHareketKaydet(isletme.id, "telefon_ara")}
-                    className="btn-bevel-light flex min-w-fit flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-3 py-2.5 text-xs font-bold text-orange-800 transition hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                    className="btn-bevel-light flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2.5 py-2.5 text-[11.5px] font-bold text-orange-800 transition hover:bg-orange-200/80 sm:gap-1.5 sm:px-3 sm:text-[13px] dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                   >
                     <Phone size={15} className="shrink-0" />
-                    Hemen Ara
+                    <span className="sm:hidden">Ara</span>
+                    <span className="hidden sm:inline">Hemen Ara</span>
                   </a>
                 )}
                 {igHref && (
@@ -415,7 +417,7 @@ export default function EsnafIsletmeDetayModal({
                     href={igHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-bevel-light flex min-w-fit flex-1 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50/90 px-3 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
+                    className="btn-bevel-light flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50/90 px-2.5 py-2.5 text-[11.5px] font-bold text-rose-700 transition hover:bg-rose-100 sm:gap-1.5 sm:px-3 sm:text-[13px] dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                       <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -431,7 +433,7 @@ export default function EsnafIsletmeDetayModal({
                     onClick={onHaritaGit}
                     aria-label="Haritada Gör"
                     title="Haritada Gör"
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#EAE5DC] bg-white text-[#1B4332] shadow-sm transition hover:bg-stone-50 active:scale-95 dark:border-white/15 dark:bg-white/10 dark:text-[#FAF8F5] dark:hover:bg-white/15"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#EAE5DC] bg-white text-[#1B4332] shadow-sm transition hover:bg-stone-50 active:scale-95 sm:h-11 sm:w-11 dark:border-white/15 dark:bg-white/10 dark:text-[#FAF8F5] dark:hover:bg-white/15"
                   >
                     <MapPin size={18} />
                   </button>
@@ -443,7 +445,7 @@ export default function EsnafIsletmeDetayModal({
                       rel="noopener noreferrer"
                       aria-label="Haritada Gör"
                       title="Haritada Gör"
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#EAE5DC] bg-white text-[#1B4332] shadow-sm transition hover:bg-stone-50 active:scale-95 dark:border-white/15 dark:bg-white/10 dark:text-[#FAF8F5] dark:hover:bg-white/15"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#EAE5DC] bg-white text-[#1B4332] shadow-sm transition hover:bg-stone-50 active:scale-95 sm:h-11 sm:w-11 dark:border-white/15 dark:bg-white/10 dark:text-[#FAF8F5] dark:hover:bg-white/15"
                     >
                       <MapPin size={18} />
                     </a>
