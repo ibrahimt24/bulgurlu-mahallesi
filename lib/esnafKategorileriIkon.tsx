@@ -1,19 +1,31 @@
 import {
+  Bike,
   BookOpen,
+  Briefcase,
+  Brush,
+  CakeSlice,
   Camera,
   Car,
   Coffee,
   Croissant,
   Dumbbell,
   Flower2,
+  Gem,
   GraduationCap,
+  Hammer,
   Home,
+  KeyRound,
+  Laptop,
+  Music,
   PawPrint,
   Pill,
+  Pizza,
   Scissors,
   Shirt,
   ShoppingBag,
+  ShoppingCart,
   Smartphone,
+  Soup,
   Sparkles,
   Stethoscope,
   Store,
@@ -31,29 +43,51 @@ export interface EsnafIkonSecenek {
 export const ESNAF_IKON_HAVUZU: ReadonlyArray<EsnafIkonSecenek> = [
   { ad: "Store", etiket: "Mağaza", Bilesen: Store },
   { ad: "Utensils", etiket: "Yeme-İçme", Bilesen: Utensils },
-  { ad: "Coffee", etiket: "Kafe", Bilesen: Coffee },
-  { ad: "Croissant", etiket: "Fırın", Bilesen: Croissant },
-  { ad: "ShoppingBag", etiket: "Market", Bilesen: ShoppingBag },
-  { ad: "PawPrint", etiket: "Pet Shop", Bilesen: PawPrint },
-  { ad: "Car", etiket: "Araç / Kurs", Bilesen: Car },
-  { ad: "Camera", etiket: "Fotoğraf", Bilesen: Camera },
-  { ad: "Scissors", etiket: "Kuaför", Bilesen: Scissors },
-  { ad: "Sparkles", etiket: "Takı / Estetik", Bilesen: Sparkles },
+  { ad: "Coffee", etiket: "Kafe / Kahve", Bilesen: Coffee },
+  { ad: "ShoppingBag", etiket: "Market / Alışveriş", Bilesen: ShoppingBag },
+  { ad: "ShoppingCart", etiket: "Sepet / Süpermarket", Bilesen: ShoppingCart },
+  { ad: "Croissant", etiket: "Fırın / Kruvasan", Bilesen: Croissant },
+  { ad: "CakeSlice", etiket: "Pastane / Tatlı", Bilesen: CakeSlice },
+  { ad: "Pizza", etiket: "Pizza", Bilesen: Pizza },
+  { ad: "Soup", etiket: "Çorba / Ev Yemeği", Bilesen: Soup },
+  { ad: "PawPrint", etiket: "Pet Shop / Veteriner", Bilesen: PawPrint },
+  { ad: "Gem", etiket: "Takı / Elmas", Bilesen: Gem },
+  { ad: "Scissors", etiket: "Berber / Kuaför", Bilesen: Scissors },
   { ad: "Wrench", etiket: "Tamir / Tesisat", Bilesen: Wrench },
-  { ad: "Stethoscope", etiket: "Sağlık", Bilesen: Stethoscope },
+  { ad: "Hammer", etiket: "Nalbur / Hırdavat", Bilesen: Hammer },
+  { ad: "Stethoscope", etiket: "Sağlık / Klinik", Bilesen: Stethoscope },
   { ad: "Pill", etiket: "Eczane", Bilesen: Pill },
-  { ad: "GraduationCap", etiket: "Eğitim", Bilesen: GraduationCap },
-  { ad: "BookOpen", etiket: "Kırtasiye", Bilesen: BookOpen },
+  { ad: "GraduationCap", etiket: "Eğitim / Kurs", Bilesen: GraduationCap },
+  { ad: "BookOpen", etiket: "Kırtasiye / Kitap", Bilesen: BookOpen },
   { ad: "Flower2", etiket: "Çiçekçi", Bilesen: Flower2 },
   { ad: "Shirt", etiket: "Giyim / Terzi", Bilesen: Shirt },
-  { ad: "Smartphone", etiket: "Telefon / Teknoloji", Bilesen: Smartphone },
-  { ad: "Dumbbell", etiket: "Spor", Bilesen: Dumbbell },
+  { ad: "Smartphone", etiket: "Telefon / Mobil", Bilesen: Smartphone },
+  { ad: "Laptop", etiket: "Bilgisayar / Teknik", Bilesen: Laptop },
+  { ad: "Car", etiket: "Araç / Sürücü Kursu", Bilesen: Car },
+  { ad: "Camera", etiket: "Fotoğrafçı", Bilesen: Camera },
+  { ad: "Dumbbell", etiket: "Spor Salonu", Bilesen: Dumbbell },
   { ad: "Home", etiket: "Ev / Emlak", Bilesen: Home },
+  { ad: "KeyRound", etiket: "Çilingir", Bilesen: KeyRound },
+  { ad: "Sparkles", etiket: "Güzellik / Estetik", Bilesen: Sparkles },
+  { ad: "Brush", etiket: "Boya / Sanat", Bilesen: Brush },
+  { ad: "Music", etiket: "Müzik", Bilesen: Music },
+  { ad: "Bike", etiket: "Bisiklet / Kurye", Bilesen: Bike },
+  { ad: "Briefcase", etiket: "Ofis / Hizmet", Bilesen: Briefcase },
 ];
 
 const IKON_HARITA = new Map<string, LucideIcon>(
   ESNAF_IKON_HAVUZU.map((x) => [x.ad, x.Bilesen])
 );
+
+/** Eski kısa pin ikon değerlerini (`kahve`, `taki`) yeni Lucide ikon adlarına eşler. */
+export function esnafPinIkonuNormalize(deger?: string | null): string | null {
+  const temiz = (deger ?? "").trim();
+  if (!temiz || temiz === "varsayilan") return null;
+  if (temiz === "kahve") return "Coffee";
+  if (temiz === "taki") return "Gem";
+  if (IKON_HARITA.has(temiz)) return temiz;
+  return null;
+}
 
 export const ESNAF_RENK_PALETI: ReadonlyArray<{ hex: string; ad: string }> = [
   { hex: "#0F766E", ad: "Petrol Yeşili" },

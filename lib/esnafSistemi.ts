@@ -148,8 +148,64 @@ export function esnafSistemiHaritaKategori(
   slug?: string | null,
   pinIkonu?: string | null
 ): HaritaKategori {
-  if (pinIkonu === "kahve") return "esnaf_kahve";
-  if (pinIkonu === "taki") return "esnaf_taki";
+  switch (pinIkonu) {
+    case "kahve":
+    case "Coffee":
+      return "esnaf_kahve";
+    case "taki":
+    case "Gem":
+      return "esnaf_taki";
+    case "Utensils":
+    case "Pizza":
+    case "Soup":
+      return "yeme_icme_kafe";
+    case "Croissant":
+    case "CakeSlice":
+      return "firin_pastane";
+    case "ShoppingBag":
+    case "ShoppingCart":
+      return "market_pazar";
+    case "PawPrint":
+      return "veteriner";
+    case "Scissors":
+      return "berber_kuafor";
+    case "Sparkles":
+      return "guzellik_estetik";
+    case "Wrench":
+      return "tesisat_kombi";
+    case "Hammer":
+      return "nalbur_hirdavat";
+    case "KeyRound":
+      return "cilingir";
+    case "Stethoscope":
+    case "Pill":
+      return "saglik_ocagi";
+    case "GraduationCap":
+      return "okul_egitim";
+    case "BookOpen":
+      return "kirtasiye_fotokopi";
+    case "Flower2":
+      return "cicekci";
+    case "Shirt":
+      return "kuru_temizleme_terzi";
+    case "Smartphone":
+    case "Laptop":
+      return "telefon_bilgisayar_tamir";
+    case "Car":
+      return "esnaf_surucu_kursu";
+    case "Camera":
+      return "esnaf_fotografci";
+    case "Dumbbell":
+      return "spor_hali_saha";
+    case "Brush":
+      return "boyaci_tadilat_camci";
+    case "Store":
+    case "Home":
+    case "Music":
+    case "Bike":
+    case "Briefcase":
+      return "esnaf_diger";
+  }
   switch (slug) {
     case "restoran":
     case "kafe":

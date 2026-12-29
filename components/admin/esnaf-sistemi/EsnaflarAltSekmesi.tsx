@@ -25,6 +25,11 @@ import {
   geciciDurumAktifMi,
   geciciDurumSaatMetni,
 } from "@/lib/esnafSistemi";
+import {
+  ESNAF_IKON_HAVUZU,
+  EsnafKategoriIkon,
+  esnafPinIkonuNormalize,
+} from "@/lib/esnafKategorileriIkon";
 import FormOnayModal from "@/components/FormOnayModal";
 import LightboxModal from "@/components/LightboxModal";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "../types";
@@ -83,7 +88,7 @@ interface EsnafFormState {
   whatsapp: string;
   instagram: string;
   web_sitesi: string;
-  pin_ikonu: "varsayilan" | "kahve" | "taki";
+  pin_ikonu: string;
   calisma_saatleri: string;
   aciklama: string;
   gel_al_aktif: boolean;
@@ -281,7 +286,7 @@ export default function EsnaflarAltSekmesi({
       whatsapp: e.whatsapp ?? "",
       instagram: e.instagram ?? "",
       web_sitesi: e.web_sitesi ?? "",
-      pin_ikonu: e.pin_ikonu === "kahve" ? "kahve" : e.pin_ikonu === "taki" ? "taki" : "varsayilan",
+      pin_ikonu: esnafPinIkonuNormalize(e.pin_ikonu) ?? "varsayilan",
       calisma_saatleri: e.calisma_saatleri ?? "",
       aciklama: e.aciklama ?? "",
       gel_al_aktif: Boolean(e.gel_al_aktif),
@@ -441,7 +446,7 @@ export default function EsnaflarAltSekmesi({
         whatsapp: f.whatsapp.trim() || null,
         instagram: f.instagram.trim() || null,
         web_sitesi: f.web_sitesi.trim() || null,
-        pin_ikonu: f.pin_ikonu === "kahve" ? "kahve" : f.pin_ikonu === "taki" ? "taki" : "varsayilan",
+        pin_ikonu: esnafPinIkonuNormalize(f.pin_ikonu) ?? "varsayilan",
         calisma_saatleri: f.calisma_saatleri.trim() || null,
         aciklama: f.aciklama.trim() || null,
         gel_al_aktif: f.gel_al_aktif,
@@ -880,84 +885,66 @@ export default function EsnaflarAltSekmesi({
             onChange={(e) => setF({ ...f, web_sitesi: e.target.value })}
           />
 
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
-              Harita Pini İkonu
-            </p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              <button
-                type="button"
-                onClick={() => setF((prev) => ({ ...prev, pin_ikonu: "varsayilan" }))}
-                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
-                  f.pin_ikonu === "varsayilan"
-                    ? "border-vurgu bg-orange-50 text-lacivert ring-1 ring-vurgu/30"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#1B4332] text-white shadow-sm">
-                  <Store size={15} />
-                </span>
-                <span className="leading-tight">Varsayılan (Kategori)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setF((prev) => ({ ...prev, pin_ikonu: "kahve" }))}
-                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
-                  f.pin_ikonu === "kahve"
-                    ? "border-[#6F4E37] bg-[#6F4E37]/10 text-[#4B3222] ring-1 ring-[#6F4E37]/30"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#6F4E37] text-white shadow-sm">
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
+          {(() => {
+            const seciliKategori = kategoriler.find((k) => k.id === f.kategori_id);
+            const pinRenk = seciliKategori?.renk || "#1B4332";
+            const varsayilanSecili = !f.pin_ikonu || f.pin_ikonu === "varsayilan";
+            return (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                    Harita Pini İkonu
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setF((prev) => ({ ...prev, pin_ikonu: "varsayilan" }))}
+                    title="Kategorinin varsayılan ikonunu kullan"
+                    aria-label="Varsayılan kategori ikonu"
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                      varsayilanSecili
+                        ? "border-vurgu bg-orange-50 text-lacivert ring-1 ring-vurgu/30"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
                   >
-                    <path d="M10 2v2" />
-                    <path d="M14 2v2" />
-                    <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
-                    <path d="M6 2v2" />
-                  </svg>
-                </span>
-                <span className="leading-tight">Kahve Fincanı</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setF((prev) => ({ ...prev, pin_ikonu: "taki" }))}
-                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
-                  f.pin_ikonu === "taki"
-                    ? "border-[#6B4E9B] bg-[#6B4E9B]/10 text-[#47306C] ring-1 ring-[#6B4E9B]/30"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#6B4E9B] text-white shadow-sm">
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M6 3h12l4 6-10 13L2 9Z" />
-                    <path d="M11 3 8 9l4 13 4-13-3-6" />
-                    <path d="M2 9h20" />
-                  </svg>
-                </span>
-                <span className="leading-tight">Takı / Elmas</span>
-              </button>
-            </div>
-          </div>
+                    <span
+                      style={{ backgroundColor: pinRenk }}
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white text-white shadow-sm"
+                    >
+                      <EsnafKategoriIkon ikon={seciliKategori?.ikon} size={11} />
+                    </span>
+                    <span>Varsayılan</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-6 gap-2 sm:grid-cols-8">
+                  {ESNAF_IKON_HAVUZU.map(({ ad, etiket, Bilesen }) => {
+                    const secili = f.pin_ikonu === ad;
+                    return (
+                      <button
+                        key={ad}
+                        type="button"
+                        title={etiket}
+                        aria-label={etiket}
+                        onClick={() => setF((prev) => ({ ...prev, pin_ikonu: ad }))}
+                        className={`flex h-10 items-center justify-center rounded-xl border transition ${
+                          secili
+                            ? "border-vurgu bg-orange-50 ring-2 ring-vurgu/30"
+                            : "border-slate-200 bg-white hover:bg-slate-50"
+                        }`}
+                      >
+                        <span
+                          style={{ backgroundColor: pinRenk }}
+                          className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white text-white shadow-sm"
+                        >
+                          <Bilesen size={14} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
 
           <input
             className={ADMIN_GIRDI}
