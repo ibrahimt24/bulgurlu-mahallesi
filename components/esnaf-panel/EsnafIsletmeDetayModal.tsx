@@ -140,15 +140,12 @@ export default function EsnafIsletmeDetayModal({
             role="dialog"
             aria-modal="true"
             aria-label={isletme.ad}
-            className={`relative z-10 max-h-[88dvh] w-full min-w-0 max-w-full overflow-x-hidden overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl [scrollbar-gutter:stable] sm:max-w-lg sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] ${
-              vitrinUrl
-                ? "p-0 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5"
-                : "p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5"
-            }`}
+            className="relative z-10 flex max-h-[92dvh] w-full min-w-0 max-w-full flex-col overflow-hidden rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl sm:max-w-lg sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5]"
             onClick={(e) => e.stopPropagation()}
           >
+            <div className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${vitrinUrl ? "" : "px-4 pt-4"}`}>
             {vitrinUrl ? (
-              <div className="relative h-44 w-full overflow-hidden rounded-t-3xl bg-black/5 sm:h-48 dark:bg-white/5">
+              <div className="relative h-40 w-full overflow-hidden bg-black/5 sm:h-44 dark:bg-white/5">
                 <button
                   type="button"
                   onClick={swipe.handleClick}
@@ -206,7 +203,7 @@ export default function EsnafIsletmeDetayModal({
               <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
             )}
 
-            <div className={`w-full min-w-0 max-w-full overflow-x-hidden ${vitrinUrl ? "px-5 pt-4" : ""}`}>
+            <div className={`w-full min-w-0 max-w-full overflow-x-hidden pb-3 ${vitrinUrl ? "px-4 pt-3" : ""}`}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className={`flex min-w-0 max-w-full flex-wrap items-center gap-1.5 ${vitrinUrl ? "" : "pr-1"}`}>
@@ -446,7 +443,9 @@ export default function EsnafIsletmeDetayModal({
               </div>
             )}
 
-            {/* Aksiyon Butonları */}
+            </div>
+            </div>
+            {/* Aksiyon Butonları (alt kısımda sabit) */}
             {(waHref || telHref || igHref || onHaritaGit || haritaHref) && (() => {
               const waVar = Boolean(waHref);
               const waBtn = waHref ? (
@@ -494,7 +493,8 @@ export default function EsnafIsletmeDetayModal({
               ) : null;
 
               return (
-                <div className="mt-4 flex w-full min-w-0 max-w-full flex-nowrap items-center gap-1.5 sm:gap-2">
+                <div className="shrink-0 border-t border-[#EAE5DC]/70 bg-[#FAF8F5] px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3 sm:pb-4 dark:border-white/10 dark:bg-[#16221C]">
+                <div className="flex w-full min-w-0 max-w-full flex-nowrap items-center gap-1.5 sm:gap-2">
                   {waVar ? (
                     <>
                       {waBtn}
@@ -532,9 +532,9 @@ export default function EsnafIsletmeDetayModal({
                     )
                   )}
                 </div>
+                </div>
               );
             })()}
-            </div>
           </div>
         </div>,
         document.body
