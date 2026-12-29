@@ -50,6 +50,7 @@ export default function CalismaSaatleriSecici({
     guncelle({
       ...durum,
       yirmiDortSaat: false,
+      randevuIle: false,
       [anahtar]: { ...durum[anahtar], ...parca },
     });
   };
@@ -65,6 +66,7 @@ export default function CalismaSaatleriSecici({
           onClick={() =>
             guncelle({
               yirmiDortSaat: false,
+              randevuIle: false,
               haftaIci: { ...durum.haftaIci, acik: true },
               cumartesi: { acik: true, bas: durum.haftaIci.bas, bit: durum.haftaIci.bit },
               pazar: { acik: true, bas: durum.haftaIci.bas, bit: durum.haftaIci.bit },
@@ -80,6 +82,7 @@ export default function CalismaSaatleriSecici({
             guncelle({
               ...durum,
               yirmiDortSaat: false,
+              randevuIle: false,
               pazar: { ...durum.pazar, acik: false },
             })
           }
@@ -93,6 +96,7 @@ export default function CalismaSaatleriSecici({
             guncelle({
               ...durum,
               yirmiDortSaat: !durum.yirmiDortSaat,
+              randevuIle: false,
             })
           }
           className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
@@ -103,10 +107,27 @@ export default function CalismaSaatleriSecici({
         >
           7/24 Açık
         </button>
+        <button
+          type="button"
+          onClick={() =>
+            guncelle({
+              ...durum,
+              yirmiDortSaat: false,
+              randevuIle: !durum.randevuIle,
+            })
+          }
+          className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
+            durum.randevuIle
+              ? "border-[#EA580C] bg-[#EA580C] text-white"
+              : "border-slate-200 bg-white text-[#1B4332] hover:bg-stone-100 dark:border-white/15 dark:bg-white/10 dark:text-[#FAF8F5]"
+          }`}
+        >
+          Randevu / Esnek
+        </button>
       </div>
 
       {/* 3 Gün Grubu Satırı */}
-      {!durum.yirmiDortSaat && (
+      {!durum.yirmiDortSaat && !durum.randevuIle && (
         <div className="space-y-1.5">
           {SATIRLAR.map(({ anahtar, etiket }) => {
             const g = durum[anahtar];

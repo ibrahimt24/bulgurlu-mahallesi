@@ -9,6 +9,7 @@ export interface CalismaSaatleriDurum {
   cumartesi: GunGrubuSaat;
   pazar: GunGrubuSaat;
   yirmiDortSaat: boolean;
+  randevuIle?: boolean;
 }
 
 export const SAAT_SECENEKLERI: ReadonlyArray<string> = Array.from({ length: 48 }, (_, i) => {
@@ -29,6 +30,7 @@ const ayniMi = (a: GunGrubuSaat, b: GunGrubuSaat) =>
   a.acik === b.acik && (!a.acik || (a.bas === b.bas && a.bit === b.bit));
 
 export function calismaSaatleriFormatla(durum: CalismaSaatleriDurum): string {
+  if (durum.randevuIle) return "Randevu ile / Esnek saatler";
   if (durum.yirmiDortSaat) return "Her gün 24 saat açık";
   const { haftaIci, cumartesi, pazar } = durum;
 
@@ -69,6 +71,18 @@ export function calismaSaatleriAyristir(metin?: string | null): {
   }
 
   const kucuk = temiz.toLocaleLowerCase("tr-TR");
+  if (kucuk.includes("randevu") || kucuk.includes("esnek")) {
+    return {
+      durum: {
+        haftaIci: { ...VARSAYILAN_CALISMA_SAATLERI.haftaIci },
+        cumartesi: { ...VARSAYILAN_CALISMA_SAATLERI.cumartesi },
+        pazar: { ...VARSAYILAN_CALISMA_SAATLERI.pazar },
+        yirmiDortSaat: false,
+        randevuIle: true,
+      },
+      taninmayanMetin: null,
+    };
+  }
   if (kucuk.includes("24 saat") || kucuk.includes("7/24")) {
     return {
       durum: {
@@ -164,6 +178,10 @@ export function calismaSaatleriAyristir(metin?: string | null): {
 export function calismaSaatleriSatirlari(metin?: string | null): string[] {
   const temiz = (metin ?? "").trim();
   if (!temiz) return [];
+  const kucuk = temiz.toLocaleLowerCase("tr-TR");
+  if (kucuk.includes("randevu") || kucuk.includes("esnek")) {
+    return ["Randevu ile / Esnek saatler"];
+  }
   return temiz
     .split(/\s*[•/]\s*/)
     .map((s) => s.trim())
