@@ -14,6 +14,7 @@ import {
 } from "@/lib/esnafSistemi";
 import FormOnayModal from "@/components/FormOnayModal";
 import LightboxModal from "@/components/LightboxModal";
+import CalismaSaatleriSecici from "@/components/common/CalismaSaatleriSecici";
 import YakindakiKayipIlanlari from "./YakindakiKayipIlanlari";
 import type {
   EsnafBolge,
@@ -473,11 +474,9 @@ function esnafGorselTemizle(url?: string | null): void {
             <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-stone-300">
               Çalışma Saatleri
             </label>
-            <input
-              className={GIRDI_SINIF}
-              placeholder="Ör. Her gün 09:00 – 22:00"
+            <CalismaSaatleriSecici
               value={calismaSaatleri}
-              onChange={(e) => setCalismaSaatleri(e.target.value)}
+              onChange={setCalismaSaatleri}
             />
           </div>
           <div>

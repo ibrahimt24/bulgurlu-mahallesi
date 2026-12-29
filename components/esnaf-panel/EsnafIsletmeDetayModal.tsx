@@ -16,6 +16,7 @@ import {
   vitrinOdakParse,
 } from "@/lib/esnafSistemi";
 import { instagramUygulamasindaAc } from "@/lib/instagram";
+import { calismaSaatleriSatirlari } from "@/lib/calismaSaatleri";
 import { haritaAra, yolTarifi } from "@/lib/types";
 
 function turkiyeWhatsAppNumara(ham?: string | null): string | null {
@@ -262,12 +263,32 @@ export default function EsnafIsletmeDetayModal({
             </div>
 
             <div className="mt-3 space-y-2 text-xs text-slate-700 dark:text-stone-300">
-              {isletme.calisma_saatleri && (
-                <p className="flex items-start gap-2">
-                  <Clock size={15} className="mt-0.5 shrink-0 text-[#EA580C]" />
-                  <span>{isletme.calisma_saatleri}</span>
-                </p>
-              )}
+              {isletme.calisma_saatleri && (() => {
+                const satirlar = calismaSaatleriSatirlari(isletme.calisma_saatleri);
+                if (satirlar.length === 0) return null;
+                return (
+                  <div className="flex items-start gap-2">
+                    <Clock size={15} className="mt-0.5 shrink-0 text-[#EA580C]" />
+                    <div className="flex flex-col gap-0.5 text-xs tabular-nums sm:text-[13px]">
+                      {satirlar.map((satir, idx) => {
+                        const kapaliMi = /kapal[ıi]/i.test(satir);
+                        return (
+                          <span
+                            key={`${satir}-${idx}`}
+                            className={
+                              kapaliMi
+                                ? "text-stone-500 opacity-80 dark:text-stone-400"
+                                : "text-slate-700 dark:text-stone-300"
+                            }
+                          >
+                            {satir}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
               {isletme.adres && (
                 <p className="flex items-start gap-2">
                   <MapPin size={15} className="mt-0.5 shrink-0 text-[#EA580C]" />

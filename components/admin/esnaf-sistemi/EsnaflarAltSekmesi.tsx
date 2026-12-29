@@ -33,6 +33,7 @@ import {
 } from "@/lib/esnafKategorileriIkon";
 import FormOnayModal from "@/components/FormOnayModal";
 import LightboxModal from "@/components/LightboxModal";
+import CalismaSaatleriSecici from "@/components/common/CalismaSaatleriSecici";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "../types";
 import type { EsnafBolge, EsnafIsletme, EsnafKategoriKayit } from "./tipler";
 
@@ -984,12 +985,15 @@ export default function EsnaflarAltSekmesi({
             );
           })()}
 
-          <input
-            className={ADMIN_GIRDI}
-            placeholder="Çalışma Saatleri (ör. Her gün 09:00 – 22:00)"
-            value={f.calisma_saatleri}
-            onChange={(e) => setF({ ...f, calisma_saatleri: e.target.value })}
-          />
+          <div className="space-y-1">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
+              Çalışma Saatleri
+            </p>
+            <CalismaSaatleriSecici
+              value={f.calisma_saatleri}
+              onChange={(yeniMetin) => setF((prev) => ({ ...prev, calisma_saatleri: yeniMetin }))}
+            />
+          </div>
           <textarea
             rows={2}
             className={ADMIN_GIRDI}
