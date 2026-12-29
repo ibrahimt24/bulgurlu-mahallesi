@@ -158,6 +158,16 @@ export default function HaritaBolumu({
   const [secili, setSecili] = useState<HaritaNoktasi | null>(null);
   const [seciliOnemli, setSeciliOnemli] = useState<ImportantPlace | null>(null);
   const [seciliIhbar, setSeciliIhbar] = useState<OnayliIhbar | null>(null);
+  const [esnafGorulduNotlari, setEsnafGorulduNotlari] = useState<
+    {
+      id: string;
+      isletme_adi: string;
+      isletme_telefon: string | null;
+      isletme_lat: number | null;
+      isletme_lng: number | null;
+      olusturma_tarihi: string;
+    }[]
+  >([]);
   const [duzeltmePinAd, setDuzeltmePinAd] = useState<string | null>(null);
   const [esnafSisVeri, setEsnafSisVeri] = useState<EsnafSistemiVeri>({
     bolgeler: [],
@@ -306,6 +316,33 @@ export default function HaritaBolumu({
     setBuyukGorsel(null);
     setSayfaGecisKapaniyor(false);
   }, [seciliIhbar?.id]);
+
+  useEffect(() => {
+    if (
+      !seciliIhbar ||
+      (seciliIhbar.tur !== "kayip_hayvan" && seciliIhbar.tur !== "kayip_esya")
+    ) {
+      setEsnafGorulduNotlari([]);
+      return;
+    }
+    let iptal = false;
+    createClient()
+      .from("kayip_ilani_esnaf_bildirimleri")
+      .select("id,isletme_adi,isletme_telefon,isletme_lat,isletme_lng,olusturma_tarihi")
+      .eq("ilan_id", seciliIhbar.id)
+      .order("olusturma_tarihi", { ascending: false })
+      .then(({ data, error }) => {
+        if (iptal) return;
+        if (error || !Array.isArray(data)) {
+          setEsnafGorulduNotlari([]);
+          return;
+        }
+        setEsnafGorulduNotlari(data);
+      });
+    return () => {
+      iptal = true;
+    };
+  }, [seciliIhbar?.id, seciliIhbar?.tur]);
 
   useEffect(() => {
     return () => {
@@ -1347,6 +1384,52 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
                   <span className="min-w-0 break-words">Gönderen: {seciliIhbar.gonderen_ad.trim()}</span>
                   {seciliIhbar.is_admin === true && <ResmiOnayRozeti />}
                 </p>
+              )}
+
+              {esnafGorulduNotlari.length > 0 && (
+                <div className="mt-3 space-y-1.5 border-t border-[#EAE5DC] pt-3 dark:border-white/10">
+                  {esnafGorulduNotlari.map((eb) => {
+                    const saat = new Date(eb.olusturma_tarihi).toLocaleTimeString("tr-TR", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    });
+                    const konumVar =
+                      typeof eb.isletme_lat === "number" &&
+                      typeof eb.isletme_lng === "number" &&
+                      Number.isFinite(eb.isletme_lat) &&
+                      Number.isFinite(eb.isletme_lng);
+                    return (
+                      <div
+                        key={eb.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-[11px] font-semibold text-emerald-900 dark:border-emerald-800/50 dark:bg-emerald-950/40 dark:text-emerald-200"
+                      >
+                        <span className="min-w-0">
+                          {eb.isletme_adi} — Dükkan önünde gördü ({saat})
+                        </span>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {eb.isletme_telefon && (
+                            <a
+                              href={`tel:${eb.isletme_telefon.replace(/\s+/g, "")}`}
+                              className="rounded-full border border-emerald-300 bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:border-emerald-700/60 dark:bg-emerald-900/40 dark:text-emerald-200"
+                            >
+                              Ara
+                            </a>
+                          )}
+                          {konumVar && (
+                            <a
+                              href={yolTarifi(eb.isletme_lat!, eb.isletme_lng!)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded-full border border-emerald-300 bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:border-emerald-700/60 dark:bg-emerald-900/40 dark:text-emerald-200"
+                            >
+                              Konum
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
 
               {gorulduNotlari.length > 0 && (

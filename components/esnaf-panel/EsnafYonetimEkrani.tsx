@@ -14,6 +14,7 @@ import {
 } from "@/lib/esnafSistemi";
 import FormOnayModal from "@/components/FormOnayModal";
 import LightboxModal from "@/components/LightboxModal";
+import YakindakiKayipIlanlari from "./YakindakiKayipIlanlari";
 import type {
   EsnafBolge,
   EsnafIsletme,
@@ -364,6 +365,9 @@ function esnafGorselTemizle(url?: string | null): void {
       </div>
 
       <form onSubmit={kaydet} className="space-y-4">
+        {/* Yakındaki Kayıp İlanları (500 m - Modül 6) */}
+        <YakindakiKayipIlanlari isletme={isletme} pin={pin} />
+
         {/* Geçici Dükkan Durumu (Modül 5) */}
         {geciciKartGoster && (
           <section className="space-y-3 rounded-3xl border border-amber-200/90 bg-amber-50/70 p-4 shadow-[0_4px_20px_rgba(27,67,50,0.05)] dark:border-amber-700/40 dark:bg-amber-950/25">
