@@ -30,6 +30,8 @@ export type EsnafKategori =
   | "kres_etut_dershane"
   | "su_tup_bayii"
   | "internet_elektronik"
+  | "surucu_kursu"
+  | "fotografci"
   | "diger";
 
 export interface Duyuru {
@@ -317,6 +319,8 @@ export const ESNAF_ETIKET: Record<EsnafKategori, string> = {
   kres_etut_dershane: "Kreş / Etüt / Dershane",
   su_tup_bayii: "Su / Tüp Bayii",
   internet_elektronik: "İnternet / Elektrik-Elektronik",
+  surucu_kursu: "Sürücü Kursu",
+  fotografci: "Fotoğrafçı",
   diger: "Diğer",
 };
 

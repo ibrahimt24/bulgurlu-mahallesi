@@ -482,6 +482,10 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
       return "su_tup_bayii";
     case "internet_elektronik":
       return "internet_elektronik";
+    case "surucu_kursu":
+      return "esnaf_surucu_kursu";
+    case "fotografci":
+      return "esnaf_fotografci";
     case "market_bakkal":
     case "nobetci_market_firin":
     case "manav_sarkuteri":

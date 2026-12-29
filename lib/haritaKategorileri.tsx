@@ -2,6 +2,7 @@ import {
   Banknote,
   BookOpen,
   Bus,
+  Camera,
   Car,
   Coffee,
   Croissant,
@@ -87,6 +88,8 @@ export type HaritaKategori =
   | "internet_elektronik"
   | "esnaf_kahve"
   | "esnaf_taki"
+  | "esnaf_surucu_kursu"
+  | "esnaf_fotografci"
   | "esnaf_diger";
 
 export interface HaritaKategoriBilgi {
@@ -494,6 +497,24 @@ export const HARITA_KATEGORI: Record<HaritaKategori, HaritaKategoriBilgi> = {
     svg: svgWrap('<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>'),
     sadeceEsnaf: true,
   },
+  esnaf_surucu_kursu: {
+    kod: "esnaf_surucu_kursu",
+    etiket: "Sürücü Kursu",
+    renk: "#0369A1",
+    rozetSinif: "bg-sky-100 text-sky-900 border-sky-200 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-700/50",
+    ikon: "🚗",
+    svg: svgWrap('<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>'),
+    sadeceEsnaf: true,
+  },
+  esnaf_fotografci: {
+    kod: "esnaf_fotografci",
+    etiket: "Fotoğrafçı",
+    renk: "#334155",
+    rozetSinif: "bg-slate-100 text-slate-900 border-slate-200 dark:bg-slate-900/60 dark:text-slate-200 dark:border-slate-700/50",
+    ikon: "📷",
+    svg: svgWrap('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>'),
+    sadeceEsnaf: true,
+  },
   esnaf_diger: {
     kod: "esnaf_diger",
     etiket: "Esnaf / İşletme",
@@ -666,6 +687,10 @@ export function HaritaKategoriIkon({
       return <Coffee size={size} className={className} />;
     case "esnaf_taki":
       return <Gem size={size} className={className} />;
+    case "esnaf_surucu_kursu":
+      return <Car size={size} className={className} />;
+    case "esnaf_fotografci":
+      return <Camera size={size} className={className} />;
     case "esnaf_diger":
       return <Store size={size} className={className} />;
     default:

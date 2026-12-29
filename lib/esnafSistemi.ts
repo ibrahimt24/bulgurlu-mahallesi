@@ -93,11 +93,16 @@ export function esnafKategoriYardimci(kategori?: { ad?: string | null; slug?: st
   const marketMi = adN.includes("market") || slugN.includes("market");
   const petShopMu = adN.includes("petshop") || slugN.includes("petshop");
   const takiMi = slugN.includes("takibijuteri") || adN.includes("takibijuteri") || adN.includes("bijuteri");
+  const hizmetDisiYemekKarti =
+    petShopMu ||
+    takiMi ||
+    slugN.includes("surucukursu") ||
+    slugN.includes("fotografci");
   return {
     marketMi,
     petShopMu,
     paketServisEtiketi: marketMi || petShopMu ? "Adrese Teslim" : "Paket Servis",
-    yemekKartiGoster: !petShopMu && !takiMi,
+    yemekKartiGoster: !hizmetDisiYemekKarti,
   };
 }
 
@@ -136,6 +141,11 @@ export function esnafSistemiHaritaKategori(
       return "veteriner";
     case "taki-bijuteri":
       return "esnaf_taki";
+    case "surucu-kursu":
+    case "surucu_kursu":
+      return "esnaf_surucu_kursu";
+    case "fotografci":
+      return "esnaf_fotografci";
     default:
       return "esnaf_diger";
   }

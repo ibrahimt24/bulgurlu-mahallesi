@@ -11,6 +11,7 @@ import {
   ArrowUpDown,
   Beef,
   BookOpen,
+  Camera,
   Car,
   CarFront,
   Cat,
@@ -85,6 +86,8 @@ const ESNAF_IKON: Record<EsnafKategori, LucideIcon> = {
   kres_etut_dershane: GraduationCap,
   su_tup_bayii: Droplets,
   internet_elektronik: Wifi,
+  surucu_kursu: Car,
+  fotografci: Camera,
   diger: Tag,
 };
 
