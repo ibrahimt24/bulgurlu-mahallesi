@@ -154,24 +154,50 @@ export default function EsnafDetayModal({
               </button>
             )}
 
-            {wa && (
-              <button
-                type="button"
-                onClick={() => {
-                  esnafTiklaSay(esnaf.id);
-                  window.open(`${wa}?text=${waMesaj}`, "_blank", "noopener,noreferrer");
-                }}
-                className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm font-bold text-emerald-800 shadow-sm transition-all duration-200 hover:bg-emerald-100 active:scale-[0.98] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
-              >
-                <MessageCircle size={16} /> WhatsApp&apos;tan Sipariş
-              </button>
-            )}
-
-            {esnaf.telefon && (() => {
-              const telHref = guvenliDisUrl(`tel:${esnaf.telefon}`);
-              if (!telHref) return null;
-              return (
+            {(() => {
+              const waVar = Boolean(wa);
+              const igGuvenli = ig ? guvenliDisUrl(ig) : null;
+              const telHref = esnaf.telefon ? guvenliDisUrl(`tel:${esnaf.telefon}`) : null;
+              const waBtn = wa ? (
+                <button
+                  key="wa"
+                  type="button"
+                  onClick={() => {
+                    esnafTiklaSay(esnaf.id);
+                    window.open(`${wa}?text=${waMesaj}`, "_blank", "noopener,noreferrer");
+                  }}
+                  className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm font-bold text-emerald-800 shadow-sm transition-all duration-200 hover:bg-emerald-100 active:scale-[0.98] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
+                >
+                  <MessageCircle size={16} /> WhatsApp&apos;tan Sipariş
+                </button>
+              ) : null;
+              const igBtn = igGuvenli ? (
                 <a
+                  key="ig"
+                  href={igGuvenli}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  draggable={false}
+                  onContextMenu={(e) => e.preventDefault()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    esnafTiklaSay(esnaf.id);
+                    instagramUygulamasindaAc(e, igGuvenli, esnaf.instagram_url);
+                    if (!e.defaultPrevented) disBaglantiTikla(e, ig!);
+                  }}
+                  className="flex select-none [-webkit-touch-callout:none] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50/80 px-3 py-3 text-sm font-bold text-rose-700 shadow-sm transition-all duration-200 hover:bg-rose-100 active:scale-[0.98] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                  Instagram
+                </a>
+              ) : null;
+              const araBtn = telHref ? (
+                <a
+                  key="ara"
                   href={telHref}
                   draggable={false}
                   onContextMenu={(e) => e.preventDefault()}
@@ -183,32 +209,20 @@ export default function EsnafDetayModal({
                 >
                   <Phone size={16} className="shrink-0" /> Hemen Ara
                 </a>
+              ) : null;
+              return waVar ? (
+                <>
+                  {waBtn}
+                  {igBtn}
+                  {araBtn}
+                </>
+              ) : (
+                <>
+                  {araBtn}
+                  {igBtn}
+                </>
               );
             })()}
-
-            {ig && guvenliDisUrl(ig) && (
-              <a
-                href={guvenliDisUrl(ig)!}
-                target="_blank"
-                rel="noopener noreferrer"
-                draggable={false}
-                onContextMenu={(e) => e.preventDefault()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  esnafTiklaSay(esnaf.id);
-                  instagramUygulamasindaAc(e, guvenliDisUrl(ig)!, esnaf.instagram_url);
-                  if (!e.defaultPrevented) disBaglantiTikla(e, ig);
-                }}
-                className="flex select-none [-webkit-touch-callout:none] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50/80 px-3 py-3 text-sm font-bold text-rose-700 shadow-sm transition-all duration-200 hover:bg-rose-100 active:scale-[0.98] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
-                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                </svg>
-                Instagram
-              </a>
-            )}
             {fb && guvenliDisUrl(fb) && (
               <a
                 href={guvenliDisUrl(fb)!}

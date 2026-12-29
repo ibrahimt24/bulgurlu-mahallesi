@@ -441,59 +441,80 @@ export default function EsnafSekmesi({
               {x.aciklama && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-slate-600 dark:text-stone-300">{x.aciklama}</p>}
               {x.adres && <p className="mt-1 min-w-0 w-full break-words [overflow-wrap:anywhere] text-xs text-stone-500 dark:text-stone-400">Adres: {x.adres}</p>}
               <div className="mt-3 flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
-                {guvenliDisUrl(`tel:${x.telefon}`) && (
-                  <a
-                    href={guvenliDisUrl(`tel:${x.telefon}`)!}
-                    draggable={false}
-                    onContextMenu={(e) => e.preventDefault()}
-                    onClick={(e) => {
-                      esnafTiklaSay(x.id);
-                      disBaglantiTikla(e, `tel:${x.telefon}`);
-                    }}
-                    className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25`}
-                  >
-                    <Phone size={13} className="shrink-0" /> Ara
-                  </a>
-                )}
-                {wa && guvenliDisUrl(wa) && (
-                  <a
-                    href={guvenliDisUrl(wa)!}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    draggable={false}
-                    onContextMenu={(e) => e.preventDefault()}
-                    onClick={(e) => {
-                      esnafTiklaSay(x.id);
-                      disBaglantiTikla(e, wa);
-                    }}
-                    className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-emerald-200 bg-emerald-50 text-emerald-800 shadow-sm hover:bg-emerald-100 active:scale-[0.98] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50`}
-                  >
-                    <MessageCircle size={13} className="shrink-0" /> WhatsApp
-                  </a>
-                )}
-                {ig && guvenliDisUrl(ig) && (
-                  <a
-                    href={guvenliDisUrl(ig)!}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    draggable={false}
-                    onContextMenu={(e) => e.preventDefault()}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      esnafTiklaSay(x.id);
-                      instagramUygulamasindaAc(e, guvenliDisUrl(ig)!, x.instagram_url);
-                      if (!e.defaultPrevented) disBaglantiTikla(e, ig);
-                    }}
-                    className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-rose-200 bg-rose-50/80 text-rose-700 shadow-sm hover:bg-rose-100 active:scale-[0.98] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25`}
-                  >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
-                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                    </svg>
-                    Instagram
-                  </a>
-                )}
+                {(() => {
+                  const telGuvenli = guvenliDisUrl(`tel:${x.telefon}`);
+                  const waGuvenli = wa ? guvenliDisUrl(wa) : null;
+                  const igGuvenli = ig ? guvenliDisUrl(ig) : null;
+                  const waVar = Boolean(waGuvenli);
+                  const waBtn = waGuvenli ? (
+                    <a
+                      key="wa"
+                      href={waGuvenli}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        esnafTiklaSay(x.id);
+                        disBaglantiTikla(e, wa!);
+                      }}
+                      className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-emerald-200 bg-emerald-50 text-emerald-800 shadow-sm hover:bg-emerald-100 active:scale-[0.98] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50`}
+                    >
+                      <MessageCircle size={13} className="shrink-0" /> WhatsApp
+                    </a>
+                  ) : null;
+                  const igBtn = igGuvenli ? (
+                    <a
+                      key="ig"
+                      href={igGuvenli}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        esnafTiklaSay(x.id);
+                        instagramUygulamasindaAc(e, igGuvenli, x.instagram_url);
+                        if (!e.defaultPrevented) disBaglantiTikla(e, ig!);
+                      }}
+                      className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-rose-200 bg-rose-50/80 text-rose-700 shadow-sm hover:bg-rose-100 active:scale-[0.98] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25`}
+                    >
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                      </svg>
+                      Instagram
+                    </a>
+                  ) : null;
+                  const araBtn = telGuvenli ? (
+                    <a
+                      key="ara"
+                      href={telGuvenli}
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        esnafTiklaSay(x.id);
+                        disBaglantiTikla(e, `tel:${x.telefon}`);
+                      }}
+                      className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-orange-300 bg-orange-100 text-orange-800 hover:bg-orange-200/80 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25`}
+                    >
+                      <Phone size={13} className="shrink-0" /> Ara
+                    </a>
+                  ) : null;
+                  return waVar ? (
+                    <>
+                      {waBtn}
+                      {igBtn}
+                      {araBtn}
+                    </>
+                  ) : (
+                    <>
+                      {araBtn}
+                      {igBtn}
+                    </>
+                  );
+                })()}
                 {fb && guvenliDisUrl(fb) && (
                   <a
                     href={guvenliDisUrl(fb)!}
