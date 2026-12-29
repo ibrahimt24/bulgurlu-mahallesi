@@ -20,7 +20,7 @@ import {
 } from "@/lib/esnafSistemi";
 import type { EsnafIsletme } from "@/components/admin/esnaf-sistemi/tipler";
 import { createClient } from "@/lib/supabase/client";
-import { mahalleMerkeziGetir, unalanSinirIcindeMi, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
+import { mahalleMerkeziGetir, NOBETCI_ECZANE_MAKS_MESAFE_KM, unalanSinirIcindeMi, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import HaritaHikayeGonderModal from "./HaritaHikayeGonderModal";
 import HaritaHikayeViewerModal from "./HaritaHikayeViewerModal";
 import { bildirimZamanMetni, cozulduGorunurMu, cozulduRozetEtiketi, dogrudanIletisimVarMi, duzeltmeTalebiMi, gordumBilgisiMi, gorselleriGetir, ihbarKalanSureMetni, ihbarSuresiDolduMu, ilanGordumNotlariBul, ilanLinkiCikar, ilanUcretsizAyir, satilikOnEkAyir, whatsappUrlOlustur } from "@/lib/ihbarYardimci";
@@ -54,8 +54,6 @@ const normAd = (s: string) =>
     .replace(/eczanesi/g, "")
     .replace(/\s+/g, " ")
     .trim();
-
-const NOBETCI_ECZANE_MAKS_MESAFE_KM = 3;
 
 function mesafeKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const rad = Math.PI / 180;

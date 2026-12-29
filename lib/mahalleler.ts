@@ -66,6 +66,9 @@ export function mahalleMerkeziGetir(id: MahalleId): { lat: number; lng: number; 
   return MAHALLELER.find((m) => m.id === id)?.merkez ?? MAHALLELER[0].merkez;
 }
 
+/** Aktif mahalle merkezinden bu mesafeden uzak nöbetçi eczaneler ana ekran kartından ve haritadan elenir (ör. 6,6 km Küçüksu). */
+export const NOBETCI_ECZANE_MAKS_MESAFE_KM = 5;
+
 /** D-100 Karayolu'nun güneyini (Dumlupınar / Fikirtepe / Merdivenköy / Örnek) Ünalan dışında bırakır. */
 export const UNALAN_GUNEY_SINIR_LAT = 40.9968;
 
@@ -126,6 +129,7 @@ export function eczaneleriMesafeyeGoreSirala<
       const ayniMahalle = ad.includes(hedefAd) || ad.includes(aktifMahalle);
       return { item, idx, mesafe, ayniMahalle };
     })
+    .filter((x) => x.mesafe === null || x.mesafe <= NOBETCI_ECZANE_MAKS_MESAFE_KM)
     .sort((a, b) => {
       if (a.mesafe !== null && b.mesafe !== null) {
         return a.mesafe - b.mesafe;
