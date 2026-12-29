@@ -209,7 +209,7 @@ export default function EsnafIsletmeDetayModal({
             <div className={vitrinUrl ? "px-5 pt-4" : ""}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className={`flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-1.5 ${vitrinUrl ? "" : "pr-1"}`}>
+                <div className={`flex min-w-0 max-w-full flex-wrap items-center gap-1.5 ${vitrinUrl ? "" : "pr-1"}`}>
                   {kategori?.ad && (
                     <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-white px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-[#1B4332] sm:text-[11px] dark:border-white/10 dark:bg-white/10 dark:text-emerald-200">
                       <Store className="h-3 w-3 shrink-0" /> {kategori.ad}
@@ -247,7 +247,7 @@ export default function EsnafIsletmeDetayModal({
                           strokeLinejoin="round"
                         />
                       </svg>
-                      Hayvan Dostu İşletme
+                      {isletme.isletme_tipi === "bireysel" ? "Hayvan Dostu" : "Hayvan Dostu İşletme"}
                     </span>
                   )}
                 </div>
