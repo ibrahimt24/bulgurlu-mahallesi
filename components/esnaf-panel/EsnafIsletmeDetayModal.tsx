@@ -11,6 +11,8 @@ import {
   esnafInstagramLinki,
   esnafKategoriYardimci,
   esnafWebSitesiLinki,
+  geciciDurumAktifMi,
+  geciciDurumSaatMetni,
   vitrinOdakParse,
 } from "@/lib/esnafSistemi";
 import { haritaAra, yolTarifi } from "@/lib/types";
@@ -78,6 +80,9 @@ export default function EsnafIsletmeDetayModal({
   );
 
   const katYardimci = esnafKategoriYardimci(kategori);
+  const paketGeciciKapali = geciciDurumAktifMi(isletme.gecici_paket_servis_kapali_bitis);
+  const sadeceNakitGecici = geciciDurumAktifMi(isletme.gecici_sadece_nakit_bitis);
+  const paketGoster = Boolean(isletme.paket_aktif) && !paketGeciciKapali;
   const igHref = esnafInstagramLinki(isletme.instagram);
   const webHref = esnafWebSitesiLinki(isletme.web_sitesi);
   const haritaHref =
@@ -98,7 +103,7 @@ export default function EsnafIsletmeDetayModal({
     esnafWhatsAppMesaji(
       mahalleAdi,
       isletme.ad,
-      Boolean(isletme.paket_aktif),
+      paketGoster,
       Boolean(isletme.gel_al_aktif)
     )
   );
@@ -281,22 +286,39 @@ export default function EsnafIsletmeDetayModal({
               </div>
             )}
 
+            {/* Geçici Dükkan Durumu Uyarıları */}
+            {(paketGeciciKapali || sadeceNakitGecici) && (
+              <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                {paketGeciciKapali && (
+                  <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/50 dark:text-amber-200">
+                    Sadece Gel-Al · {geciciDurumSaatMetni(isletme.gecici_paket_servis_kapali_bitis)}&apos;a kadar
+                  </span>
+                )}
+                {sadeceNakitGecici && (
+                  <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-amber-900 dark:border-amber-700/50 dark:bg-amber-950/50 dark:text-amber-200">
+                    POS arızalı · Sadece Nakit ({geciciDurumSaatMetni(isletme.gecici_sadece_nakit_bitis)}&apos;a kadar)
+                  </span>
+                )}
+              </div>
+            )}
+
             {/* Hizmet ve Ödeme Rozetleri */}
             {(isletme.gel_al_aktif ||
-              isletme.paket_aktif ||
-              isletme.kapida_nakit ||
-              isletme.kapida_kart ||
-              isletme.yemek_karti ||
+              paketGoster ||
               isletme.nakit ||
-              isletme.kredi_karti ||
-              isletme.banka_karti) && (
+              (!sadeceNakitGecici &&
+                (isletme.kredi_karti ||
+                  isletme.banka_karti ||
+                  isletme.yemek_karti ||
+                  isletme.kapida_kart)) ||
+              isletme.kapida_nakit) && (
               <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
                 {isletme.gel_al_aktif && (
                   <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-emerald-800 dark:border-emerald-700/50 dark:bg-emerald-950/50 dark:text-emerald-200">
                     Gel-Al
                   </span>
                 )}
-                {isletme.paket_aktif && (
+                {paketGoster && (
                   <span className="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-[#EA580C] dark:border-orange-700/50 dark:bg-orange-950/50 dark:text-orange-200">
                     {katYardimci.paketServisEtiketi}
                     {isletme.min_paket_tutari != null
@@ -309,17 +331,17 @@ export default function EsnafIsletmeDetayModal({
                     Nakit
                   </span>
                 )}
-                {isletme.kredi_karti && (
+                {!sadeceNakitGecici && isletme.kredi_karti && (
                   <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
                     Kredi Kartı
                   </span>
                 )}
-                {isletme.banka_karti && (
+                {!sadeceNakitGecici && isletme.banka_karti && (
                   <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
                     Banka Kartı
                   </span>
                 )}
-                {isletme.yemek_karti && katYardimci.yemekKartiGoster && (
+                {!sadeceNakitGecici && isletme.yemek_karti && katYardimci.yemekKartiGoster && (
                   <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
                     Yemek Kartı
                   </span>
@@ -329,7 +351,7 @@ export default function EsnafIsletmeDetayModal({
                     Kapıda Nakit
                   </span>
                 )}
-                {isletme.kapida_kart && (
+                {!sadeceNakitGecici && isletme.kapida_kart && (
                   <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-slate-700 dark:border-white/10 dark:bg-white/10 dark:text-stone-200">
                     Kapıda Kart
                   </span>

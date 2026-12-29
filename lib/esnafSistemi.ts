@@ -9,7 +9,23 @@ import type {
 } from "@/components/admin/esnaf-sistemi/tipler";
 
 export const GUVENLI_ISLETME_SUTUNLARI =
-  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,web_sitesi,pin_ikonu,calisma_saatleri,aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,nakit,kredi_karti,banka_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,vitrin_odak,hayvan_dostu,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
+  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,web_sitesi,pin_ikonu,calisma_saatleri,aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,nakit,kredi_karti,banka_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,vitrin_odak,hayvan_dostu,gecici_paket_servis_kapali_bitis,gecici_sadece_nakit_bitis,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
+
+export function geciciDurumAktifMi(bitis?: string | null): boolean {
+  if (!bitis) return false;
+  const ms = new Date(bitis).getTime();
+  return Number.isFinite(ms) && ms > Date.now();
+}
+
+export function geciciDurumSaatMetni(bitis?: string | null): string {
+  if (!bitis) return "";
+  const d = new Date(bitis);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString("tr-TR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 export interface EsnafSistemiVeri {
   bolgeler: EsnafBolge[];

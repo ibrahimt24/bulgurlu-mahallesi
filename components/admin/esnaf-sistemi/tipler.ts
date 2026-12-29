@@ -47,6 +47,8 @@ export interface EsnafIsletme {
   vitrin_gorseli_url?: string | null;
   vitrin_odak?: string | null;
   hayvan_dostu?: boolean;
+  gecici_paket_servis_kapali_bitis?: string | null;
+  gecici_sadece_nakit_bitis?: string | null;
   menu_guncelleme_tarihi: string | null;
   pin_hatali_deneme?: number;
   kilit_bitis_zamani?: string | null;

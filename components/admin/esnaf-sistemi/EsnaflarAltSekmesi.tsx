@@ -19,7 +19,12 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { koordinatCoz, tersGeocodeAdresGetir } from "@/lib/esnaf";
-import { esnafInstagramEtiketi, esnafKategoriYardimci } from "@/lib/esnafSistemi";
+import {
+  esnafInstagramEtiketi,
+  esnafKategoriYardimci,
+  geciciDurumAktifMi,
+  geciciDurumSaatMetni,
+} from "@/lib/esnafSistemi";
 import FormOnayModal from "@/components/FormOnayModal";
 import LightboxModal from "@/components/LightboxModal";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "../types";
@@ -1219,20 +1224,37 @@ export default function EsnaflarAltSekmesi({
 
                 <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold text-slate-600">
                   {e.gel_al_aktif && <span className="rounded-full bg-gumus px-2 py-0.5">Gel-Al</span>}
-                  {e.paket_aktif && (
+                  {e.paket_aktif && !geciciDurumAktifMi(e.gecici_paket_servis_kapali_bitis) && (
                     <span className="rounded-full bg-gumus px-2 py-0.5">
                       {esnafKategoriYardimci(kategoriler.find((k) => k.id === e.kategori_id)).paketServisEtiketi}
                     </span>
                   )}
                   {e.nakit && <span className="rounded-full bg-gumus px-2 py-0.5">Nakit</span>}
-                  {e.kredi_karti && <span className="rounded-full bg-gumus px-2 py-0.5">Kredi Kartı</span>}
-                  {e.banka_karti && <span className="rounded-full bg-gumus px-2 py-0.5">Banka Kartı</span>}
+                  {e.kredi_karti && !geciciDurumAktifMi(e.gecici_sadece_nakit_bitis) && (
+                    <span className="rounded-full bg-gumus px-2 py-0.5">Kredi Kartı</span>
+                  )}
+                  {e.banka_karti && !geciciDurumAktifMi(e.gecici_sadece_nakit_bitis) && (
+                    <span className="rounded-full bg-gumus px-2 py-0.5">Banka Kartı</span>
+                  )}
                   {e.yemek_karti &&
+                    !geciciDurumAktifMi(e.gecici_sadece_nakit_bitis) &&
                     esnafKategoriYardimci(kategoriler.find((k) => k.id === e.kategori_id)).yemekKartiGoster && (
                       <span className="rounded-full bg-gumus px-2 py-0.5">Yemek Kartı</span>
                     )}
                   {e.kapida_nakit && <span className="rounded-full bg-gumus px-2 py-0.5">Kapıda Nakit</span>}
-                  {e.kapida_kart && <span className="rounded-full bg-gumus px-2 py-0.5">Kapıda Kart</span>}
+                  {e.kapida_kart && !geciciDurumAktifMi(e.gecici_sadece_nakit_bitis) && (
+                    <span className="rounded-full bg-gumus px-2 py-0.5">Kapıda Kart</span>
+                  )}
+                  {geciciDurumAktifMi(e.gecici_paket_servis_kapali_bitis) && (
+                    <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-amber-900">
+                      Sadece Gel-Al · {geciciDurumSaatMetni(e.gecici_paket_servis_kapali_bitis)}&apos;a kadar
+                    </span>
+                  )}
+                  {geciciDurumAktifMi(e.gecici_sadece_nakit_bitis) && (
+                    <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-amber-900">
+                      POS arızalı · Sadece Nakit ({geciciDurumSaatMetni(e.gecici_sadece_nakit_bitis)}&apos;a kadar)
+                    </span>
+                  )}
                   {gorseller.length > 0 && (
                     <button
                       type="button"

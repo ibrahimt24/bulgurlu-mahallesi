@@ -1,12 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImagePlus, Loader2, LogOut, Save, Store, Trash2 } from "lucide-react";
+import { ImagePlus, Loader2, LogOut, Save, Store, Trash2, Clock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
 import {
   esnafKategoriYardimci,
+  geciciDurumAktifMi,
+  geciciDurumSaatMetni,
   vitrinOdakFormatla,
   vitrinOdakParse,
 } from "@/lib/esnafSistemi";
@@ -57,6 +59,13 @@ export default function EsnafYonetimEkrani({
   const [nakit, setNakit] = useState(Boolean(isletme.nakit));
   const [krediKarti, setKrediKarti] = useState(Boolean(isletme.kredi_karti));
   const [bankaKarti, setBankaKarti] = useState(Boolean(isletme.banka_karti));
+  const [geciciPaketBitis, setGeciciPaketBitis] = useState<string | null>(
+    isletme.gecici_paket_servis_kapali_bitis ?? null
+  );
+  const [geciciNakitBitis, setGeciciNakitBitis] = useState<string | null>(
+    isletme.gecici_sadece_nakit_bitis ?? null
+  );
+  const [geciciKaydediliyor, setGeciciKaydediliyor] = useState<"paket" | "nakit" | null>(null);
   const [menuGorselleri, setMenuGorselleri] = useState<string[]>(
     Array.isArray(isletme.menu_gorselleri) ? isletme.menu_gorselleri : []
   );
@@ -213,6 +222,8 @@ function esnafGorselTemizle(url?: string | null): void {
         p_nakit: nakit,
         p_kredi_karti: krediKarti,
         p_banka_karti: bankaKarti,
+        p_gecici_paket_servis_kapali_bitis: geciciPaketBitis,
+        p_gecici_sadece_nakit_bitis: geciciNakitBitis,
       });
 
       if (error) {
@@ -243,6 +254,8 @@ function esnafGorselTemizle(url?: string | null): void {
         nakit,
         kredi_karti: krediKarti,
         banka_karti: bankaKarti,
+        gecici_paket_servis_kapali_bitis: geciciPaketBitis,
+        gecici_sadece_nakit_bitis: geciciNakitBitis,
         menu_gorselleri: menuGorselleri,
         vitrin_gorseli_url: vitrinGorseliUrl.trim() || null,
         vitrin_odak: vitrinGorseliUrl.trim()
@@ -260,6 +273,69 @@ function esnafGorselTemizle(url?: string | null): void {
       setYukleniyor(false);
     }
   };
+
+  const geciciDurumAyarla = async (tip: "paket" | "nakit", dakika: number | null) => {
+    setHata("");
+    setGeciciKaydediliyor(tip);
+    const yeniBitis = dakika !== null ? new Date(Date.now() + dakika * 60_000).toISOString() : null;
+    const sonrakiPaket = tip === "paket" ? yeniBitis : geciciPaketBitis;
+    const sonrakiNakit = tip === "nakit" ? yeniBitis : geciciNakitBitis;
+    const minTutar =
+      paketAktif && minPaketTutari.trim() !== "" ? Number(minPaketTutari.replace(",", ".")) : null;
+    try {
+      const { data, error } = await createClient().rpc("esnaf_bilgi_guncelle", {
+        p_isletme_id: isletme.id,
+        p_pin: pin,
+        p_calisma_saatleri: calismaSaatleri.trim() || null,
+        p_aciklama: aciklama.trim() || null,
+        p_telefon: telefon.trim() || null,
+        p_whatsapp: whatsapp.trim() || null,
+        p_gel_al_aktif: gelAlAktif,
+        p_paket_aktif: paketAktif,
+        p_min_paket_tutari: minTutar !== null && Number.isFinite(minTutar) && minTutar >= 0 ? minTutar : null,
+        p_kapida_nakit: kapidaNakit,
+        p_kapida_kart: kapidaKart,
+        p_yemek_karti: katYardimci.yemekKartiGoster ? yemekKarti : false,
+        p_menu_gorselleri: menuGorselleri,
+        p_vitrin_gorseli_url: vitrinGorseliUrl.trim() || null,
+        p_instagram: instagram.trim() || null,
+        p_vitrin_odak: vitrinGorseliUrl.trim()
+          ? vitrinOdakFormatla(vitrinOdak.x, vitrinOdak.y)
+          : "50% 50%",
+        p_web_sitesi: webSitesi.trim() || null,
+        p_nakit: nakit,
+        p_kredi_karti: krediKarti,
+        p_banka_karti: bankaKarti,
+        p_gecici_paket_servis_kapali_bitis: sonrakiPaket,
+        p_gecici_sadece_nakit_bitis: sonrakiNakit,
+      });
+      if (error) {
+        setHata("Geçici durum güncellenemedi.");
+        return;
+      }
+      const sonuc = (data ?? {}) as { ok?: boolean; mesaj?: string };
+      if (!sonuc.ok) {
+        setHata(sonuc.mesaj ?? "Geçici durum güncellenemedi.");
+        return;
+      }
+      setGeciciPaketBitis(sonrakiPaket);
+      setGeciciNakitBitis(sonrakiNakit);
+      onGuncellendi({
+        ...isletme,
+        gecici_paket_servis_kapali_bitis: sonrakiPaket,
+        gecici_sadece_nakit_bitis: sonrakiNakit,
+      });
+    } catch {
+      setHata("Geçici durum güncellenirken hata oluştu.");
+    } finally {
+      setGeciciKaydediliyor(null);
+    }
+  };
+
+  const paketGeciciAktif = geciciDurumAktifMi(geciciPaketBitis);
+  const nakitGeciciAktif = geciciDurumAktifMi(geciciNakitBitis);
+  const kartOdemeAcik = krediKarti || bankaKarti || (katYardimci.yemekKartiGoster && yemekKarti) || kapidaKart;
+  const geciciKartGoster = paketAktif || kartOdemeAcik || paketGeciciAktif || nakitGeciciAktif;
 
   return (
     <div className="space-y-4">
@@ -288,6 +364,102 @@ function esnafGorselTemizle(url?: string | null): void {
       </div>
 
       <form onSubmit={kaydet} className="space-y-4">
+        {/* Geçici Dükkan Durumu (Modül 5) */}
+        {geciciKartGoster && (
+          <section className="space-y-3 rounded-3xl border border-amber-200/90 bg-amber-50/70 p-4 shadow-[0_4px_20px_rgba(27,67,50,0.05)] dark:border-amber-700/40 dark:bg-amber-950/25">
+            <div className="flex items-center gap-1.5">
+              <Clock size={14} className="shrink-0 text-amber-700 dark:text-amber-300" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-200">
+                Geçici Durum
+              </h3>
+            </div>
+
+            {(paketAktif || paketGeciciAktif) && (
+              <div className="space-y-2 rounded-2xl border border-amber-200/80 bg-white/85 p-3 dark:border-amber-700/40 dark:bg-[#16221C]/80">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+                    Kurye Yok (Sadece Gel-Al)
+                  </p>
+                  {paketGeciciAktif && (
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-900/50 dark:text-amber-200">
+                      {geciciDurumSaatMetni(geciciPaketBitis)}&apos;a kadar aktif
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {([
+                    [30, "30 dk"],
+                    [60, "1 sa"],
+                    [120, "2 sa"],
+                  ] as const).map(([dk, etiket]) => (
+                    <button
+                      key={dk}
+                      type="button"
+                      disabled={geciciKaydediliyor !== null}
+                      onClick={() => void geciciDurumAyarla("paket", dk)}
+                      className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-100 active:scale-95 disabled:opacity-50 dark:border-amber-600/50 dark:bg-amber-900/30 dark:text-amber-200"
+                    >
+                      {etiket}
+                    </button>
+                  ))}
+                  {paketGeciciAktif && (
+                    <button
+                      type="button"
+                      disabled={geciciKaydediliyor !== null}
+                      onClick={() => void geciciDurumAyarla("paket", null)}
+                      className="ml-auto rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white transition hover:bg-emerald-700 active:scale-95 disabled:opacity-50"
+                    >
+                      {geciciKaydediliyor === "paket" ? "Güncelleniyor…" : "Hemen Geri Aç"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {(kartOdemeAcik || nakitGeciciAktif) && (
+              <div className="space-y-2 rounded-2xl border border-amber-200/80 bg-white/85 p-3 dark:border-amber-700/40 dark:bg-[#16221C]/80">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+                    POS Arızalı (Sadece Nakit)
+                  </p>
+                  {nakitGeciciAktif && (
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-900/50 dark:text-amber-200">
+                      {geciciDurumSaatMetni(geciciNakitBitis)}&apos;a kadar aktif
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {([
+                    [30, "30 dk"],
+                    [60, "1 sa"],
+                    [120, "2 sa"],
+                  ] as const).map(([dk, etiket]) => (
+                    <button
+                      key={dk}
+                      type="button"
+                      disabled={geciciKaydediliyor !== null}
+                      onClick={() => void geciciDurumAyarla("nakit", dk)}
+                      className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-100 active:scale-95 disabled:opacity-50 dark:border-amber-600/50 dark:bg-amber-900/30 dark:text-amber-200"
+                    >
+                      {etiket}
+                    </button>
+                  ))}
+                  {nakitGeciciAktif && (
+                    <button
+                      type="button"
+                      disabled={geciciKaydediliyor !== null}
+                      onClick={() => void geciciDurumAyarla("nakit", null)}
+                      className="ml-auto rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white transition hover:bg-emerald-700 active:scale-95 disabled:opacity-50"
+                    >
+                      {geciciKaydediliyor === "nakit" ? "Güncelleniyor…" : "Hemen Geri Aç"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
         {/* İletişim ve Çalışma Saatleri */}
         <section className="space-y-2.5 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)] dark:border-white/10 dark:bg-[#16221C]">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#1B4332] dark:text-emerald-300">
