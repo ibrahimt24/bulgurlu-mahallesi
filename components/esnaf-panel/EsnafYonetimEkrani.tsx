@@ -25,6 +25,22 @@ import type {
 const GIRDI_SINIF =
   "w-full rounded-xl border border-[#EAE5DC] bg-white px-3 py-2 text-sm text-[#1B4332] outline-none transition focus:border-[#EA580C] dark:border-white/10 dark:bg-[#111C17] dark:text-[#FAF8F5]";
 
+function hataSebebi(err: unknown): string {
+  if (!err) return "Bilinmeyen hata";
+  if (typeof err === "string") return err;
+  if (typeof err === "object") {
+    const o = err as { message?: string; error_description?: string; details?: string; code?: string };
+    const parca = o.message || o.error_description || o.details;
+    if (parca) return o.code ? `${o.code}: ${parca}` : parca;
+    try {
+      return JSON.stringify(err);
+    } catch {
+      return "Bilinmeyen hata";
+    }
+  }
+  return String(err);
+}
+
 const TOGGLE_KUTU =
   "flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#EAE5DC] bg-[#FAF8F5] px-3 py-2.5 text-xs font-semibold text-[#1B4332] dark:border-white/10 dark:bg-white/5 dark:text-[#FAF8F5]";
 
@@ -205,7 +221,17 @@ function esnafGorselTemizle(url?: string | null): void {
         return;
       }
 
-      const { data, error } = await createClient().rpc("esnaf_bilgi_guncelle", {
+      const supabase = createClient();
+      try {
+        const { data: sessData } = await supabase.auth.getSession();
+        if (sessData?.session) {
+          await supabase.auth.refreshSession();
+        }
+      } catch {
+        // PIN tabanlı anon oturumlarda auth refresh gereksizdir
+      }
+
+      const { data, error } = await supabase.rpc("esnaf_bilgi_guncelle", {
         p_isletme_id: isletme.id,
         p_pin: pin,
         p_calisma_saatleri: calismaSaatleri.trim() || null,
@@ -235,7 +261,8 @@ function esnafGorselTemizle(url?: string | null): void {
       });
 
       if (error) {
-        setHata("Kayıt sırasında bir hata oluştu.");
+        console.error("[EsnafKayitHatasi]", error);
+        setHata(`Kayıt sırasında bir hata oluştu. (Sebep: ${hataSebebi(error)})`);
         return;
       }
 
@@ -277,8 +304,9 @@ function esnafGorselTemizle(url?: string | null): void {
         baslik: "Kaydedildi",
         aciklama: sonuc.mesaj ?? "İşletme bilgileriniz başarıyla güncellendi.",
       });
-    } catch {
-      setHata("Beklenmeyen bir hata oluştu.");
+    } catch (err) {
+      console.error("[EsnafKayitHatasi]", err);
+      setHata(`Kayıt sırasında bir hata oluştu. (Sebep: ${hataSebebi(err)})`);
     } finally {
       setYukleniyor(false);
     }
@@ -293,7 +321,17 @@ function esnafGorselTemizle(url?: string | null): void {
     const minTutar =
       paketAktif && minPaketTutari.trim() !== "" ? Number(minPaketTutari.replace(",", ".")) : null;
     try {
-      const { data, error } = await createClient().rpc("esnaf_bilgi_guncelle", {
+      const supabase = createClient();
+      try {
+        const { data: sessData } = await supabase.auth.getSession();
+        if (sessData?.session) {
+          await supabase.auth.refreshSession();
+        }
+      } catch {
+        // PIN tabanlı anon oturumlarda auth refresh gereksizdir
+      }
+
+      const { data, error } = await supabase.rpc("esnaf_bilgi_guncelle", {
         p_isletme_id: isletme.id,
         p_pin: pin,
         p_calisma_saatleri: calismaSaatleri.trim() || null,
@@ -322,7 +360,8 @@ function esnafGorselTemizle(url?: string | null): void {
         p_isletme_tipi: isletmeTipi,
       });
       if (error) {
-        setHata("Geçici durum güncellenemedi.");
+        console.error("[EsnafKayitHatasi]", error);
+        setHata(`Geçici durum güncellenemedi. (Sebep: ${hataSebebi(error)})`);
         return;
       }
       const sonuc = (data ?? {}) as { ok?: boolean; mesaj?: string };
@@ -337,8 +376,9 @@ function esnafGorselTemizle(url?: string | null): void {
         gecici_paket_servis_kapali_bitis: sonrakiPaket,
         gecici_sadece_nakit_bitis: sonrakiNakit,
       });
-    } catch {
-      setHata("Geçici durum güncellenirken hata oluştu.");
+    } catch (err) {
+      console.error("[EsnafKayitHatasi]", err);
+      setHata(`Geçici durum güncellenirken hata oluştu. (Sebep: ${hataSebebi(err)})`);
     } finally {
       setGeciciKaydediliyor(null);
     }
