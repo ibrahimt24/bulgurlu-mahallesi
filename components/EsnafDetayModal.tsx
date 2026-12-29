@@ -106,15 +106,15 @@ export default function EsnafDetayModal({
         )}
 
         <div className={`p-5 ${esnaf.gorsel_url ? "" : "pt-1"}`}>
-          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5">
+          <div className={`flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-1.5 ${esnaf.gorsel_url ? "" : "pr-1"}`}>
             {esnaf.kategori && ESNAF_ETIKET[esnaf.kategori] && (
-              <span className="whitespace-nowrap rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-[#1B4332] sm:px-2.5 sm:text-xs">
+              <span className="shrink-0 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-[#FAF8F5] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#1B4332] sm:px-2.5 sm:text-xs">
                 {ESNAF_ETIKET[esnaf.kategori]}
               </span>
             )}
             {sponsorAktif && (
-              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#EA580C] px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-white sm:px-2.5 sm:text-xs">
-                <Sparkles size={11} /> Öne Çıkan · Sponsorlu
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#EA580C] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white sm:px-2.5 sm:text-xs">
+                <Sparkles size={11} className="shrink-0" /> Öne Çıkan · Sponsorlu
               </span>
             )}
           </div>
