@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlertTriangle, Calendar, Camera, Car, CheckCircle2, Clock, ExternalLink, Eye, Heart, ImageIcon, MapPin, MessageCircle, MessageSquare, Package, PawPrint, Phone, Tag, ZoomIn } from "lucide-react";
 import { tamTarihSaat, zamanOnce } from "@/lib/tarihYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
+import { instagramUygulamasindaAc } from "@/lib/instagram";
 import { cozulduRozetEtiketi, dogrudanIletisimVarMi, gordumButonEtiketi, ihbarKalanSureMetni, ilanFiyatAyir, ilanLinkiCikar, ilanUcretsizAyir, instagramKullaniciTemizle, kayipBulunanMi, satilikOnEkAyir, whatsappUrlOlustur, type TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru, type KayipBulunanTuru } from "@/lib/types";
 import ResmiOnayRozeti from "@/components/ResmiOnayRozeti";
@@ -387,7 +388,10 @@ export default function BildirimIlanKarti({
               rel="noopener noreferrer"
               draggable={false}
               onContextMenu={(e) => e.preventDefault()}
-              onClick={(e) => disBaglantiTikla(e, igHref)}
+              onClick={(e) => {
+                instagramUygulamasindaAc(e, igHref, temizIg);
+                if (!e.defaultPrevented) disBaglantiTikla(e, igHref);
+              }}
               className="inline-flex max-w-full select-none [-webkit-touch-callout:none] items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs text-amber-900 transition hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/60"
             >
               <span className="shrink-0 font-medium text-amber-800/80 dark:text-amber-300/80">

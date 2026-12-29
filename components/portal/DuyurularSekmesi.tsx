@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type RefObject } from "react";
 import { Bell, Camera, MapPin, Pin, X } from "lucide-react";
 import { zamanOnce } from "@/lib/tarihYardimci";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
+import { instagramUygulamasindaAc } from "@/lib/instagram";
 import { formatTurkishTitle } from "@/lib/formatText";
 import { KATEGORI_ETIKET, type Duyuru, type DuyuruKategori } from "@/lib/types";
 import PushStatusBar from "@/components/PushStatusBar";
@@ -333,7 +334,10 @@ export default function DuyurularSekmesi({
                   rel="noopener noreferrer"
                   draggable={false}
                   onContextMenu={(e) => e.preventDefault()}
-                  onClick={(e) => disBaglantiTikla(e, d.instagram_url)}
+                  onClick={(e) => {
+                    instagramUygulamasindaAc(e, guvenliDisUrl(d.instagram_url)!, d.instagram_url);
+                    if (!e.defaultPrevented) disBaglantiTikla(e, d.instagram_url);
+                  }}
                   className={`${PORTAL_PILL} mt-2.5 select-none [-webkit-touch-callout:none] bg-[#1B4332] text-white`}
                 >
                   <Camera size={12} /> Instagram’da Gör

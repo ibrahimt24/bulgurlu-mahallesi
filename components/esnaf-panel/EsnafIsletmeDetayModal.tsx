@@ -15,6 +15,7 @@ import {
   geciciDurumSaatMetni,
   vitrinOdakParse,
 } from "@/lib/esnafSistemi";
+import { instagramUygulamasindaAc } from "@/lib/instagram";
 import { haritaAra, yolTarifi } from "@/lib/types";
 
 function turkiyeWhatsAppNumara(ham?: string | null): string | null {
@@ -417,6 +418,7 @@ export default function EsnafIsletmeDetayModal({
                     href={igHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={(e) => instagramUygulamasindaAc(e, igHref, isletme.instagram)}
                     className="btn-bevel-light flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50/90 px-2.5 py-2.5 text-[11.5px] font-bold text-rose-700 transition hover:bg-rose-100 sm:gap-1.5 sm:px-3 sm:text-[13px] dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ExternalLink, Globe, MapPin, MessageCircle, Phone, Sparkles, Tag, X, ZoomIn } from "lucide-react";
 import { esnafTiklaSay } from "@/lib/esnaf";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
+import { instagramUygulamasindaAc } from "@/lib/instagram";
 import { ESNAF_ETIKET, esnafSponsorAktifMi, facebookUrlOlustur, haritaAra, instagramUrlOlustur, utmEkle, waLink, webSitesiUrlOlustur, type DetayEsnaf } from "@/lib/types";
 import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
@@ -195,7 +196,8 @@ export default function EsnafDetayModal({
                 onClick={(e) => {
                   e.stopPropagation();
                   esnafTiklaSay(esnaf.id);
-                  disBaglantiTikla(e, ig);
+                  instagramUygulamasindaAc(e, guvenliDisUrl(ig)!, esnaf.instagram_url);
+                  if (!e.defaultPrevented) disBaglantiTikla(e, ig);
                 }}
                 className="flex select-none [-webkit-touch-callout:none] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50/80 px-3 py-3 text-sm font-bold text-rose-700 shadow-sm transition-all duration-200 hover:bg-rose-100 active:scale-[0.98] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
               >

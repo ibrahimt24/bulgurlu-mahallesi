@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { disBaglantiTikla, guvenliDisUrl } from "@/lib/disBaglanti";
+import { instagramUygulamasindaAc } from "@/lib/instagram";
 import {
   Apple,
   ArrowUpDown,
@@ -477,7 +478,8 @@ export default function EsnafSekmesi({
                     onClick={(e) => {
                       e.stopPropagation();
                       esnafTiklaSay(x.id);
-                      disBaglantiTikla(e, ig);
+                      instagramUygulamasindaAc(e, guvenliDisUrl(ig)!, x.instagram_url);
+                      if (!e.defaultPrevented) disBaglantiTikla(e, ig);
                     }}
                     className={`${PORTAL_PILL} min-w-fit flex-1 shrink-0 select-none [-webkit-touch-callout:none] whitespace-nowrap border border-rose-200 bg-rose-50/80 text-rose-700 shadow-sm hover:bg-rose-100 active:scale-[0.98] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25`}
                   >
