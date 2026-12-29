@@ -199,19 +199,19 @@ export default function EsnafIsletmeDetayModal({
             <div className={vitrinUrl ? "px-5 pt-4" : ""}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5">
                   {kategori?.ad && (
-                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-white px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-[#1B4332] dark:border-white/10 dark:bg-white/10 dark:text-emerald-200">
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#EAE5DC] bg-white px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-[#1B4332] sm:px-2.5 sm:text-xs dark:border-white/10 dark:bg-white/10 dark:text-emerald-200">
                       <Store size={11} className="shrink-0" /> {kategori.ad}
                     </span>
                   )}
                   {bolge?.mahalle && (
-                    <span className="shrink-0 whitespace-nowrap rounded-full bg-[#1B4332]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#1B4332] dark:bg-emerald-500/20 dark:text-emerald-200">
+                    <span className="whitespace-nowrap rounded-full bg-[#1B4332]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#1B4332] sm:px-2.5 sm:text-xs dark:bg-emerald-500/20 dark:text-emerald-200">
                       {bolge.mahalle}
                     </span>
                   )}
                   {isletme.hayvan_dostu === true && (
-                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#E7C666] bg-gradient-to-r from-[#FFFDF2] to-[#FFF6D6] px-2 py-0.5 text-[10.5px] font-semibold text-[#7A5200] dark:border-[#C99B2E]/60 dark:from-[#332914] dark:to-[#292110] dark:text-[#FDE6A0]">
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#E7C666] bg-gradient-to-r from-[#FFFDF2] to-[#FFF6D6] px-2 py-0.5 text-[10.5px] font-semibold text-[#7A5200] sm:px-2.5 sm:text-xs dark:border-[#C99B2E]/60 dark:from-[#332914] dark:to-[#292110] dark:text-[#FDE6A0]">
                       <svg
                         viewBox="0 0 24 24"
                         className="h-3.5 w-3.5 shrink-0 drop-shadow-[0_1px_1px_rgba(180,120,0,0.35)]"
@@ -396,7 +396,7 @@ export default function EsnafIsletmeDetayModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => esnafHareketKaydet(isletme.id, "whatsapp_siparis")}
-                  className="btn-bevel-light flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-2.5 text-[11.5px] font-bold text-emerald-800 transition hover:bg-emerald-100 sm:gap-1.5 sm:px-3 sm:text-[13px] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
+                  className="btn-bevel-light flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2 py-2.5 text-[12px] font-bold text-emerald-800 transition hover:bg-emerald-100 sm:gap-1.5 sm:px-3 sm:text-sm dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
                 >
                   <MessageCircle size={15} className="shrink-0" />
                   <span className="sm:hidden">WhatsApp</span>
@@ -410,7 +410,7 @@ export default function EsnafIsletmeDetayModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => instagramUygulamasindaAc(e, igHref, isletme.instagram)}
-                  className="btn-bevel-light flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50/90 px-2.5 py-2.5 text-[11.5px] font-bold text-rose-700 transition hover:bg-rose-100 sm:gap-1.5 sm:px-3 sm:text-[13px] dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
+                  className="btn-bevel-light flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50/90 px-2 py-2.5 text-[12px] font-bold text-rose-700 transition hover:bg-rose-100 sm:gap-1.5 sm:px-3 sm:text-sm dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
                     <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -425,7 +425,7 @@ export default function EsnafIsletmeDetayModal({
                   key="ara"
                   href={telHref}
                   onClick={() => esnafHareketKaydet(isletme.id, "telefon_ara")}
-                  className="btn-bevel-light flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2.5 py-2.5 text-[11.5px] font-bold text-orange-800 transition hover:bg-orange-200/80 sm:gap-1.5 sm:px-3 sm:text-[13px] dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                  className="btn-bevel-light flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-orange-300 bg-orange-100 px-2 py-2.5 text-[12px] font-bold text-orange-800 transition hover:bg-orange-200/80 sm:gap-1.5 sm:px-3 sm:text-sm dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                 >
                   <Phone size={15} className="shrink-0" />
                   <span className="sm:hidden">Ara</span>
@@ -434,7 +434,7 @@ export default function EsnafIsletmeDetayModal({
               ) : null;
 
               return (
-                <div className="mt-4 flex flex-nowrap items-center gap-1.5 sm:gap-2">
+                <div className="mt-4 flex w-full flex-nowrap items-center gap-1.5 sm:gap-2">
                   {waVar ? (
                     <>
                       {waBtn}
