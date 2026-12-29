@@ -140,7 +140,7 @@ export default function EsnafIsletmeDetayModal({
             role="dialog"
             aria-modal="true"
             aria-label={isletme.ad}
-            className={`relative z-10 max-h-[88dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl [scrollbar-gutter:stable] sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] ${
+            className={`relative z-10 max-h-[88dvh] w-full min-w-0 max-w-full overflow-x-hidden overflow-y-auto overscroll-contain rounded-t-3xl border border-[#EAE5DC] bg-[#FAF8F5] shadow-2xl [scrollbar-gutter:stable] sm:max-w-lg sm:rounded-3xl dark:border-white/10 dark:bg-[#16221C] dark:text-[#FAF8F5] ${
               vitrinUrl
                 ? "p-0 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5"
                 : "p-5 pb-[calc(20px+env(safe-area-inset-bottom))] sm:pb-5"
@@ -206,7 +206,7 @@ export default function EsnafIsletmeDetayModal({
               <DragHandle onClick={swipe.handleClick} className="sm:hidden" />
             )}
 
-            <div className={vitrinUrl ? "px-5 pt-4" : ""}>
+            <div className={`w-full min-w-0 max-w-full overflow-x-hidden ${vitrinUrl ? "px-5 pt-4" : ""}`}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className={`flex min-w-0 max-w-full flex-wrap items-center gap-1.5 ${vitrinUrl ? "" : "pr-1"}`}>
@@ -422,11 +422,11 @@ export default function EsnafIsletmeDetayModal({
 
             {/* Menü / Ürün Görselleri */}
             {gorseller.length > 0 && (
-              <div className="mt-4">
+              <div className="mt-4 w-full min-w-0 max-w-full">
                 <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#1B4332] dark:text-emerald-300">
                   {esnafGaleriBasligi(kategori?.slug, kategori?.ad)} ({gorseller.length})
                 </p>
-                <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="flex w-full min-w-0 max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {gorseller.map((src, idx) => (
                     <button
                       key={`${src}-${idx}`}
@@ -494,7 +494,7 @@ export default function EsnafIsletmeDetayModal({
               ) : null;
 
               return (
-                <div className="mt-4 flex w-full flex-nowrap items-center gap-1.5 sm:gap-2">
+                <div className="mt-4 flex w-full min-w-0 max-w-full flex-nowrap items-center gap-1.5 sm:gap-2">
                   {waVar ? (
                     <>
                       {waBtn}
