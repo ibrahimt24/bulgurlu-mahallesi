@@ -17,6 +17,7 @@ import {
 } from "@/lib/esnafSistemi";
 import { instagramUygulamasindaAc } from "@/lib/instagram";
 import { calismaSaatleriSatirlari } from "@/lib/calismaSaatleri";
+import { esnafGaleriBasligi } from "@/lib/esnafKategorileriIkon";
 import { haritaAra, yolTarifi } from "@/lib/types";
 
 function turkiyeWhatsAppNumara(ham?: string | null): string | null {
@@ -419,7 +420,7 @@ export default function EsnafIsletmeDetayModal({
             {gorseller.length > 0 && (
               <div className="mt-4">
                 <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#1B4332] dark:text-emerald-300">
-                  Menü / Ürün Görselleri ({gorseller.length})
+                  {esnafGaleriBasligi(kategori?.slug, kategori?.ad)} ({gorseller.length})
                 </p>
                 <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {gorseller.map((src, idx) => (

@@ -134,6 +134,47 @@ export function EsnafKategoriIkon({
   return <Bilesen size={size} className={className} />;
 }
 
+const MENU_URUN_ANAHTARLARI = [
+  "restoran",
+  "kafe",
+  "cafe",
+  "pastane",
+  "firin",
+  "tatli",
+  "lokanta",
+  "yemek",
+  "bufe",
+  "market",
+  "manav",
+  "kasap",
+  "kahve",
+  "doner",
+  "kebap",
+  "pizza",
+  "burger",
+  "unlu",
+];
+
+/** Yeme-içme/market kategorilerinde "MENÜ / ÜRÜN GÖRSELLERİ", diğerlerinde "GALERİ" döndürür. */
+export function esnafGaleriBasligi(
+  kategoriSlug?: string | null,
+  kategoriAd?: string | null
+): string {
+  const norm = (s: string) =>
+    s
+      .toLocaleLowerCase("tr-TR")
+      .replace(/ğ/g, "g")
+      .replace(/ü/g, "u")
+      .replace(/ş/g, "s")
+      .replace(/ı/g, "i")
+      .replace(/ö/g, "o")
+      .replace(/ç/g, "c");
+  const metin = `${norm(kategoriSlug ?? "")} ${norm(kategoriAd ?? "")}`;
+  return MENU_URUN_ANAHTARLARI.some((k) => metin.includes(k))
+    ? "MENÜ / ÜRÜN GÖRSELLERİ"
+    : "GALERİ";
+}
+
 export function esnafKategoriSlugUret(ad: string): string {
   return ad
     .toLocaleLowerCase("tr-TR")
