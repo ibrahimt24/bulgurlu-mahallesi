@@ -95,6 +95,7 @@ interface EsnafFormState {
   calisma_saatleri: string;
   aciklama: string;
   ek_aciklama: string;
+  isletme_tipi: "isletme" | "bireysel";
   gel_al_aktif: boolean;
   paket_aktif: boolean;
   min_paket_tutari: string;
@@ -127,6 +128,7 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   calisma_saatleri: "",
   aciklama: "",
   ek_aciklama: "",
+  isletme_tipi: "isletme",
   gel_al_aktif: false,
   paket_aktif: false,
   min_paket_tutari: "",
@@ -297,6 +299,7 @@ export default function EsnaflarAltSekmesi({
       calisma_saatleri: e.calisma_saatleri ?? "",
       aciklama: e.aciklama ?? "",
       ek_aciklama: e.ek_aciklama ?? "",
+      isletme_tipi: e.isletme_tipi === "bireysel" ? "bireysel" : "isletme",
       gel_al_aktif: Boolean(e.gel_al_aktif),
       paket_aktif: Boolean(e.paket_aktif),
       min_paket_tutari: e.min_paket_tutari != null ? String(e.min_paket_tutari) : "",
@@ -459,6 +462,7 @@ export default function EsnaflarAltSekmesi({
         calisma_saatleri: f.calisma_saatleri.trim() || null,
         aciklama: f.aciklama.trim() || null,
         ek_aciklama: f.ek_aciklama.trim() || null,
+        isletme_tipi: f.isletme_tipi,
         gel_al_aktif: f.gel_al_aktif,
         paket_aktif: f.paket_aktif,
         min_paket_tutari: minTutar,
@@ -775,6 +779,30 @@ export default function EsnaflarAltSekmesi({
             value={f.ad}
             onChange={(e) => setF({ ...f, ad: e.target.value })}
           />
+          <div className="space-y-1">
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                ["isletme", "İşletme / Dükkân"],
+                ["bireysel", "Bireysel Hizmet"],
+              ] as const).map(([deger, etiket]) => (
+                <button
+                  key={deger}
+                  type="button"
+                  onClick={() => setF((prev) => ({ ...prev, isletme_tipi: deger }))}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    f.isletme_tipi === deger
+                      ? "border-vurgu bg-orange-50 text-lacivert ring-1 ring-vurgu/30"
+                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  {etiket}
+                </button>
+              ))}
+            </div>
+            <p className="text-[10.5px] text-slate-500">
+              Dükkânı olmayan, evden veya bireysel hizmet verenler için seçin; kartta &apos;Bireysel&apos; rozeti görünür.
+            </p>
+          </div>
           <input
             className={ADMIN_GIRDI}
             placeholder="Adres"

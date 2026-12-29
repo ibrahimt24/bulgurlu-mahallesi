@@ -709,7 +709,7 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
     ["saglik", "Sağlık"],
     ["toplanma", "Toplanma"],
     ["mahalle", "Yerler"],
-    ["esnaf", "Esnaf"],
+    ["esnaf", "Hizmet"],
   ];
 
   return (

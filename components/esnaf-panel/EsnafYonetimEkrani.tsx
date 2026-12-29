@@ -47,6 +47,9 @@ export default function EsnafYonetimEkrani({
   const [calismaSaatleri, setCalismaSaatleri] = useState(isletme.calisma_saatleri ?? "");
   const [aciklama, setAciklama] = useState(isletme.aciklama ?? "");
   const [ekAciklama, setEkAciklama] = useState(isletme.ek_aciklama ?? "");
+  const [isletmeTipi, setIsletmeTipi] = useState<"isletme" | "bireysel">(
+    isletme.isletme_tipi === "bireysel" ? "bireysel" : "isletme"
+  );
   const [telefon, setTelefon] = useState(isletme.telefon ?? "");
   const [whatsapp, setWhatsapp] = useState(isletme.whatsapp ?? "");
   const [instagram, setInstagram] = useState(isletme.instagram ?? "");
@@ -228,6 +231,7 @@ function esnafGorselTemizle(url?: string | null): void {
         p_gecici_paket_servis_kapali_bitis: geciciPaketBitis,
         p_gecici_sadece_nakit_bitis: geciciNakitBitis,
         p_ek_aciklama: ekAciklama.trim() || null,
+        p_isletme_tipi: isletmeTipi,
       });
 
       if (error) {
@@ -246,6 +250,7 @@ function esnafGorselTemizle(url?: string | null): void {
         calisma_saatleri: calismaSaatleri.trim() || null,
         aciklama: aciklama.trim() || null,
         ek_aciklama: ekAciklama.trim() || null,
+        isletme_tipi: isletmeTipi,
         telefon: telefon.trim() || null,
         whatsapp: whatsapp.trim() || null,
         instagram: instagram.trim() || null,
@@ -314,6 +319,7 @@ function esnafGorselTemizle(url?: string | null): void {
         p_gecici_paket_servis_kapali_bitis: sonrakiPaket,
         p_gecici_sadece_nakit_bitis: sonrakiNakit,
         p_ek_aciklama: ekAciklama.trim() || null,
+        p_isletme_tipi: isletmeTipi,
       });
       if (error) {
         setHata("Geçici durum güncellenemedi.");
@@ -474,6 +480,30 @@ function esnafGorselTemizle(url?: string | null): void {
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#1B4332] dark:text-emerald-300">
             Temel Bilgiler
           </h3>
+          <div className="space-y-1">
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                ["isletme", "İşletme / Dükkân"],
+                ["bireysel", "Bireysel Hizmet"],
+              ] as const).map(([deger, etiket]) => (
+                <button
+                  key={deger}
+                  type="button"
+                  onClick={() => setIsletmeTipi(deger)}
+                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    isletmeTipi === deger
+                      ? "border-[#EA580C] bg-orange-50 text-[#1B4332] ring-1 ring-[#EA580C]/30 dark:bg-orange-950/40 dark:text-[#FAF8F5]"
+                      : "border-[#EAE5DC] bg-white text-slate-600 hover:bg-stone-50 dark:border-white/10 dark:bg-[#111C17] dark:text-stone-300"
+                  }`}
+                >
+                  {etiket}
+                </button>
+              ))}
+            </div>
+            <p className="text-[10.5px] text-slate-500 dark:text-stone-400">
+              Dükkânı olmayan, evden veya bireysel hizmet verenler için seçin; kartta &apos;Bireysel&apos; rozeti görünür.
+            </p>
+          </div>
           <div>
             <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-stone-300">
               Çalışma Saatleri

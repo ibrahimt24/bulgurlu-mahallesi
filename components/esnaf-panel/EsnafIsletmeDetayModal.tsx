@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, ChevronUp, Clock, FileText, Globe, MapPin, MessageCircle, Phone, Store, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock, FileText, Globe, MapPin, MessageCircle, Phone, Store, User, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
@@ -218,6 +218,11 @@ export default function EsnafIsletmeDetayModal({
                   {bolge?.mahalle && (
                     <span className="shrink-0 whitespace-nowrap rounded-full bg-[#1B4332]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#1B4332] sm:text-xs dark:bg-emerald-500/20 dark:text-emerald-200">
                       {bolge.mahalle}
+                    </span>
+                  )}
+                  {isletme.isletme_tipi === "bireysel" && (
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10.5px] font-semibold text-sky-800 sm:text-xs dark:border-sky-700/50 dark:bg-sky-950/50 dark:text-sky-200">
+                      <User className="h-3 w-3 shrink-0" /> Bireysel
                     </span>
                   )}
                   {isletme.hayvan_dostu === true && (

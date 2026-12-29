@@ -57,6 +57,7 @@ export interface EsnafIsletme {
   vitrin_gorseli_url?: string | null;
   vitrin_odak?: string | null;
   hayvan_dostu?: boolean;
+  isletme_tipi?: "isletme" | "bireysel";
   gecici_paket_servis_kapali_bitis?: string | null;
   gecici_sadece_nakit_bitis?: string | null;
   menu_guncelleme_tarihi: string | null;
