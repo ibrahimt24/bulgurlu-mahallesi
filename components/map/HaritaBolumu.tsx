@@ -55,6 +55,8 @@ const normAd = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+const NOBETCI_ECZANE_MAKS_MESAFE_KM = 3;
+
 function mesafeKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const rad = Math.PI / 180;
   const dLat = (lat2 - lat1) * rad;
@@ -546,19 +548,33 @@ function esnafHaritaKategorisi(kategori?: Esnaf["kategori"] | null): HaritaKateg
     const temelOnemli = [...sabitMuhtarlik, ...onemliNoktalar];
     if (!nobetciEczaneler.length) return temelOnemli;
 
+    const merkez = mahalleMerkeziGetir(aktifMahalle);
     const eslesenIdler = new Set<string>();
     const eklenenler: ImportantPlace[] = [];
 
     for (const e of nobetciEczaneler) {
       const ad = normAd(e.eczane_adi);
-      const mevcut = temelOnemli.find(
-        (p) => p.category === "ECZANE" && (normAd(p.name) === ad || normAd(p.name).includes(ad) || ad.includes(normAd(p.name)))
-      );
+      const koords = haritaKoordinatCoz(e.harita_url);
+      if (koords && mesafeKm(koords[0], koords[1], merkez.lat, merkez.lng) > NOBETCI_ECZANE_MAKS_MESAFE_KM) {
+        continue;
+      }
+
+      const mevcut = temelOnemli.find((p) => {
+        if (p.category !== "ECZANE") return false;
+        if (mesafeKm(p.lat, p.lng, merkez.lat, merkez.lng) > NOBETCI_ECZANE_MAKS_MESAFE_KM) {
+          return false;
+        }
+        const pAd = normAd(p.name);
+        if (pAd === ad) return true;
+        if (pAd.includes(ad) || ad.includes(pAd)) {
+          return koords ? mesafeKm(p.lat, p.lng, koords[0], koords[1]) <= 0.5 : true;
+        }
+        return false;
+      });
       if (mevcut) {
         eslesenIdler.add(mevcut.id);
         continue;
       }
-      const koords = haritaKoordinatCoz(e.harita_url);
       if (koords) {
         eklenenler.push({
           id: `nobetci-${e.id}`,
