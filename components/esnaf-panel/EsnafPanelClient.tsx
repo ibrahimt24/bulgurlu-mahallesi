@@ -21,7 +21,7 @@ interface AktifOturum {
 }
 
 const GUVENLI_ISLETME_SUTUNLARI =
-  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,web_sitesi,pin_ikonu,pin_rengi,calisma_saatleri,aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,nakit,kredi_karti,banka_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,vitrin_odak,hayvan_dostu,gecici_paket_servis_kapali_bitis,gecici_sadece_nakit_bitis,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
+  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,web_sitesi,pin_ikonu,pin_rengi,calisma_saatleri,aciklama,ek_aciklama,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,nakit,kredi_karti,banka_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,vitrin_odak,hayvan_dostu,gecici_paket_servis_kapali_bitis,gecici_sadece_nakit_bitis,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
 
 function oturumAnahtari(bolgeSlug: string, isletmeId: string): string {
   return `esnaf_session_${bolgeSlug}_${isletmeId}`;

@@ -76,8 +76,7 @@ export default function EsnafIsletmeDetayModal({
   }, [isletme.id]);
 
   const temizAciklama = (isletme.aciklama ?? "").trim();
-  const uzunAciklamaMi =
-    temizAciklama.length > 120 || temizAciklama.split(/\r?\n/).length > 3;
+  const temizEkAciklama = (isletme.ek_aciklama ?? "").trim();
   const vitrinUrl = isletme.vitrin_gorseli_url?.trim() || null;
   const vitrinOdak = vitrinOdakParse(isletme.vitrin_odak);
   const ozelVitrinOdak = vitrinOdak.x !== 50 || vitrinOdak.y !== 50;
@@ -296,7 +295,7 @@ export default function EsnafIsletmeDetayModal({
                   <span>{isletme.adres}</span>
                 </p>
               )}
-              {temizAciklama && !uzunAciklamaMi && (
+              {temizAciklama && (
                 <p className="whitespace-pre-line leading-relaxed text-slate-600 dark:text-stone-300">
                   {temizAciklama}
                 </p>
@@ -304,10 +303,10 @@ export default function EsnafIsletmeDetayModal({
             </div>
 
             {/* Web Sitesi & Ek Açıklama Rozetleri */}
-            {(webHref || uzunAciklamaMi) && (
+            {(webHref || temizEkAciklama) && (
               <div className="mt-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {uzunAciklamaMi && (
+                  {temizEkAciklama && (
                     <button
                       type="button"
                       aria-expanded={ekAciklamaAcik}
@@ -335,9 +334,9 @@ export default function EsnafIsletmeDetayModal({
                     </a>
                   )}
                 </div>
-                {uzunAciklamaMi && ekAciklamaAcik && (
+                {temizEkAciklama && ekAciklamaAcik && (
                   <div className="rounded-xl border border-stone-200 bg-stone-50/80 p-3 text-sm leading-relaxed text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-200">
-                    <p className="whitespace-pre-line">{temizAciklama}</p>
+                    <p className="whitespace-pre-line">{temizEkAciklama}</p>
                   </div>
                 )}
               </div>

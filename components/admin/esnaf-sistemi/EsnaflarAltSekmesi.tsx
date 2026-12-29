@@ -94,6 +94,7 @@ interface EsnafFormState {
   pin_rengi: string;
   calisma_saatleri: string;
   aciklama: string;
+  ek_aciklama: string;
   gel_al_aktif: boolean;
   paket_aktif: boolean;
   min_paket_tutari: string;
@@ -125,6 +126,7 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   pin_rengi: "",
   calisma_saatleri: "",
   aciklama: "",
+  ek_aciklama: "",
   gel_al_aktif: false,
   paket_aktif: false,
   min_paket_tutari: "",
@@ -294,6 +296,7 @@ export default function EsnaflarAltSekmesi({
       pin_rengi: e.pin_rengi ?? "",
       calisma_saatleri: e.calisma_saatleri ?? "",
       aciklama: e.aciklama ?? "",
+      ek_aciklama: e.ek_aciklama ?? "",
       gel_al_aktif: Boolean(e.gel_al_aktif),
       paket_aktif: Boolean(e.paket_aktif),
       min_paket_tutari: e.min_paket_tutari != null ? String(e.min_paket_tutari) : "",
@@ -455,6 +458,7 @@ export default function EsnaflarAltSekmesi({
         pin_rengi: f.pin_rengi.trim() || null,
         calisma_saatleri: f.calisma_saatleri.trim() || null,
         aciklama: f.aciklama.trim() || null,
+        ek_aciklama: f.ek_aciklama.trim() || null,
         gel_al_aktif: f.gel_al_aktif,
         paket_aktif: f.paket_aktif,
         min_paket_tutari: minTutar,
@@ -1001,6 +1005,21 @@ export default function EsnaflarAltSekmesi({
             value={f.aciklama}
             onChange={(e) => setF({ ...f, aciklama: e.target.value })}
           />
+          <div className="space-y-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-slate-600">
+              Ek Açıklama (Opsiyonel)
+            </label>
+            <textarea
+              rows={3}
+              className={ADMIN_GIRDI}
+              placeholder="Detaylı bilgi, kampanya koşulları veya özel notlar…"
+              value={f.ek_aciklama}
+              onChange={(e) => setF({ ...f, ek_aciklama: e.target.value })}
+            />
+            <p className="text-[10.5px] text-slate-500">
+              Kartta açılır-kapanır &apos;Ek Açıklama&apos; rozeti olarak görünür.
+            </p>
+          </div>
 
           {(() => {
             const seciliKatYardimci = esnafKategoriYardimci(

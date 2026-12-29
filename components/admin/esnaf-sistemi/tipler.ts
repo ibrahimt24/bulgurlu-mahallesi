@@ -42,6 +42,7 @@ export interface EsnafIsletme {
   pin_rengi?: string | null;
   calisma_saatleri: string | null;
   aciklama: string | null;
+  ek_aciklama?: string | null;
   gel_al_aktif: boolean;
   paket_aktif: boolean;
   min_paket_tutari: number | null;

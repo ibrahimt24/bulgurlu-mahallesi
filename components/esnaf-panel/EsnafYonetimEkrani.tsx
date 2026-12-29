@@ -46,6 +46,7 @@ export default function EsnafYonetimEkrani({
   const katYardimci = esnafKategoriYardimci(kategori);
   const [calismaSaatleri, setCalismaSaatleri] = useState(isletme.calisma_saatleri ?? "");
   const [aciklama, setAciklama] = useState(isletme.aciklama ?? "");
+  const [ekAciklama, setEkAciklama] = useState(isletme.ek_aciklama ?? "");
   const [telefon, setTelefon] = useState(isletme.telefon ?? "");
   const [whatsapp, setWhatsapp] = useState(isletme.whatsapp ?? "");
   const [instagram, setInstagram] = useState(isletme.instagram ?? "");
@@ -226,6 +227,7 @@ function esnafGorselTemizle(url?: string | null): void {
         p_banka_karti: bankaKarti,
         p_gecici_paket_servis_kapali_bitis: geciciPaketBitis,
         p_gecici_sadece_nakit_bitis: geciciNakitBitis,
+        p_ek_aciklama: ekAciklama.trim() || null,
       });
 
       if (error) {
@@ -243,6 +245,7 @@ function esnafGorselTemizle(url?: string | null): void {
         ...isletme,
         calisma_saatleri: calismaSaatleri.trim() || null,
         aciklama: aciklama.trim() || null,
+        ek_aciklama: ekAciklama.trim() || null,
         telefon: telefon.trim() || null,
         whatsapp: whatsapp.trim() || null,
         instagram: instagram.trim() || null,
@@ -310,6 +313,7 @@ function esnafGorselTemizle(url?: string | null): void {
         p_banka_karti: bankaKarti,
         p_gecici_paket_servis_kapali_bitis: sonrakiPaket,
         p_gecici_sadece_nakit_bitis: sonrakiNakit,
+        p_ek_aciklama: ekAciklama.trim() || null,
       });
       if (error) {
         setHata("Geçici durum güncellenemedi.");
@@ -491,6 +495,22 @@ function esnafGorselTemizle(url?: string | null): void {
               value={aciklama}
               onChange={(e) => setAciklama(e.target.value)}
             />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-stone-300">
+              Ek Açıklama (Opsiyonel)
+            </label>
+            <textarea
+              rows={3}
+              maxLength={1200}
+              className={GIRDI_SINIF}
+              placeholder="Detaylı bilgi, kampanya koşulları veya özel notlar…"
+              value={ekAciklama}
+              onChange={(e) => setEkAciklama(e.target.value)}
+            />
+            <p className="mt-1 text-[10.5px] text-slate-500 dark:text-stone-400">
+              Kartta açılır-kapanır &apos;Ek Açıklama&apos; rozeti olarak görünür.
+            </p>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div>
