@@ -78,6 +78,30 @@ function tarihTrFormat(iso?: string | null): string {
   });
 }
 
+function ayEkleTarih(mevcut?: string | null, aySayisi = 1): string {
+  const bugun = new Date();
+  const taban = new Date(bugun.getFullYear(), bugun.getMonth(), bugun.getDate());
+  if (mevcut) {
+    const [y, m, g] = mevcut.split("-").map(Number);
+    if (y && m && g) {
+      const mTarih = new Date(y, m - 1, g);
+      if (mTarih.getTime() > taban.getTime()) {
+        mTarih.setMonth(mTarih.getMonth() + aySayisi);
+        return `${mTarih.getFullYear()}-${String(mTarih.getMonth() + 1).padStart(2, "0")}-${String(mTarih.getDate()).padStart(2, "0")}`;
+      }
+    }
+  }
+  taban.setMonth(taban.getMonth() + aySayisi);
+  return `${taban.getFullYear()}-${String(taban.getMonth() + 1).padStart(2, "0")}-${String(taban.getDate()).padStart(2, "0")}`;
+}
+
+function kisaTarihTr(tarihStr?: string | null): string {
+  if (!tarihStr) return "";
+  const [y, m, g] = tarihStr.split("-");
+  if (!y || !m || !g) return tarihStr;
+  return `${g}.${m}.${y}`;
+}
+
 interface EsnafFormState {
   bolge_id: string;
   kategori_id: string;
@@ -106,6 +130,9 @@ interface EsnafFormState {
   kredi_karti: boolean;
   banka_karti: boolean;
   hayvan_dostu: boolean;
+  paket: "standart" | "mahalle_destekcisi";
+  paket_bitis_tarihi: string;
+  kurucu_uye: boolean;
   aktif: boolean;
   olusturma_tarihi: string;
   menu_gorselleri: string[];
@@ -139,6 +166,9 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   kredi_karti: false,
   banka_karti: false,
   hayvan_dostu: false,
+  paket: "mahalle_destekcisi",
+  paket_bitis_tarihi: "",
+  kurucu_uye: false,
   aktif: true,
   olusturma_tarihi: bugunTarihInput(),
   menu_gorselleri: [],
@@ -310,6 +340,9 @@ export default function EsnaflarAltSekmesi({
       kredi_karti: Boolean(e.kredi_karti),
       banka_karti: Boolean(e.banka_karti),
       hayvan_dostu: Boolean(e.hayvan_dostu),
+      paket: e.paket === "standart" ? "standart" : "mahalle_destekcisi",
+      paket_bitis_tarihi: e.paket_bitis_tarihi ? e.paket_bitis_tarihi.slice(0, 10) : "",
+      kurucu_uye: Boolean(e.kurucu_uye),
       aktif: Boolean(e.aktif),
       olusturma_tarihi: isoToTarihInput(e.olusturma_tarihi) || bugunTarihInput(),
       menu_gorselleri: Array.isArray(e.menu_gorselleri) ? [...e.menu_gorselleri] : [],
@@ -475,6 +508,9 @@ export default function EsnaflarAltSekmesi({
         kredi_karti: f.kredi_karti,
         banka_karti: f.banka_karti,
         hayvan_dostu: f.hayvan_dostu,
+        paket: f.paket,
+        paket_bitis_tarihi: f.paket_bitis_tarihi.trim() || null,
+        kurucu_uye: f.kurucu_uye,
         aktif: f.aktif,
         ...(tarihDegisti && f.olusturma_tarihi
           ? { olusturma_tarihi: tarihInputToIso(f.olusturma_tarihi) }
@@ -1187,6 +1223,87 @@ export default function EsnaflarAltSekmesi({
             ★ Hayvan Dostu İşletme
           </label>
 
+          {/* Üyelik / Paket Alanları (Faz 2) */}
+          <div className="space-y-2 rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-900">
+              Üyelik / Paket
+            </p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <select
+                className={ADMIN_GIRDI}
+                value={f.paket}
+                onChange={(e) =>
+                  setF((prev) => ({
+                    ...prev,
+                    paket: e.target.value === "standart" ? "standart" : "mahalle_destekcisi",
+                  }))
+                }
+                aria-label="Üyelik paketi"
+              >
+                <option value="mahalle_destekcisi">Mahalle Destekçisi</option>
+                <option value="standart">Standart (Ücretsiz)</option>
+              </select>
+              <div>
+                <input
+                  type="date"
+                  className={ADMIN_GIRDI}
+                  value={f.paket_bitis_tarihi}
+                  onChange={(e) => setF((prev) => ({ ...prev, paket_bitis_tarihi: e.target.value }))}
+                  aria-label="Paket bitiş tarihi"
+                />
+                {!f.paket_bitis_tarihi && (
+                  <p className="mt-0.5 text-[10px] text-emerald-800/80">
+                    Boşsa: Süresiz / Kurucu Üye
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  setF((prev) => ({
+                    ...prev,
+                    paket: "mahalle_destekcisi",
+                    paket_bitis_tarihi: ayEkleTarih(prev.paket_bitis_tarihi, 1),
+                  }))
+                }
+                className="rounded-full border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-100"
+              >
+                +1 Ay Uzat
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setF((prev) => ({
+                    ...prev,
+                    paket: "mahalle_destekcisi",
+                    paket_bitis_tarihi: ayEkleTarih(prev.paket_bitis_tarihi, 3),
+                  }))
+                }
+                className="rounded-full border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-100"
+              >
+                +3 Ay Uzat
+              </button>
+              <button
+                type="button"
+                onClick={() => setF((prev) => ({ ...prev, paket: "standart" }))}
+                className="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
+              >
+                Standart&apos;a Çek
+              </button>
+            </div>
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-emerald-950">
+              <input
+                type="checkbox"
+                checked={f.kurucu_uye}
+                onChange={(e) => setF((prev) => ({ ...prev, kurucu_uye: e.target.checked }))}
+                className="h-4 w-4 accent-emerald-600"
+              />
+              Kurucu Üye
+            </label>
+          </div>
+
           <div>
             <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-600">
               Eklenen Tarih
@@ -1326,6 +1443,29 @@ export default function EsnaflarAltSekmesi({
                   >
                     {e.aktif ? "Aktif" : "Pasif"}
                   </span>
+                </div>
+
+                {/* Paket / Üyelik Rozetleri */}
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                  {e.paket === "standart" ? (
+                    <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-slate-600">
+                      Standart
+                    </span>
+                  ) : (
+                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-800">
+                      Mahalle Destekçisi
+                    </span>
+                  )}
+                  {e.kurucu_uye && (
+                    <span className="rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-amber-900">
+                      Kurucu
+                    </span>
+                  )}
+                  {e.paket_bitis_tarihi && (
+                    <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-slate-600">
+                      Bitiş: {kisaTarihTr(e.paket_bitis_tarihi)}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold text-slate-600">

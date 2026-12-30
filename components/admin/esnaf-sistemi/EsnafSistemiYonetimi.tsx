@@ -8,6 +8,7 @@ import { ADMIN_KART } from "../types";
 import BolgelerAltSekmesi from "./BolgelerAltSekmesi";
 import EsnaflarAltSekmesi from "./EsnaflarAltSekmesi";
 import HareketlerAltSekmesi from "./HareketlerAltSekmesi";
+import HayvanDestegiAltSekmesi from "./HayvanDestegiAltSekmesi";
 import KategorilerAltSekmesi from "./KategorilerAltSekmesi";
 import PinYonetimiAltSekmesi from "./PinYonetimiAltSekmesi";
 import type {
@@ -16,6 +17,7 @@ import type {
   EsnafIsletme,
   EsnafKategoriKayit,
   EsnafSistemiAltSekme,
+  HayvanDestegiOzet,
 } from "./tipler";
 
 const ALT_SEKMELER: [EsnafSistemiAltSekme, string][] = [
@@ -24,6 +26,7 @@ const ALT_SEKMELER: [EsnafSistemiAltSekme, string][] = [
   ["kategoriler", "Kategoriler"],
   ["pin", "PIN Yönetimi"],
   ["hareketler", "Hareketler"],
+  ["hayvan_destegi", "Hayvan Desteği"],
 ];
 
 export default function EsnafSistemiYonetimi() {
@@ -34,19 +37,20 @@ export default function EsnafSistemiYonetimi() {
   const [kategoriler, setKategoriler] = useState<EsnafKategoriKayit[]>([]);
   const [isletmeler, setIsletmeler] = useState<EsnafIsletme[]>([]);
   const [hareketler, setHareketler] = useState<EsnafHareket[]>([]);
+  const [destekOzetleri, setDestekOzetleri] = useState<HayvanDestegiOzet[]>([]);
 
   const yenile = useCallback(async () => {
     setYukleniyor(true);
     setUyari("");
     try {
       const db = createClient();
-      const [bolgeRes, katRes, islRes, harRes] = await Promise.all([
+      const [bolgeRes, katRes, islRes, harRes, ozetRes] = await Promise.all([
         db.from("esnaf_bolgeler").select("*").order("il").order("ilce").order("mahalle"),
         db.from("esnaf_kategorileri").select("*").order("sira"),
         db
           .from("esnaf_isletmeler")
           .select(
-            "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,web_sitesi,pin_ikonu,pin_rengi,calisma_saatleri,aciklama,ek_aciklama,isletme_tipi,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,nakit,kredi_karti,banka_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,vitrin_odak,hayvan_dostu,gecici_paket_servis_kapali_bitis,gecici_sadece_nakit_bitis,menu_guncelleme_tarihi,pin_hatali_deneme,kilit_bitis_zamani,aktif,olusturma_tarihi,guncelleme_tarihi"
+            "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,web_sitesi,pin_ikonu,pin_rengi,calisma_saatleri,aciklama,ek_aciklama,isletme_tipi,paket,paket_bitis_tarihi,kurucu_uye,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,nakit,kredi_karti,banka_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,vitrin_odak,hayvan_dostu,gecici_paket_servis_kapali_bitis,gecici_sadece_nakit_bitis,menu_guncelleme_tarihi,pin_hatali_deneme,kilit_bitis_zamani,aktif,olusturma_tarihi,guncelleme_tarihi"
           )
           .order("olusturma_tarihi", { ascending: false }),
         db
@@ -54,6 +58,10 @@ export default function EsnafSistemiYonetimi() {
           .select("*")
           .order("olusturma_tarihi", { ascending: false })
           .limit(50),
+        db
+          .from("hayvan_destegi_ozet")
+          .select("*")
+          .order("created_at", { ascending: false }),
       ]);
 
       const ilkHata = bolgeRes.error || katRes.error || islRes.error || harRes.error;
@@ -67,6 +75,7 @@ export default function EsnafSistemiYonetimi() {
       setKategoriler((katRes.data ?? []) as EsnafKategoriKayit[]);
       setIsletmeler((islRes.data ?? []) as EsnafIsletme[]);
       setHareketler((harRes.data ?? []) as EsnafHareket[]);
+      setDestekOzetleri((ozetRes.data ?? []) as HayvanDestegiOzet[]);
     } catch {
       setUyari("Veriler yüklenirken beklenmeyen bir hata oluştu.");
     } finally {
@@ -155,6 +164,13 @@ export default function EsnafSistemiYonetimi() {
           hareketler={hareketler}
           isletmeler={isletmeler}
           yukleniyor={yukleniyor}
+        />
+      )}
+      {altSekme === "hayvan_destegi" && (
+        <HayvanDestegiAltSekmesi
+          ozetler={destekOzetleri}
+          yukleniyor={yukleniyor}
+          onYenile={yenile}
         />
       )}
     </section>
