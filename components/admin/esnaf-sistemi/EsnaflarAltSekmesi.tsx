@@ -6,6 +6,7 @@ import {
   Camera,
   ChevronDown,
   ChevronUp,
+  Clock,
   ImageIcon,
   ImagePlus,
   Loader2,
@@ -14,16 +15,20 @@ import {
   Pencil,
   Plus,
   Store,
+  Trash2,
   X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
+import { gorselSikistir } from "@/lib/gorselSikistir";
 import { koordinatCoz, tersGeocodeAdresGetir } from "@/lib/esnaf";
 import {
   esnafInstagramEtiketi,
   esnafKategoriYardimci,
   geciciDurumAktifMi,
   geciciDurumSaatMetni,
+  vitrinOdakFormatla,
+  vitrinOdakParse,
 } from "@/lib/esnafSistemi";
 import {
   ESNAF_IKON_HAVUZU,
@@ -133,6 +138,10 @@ interface EsnafFormState {
   paket: "standart" | "mahalle_destekcisi";
   paket_bitis_tarihi: string;
   kurucu_uye: boolean;
+  vitrin_gorseli_url: string;
+  vitrin_odak: string;
+  gecici_paket_servis_kapali_bitis: string | null;
+  gecici_sadece_nakit_bitis: string | null;
   aktif: boolean;
   olusturma_tarihi: string;
   menu_gorselleri: string[];
@@ -169,6 +178,10 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   paket: "standart",
   paket_bitis_tarihi: "",
   kurucu_uye: false,
+  vitrin_gorseli_url: "",
+  vitrin_odak: "50% 50%",
+  gecici_paket_servis_kapali_bitis: null,
+  gecici_sadece_nakit_bitis: null,
   aktif: true,
   olusturma_tarihi: bugunTarihInput(),
   menu_gorselleri: [],
@@ -237,10 +250,87 @@ export default function EsnaflarAltSekmesi({
   const [konumAliniyor, setKonumAliniyor] = useState(false);
   const [konumBilgi, setKonumBilgi] = useState("");
   const [haritaAcik, setHaritaAcik] = useState(false);
+  const [vitrinYukleniyor, setVitrinYukleniyor] = useState(false);
+  const [galeriYukleniyor, setGaleriYukleniyor] = useState(false);
+  const surukleBasRef = useRef<{
+    pointerX: number;
+    pointerY: number;
+    startX: number;
+    startY: number;
+    w: number;
+    h: number;
+  } | null>(null);
 
   const formRef = useRef<HTMLFormElement>(null);
   const kameraInputRef = useRef<HTMLInputElement>(null);
   const galeriInputRef = useRef<HTMLInputElement>(null);
+  const vitrinDosyaRef = useRef<HTMLInputElement>(null);
+  const menuDosyaRef = useRef<HTMLInputElement>(null);
+
+  const ESNAF_BUCKET = "esnaf-gorselleri";
+
+  const vitrinGorselYukle = async (dosya: File | null) => {
+    if (!dosya) return;
+    setHata("");
+    setVitrinYukleniyor(true);
+    try {
+      const sikisik = await gorselSikistir(dosya, 1080, 0.82);
+      const uzanti = sikisik.name.split(".").pop() || "webp";
+      const klasor = duzenleId || "admin-yeni";
+      const yol = `${klasor}/vitrin-${Date.now()}.${uzanti}`;
+      const supabase = createClient();
+      const { error: uploadErr } = await supabase.storage
+        .from(ESNAF_BUCKET)
+        .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
+      if (uploadErr) {
+        setHata(`Vitrin görseli yüklenemedi: ${uploadErr.message}`);
+        return;
+      }
+      const publicUrl = supabase.storage.from(ESNAF_BUCKET).getPublicUrl(yol).data.publicUrl;
+      setF((prev) => ({
+        ...prev,
+        vitrin_gorseli_url: publicUrl,
+        vitrin_odak: "50% 50%",
+      }));
+    } catch {
+      setHata("Vitrin görseli sıkıştırılamadı veya yüklenemedi.");
+    } finally {
+      setVitrinYukleniyor(false);
+    }
+  };
+
+  const menuGorselEkle = async (dosya: File | null) => {
+    if (!dosya) return;
+    if (f.menu_gorselleri.length >= 10) {
+      setHata("En fazla 10 menü/ürün görseli ekleyebilirsiniz.");
+      return;
+    }
+    setHata("");
+    setGaleriYukleniyor(true);
+    try {
+      const sikisik = await gorselSikistir(dosya, 1080, 0.82);
+      const uzanti = sikisik.name.split(".").pop() || "webp";
+      const klasor = duzenleId || "admin-yeni";
+      const yol = `${klasor}/menu-${Date.now()}-${f.menu_gorselleri.length}.${uzanti}`;
+      const supabase = createClient();
+      const { error: uploadErr } = await supabase.storage
+        .from(ESNAF_BUCKET)
+        .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
+      if (uploadErr) {
+        setHata(`Görsel yüklenemedi: ${uploadErr.message}`);
+        return;
+      }
+      const publicUrl = supabase.storage.from(ESNAF_BUCKET).getPublicUrl(yol).data.publicUrl;
+      setF((prev) => ({
+        ...prev,
+        menu_gorselleri: [...prev.menu_gorselleri, publicUrl],
+      }));
+    } catch {
+      setHata("Görsel sıkıştırılamadı veya yüklenemedi.");
+    } finally {
+      setGaleriYukleniyor(false);
+    }
+  };
 
   const bolgeAdi = (id: string) => bolgeler.find((b) => b.id === id)?.mahalle ?? "—";
   const katAdi = (id: string) => kategoriler.find((k) => k.id === id)?.ad ?? "—";
@@ -343,6 +433,10 @@ export default function EsnaflarAltSekmesi({
       paket: e.paket === "standart" ? "standart" : "mahalle_destekcisi",
       paket_bitis_tarihi: e.paket_bitis_tarihi ? e.paket_bitis_tarihi.slice(0, 10) : "",
       kurucu_uye: Boolean(e.kurucu_uye),
+      vitrin_gorseli_url: e.vitrin_gorseli_url ?? "",
+      vitrin_odak: e.vitrin_odak ?? "50% 50%",
+      gecici_paket_servis_kapali_bitis: e.gecici_paket_servis_kapali_bitis ?? null,
+      gecici_sadece_nakit_bitis: e.gecici_sadece_nakit_bitis ?? null,
       aktif: Boolean(e.aktif),
       olusturma_tarihi: isoToTarihInput(e.olusturma_tarihi) || bugunTarihInput(),
       menu_gorselleri: Array.isArray(e.menu_gorselleri) ? [...e.menu_gorselleri] : [],
@@ -511,11 +605,15 @@ export default function EsnaflarAltSekmesi({
         paket: f.paket,
         paket_bitis_tarihi: f.paket_bitis_tarihi.trim() || null,
         kurucu_uye: f.kurucu_uye,
+        vitrin_gorseli_url: f.vitrin_gorseli_url.trim() || null,
+        vitrin_odak: f.vitrin_gorseli_url.trim() ? f.vitrin_odak || "50% 50%" : "50% 50%",
+        gecici_paket_servis_kapali_bitis: f.gecici_paket_servis_kapali_bitis,
+        gecici_sadece_nakit_bitis: f.gecici_sadece_nakit_bitis,
         aktif: f.aktif,
         ...(tarihDegisti && f.olusturma_tarihi
           ? { olusturma_tarihi: tarihInputToIso(f.olusturma_tarihi) }
           : {}),
-        ...(duzenleId ? { menu_gorselleri: f.menu_gorselleri } : {}),
+        menu_gorselleri: f.menu_gorselleri,
       };
 
       const db = createClient();
@@ -1326,11 +1424,226 @@ export default function EsnaflarAltSekmesi({
             Aktif (yayında görünsün)
           </label>
 
-          {duzenleId && f.menu_gorselleri.length > 0 && (
-            <div className="space-y-2 rounded-xl border border-slate-200 bg-gumus/40 p-2.5">
+          {/* Geçici Dükkan Durumu (Düzenleme modunda) */}
+          {duzenleId && (() => {
+            const paketAktifGecici = geciciDurumAktifMi(f.gecici_paket_servis_kapali_bitis);
+            const nakitAktifGecici = geciciDurumAktifMi(f.gecici_sadece_nakit_bitis);
+            const ayarla = (alan: "gecici_paket_servis_kapali_bitis" | "gecici_sadece_nakit_bitis", dk: number | null) => {
+              const bitis = dk !== null ? new Date(Date.now() + dk * 60_000).toISOString() : null;
+              setF((prev) => ({ ...prev, [alan]: bitis }));
+            };
+            return (
+              <div className="space-y-2 rounded-xl border border-amber-200/90 bg-amber-50/70 p-2.5">
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-amber-900">
+                  <Clock size={13} className="shrink-0" /> Geçici Dükkan Durumu
+                </p>
+                <div className="space-y-1.5 rounded-lg border border-amber-200/80 bg-white p-2">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="text-[11px] font-bold text-lacivert">Kurye Yok (Sadece Gel-Al)</span>
+                    {paketAktifGecici && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                        {geciciDurumSaatMetni(f.gecici_paket_servis_kapali_bitis)}&apos;a kadar
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {([[30, "30 dk"], [60, "1 sa"], [120, "2 sa"]] as const).map(([dk, et]) => (
+                      <button
+                        key={dk}
+                        type="button"
+                        onClick={() => ayarla("gecici_paket_servis_kapali_bitis", dk)}
+                        className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                      >
+                        {et}
+                      </button>
+                    ))}
+                    {paketAktifGecici && (
+                      <button
+                        type="button"
+                        onClick={() => ayarla("gecici_paket_servis_kapali_bitis", null)}
+                        className="ml-auto rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                      >
+                        Hemen Geri Aç
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="space-y-1.5 rounded-lg border border-amber-200/80 bg-white p-2">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="text-[11px] font-bold text-lacivert">POS Arızalı (Sadece Nakit)</span>
+                    {nakitAktifGecici && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                        {geciciDurumSaatMetni(f.gecici_sadece_nakit_bitis)}&apos;a kadar
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {([[30, "30 dk"], [60, "1 sa"], [120, "2 sa"]] as const).map(([dk, et]) => (
+                      <button
+                        key={dk}
+                        type="button"
+                        onClick={() => ayarla("gecici_sadece_nakit_bitis", dk)}
+                        className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                      >
+                        {et}
+                      </button>
+                    ))}
+                    {nakitAktifGecici && (
+                      <button
+                        type="button"
+                        onClick={() => ayarla("gecici_sadece_nakit_bitis", null)}
+                        className="ml-auto rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                      >
+                        Hemen Geri Aç
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Vitrin / Kapak Görseli + Odak Noktası */}
+          {(() => {
+            const odak = vitrinOdakParse(f.vitrin_odak);
+            const odakAyarla = (nx: number, ny: number) =>
+              setF((prev) => ({ ...prev, vitrin_odak: vitrinOdakFormatla(nx, ny) }));
+            return (
+              <div className="space-y-2 rounded-xl border border-slate-200 bg-gumus/40 p-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-lacivert">
+                    Vitrin / Kapak Görseli
+                  </p>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={vitrinYukleniyor}
+                      onClick={() => vitrinDosyaRef.current?.click()}
+                      className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-lacivert hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      {vitrinYukleniyor ? <Loader2 size={12} className="animate-spin" /> : <ImagePlus size={12} />}
+                      {vitrinYukleniyor ? "Yükleniyor…" : f.vitrin_gorseli_url ? "Değiştir" : "Görsel Ekle"}
+                    </button>
+                    {f.vitrin_gorseli_url && (
+                      <button
+                        type="button"
+                        onClick={() => setF((prev) => ({ ...prev, vitrin_gorseli_url: "", vitrin_odak: "50% 50%" }))}
+                        className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100"
+                      >
+                        <Trash2 size={11} /> Kaldır
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    ref={vitrinDosyaRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(ev) => {
+                      const sec = ev.target.files?.[0] ?? null;
+                      ev.target.value = "";
+                      void vitrinGorselYukle(sec);
+                    }}
+                  />
+                </div>
+                {f.vitrin_gorseli_url && (
+                  <div className="space-y-1.5">
+                    <div
+                      onPointerDown={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                        surukleBasRef.current = {
+                          pointerX: e.clientX,
+                          pointerY: e.clientY,
+                          startX: odak.x,
+                          startY: odak.y,
+                          w: Math.max(1, rect.width),
+                          h: Math.max(1, rect.height),
+                        };
+                      }}
+                      onPointerMove={(e) => {
+                        const bas = surukleBasRef.current;
+                        if (!bas) return;
+                        const dxPct = ((bas.pointerX - e.clientX) / bas.w) * 100;
+                        const dyPct = ((bas.pointerY - e.clientY) / bas.h) * 100;
+                        odakAyarla(bas.startX + dxPct, bas.startY + dyPct);
+                      }}
+                      onPointerUp={() => { surukleBasRef.current = null; }}
+                      onPointerCancel={() => { surukleBasRef.current = null; }}
+                      className="relative h-36 w-full cursor-grab touch-none select-none overflow-hidden rounded-xl border border-slate-200 bg-stone-100 active:cursor-grabbing"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={f.vitrin_gorseli_url}
+                        alt="Vitrin önizleme"
+                        draggable={false}
+                        style={{ objectPosition: `${odak.x}% ${odak.y}%` }}
+                        className="pointer-events-none h-full w-full select-none object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1">
+                      <div className="flex items-center gap-1">
+                        {([["←", -5, 0], ["↑", 0, -5], ["↓", 0, 5], ["→", 5, 0]] as const).map(([ik, dx, dy]) => (
+                          <button
+                            key={ik}
+                            type="button"
+                            onClick={() => odakAyarla(odak.x + dx, odak.y + dy)}
+                            className="flex h-6 w-6 items-center justify-center rounded border border-slate-200 text-xs font-bold text-lacivert hover:bg-slate-50"
+                          >
+                            {ik}
+                          </button>
+                        ))}
+                      </div>
+                      <span className="text-[11px] font-semibold tabular-nums text-slate-600">
+                        {odak.x}% {odak.y}%
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => odakAyarla(50, 50)}
+                        className="rounded border border-slate-200 px-2 py-0.5 text-[10.5px] font-semibold text-lacivert hover:bg-slate-50"
+                      >
+                        Ortala
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* Menü / Ürün / Galeri Görselleri (0–10) */}
+          <div className="space-y-2 rounded-xl border border-slate-200 bg-gumus/40 p-2.5">
+            <div className="flex items-center justify-between gap-2">
               <p className="text-[11px] font-bold uppercase tracking-wide text-lacivert">
-                Menü / Ürün Görselleri Sıralaması ({f.menu_gorselleri.length})
+                Menü / Ürün Görselleri ({f.menu_gorselleri.length} / 10)
               </p>
+              <button
+                type="button"
+                disabled={galeriYukleniyor || f.menu_gorselleri.length >= 10}
+                onClick={() => menuDosyaRef.current?.click()}
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-lacivert hover:bg-slate-50 disabled:opacity-50"
+              >
+                {galeriYukleniyor ? <Loader2 size={12} className="animate-spin" /> : <ImagePlus size={12} />}
+                {galeriYukleniyor ? "Yükleniyor…" : "Görsel Ekle"}
+              </button>
+              <input
+                ref={menuDosyaRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(ev) => {
+                  const sec = ev.target.files?.[0] ?? null;
+                  ev.target.value = "";
+                  void menuGorselEkle(sec);
+                }}
+              />
+            </div>
+
+            {f.menu_gorselleri.length === 0 ? (
+              <p className="rounded-lg border border-dashed border-slate-300 py-4 text-center text-[11px] text-slate-500">
+                Henüz görsel eklenmemiş.
+              </p>
+            ) : (
               <div className="grid grid-cols-3 gap-2">
                 {f.menu_gorselleri.map((url, idx) => (
                   <div
@@ -1346,6 +1659,20 @@ export default function EsnaflarAltSekmesi({
                     <span className="pointer-events-none absolute left-1 top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-black/70 px-1 text-[10px] font-bold tabular-nums text-white">
                       {idx + 1}
                     </span>
+                    <button
+                      type="button"
+                      aria-label="Görseli sil"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setF((prev) => ({
+                          ...prev,
+                          menu_gorselleri: prev.menu_gorselleri.filter((_, i) => i !== idx),
+                        }));
+                      }}
+                      className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white shadow hover:bg-red-600"
+                    >
+                      <Trash2 size={11} />
+                    </button>
                     {f.menu_gorselleri.length > 1 && (
                       <div className="absolute inset-x-1 bottom-1 flex items-center justify-between gap-1">
                         <button
@@ -1387,8 +1714,8 @@ export default function EsnaflarAltSekmesi({
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           {hata && <p className="text-xs font-semibold text-red-600">{hata}</p>}
 
