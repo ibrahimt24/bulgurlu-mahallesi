@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Camera, ChevronDown, ChevronUp, Clock, Image as ImageIcon, LocateFixed, MapPin, Send, Trash2, X } from "lucide-react";
+import { Camera, ChevronDown, ChevronRight, ChevronUp, Clock, Image as ImageIcon, Landmark, LocateFixed, MapPin, Send, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { IHBAR_TURU_BILGI, WHATSAPP_IZINLI_TURLER, type GorselDurumu, type IhbarTuru } from "@/lib/types";
 import { mahalleMerkeziGetir, VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
@@ -81,6 +81,7 @@ export default function IhbarForm({
   aktifMahalle = VARSAYILAN_MAHALLE,
   onBasariliKapat,
   onKayitBasarili,
+  onBelediyeAc,
 }: {
   varsayilanTur?: IhbarTuru | null;
   sadeceKayipBulunan?: boolean;
@@ -90,6 +91,7 @@ export default function IhbarForm({
   aktifMahalle?: MahalleId;
   onBasariliKapat?: () => void;
   onKayitBasarili?: () => void;
+  onBelediyeAc?: () => void;
 }) {
   const [tur, setTur] = useState<IhbarTuru | null>(varsayilanTur);
   const [satilikAltTur, setSatilikAltTur] = useState<"satilik" | "kiralik" | "araniyor">("satilik");
@@ -541,6 +543,26 @@ export default function IhbarForm({
   return (
     <>
     <form onSubmit={gonder} className="space-y-3 rounded-3xl border border-[#EAE5DC] bg-white p-4 shadow-[0_4px_20px_rgba(27,67,50,0.06)]">
+      {onBelediyeAc && (
+        <button
+          type="button"
+          onClick={onBelediyeAc}
+          className="mb-3 flex w-full items-center gap-3 rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] px-3.5 py-2.5 text-left shadow-sm transition hover:bg-white active:scale-[0.99] dark:border-white/10 dark:bg-[#16221C] dark:hover:bg-[#1E2E26]"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100/80 text-[#1B4332] dark:bg-emerald-950/70 dark:text-emerald-300">
+            <Landmark className="h-4 w-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+              Belediyeye Bildir
+            </span>
+            <span className="block truncate text-[11px] text-slate-500 dark:text-stone-400">
+              Üsküdar Belediyesi için hızlı talep metni hazırla
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 dark:text-stone-400" />
+        </button>
+      )}
       <div>
         <p className="mb-1.5 text-xs font-bold text-slate-600">Bildirim Türü</p>
         <div className="grid w-full grid-cols-2 gap-2">

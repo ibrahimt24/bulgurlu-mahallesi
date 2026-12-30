@@ -9,6 +9,7 @@ import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import IhbarForm from "./IhbarForm";
+import BelediyeTalepModal from "@/components/portal/BelediyeTalepModal";
 
 /** Sağ altta yüzen "Sorun Bildir" butonu; tıklanınca IhbarForm alt çekmecede açılır. */
 export default function IhbarFab({
@@ -17,6 +18,7 @@ export default function IhbarFab({
   aktifMahalle?: MahalleId;
 } = {}) {
   const [acik, setAcik] = useState(false);
+  const [belediyeModalAcik, setBelediyeModalAcik] = useState(false);
   const swipe = useSwipeToDismiss(() => setAcik(false), acik);
 
   return (
@@ -57,10 +59,22 @@ export default function IhbarFab({
               </div>
               <button onClick={swipe.dismiss} aria-label="Kapat" className="rounded-full bg-white p-2 text-lacivert shadow-sm backdrop-blur-sm dark:border dark:border-white/15 dark:bg-black/55 dark:text-white dark:hover:bg-black/75"><X size={18} /></button>
             </div>
-            <IhbarForm aktifMahalle={aktifMahalle} />
+            <IhbarForm
+              aktifMahalle={aktifMahalle}
+              onBelediyeAc={() => {
+                setAcik(false);
+                setBelediyeModalAcik(true);
+              }}
+            />
           </div>
         </div>
       )}
+
+      <BelediyeTalepModal
+        isOpen={belediyeModalAcik}
+        onClose={() => setBelediyeModalAcik(false)}
+        aktifMahalle={aktifMahalle}
+      />
     </>
   );
 }

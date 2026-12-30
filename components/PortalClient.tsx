@@ -36,6 +36,7 @@ import AnaSayfaSekmesi, { type AkisFiltre, type AkisOgesi } from "@/components/p
 import KayipBulunanSekmesi, { type KayipFiltre, type KayipIlanOgesi } from "@/components/portal/KayipBulunanSekmesi";
 import EsnafSekmesi from "@/components/portal/EsnafSekmesi";
 import DuyurularSekmesi from "@/components/portal/DuyurularSekmesi";
+import BelediyeTalepModal from "@/components/portal/BelediyeTalepModal";
 
 const SEKME_SIRASI: PortalSekme[] = ["ana", "harita", "kayip", "esnaf", "duyurular"];
 const LAST_SEEN_DUYURU_KEY = "bulgurlu_last_seen_duyuru_id";
@@ -391,6 +392,7 @@ export default function PortalClient({
   }, [bugun, aktifMahalle]);
 
   const [modalMod, setModalMod] = useState<null | "genel" | "kayip">(null);
+  const [belediyeModalAcik, setBelediyeModalAcik] = useState(false);
   const [buyukGorsel, setBuyukGorsel] = useState<BuyukGorsel | null>(null);
   const [kirikGorseller, setKirikGorseller] = useState<Record<string, boolean>>({});
   const [gordumHedef, setGordumHedef] = useState<GordumHedef | null>(null);
@@ -1426,10 +1428,20 @@ export default function PortalClient({
                 canliIhbarlariTazele();
               }}
               onBasariliKapat={formModalSwipe.dismiss}
+              onBelediyeAc={() => {
+                setModalMod(null);
+                setBelediyeModalAcik(true);
+              }}
             />
           </div>
         </div>
       )}
+
+      <BelediyeTalepModal
+        isOpen={belediyeModalAcik}
+        onClose={() => setBelediyeModalAcik(false)}
+        aktifMahalle={aktifMahalle}
+      />
 
       {/* "Gördüm / Haber Ver" Hızlı Geri Bildirim Modalı */}
       {gordumHedef && (
