@@ -1,7 +1,13 @@
 import {
+  Ambulance,
+  Baby,
   Banknote,
+  BatteryCharging,
   BookOpen,
+  Building,
+  Building2,
   Bus,
+  BusFront,
   Camera,
   Car,
   Coffee,
@@ -13,6 +19,7 @@ import {
   Gem,
   GraduationCap,
   Hammer,
+  Home,
   Hospital,
   KeyRound,
   Landmark,
@@ -28,9 +35,11 @@ import {
   Shirt,
   ShoppingCart,
   Smartphone,
+  Smile,
   Sofa,
   Sparkles,
   SquareParking,
+  Stethoscope,
   Store,
   TrainFront,
   Trees,
@@ -65,6 +74,17 @@ export type HaritaKategori =
   | "afet_toplanma_alani"
   | "noter"
   | "itfaiye"
+  | "zabita_belediye"
+  | "kamu_kurumu"
+  | "hastane_acil"
+  | "dis_klinigi"
+  | "sosyal_tesis"
+  | "taziye_mahalle_evi"
+  | "tarihi_cesme"
+  | "minibus_duragi"
+  | "sarj_istasyonu"
+  | "kres_anaokulu"
+  | "cocuk_oyun_alani"
   | "diger"
   | "park_spor"
   | "egitim_cami"
@@ -291,6 +311,94 @@ export const HARITA_KATEGORI: Record<HaritaKategori, HaritaKategoriBilgi> = {
     rozetSinif: "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-700/50",
     ikon: "🚒",
     svg: svgWrap('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'),
+  },
+  zabita_belediye: {
+    kod: "zabita_belediye",
+    etiket: "Zabıta / Belediye Birimi",
+    renk: "#1E40AF",
+    rozetSinif: "bg-blue-100 text-blue-900 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-700/50",
+    ikon: "🏢",
+    svg: svgWrap('<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>'),
+  },
+  kamu_kurumu: {
+    kod: "kamu_kurumu",
+    etiket: "Vergi / Nüfus / Tapu",
+    renk: "#475569",
+    rozetSinif: "bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-800/70 dark:text-slate-200 dark:border-slate-600/60",
+    ikon: "🏛️",
+    svg: svgWrap('<rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>'),
+  },
+  hastane_acil: {
+    kod: "hastane_acil",
+    etiket: "Hastane / Acil",
+    renk: "#B91C1C",
+    rozetSinif: "bg-red-100 text-red-900 border-red-300 dark:bg-red-950/60 dark:text-red-200 dark:border-red-700/50",
+    ikon: "🚑",
+    svg: svgWrap('<path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14"/><path d="M8 8v4"/><path d="M9 18h6"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>'),
+  },
+  dis_klinigi: {
+    kod: "dis_klinigi",
+    etiket: "Diş Kliniği",
+    renk: "#0E7490",
+    rozetSinif: "bg-cyan-100 text-cyan-900 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-200 dark:border-cyan-700/50",
+    ikon: "🩺",
+    svg: svgWrap('<path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>'),
+  },
+  sosyal_tesis: {
+    kod: "sosyal_tesis",
+    etiket: "Sosyal Tesis / Kıraathane",
+    renk: "#9A3412",
+    rozetSinif: "bg-orange-100 text-orange-900 border-orange-200 dark:bg-orange-950/60 dark:text-orange-200 dark:border-orange-700/50",
+    ikon: "☕",
+    svg: svgWrap('<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>'),
+  },
+  taziye_mahalle_evi: {
+    kod: "taziye_mahalle_evi",
+    etiket: "Taziye Evi / Mahalle Evi",
+    renk: "#57534E",
+    rozetSinif: "bg-stone-100 text-stone-800 border-stone-300 dark:bg-stone-800/70 dark:text-stone-200 dark:border-stone-600/60",
+    ikon: "🏠",
+    svg: svgWrap('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  },
+  tarihi_cesme: {
+    kod: "tarihi_cesme",
+    etiket: "Tarihi Çeşme / Su İstasyonu",
+    renk: "#0369A1",
+    rozetSinif: "bg-sky-100 text-sky-900 border-sky-200 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-700/50",
+    ikon: "💧",
+    svg: svgWrap('<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>'),
+  },
+  minibus_duragi: {
+    kod: "minibus_duragi",
+    etiket: "Minibüs / Dolmuş Durağı",
+    renk: "#3B82F6",
+    rozetSinif: "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-700/50",
+    ikon: "🚐",
+    svg: svgWrap('<path d="M4 6 2 7"/><path d="M10 6h4"/><path d="m22 7-2-1"/><rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M8 15h.01"/><path d="M16 15h.01"/><path d="M6 19v2"/><path d="M18 21v-2"/>'),
+  },
+  sarj_istasyonu: {
+    kod: "sarj_istasyonu",
+    etiket: "Elektrikli Araç Şarj İstasyonu",
+    renk: "#059669",
+    rozetSinif: "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-700/50",
+    ikon: "⚡",
+    svg: svgWrap('<path d="M15 7h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"/><path d="M6 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1"/><path d="m11 7-3 5h4l-3 5"/><line x1="22" x2="22" y1="11" y2="13"/>'),
+  },
+  kres_anaokulu: {
+    kod: "kres_anaokulu",
+    etiket: "Kreş / Anaokulu",
+    renk: "#EC4899",
+    rozetSinif: "bg-pink-100 text-pink-800 border-pink-200 dark:bg-pink-950/60 dark:text-pink-200 dark:border-pink-700/50",
+    ikon: "👶",
+    svg: svgWrap('<path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>'),
+  },
+  cocuk_oyun_alani: {
+    kod: "cocuk_oyun_alani",
+    etiket: "Çocuk Oyun Alanı",
+    renk: "#F59E0B",
+    rozetSinif: "bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700/50",
+    ikon: "😊",
+    svg: svgWrap('<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'),
   },
   diger: {
     kod: "diger",
@@ -659,6 +767,28 @@ export function HaritaKategoriIkon({
       return <FileText size={size} className={className} />;
     case "itfaiye":
       return <Flame size={size} className={className} />;
+    case "zabita_belediye":
+      return <Building2 size={size} className={className} />;
+    case "kamu_kurumu":
+      return <Building size={size} className={className} />;
+    case "hastane_acil":
+      return <Ambulance size={size} className={className} />;
+    case "dis_klinigi":
+      return <Stethoscope size={size} className={className} />;
+    case "sosyal_tesis":
+      return <Coffee size={size} className={className} />;
+    case "taziye_mahalle_evi":
+      return <Home size={size} className={className} />;
+    case "tarihi_cesme":
+      return <Droplets size={size} className={className} />;
+    case "minibus_duragi":
+      return <BusFront size={size} className={className} />;
+    case "sarj_istasyonu":
+      return <BatteryCharging size={size} className={className} />;
+    case "kres_anaokulu":
+      return <Baby size={size} className={className} />;
+    case "cocuk_oyun_alani":
+      return <Smile size={size} className={className} />;
     case "berber_kuafor":
       return <Scissors size={size} className={className} />;
     case "guzellik_estetik":
