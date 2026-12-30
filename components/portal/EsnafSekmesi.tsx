@@ -53,6 +53,7 @@ import { ESNAF_ETIKET, facebookUrlOlustur, haritaAra, instagramUrlOlustur, waLin
 import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { aktifEsnafSistemiGetir, mahalleDestekcisiAktifMi, type EsnafSistemiVeri } from "@/lib/esnafSistemi";
 import EsnafIsletmeDetayModal from "@/components/esnaf-panel/EsnafIsletmeDetayModal";
+import EsnafTalepModal from "@/components/esnaf-panel/EsnafTalepModal";
 import type { EsnafIsletme } from "@/components/admin/esnaf-sistemi/tipler";
 import { PORTAL_KART, PORTAL_PILL } from "./portalStiller";
 
@@ -167,6 +168,7 @@ export default function EsnafSekmesi({
   });
   const [esnafSisKat, setEsnafSisKat] = useState("tumu");
   const [seciliEsnafIsletme, setSeciliEsnafIsletme] = useState<EsnafIsletme | null>(null);
+  const [talepModalAcik, setTalepModalAcik] = useState(false);
 
   useEffect(() => {
     let iptal = false;
@@ -693,23 +695,32 @@ export default function EsnafSekmesi({
         </section>
       )}
 
-      {/* Esnaf Sahibi Giriş Kartı */}
-      <div className={`${PORTAL_KART} mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between`}>
-        <div className="min-w-0">
-          <p className="text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
-            İşletme veya hizmet sahibi misiniz?
-          </p>
-          <p className="text-[11px] text-slate-500 dark:text-stone-400">
-            Görsellerinizi, çalışma saatlerinizi ve bilgilerinizi güncelleyin.
-          </p>
-        </div>
+      {/* İşletme Ekleme / Güncelleme Talebi Kartı */}
+      <div className={`${PORTAL_KART} mt-5 space-y-2.5 text-center`}>
+        <p className="text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+          İşletme Ekleme Talebi veya Bilgi Güncelleme için bize ulaşın.
+        </p>
+        <button
+          type="button"
+          onClick={() => setTalepModalAcik(true)}
+          className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-full bg-[#EA580C] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#DC4C06] active:scale-[0.99]"
+        >
+          Talep Gönder
+        </button>
         <a
           href="/esnaf-panel"
-          className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#1B4332] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#143326] active:scale-95"
+          className="inline-block text-[11px] font-medium text-slate-500 underline underline-offset-2 transition hover:text-[#1B4332] dark:text-stone-400 dark:hover:text-[#FAF8F5]"
         >
-          Esnaf Girişi / Bilgi Güncelle
+          Mahalle Destekçisi Panel Girişi
         </a>
       </div>
+
+      <EsnafTalepModal
+        acik={talepModalAcik}
+        aktifMahalle={aktifMahalle}
+        kategoriler={esnafSisVeri.kategoriler}
+        onKapat={() => setTalepModalAcik(false)}
+      />
 
       {seciliEsnafIsletme && (
         <EsnafIsletmeDetayModal

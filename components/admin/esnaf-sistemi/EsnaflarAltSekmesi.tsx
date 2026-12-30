@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Camera,
@@ -40,7 +40,7 @@ import FormOnayModal from "@/components/FormOnayModal";
 import LightboxModal from "@/components/LightboxModal";
 import CalismaSaatleriSecici from "@/components/common/CalismaSaatleriSecici";
 import { ADMIN_BTN, ADMIN_GIRDI, ADMIN_KART } from "../types";
-import type { EsnafBolge, EsnafIsletme, EsnafKategoriKayit } from "./tipler";
+import type { EsnafBolge, EsnafIsletme, EsnafKategoriKayit, EsnafTalep } from "./tipler";
 
 const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
   ssr: false,
@@ -220,12 +220,16 @@ export default function EsnaflarAltSekmesi({
   kategoriler,
   yukleniyor,
   onYenile,
+  doldurulacakTalep = null,
+  onTalepKullanildi,
 }: {
   isletmeler: EsnafIsletme[];
   bolgeler: EsnafBolge[];
   kategoriler: EsnafKategoriKayit[];
   yukleniyor: boolean;
   onYenile: () => Promise<void> | void;
+  doldurulacakTalep?: EsnafTalep | null;
+  onTalepKullanildi?: () => void;
 }) {
   const [formAcik, setFormAcik] = useState(false);
   const [duzenleId, setDuzenleId] = useState<string | null>(null);
@@ -264,6 +268,44 @@ export default function EsnaflarAltSekmesi({
   } | null>(null);
 
   const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (!doldurulacakTalep) return;
+    const mahalleBolge = doldurulacakTalep.mahalle
+      ? bolgeler.find((b) =>
+          b.slug.toLocaleLowerCase("tr-TR").includes(doldurulacakTalep.mahalle!.toLocaleLowerCase("tr-TR"))
+        )
+      : undefined;
+    const eslesenKat = doldurulacakTalep.kategori_id
+      ? kategoriler.find((k) => k.id === doldurulacakTalep.kategori_id)
+      : doldurulacakTalep.kategori_adi
+        ? kategoriler.find((k) => k.ad.toLocaleLowerCase("tr-TR") === doldurulacakTalep.kategori_adi!.toLocaleLowerCase("tr-TR"))
+        : undefined;
+    setDuzenleId(null);
+    setDuzenleOrijinalTarih(null);
+    setHata("");
+    setTaraHata("");
+    setTaraBasari("");
+    setKonumBilgi("");
+    setHaritaAcik(false);
+    setSeciliPaketDk(null);
+    setSeciliNakitDk(null);
+    setF({
+      ...BOS_FORM(mahalleBolge?.id ?? bolgeler[0]?.id ?? "", eslesenKat?.id ?? kategoriler[0]?.id ?? ""),
+      isletme_tipi: doldurulacakTalep.isletme_tipi === "bireysel" ? "bireysel" : "isletme",
+      ad: doldurulacakTalep.isletme_adi,
+      telefon: doldurulacakTalep.telefon ? telefonMaskele(doldurulacakTalep.telefon) : "",
+      whatsapp: doldurulacakTalep.whatsapp ? telefonMaskele(doldurulacakTalep.whatsapp) : "",
+      instagram: doldurulacakTalep.instagram ?? "",
+      adres: doldurulacakTalep.adres ?? "",
+      calisma_saatleri: doldurulacakTalep.calisma_saatleri ?? "",
+      aciklama: doldurulacakTalep.aciklama ?? "",
+      paket: "standart",
+    });
+    setFormAcik(true);
+    onTalepKullanildi?.();
+    requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, [doldurulacakTalep, bolgeler, kategoriler, onTalepKullanildi]);
   const kameraInputRef = useRef<HTMLInputElement>(null);
   const galeriInputRef = useRef<HTMLInputElement>(null);
   const vitrinDosyaRef = useRef<HTMLInputElement>(null);

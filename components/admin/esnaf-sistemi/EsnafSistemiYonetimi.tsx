@@ -11,12 +11,14 @@ import HareketlerAltSekmesi from "./HareketlerAltSekmesi";
 import HayvanDestegiAltSekmesi from "./HayvanDestegiAltSekmesi";
 import KategorilerAltSekmesi from "./KategorilerAltSekmesi";
 import PinYonetimiAltSekmesi from "./PinYonetimiAltSekmesi";
+import TaleplerAltSekmesi from "./TaleplerAltSekmesi";
 import type {
   EsnafBolge,
   EsnafHareket,
   EsnafIsletme,
   EsnafKategoriKayit,
   EsnafSistemiAltSekme,
+  EsnafTalep,
   HayvanDestegiOzet,
 } from "./tipler";
 
@@ -27,6 +29,7 @@ const ALT_SEKMELER: [EsnafSistemiAltSekme, string][] = [
   ["pin", "PIN Yönetimi"],
   ["hareketler", "Hareketler"],
   ["hayvan_destegi", "Hayvan Desteği"],
+  ["talepler", "Talepler"],
 ];
 
 export default function EsnafSistemiYonetimi() {
@@ -38,13 +41,15 @@ export default function EsnafSistemiYonetimi() {
   const [isletmeler, setIsletmeler] = useState<EsnafIsletme[]>([]);
   const [hareketler, setHareketler] = useState<EsnafHareket[]>([]);
   const [destekOzetleri, setDestekOzetleri] = useState<HayvanDestegiOzet[]>([]);
+  const [talepler, setTalepler] = useState<EsnafTalep[]>([]);
+  const [seciliTalep, setSeciliTalep] = useState<EsnafTalep | null>(null);
 
   const yenile = useCallback(async () => {
     setYukleniyor(true);
     setUyari("");
     try {
       const db = createClient();
-      const [bolgeRes, katRes, islRes, harRes, ozetRes] = await Promise.all([
+      const [bolgeRes, katRes, islRes, harRes, ozetRes, talepRes] = await Promise.all([
         db.from("esnaf_bolgeler").select("*").order("il").order("ilce").order("mahalle"),
         db.from("esnaf_kategorileri").select("*").order("sira"),
         db
@@ -62,6 +67,10 @@ export default function EsnafSistemiYonetimi() {
           .from("hayvan_destegi_ozet")
           .select("*")
           .order("created_at", { ascending: false }),
+        db
+          .from("esnaf_talepleri")
+          .select("*")
+          .order("created_at", { ascending: false }),
       ]);
 
       const ilkHata = bolgeRes.error || katRes.error || islRes.error || harRes.error;
@@ -76,6 +85,7 @@ export default function EsnafSistemiYonetimi() {
       setIsletmeler((islRes.data ?? []) as EsnafIsletme[]);
       setHareketler((harRes.data ?? []) as EsnafHareket[]);
       setDestekOzetleri((ozetRes.data ?? []) as HayvanDestegiOzet[]);
+      setTalepler((talepRes.data ?? []) as EsnafTalep[]);
     } catch {
       setUyari("Veriler yüklenirken beklenmeyen bir hata oluştu.");
     } finally {
@@ -111,20 +121,29 @@ export default function EsnafSistemiYonetimi() {
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {ALT_SEKMELER.map(([id, etiket]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setAltSekme(id)}
-            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-              altSekme === id
-                ? "bg-lacivert text-white shadow-sm"
-                : "border border-slate-200/80 bg-white text-lacivert hover:bg-slate-50"
-            }`}
-          >
-            {etiket}
-          </button>
-        ))}
+        {ALT_SEKMELER.map(([id, etiket]) => {
+          const bekleyenTalep =
+            id === "talepler" ? talepler.filter((t) => t.durum === "bekliyor").length : 0;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setAltSekme(id)}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                altSekme === id
+                  ? "bg-lacivert text-white shadow-sm"
+                  : "border border-slate-200/80 bg-white text-lacivert hover:bg-slate-50"
+              }`}
+            >
+              <span>{etiket}</span>
+              {bekleyenTalep > 0 && (
+                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-vurgu px-1 text-[10px] font-bold leading-none text-white">
+                  {bekleyenTalep}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {uyari && (
@@ -143,6 +162,8 @@ export default function EsnafSistemiYonetimi() {
           kategoriler={kategoriler}
           yukleniyor={yukleniyor}
           onYenile={yenile}
+          doldurulacakTalep={seciliTalep}
+          onTalepKullanildi={() => setSeciliTalep(null)}
         />
       )}
       {altSekme === "kategoriler" && (
@@ -171,6 +192,17 @@ export default function EsnafSistemiYonetimi() {
           ozetler={destekOzetleri}
           yukleniyor={yukleniyor}
           onYenile={yenile}
+        />
+      )}
+      {altSekme === "talepler" && (
+        <TaleplerAltSekmesi
+          talepler={talepler}
+          yukleniyor={yukleniyor}
+          onYenile={yenile}
+          onFormdaAc={(t) => {
+            setSeciliTalep(t);
+            setAltSekme("esnaflar");
+          }}
         />
       )}
     </section>

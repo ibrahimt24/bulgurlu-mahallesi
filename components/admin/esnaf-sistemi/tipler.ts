@@ -1,4 +1,4 @@
-export type EsnafSistemiAltSekme = "bolgeler" | "esnaflar" | "kategoriler" | "pin" | "hareketler" | "hayvan_destegi";
+export type EsnafSistemiAltSekme = "bolgeler" | "esnaflar" | "kategoriler" | "pin" | "hareketler" | "hayvan_destegi" | "talepler";
 
 export interface EsnafBolge {
   id: string;
@@ -88,5 +88,24 @@ export interface HayvanDestegiOzet {
   aciklama: string | null;
   kanit_gorsel_url: string | null;
   yayinda: boolean;
+  created_at: string;
+}
+
+export interface EsnafTalep {
+  id: string;
+  tur: "ekleme" | "guncelleme";
+  mahalle: string | null;
+  isletme_tipi: "isletme" | "bireysel" | null;
+  isletme_adi: string;
+  kategori_id: string | null;
+  kategori_adi: string | null;
+  telefon: string | null;
+  whatsapp: string | null;
+  instagram: string | null;
+  adres: string | null;
+  calisma_saatleri: string | null;
+  aciklama: string | null;
+  iletisim: string | null;
+  durum: "bekliyor" | "tamamlandi";
   created_at: string;
 }
