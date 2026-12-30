@@ -27,9 +27,9 @@ const ALT_SEKMELER: [EsnafSistemiAltSekme, string][] = [
   ["esnaflar", "Esnaflar"],
   ["kategoriler", "Kategoriler"],
   ["pin", "PIN Yönetimi"],
+  ["talepler", "Talepler"],
   ["hareketler", "Hareketler"],
   ["hayvan_destegi", "Hayvan Desteği"],
-  ["talepler", "Talepler"],
 ];
 
 export default function EsnafSistemiYonetimi() {
