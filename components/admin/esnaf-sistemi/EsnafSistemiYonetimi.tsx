@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { APP_NAME, SITE_URL } from "@/lib/uygulamaAyarlari";
 import { ADMIN_KART } from "../types";
 import BolgelerAltSekmesi from "./BolgelerAltSekmesi";
@@ -32,7 +33,20 @@ const ALT_SEKMELER: [EsnafSistemiAltSekme, string][] = [
   ["hayvan_destegi", "Hayvan Desteği"],
 ];
 
-export default function EsnafSistemiYonetimi() {
+function mahalleNormalize(deger?: string | null): string {
+  return (deger ?? "")
+    .trim()
+    .toLocaleLowerCase("tr-TR")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ı/g, "i");
+}
+
+export default function EsnafSistemiYonetimi({
+  aktifMahalle = VARSAYILAN_MAHALLE,
+}: {
+  aktifMahalle?: MahalleId;
+}) {
   const [altSekme, setAltSekme] = useState<EsnafSistemiAltSekme>("bolgeler");
   const [yukleniyor, setYukleniyor] = useState(true);
   const [uyari, setUyari] = useState("");
@@ -43,6 +57,11 @@ export default function EsnafSistemiYonetimi() {
   const [destekOzetleri, setDestekOzetleri] = useState<HayvanDestegiOzet[]>([]);
   const [talepler, setTalepler] = useState<EsnafTalep[]>([]);
   const [seciliTalep, setSeciliTalep] = useState<EsnafTalep | null>(null);
+
+  const filtreliTalepler = useMemo(() => {
+    const hedef = mahalleNormalize(aktifMahalle);
+    return talepler.filter((t) => mahalleNormalize(t.mahalle) === hedef);
+  }, [talepler, aktifMahalle]);
 
   const yenile = useCallback(async () => {
     setYukleniyor(true);
@@ -123,7 +142,7 @@ export default function EsnafSistemiYonetimi() {
       <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {ALT_SEKMELER.map(([id, etiket]) => {
           const bekleyenTalep =
-            id === "talepler" ? talepler.filter((t) => t.durum === "bekliyor").length : 0;
+            id === "talepler" ? filtreliTalepler.filter((t) => t.durum === "bekliyor").length : 0;
           return (
             <button
               key={id}
@@ -196,7 +215,7 @@ export default function EsnafSistemiYonetimi() {
       )}
       {altSekme === "talepler" && (
         <TaleplerAltSekmesi
-          talepler={talepler}
+          talepler={filtreliTalepler}
           yukleniyor={yukleniyor}
           onYenile={yenile}
           onFormdaAc={(t) => {
