@@ -166,7 +166,7 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   kredi_karti: false,
   banka_karti: false,
   hayvan_dostu: false,
-  paket: "mahalle_destekcisi",
+  paket: "standart",
   paket_bitis_tarihi: "",
   kurucu_uye: false,
   aktif: true,
