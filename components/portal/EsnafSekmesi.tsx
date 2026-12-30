@@ -689,10 +689,10 @@ export default function EsnafSekmesi({
       <div className={`${PORTAL_KART} mt-5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between`}>
         <div className="min-w-0">
           <p className="text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
-            İşletme sahibi misiniz?
+            İşletme veya hizmet sahibi misiniz?
           </p>
           <p className="text-[11px] text-slate-500 dark:text-stone-400">
-            Menü görsellerinizi ve çalışma saatlerinizi güncelleyin.
+            Görsellerinizi, çalışma saatlerinizi ve bilgilerinizi güncelleyin.
           </p>
         </div>
         <a
