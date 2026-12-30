@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, ChevronUp, Clock, FileText, Globe, MapPin, MessageCircle, Phone, Store, User, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock, FileText, Globe, HeartHandshake, MapPin, MessageCircle, Phone, Store, User, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
@@ -13,6 +13,7 @@ import {
   esnafWebSitesiLinki,
   geciciDurumAktifMi,
   geciciDurumSaatMetni,
+  mahalleDestekcisiAktifMi,
   vitrinOdakParse,
 } from "@/lib/esnafSistemi";
 import { instagramUygulamasindaAc } from "@/lib/instagram";
@@ -245,6 +246,11 @@ export default function EsnafIsletmeDetayModal({
                         />
                       </svg>
                       {isletme.isletme_tipi === "bireysel" ? "Hayvan Dostu" : "Hayvan Dostu İşletme"}
+                    </span>
+                  )}
+                  {mahalleDestekcisiAktifMi(isletme) && (
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-emerald-300/80 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800 sm:text-xs dark:border-emerald-700/60 dark:bg-emerald-950/60 dark:text-emerald-200">
+                      <HeartHandshake className="h-3 w-3 shrink-0" /> Mahalle Destekçisi
                     </span>
                   )}
                 </div>

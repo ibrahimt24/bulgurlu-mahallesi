@@ -17,6 +17,17 @@ export function geciciDurumAktifMi(bitis?: string | null): boolean {
   return Number.isFinite(ms) && ms > Date.now();
 }
 
+export function mahalleDestekcisiAktifMi(
+  isletme?: { paket?: string | null; paket_bitis_tarihi?: string | null } | null
+): boolean {
+  if (!isletme || isletme.paket !== "mahalle_destekcisi") return false;
+  if (!isletme.paket_bitis_tarihi) return true;
+  const bugun = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(
+    new Date()
+  );
+  return isletme.paket_bitis_tarihi.slice(0, 10) >= bugun;
+}
+
 export function geciciDurumSaatMetni(bitis?: string | null): string {
   if (!bitis) return "";
   const d = new Date(bitis);

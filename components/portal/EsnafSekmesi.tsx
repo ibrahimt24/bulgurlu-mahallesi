@@ -24,6 +24,7 @@ import {
   Globe,
   GraduationCap,
   Hammer,
+  HeartHandshake,
   KeyRound,
   MapPin,
   MessageCircle,
@@ -50,7 +51,7 @@ import {
 import { esnafTiklaSay } from "@/lib/esnaf";
 import { ESNAF_ETIKET, facebookUrlOlustur, haritaAra, instagramUrlOlustur, waLink, webSitesiUrlOlustur, type Esnaf, type EsnafKategori } from "@/lib/types";
 import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
-import { aktifEsnafSistemiGetir, type EsnafSistemiVeri } from "@/lib/esnafSistemi";
+import { aktifEsnafSistemiGetir, mahalleDestekcisiAktifMi, type EsnafSistemiVeri } from "@/lib/esnafSistemi";
 import EsnafIsletmeDetayModal from "@/components/esnaf-panel/EsnafIsletmeDetayModal";
 import type { EsnafIsletme } from "@/components/admin/esnaf-sistemi/tipler";
 import { PORTAL_KART, PORTAL_PILL } from "./portalStiller";
@@ -661,6 +662,13 @@ export default function EsnafSekmesi({
                       </span>
                     )}
                   </div>
+                  {mahalleDestekcisiAktifMi(isl) && (
+                    <div className="mt-1.5 flex items-center gap-1.5">
+                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-emerald-300/80 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:border-emerald-700/60 dark:bg-emerald-950/60 dark:text-emerald-200">
+                        <HeartHandshake className="h-3 w-3 shrink-0" /> Mahalle Destekçisi
+                      </span>
+                    </div>
+                  )}
                   {isl.adres && (
                     <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">{isl.adres}</p>
                   )}
