@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpDown, Check } from "lucide-react";
+import { ArrowUpDown, Check, ChevronRight, Landmark } from "lucide-react";
 import type { TemizGordumNotu } from "@/lib/ihbarYardimci";
 import { IHBAR_TURU_BILGI, type BuyukGorsel, type GordumHedef, type GorselDurumu, type IhbarTuru } from "@/lib/types";
 import BildirimIlanKarti from "@/components/portal/BildirimIlanKarti";
+import BelediyeTalepModal from "@/components/portal/BelediyeTalepModal";
+import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
 import { PORTAL_KART } from "./portalStiller";
 
 type BildirimSiralama = "yeni" | "eski" | "tur" | "bitis";
@@ -81,6 +83,7 @@ export interface KayipBulunanSekmesiProps {
   onGordumAc: (hedef: GordumHedef) => void;
   vurgulananIlanId?: string | null;
   onVurguTemizle?: () => void;
+  aktifMahalle?: MahalleId;
 }
 
 export default function KayipBulunanSekmesi({
@@ -98,10 +101,12 @@ export default function KayipBulunanSekmesi({
   onGordumAc,
   vurgulananIlanId = null,
   onVurguTemizle,
+  aktifMahalle = VARSAYILAN_MAHALLE,
 }: KayipBulunanSekmesiProps) {
   const [gorunenAdet, setGorunenAdet] = useState(10);
   const [siralama, setSiralama] = useState<BildirimSiralama>("yeni");
   const [menuAcik, setMenuAcik] = useState(false);
+  const [belediyeModalAcik, setBelediyeModalAcik] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const listeBasRef = useRef<HTMLDivElement>(null);
   const sonKaydirilanIdRef = useRef<string | null>(null);
@@ -161,6 +166,25 @@ export default function KayipBulunanSekmesi({
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Bildirimler</h2>
       </div>
+
+      <button
+        type="button"
+        onClick={() => setBelediyeModalAcik(true)}
+        className="mb-3 flex w-full items-center gap-3 rounded-2xl border border-[#EAE5DC] bg-[#FAF8F5] px-3.5 py-2.5 text-left shadow-sm transition hover:bg-white active:scale-[0.99] dark:border-white/10 dark:bg-[#16221C] dark:hover:bg-[#1E2E26]"
+      >
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100/80 text-[#1B4332] dark:bg-emerald-950/70 dark:text-emerald-300">
+          <Landmark className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-[#1B4332] dark:text-[#FAF8F5]">
+            Belediyeye Bildir
+          </span>
+          <span className="block truncate text-[11px] text-slate-500 dark:text-stone-400">
+            Üsküdar Belediyesi için hızlı talep metni hazırla
+          </span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 dark:text-stone-400" />
+      </button>
 
       <div
         data-no-swipe="true"
@@ -334,6 +358,12 @@ export default function KayipBulunanSekmesi({
           )}
         </div>
       )}
+
+      <BelediyeTalepModal
+        isOpen={belediyeModalAcik}
+        onClose={() => setBelediyeModalAcik(false)}
+        aktifMahalle={aktifMahalle}
+      />
     </div>
   );
 }

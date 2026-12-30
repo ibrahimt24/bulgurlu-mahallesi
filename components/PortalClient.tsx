@@ -1198,6 +1198,7 @@ export default function PortalClient({
             onGordumAc={setGordumHedef}
             vurgulananIlanId={vurgulananIlanId}
             onVurguTemizle={() => setVurgulananIlanId(null)}
+            aktifMahalle={aktifMahalle}
           />
         )}
 
