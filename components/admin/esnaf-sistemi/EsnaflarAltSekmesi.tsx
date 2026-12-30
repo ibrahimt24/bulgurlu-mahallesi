@@ -252,6 +252,8 @@ export default function EsnaflarAltSekmesi({
   const [haritaAcik, setHaritaAcik] = useState(false);
   const [vitrinYukleniyor, setVitrinYukleniyor] = useState(false);
   const [galeriYukleniyor, setGaleriYukleniyor] = useState(false);
+  const [seciliPaketDk, setSeciliPaketDk] = useState<number | null>(null);
+  const [seciliNakitDk, setSeciliNakitDk] = useState<number | null>(null);
   const surukleBasRef = useRef<{
     pointerX: number;
     pointerY: number;
@@ -379,6 +381,8 @@ export default function EsnaflarAltSekmesi({
     setTaraBasari("");
     setKonumBilgi("");
     setHaritaAcik(false);
+    setSeciliPaketDk(null);
+    setSeciliNakitDk(null);
   };
 
   const yeniAc = () => {
@@ -389,6 +393,8 @@ export default function EsnaflarAltSekmesi({
     setTaraBasari("");
     setKonumBilgi("");
     setHaritaAcik(false);
+    setSeciliPaketDk(null);
+    setSeciliNakitDk(null);
     setF(BOS_FORM(bolgeler[0]?.id ?? "", kategoriler[0]?.id ?? ""));
     setFormAcik(true);
     requestAnimationFrame(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -402,6 +408,8 @@ export default function EsnaflarAltSekmesi({
     setTaraBasari("");
     setKonumBilgi("");
     setHaritaAcik(false);
+    setSeciliPaketDk(null);
+    setSeciliNakitDk(null);
     setF({
       bolge_id: e.bolge_id,
       kategori_id: e.kategori_id,
@@ -1431,68 +1439,104 @@ export default function EsnaflarAltSekmesi({
             const ayarla = (alan: "gecici_paket_servis_kapali_bitis" | "gecici_sadece_nakit_bitis", dk: number | null) => {
               const bitis = dk !== null ? new Date(Date.now() + dk * 60_000).toISOString() : null;
               setF((prev) => ({ ...prev, [alan]: bitis }));
+              if (alan === "gecici_paket_servis_kapali_bitis") setSeciliPaketDk(dk);
+              else setSeciliNakitDk(dk);
             };
             return (
-              <div className="space-y-2 rounded-xl border border-amber-200/90 bg-amber-50/70 p-2.5">
+              <div className="space-y-2 rounded-xl border border-amber-200/90 bg-amber-50/40 p-2.5">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-amber-900">
                   <Clock size={13} className="shrink-0" /> Geçici Dükkan Durumu
                 </p>
-                <div className="space-y-1.5 rounded-lg border border-amber-200/80 bg-white p-2">
+                <div
+                  className={`space-y-2 rounded-lg border p-2.5 transition ${
+                    paketAktifGecici
+                      ? "border-amber-500 bg-amber-50"
+                      : "border-slate-200 bg-white"
+                  }`}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <span className="text-[11px] font-bold text-lacivert">Kurye Yok (Sadece Gel-Al)</span>
-                    {paketAktifGecici && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
-                        {geciciDurumSaatMetni(f.gecici_paket_servis_kapali_bitis)}&apos;a kadar
+                    {paketAktifGecici ? (
+                      <span className="rounded-full border border-red-200 bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-800">
+                        Aktif — {geciciDurumSaatMetni(f.gecici_paket_servis_kapali_bitis)}&apos;ye kadar
+                      </span>
+                    ) : (
+                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                        Normal (Açık)
                       </span>
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {([[30, "30 dk"], [60, "1 sa"], [120, "2 sa"]] as const).map(([dk, et]) => (
-                      <button
-                        key={dk}
-                        type="button"
-                        onClick={() => ayarla("gecici_paket_servis_kapali_bitis", dk)}
-                        className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
-                      >
-                        {et}
-                      </button>
-                    ))}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {([[30, "30 dk"], [60, "1 sa"], [120, "2 sa"]] as const).map(([dk, et]) => {
+                      const secili = paketAktifGecici && seciliPaketDk === dk;
+                      return (
+                        <button
+                          key={dk}
+                          type="button"
+                          onClick={() => ayarla("gecici_paket_servis_kapali_bitis", dk)}
+                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                            secili
+                              ? "border-amber-700 bg-amber-600 text-white shadow-sm"
+                              : "border-amber-300 bg-white text-amber-900 hover:bg-amber-100"
+                          }`}
+                        >
+                          {et}
+                        </button>
+                      );
+                    })}
                     {paketAktifGecici && (
                       <button
                         type="button"
                         onClick={() => ayarla("gecici_paket_servis_kapali_bitis", null)}
-                        className="ml-auto rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                        className="ml-auto rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm hover:bg-emerald-700"
                       >
                         Hemen Geri Aç
                       </button>
                     )}
                   </div>
                 </div>
-                <div className="space-y-1.5 rounded-lg border border-amber-200/80 bg-white p-2">
+                <div
+                  className={`space-y-2 rounded-lg border p-2.5 transition ${
+                    nakitAktifGecici
+                      ? "border-amber-500 bg-amber-50"
+                      : "border-slate-200 bg-white"
+                  }`}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <span className="text-[11px] font-bold text-lacivert">POS Arızalı (Sadece Nakit)</span>
-                    {nakitAktifGecici && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
-                        {geciciDurumSaatMetni(f.gecici_sadece_nakit_bitis)}&apos;a kadar
+                    {nakitAktifGecici ? (
+                      <span className="rounded-full border border-red-200 bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-800">
+                        Aktif — {geciciDurumSaatMetni(f.gecici_sadece_nakit_bitis)}&apos;ye kadar
+                      </span>
+                    ) : (
+                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                        Normal (Açık)
                       </span>
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {([[30, "30 dk"], [60, "1 sa"], [120, "2 sa"]] as const).map(([dk, et]) => (
-                      <button
-                        key={dk}
-                        type="button"
-                        onClick={() => ayarla("gecici_sadece_nakit_bitis", dk)}
-                        className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
-                      >
-                        {et}
-                      </button>
-                    ))}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {([[30, "30 dk"], [60, "1 sa"], [120, "2 sa"]] as const).map(([dk, et]) => {
+                      const secili = nakitAktifGecici && seciliNakitDk === dk;
+                      return (
+                        <button
+                          key={dk}
+                          type="button"
+                          onClick={() => ayarla("gecici_sadece_nakit_bitis", dk)}
+                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                            secili
+                              ? "border-amber-700 bg-amber-600 text-white shadow-sm"
+                              : "border-amber-300 bg-white text-amber-900 hover:bg-amber-100"
+                          }`}
+                        >
+                          {et}
+                        </button>
+                      );
+                    })}
                     {nakitAktifGecici && (
                       <button
                         type="button"
                         onClick={() => ayarla("gecici_sadece_nakit_bitis", null)}
-                        className="ml-auto rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                        className="ml-auto rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm hover:bg-emerald-700"
                       >
                         Hemen Geri Aç
                       </button>
