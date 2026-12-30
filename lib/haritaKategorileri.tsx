@@ -52,6 +52,7 @@ export type HaritaKategori =
   | "park_yesil_alan"
   | "spor_hali_saha"
   | "okul_egitim"
+  | "egitim_merkezi"
   | "cami_ibadethane"
   | "kultur_kutuphane"
   | "ptt_kargo"
@@ -186,6 +187,14 @@ export const HARITA_KATEGORI: Record<HaritaKategori, HaritaKategoriBilgi> = {
     rozetSinif: "bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-950/60 dark:text-violet-200 dark:border-violet-700/50",
     ikon: "🎓",
     svg: svgWrap('<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>'),
+  },
+  egitim_merkezi: {
+    kod: "egitim_merkezi",
+    etiket: "Eğitim Merkezi",
+    renk: "#4338CA",
+    rozetSinif: "bg-indigo-100 text-indigo-900 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-700/50",
+    ikon: "📖",
+    svg: svgWrap('<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'),
   },
   cami_ibadethane: {
     kod: "cami_ibadethane",
@@ -623,6 +632,8 @@ export function HaritaKategoriIkon({
     case "okul_egitim":
     case "egitim_cami":
       return <GraduationCap size={size} className={className} />;
+    case "egitim_merkezi":
+      return <BookOpen size={size} className={className} />;
     case "cami_ibadethane":
       return <CamiIkon size={size} className={className} />;
     case "kultur_kutuphane":
