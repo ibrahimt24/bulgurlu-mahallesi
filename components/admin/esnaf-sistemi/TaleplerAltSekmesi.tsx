@@ -1,10 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, ClipboardList, Loader2, Trash2 } from "lucide-react";
+import { CheckCircle2, ClipboardList, Loader2, RotateCcw, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ADMIN_KART } from "../types";
 import type { EsnafTalep } from "./tipler";
+
+function mahalleEtiketi(mahalle?: string | null): string {
+  const m = (mahalle ?? "").trim().toLocaleLowerCase("tr-TR");
+  if (m === "unalan" || m === "ünalan") return "Ünalan";
+  if (m === "bulgurlu") return "Bulgurlu";
+  return mahalle ?? "";
+}
 
 export default function TaleplerAltSekmesi({
   talepler,
@@ -34,6 +41,8 @@ export default function TaleplerAltSekmesi({
         return;
       }
       await onYenile();
+    } catch {
+      setHata("Durum güncellenirken beklenmeyen bir hata oluştu.");
     } finally {
       setIslemId(null);
     }
@@ -53,6 +62,8 @@ export default function TaleplerAltSekmesi({
         return;
       }
       await onYenile();
+    } catch {
+      setHata("Durum güncellenirken beklenmeyen bir hata oluştu.");
     } finally {
       setIslemId(null);
     }
@@ -103,12 +114,12 @@ export default function TaleplerAltSekmesi({
             return (
               <div
                 key={t.id}
-                className={`${ADMIN_KART} space-y-2 ${
+                className={`${ADMIN_KART} min-w-0 space-y-2 overflow-hidden ${
                   t.durum === "tamamlandi" ? "opacity-75" : ""
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
+                <div className="flex min-w-0 items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
@@ -121,7 +132,7 @@ export default function TaleplerAltSekmesi({
                       </span>
                       {t.mahalle && (
                         <span className="rounded-full bg-gumus px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                          {t.mahalle}
+                          {mahalleEtiketi(t.mahalle)}
                         </span>
                       )}
                       {t.isletme_tipi === "bireysel" && (
@@ -130,7 +141,7 @@ export default function TaleplerAltSekmesi({
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 truncate text-sm font-bold text-lacivert">
+                    <p className="mt-1 break-words [overflow-wrap:anywhere] text-sm font-bold text-lacivert">
                       {t.isletme_adi}
                     </p>
                     <p className="text-[10.5px] text-slate-500">{tarih}</p>
@@ -146,44 +157,44 @@ export default function TaleplerAltSekmesi({
                   </span>
                 </div>
 
-                <div className="space-y-0.5 text-xs text-slate-600">
+                <div className="min-w-0 space-y-0.5 text-xs text-slate-600">
                   {t.kategori_adi && (
-                    <p>
+                    <p className="break-words [overflow-wrap:anywhere]">
                       <span className="font-semibold text-lacivert">Kategori:</span> {t.kategori_adi}
                     </p>
                   )}
                   {t.iletisim && (
-                    <p>
+                    <p className="break-words [overflow-wrap:anywhere]">
                       <span className="font-semibold text-lacivert">İletişim:</span> {t.iletisim}
                     </p>
                   )}
                   {t.telefon && (
-                    <p>
+                    <p className="break-words [overflow-wrap:anywhere]">
                       <span className="font-semibold text-lacivert">Telefon:</span> {t.telefon}
                     </p>
                   )}
                   {t.whatsapp && (
-                    <p>
+                    <p className="break-words [overflow-wrap:anywhere]">
                       <span className="font-semibold text-lacivert">WhatsApp:</span> {t.whatsapp}
                     </p>
                   )}
                   {t.instagram && (
-                    <p>
+                    <p className="break-words [overflow-wrap:anywhere]">
                       <span className="font-semibold text-lacivert">Instagram:</span> {t.instagram}
                     </p>
                   )}
                   {t.adres && (
-                    <p>
+                    <p className="break-words [overflow-wrap:anywhere]">
                       <span className="font-semibold text-lacivert">Adres:</span> {t.adres}
                     </p>
                   )}
                   {t.calisma_saatleri && (
-                    <p>
+                    <p className="break-words [overflow-wrap:anywhere]">
                       <span className="font-semibold text-lacivert">Saatler:</span> {t.calisma_saatleri}
                     </p>
                   )}
                   {t.aciklama && (
-                    <p className="whitespace-pre-line rounded-lg bg-gumus/60 p-2 text-[11.5px] text-slate-700">
+                    <p className="whitespace-pre-line break-words [overflow-wrap:anywhere] rounded-lg bg-gumus/60 p-2 text-[11.5px] text-slate-700">
                       {t.aciklama}
                     </p>
                   )}
@@ -207,10 +218,12 @@ export default function TaleplerAltSekmesi({
                   >
                     {isleniyor ? (
                       <Loader2 size={12} className="animate-spin" />
-                    ) : (
+                    ) : t.durum === "bekliyor" ? (
                       <CheckCircle2 size={12} />
+                    ) : (
+                      <RotateCcw size={12} />
                     )}
-                    {t.durum === "bekliyor" ? "Tamamlandı" : "Bekliyor"}
+                    {t.durum === "bekliyor" ? "Tamamlandı Yap" : "Bekliyora Al"}
                   </button>
                   <button
                     type="button"
