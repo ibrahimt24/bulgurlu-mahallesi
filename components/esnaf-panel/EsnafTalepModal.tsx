@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { CheckCircle2, Loader2, Send, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -35,6 +35,7 @@ export default function EsnafTalepModal({
   const [isletmeTipi, setIsletmeTipi] = useState<"isletme" | "bireysel">("isletme");
   const [isletmeAdi, setIsletmeAdi] = useState("");
   const [kategoriId, setKategoriId] = useState("");
+  const [digerKategoriAdi, setDigerKategoriAdi] = useState("");
   const [telefon, setTelefon] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [instagram, setInstagram] = useState("");
@@ -47,12 +48,29 @@ export default function EsnafTalepModal({
   const [iletisim, setIletisim] = useState("");
   const [notMetni, setNotMetni] = useState("");
 
+  useEffect(() => {
+    if (!acik) {
+      setBasari(false);
+      setHata("");
+    }
+  }, [acik]);
+
+  useEffect(() => {
+    if (!basari || !acik) return;
+    const t = window.setTimeout(() => {
+      swipe.dismiss();
+    }, 2500);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [basari, acik]);
+
   if (!acik || typeof document === "undefined") return null;
 
   const formuTemizle = () => {
     setIsletmeTipi("isletme");
     setIsletmeAdi("");
     setKategoriId("");
+    setDigerKategoriAdi("");
     setTelefon("");
     setWhatsapp("");
     setInstagram("");
@@ -74,7 +92,8 @@ export default function EsnafTalepModal({
         setHata("Lütfen işletme veya hizmet adını girin.");
         return;
       }
-      const seciliKat = kategoriler.find((k) => k.id === kategoriId);
+      const digerMi = kategoriId === "__diger__";
+      const seciliKat = digerMi ? undefined : kategoriler.find((k) => k.id === kategoriId);
       setGonderiliyor(true);
       try {
         const { error } = await createClient().from("esnaf_talepleri").insert({
@@ -82,8 +101,10 @@ export default function EsnafTalepModal({
           mahalle: aktifMahalle,
           isletme_tipi: isletmeTipi,
           isletme_adi: isletmeAdi.trim(),
-          kategori_id: seciliKat?.id ?? null,
-          kategori_adi: seciliKat?.ad ?? null,
+          kategori_id: digerMi ? null : (seciliKat?.id ?? null),
+          kategori_adi: digerMi
+            ? (digerKategoriAdi.trim() || "Diğer")
+            : (seciliKat?.ad ?? null),
           telefon: telefon.trim() || null,
           whatsapp: whatsapp.trim() || null,
           instagram: instagram.trim() || null,
@@ -171,6 +192,7 @@ export default function EsnafTalepModal({
             </button>
           </div>
 
+          {!basari && (
           <div className="grid grid-cols-2 gap-1.5 pb-3">
             <button
               type="button"
@@ -203,18 +225,33 @@ export default function EsnafTalepModal({
               Bilgi Güncelleme
             </button>
           </div>
+          )}
         </div>
 
+        {basari ? (
+          <div className="flex flex-col items-center justify-center px-6 pb-8 pt-6 text-center">
+            <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border-2 border-emerald-200 bg-emerald-50 text-emerald-600 shadow-sm dark:border-emerald-700/60 dark:bg-emerald-950/60 dark:text-emerald-300">
+              <CheckCircle2 size={36} />
+            </span>
+            <h4 className="text-lg font-extrabold text-[#1B4332] dark:text-[#FAF8F5]">
+              Talebiniz Alındı
+            </h4>
+            <p className="mt-1.5 text-sm text-slate-600 dark:text-stone-300">
+              İncelendikten sonra eklenecektir.
+            </p>
+            <button
+              type="button"
+              onClick={swipe.dismiss}
+              className="mt-6 inline-flex min-w-[140px] items-center justify-center rounded-full bg-[#1B4332] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#143326] active:scale-95"
+            >
+              Kapat
+            </button>
+          </div>
+        ) : (
         <form
           onSubmit={gonder}
           className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-5 pb-[calc(20px+env(safe-area-inset-bottom))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {basari && (
-            <div className="flex items-start gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-800 dark:border-emerald-700/60 dark:bg-emerald-950/50 dark:text-emerald-200">
-              <CheckCircle2 size={15} className="mt-0.5 shrink-0" />
-              <span>Talebiniz alındı, incelendikten sonra eklenecektir.</span>
-            </div>
-          )}
 
           {sekme === "ekleme" ? (
             <>
@@ -246,19 +283,37 @@ export default function EsnafTalepModal({
                 onChange={(e) => setIsletmeAdi(e.target.value)}
               />
 
-              <select
-                className={GIRDI_SINIF}
-                value={kategoriId}
-                onChange={(e) => setKategoriId(e.target.value)}
-                aria-label="Kategori seçin"
-              >
-                <option value="">Kategori seçiniz (opsiyonel)</option>
-                {kategoriler.map((k) => (
-                  <option key={k.id} value={k.id}>
-                    {k.ad}
-                  </option>
-                ))}
-              </select>
+              <div className="space-y-1.5">
+                <p className="text-[11px] text-slate-500 dark:text-stone-400">
+                  Aradığınız kategori listede yoksa &apos;Diğer&apos; seçeneğini seçebilirsiniz.
+                </p>
+                <select
+                  className={GIRDI_SINIF}
+                  value={kategoriId}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setKategoriId(val);
+                    if (val !== "__diger__") setDigerKategoriAdi("");
+                  }}
+                  aria-label="Kategori seçin"
+                >
+                  <option value="">Kategori seçiniz (opsiyonel)</option>
+                  {kategoriler.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.ad}
+                    </option>
+                  ))}
+                  <option value="__diger__">Diğer</option>
+                </select>
+                {kategoriId === "__diger__" && (
+                  <input
+                    className={GIRDI_SINIF}
+                    placeholder="Kategori adını yazın (opsiyonel)"
+                    value={digerKategoriAdi}
+                    onChange={(e) => setDigerKategoriAdi(e.target.value)}
+                  />
+                )}
+              </div>
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <input
@@ -288,12 +343,18 @@ export default function EsnafTalepModal({
                 onChange={(e) => setInstagram(e.target.value)}
               />
 
-              <input
-                className={GIRDI_SINIF}
-                placeholder="Adres"
-                value={adres}
-                onChange={(e) => setAdres(e.target.value)}
-              />
+              <div>
+                <input
+                  className={GIRDI_SINIF}
+                  placeholder="Adres"
+                  maxLength={200}
+                  value={adres}
+                  onChange={(e) => setAdres(e.target.value)}
+                />
+                <p className="mt-0.5 text-right text-[10.5px] tabular-nums text-slate-400 dark:text-stone-400">
+                  {adres.length} / 200
+                </p>
+              </div>
 
               <div>
                 <p className="mb-1 text-[11px] font-semibold text-slate-600 dark:text-stone-300">
@@ -305,14 +366,19 @@ export default function EsnafTalepModal({
                 />
               </div>
 
-              <textarea
-                rows={2}
-                maxLength={400}
-                className={GIRDI_SINIF}
-                placeholder="Kısa açıklama"
-                value={aciklama}
-                onChange={(e) => setAciklama(e.target.value)}
-              />
+              <div>
+                <textarea
+                  rows={2}
+                  maxLength={300}
+                  className={GIRDI_SINIF}
+                  placeholder="Kısa açıklama"
+                  value={aciklama}
+                  onChange={(e) => setAciklama(e.target.value)}
+                />
+                <p className="mt-0.5 text-right text-[10.5px] tabular-nums text-slate-400 dark:text-stone-400">
+                  {aciklama.length} / 300
+                </p>
+              </div>
             </>
           ) : (
             <>
@@ -330,15 +396,20 @@ export default function EsnafTalepModal({
                 value={iletisim}
                 onChange={(e) => setIletisim(e.target.value)}
               />
-              <textarea
-                rows={4}
-                maxLength={600}
-                className={GIRDI_SINIF}
-                placeholder="Değişmesini istediğiniz bilgi *"
-                required
-                value={notMetni}
-                onChange={(e) => setNotMetni(e.target.value)}
-              />
+              <div>
+                <textarea
+                  rows={4}
+                  maxLength={300}
+                  className={GIRDI_SINIF}
+                  placeholder="Değişmesini istediğiniz bilgi *"
+                  required
+                  value={notMetni}
+                  onChange={(e) => setNotMetni(e.target.value)}
+                />
+                <p className="mt-0.5 text-right text-[10.5px] tabular-nums text-slate-400 dark:text-stone-400">
+                  {notMetni.length} / 300
+                </p>
+              </div>
             </>
           )}
 
@@ -357,6 +428,7 @@ export default function EsnafTalepModal({
             {gonderiliyor ? "Gönderiliyor…" : "Talebi Gönder"}
           </button>
         </form>
+        )}
       </div>
     </div>,
     document.body
