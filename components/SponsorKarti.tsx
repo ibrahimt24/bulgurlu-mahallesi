@@ -55,10 +55,14 @@ export default function SponsorKarti({
           onIncele?.();
         }
       }}
-      className="relative flex w-full cursor-pointer flex-row items-center gap-3 rounded-3xl border border-amber-300/60 bg-gradient-to-br from-slate-50 via-zinc-100 to-amber-50/80 p-3 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.12)] ring-1 ring-inset ring-white/80 transition-transform duration-200 active:scale-[0.99] dark:border-amber-400/35 dark:from-slate-900 dark:via-zinc-900 dark:to-amber-950/50 dark:shadow-[0_6px_22px_-6px_rgba(0,0,0,0.55)] dark:ring-white/10"
+      className="relative flex w-full cursor-pointer flex-row items-center gap-3 overflow-hidden rounded-3xl border border-slate-300/90 bg-gradient-to-br from-slate-50 via-slate-200/80 to-slate-300/90 p-3 shadow-[0_6px_24px_-8px_rgba(15,23,42,0.18)] ring-1 ring-inset ring-white/85 transition-transform duration-200 active:scale-[0.99] dark:border-slate-600/60 dark:from-slate-800 dark:via-zinc-800/95 dark:to-slate-900 dark:shadow-[0_8px_26px_-8px_rgba(0,0,0,0.6)] dark:ring-white/10"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_25%,rgba(255,255,255,0.45)_50%,transparent_75%)] dark:bg-[linear-gradient(115deg,transparent_25%,rgba(255,255,255,0.08)_50%,transparent_75%)]"
+      />
       {gorselVar && (
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white sm:h-16 sm:w-16 dark:border-white/15 dark:bg-white/95">
+        <div className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white sm:h-16 sm:w-16 dark:border-white/15 dark:bg-white/95">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={s.gorsel_url!}
@@ -69,7 +73,7 @@ export default function SponsorKarti({
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col gap-1">
         <span className="inline-flex w-fit items-center gap-1 rounded-full border border-amber-300/80 bg-amber-100/95 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:border-amber-400/45 dark:bg-amber-500/20 dark:text-amber-200">
           <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-400/25">
             <Star className="h-2.5 w-2.5 fill-amber-500 text-amber-500" />
@@ -77,12 +81,12 @@ export default function SponsorKarti({
           Sponsorlu
         </span>
 
-        <p className="line-clamp-2 text-sm font-bold leading-snug text-slate-900 dark:text-amber-50">
+        <p className="line-clamp-2 text-sm font-bold leading-snug text-slate-900 dark:text-slate-50">
           {baslik}
         </p>
 
         {kategoriEtiket && (
-          <p className="truncate text-[11px] font-medium text-slate-600/90 dark:text-slate-300/85">
+          <p className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-300/90">
             {kategoriEtiket}
           </p>
         )}
@@ -185,7 +189,7 @@ export default function SponsorKarti({
         )}
       </div>
 
-      <ChevronRight size={16} className="shrink-0 self-center text-slate-700/60 dark:text-amber-50/75" />
+      <ChevronRight size={16} className="relative z-10 shrink-0 self-center text-slate-700/70 dark:text-slate-300/80" />
     </div>
   );
 }
