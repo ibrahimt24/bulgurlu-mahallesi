@@ -867,10 +867,12 @@ export default function PortalClient({
   const heroIsletmeMap = new Map<string, EsnafIsletme>();
   const heroEsnafKartlari: Esnaf[] = heroEsnafIsletmeleri.map((e) => {
     heroIsletmeMap.set(e.id, e);
-    return {
+    const kat = esnafSisVeri.kategoriler.find((k) => k.id === e.kategori_id);
+    const esnafKart = {
       id: e.id,
       isletme_adi: e.ad,
-      kategori: "diger",
+      kategori: "diger" as EsnafKategori,
+      kategori_adi: kat?.ad?.trim() || null,
       mahalle_id: aktifMahalle,
       telefon: e.telefon ?? "",
       whatsapp_no: e.whatsapp ?? null,
@@ -890,6 +892,7 @@ export default function PortalClient({
       esnafta_goster: e.esnafta_goster !== false,
       created_at: e.olusturma_tarihi,
     };
+    return esnafKart as Esnaf;
   });
   const birlesikHeroSponsorlar = [...heroEsnafKartlari, ...sponsorlar].slice(0, 5);
 
