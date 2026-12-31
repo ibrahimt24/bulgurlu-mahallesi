@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
+import { GUVENLI_ISLETME_SUTUNLARI } from "@/lib/esnafSistemi";
 import { APP_NAME, SITE_URL } from "@/lib/uygulamaAyarlari";
 import { ADMIN_KART } from "../types";
 import BolgelerAltSekmesi from "./BolgelerAltSekmesi";
@@ -73,9 +74,7 @@ export default function EsnafSistemiYonetimi({
         db.from("esnaf_kategorileri").select("*").order("sira"),
         db
           .from("esnaf_isletmeler")
-          .select(
-            "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,web_sitesi,pin_ikonu,pin_rengi,calisma_saatleri,aciklama,ek_aciklama,isletme_tipi,paket,paket_bitis_tarihi,kurucu_uye,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,nakit,kredi_karti,banka_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,vitrin_odak,hayvan_dostu,gecici_paket_servis_kapali_bitis,gecici_sadece_nakit_bitis,menu_guncelleme_tarihi,pin_hatali_deneme,kilit_bitis_zamani,aktif,olusturma_tarihi,guncelleme_tarihi"
-          )
+          .select(`${GUVENLI_ISLETME_SUTUNLARI},pin_hatali_deneme,kilit_bitis_zamani`)
           .order("olusturma_tarihi", { ascending: false }),
         db
           .from("esnaf_hareketler")
