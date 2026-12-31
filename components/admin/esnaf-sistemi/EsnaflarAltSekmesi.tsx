@@ -138,6 +138,13 @@ interface EsnafFormState {
   paket: "standart" | "mahalle_destekcisi";
   paket_bitis_tarihi: string;
   kurucu_uye: boolean;
+  sponsorlu: boolean;
+  sponsor_bitis: string;
+  siparis_url: string;
+  kampanya_metni: string;
+  hero_goster: boolean;
+  hero_bitis_tarihi: string;
+  esnafta_goster: boolean;
   vitrin_gorseli_url: string;
   vitrin_odak: string;
   gecici_paket_servis_kapali_bitis: string | null;
@@ -178,6 +185,13 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   paket: "standart",
   paket_bitis_tarihi: "",
   kurucu_uye: false,
+  sponsorlu: false,
+  sponsor_bitis: "",
+  siparis_url: "",
+  kampanya_metni: "",
+  hero_goster: false,
+  hero_bitis_tarihi: "",
+  esnafta_goster: true,
   vitrin_gorseli_url: "",
   vitrin_odak: "50% 50%",
   gecici_paket_servis_kapali_bitis: null,
@@ -483,6 +497,13 @@ export default function EsnaflarAltSekmesi({
       paket: e.paket === "standart" ? "standart" : "mahalle_destekcisi",
       paket_bitis_tarihi: e.paket_bitis_tarihi ? e.paket_bitis_tarihi.slice(0, 10) : "",
       kurucu_uye: Boolean(e.kurucu_uye),
+      sponsorlu: Boolean(e.sponsorlu),
+      sponsor_bitis: e.sponsor_bitis ? e.sponsor_bitis.slice(0, 10) : "",
+      siparis_url: e.siparis_url ?? "",
+      kampanya_metni: e.kampanya_metni ?? "",
+      hero_goster: Boolean(e.hero_goster),
+      hero_bitis_tarihi: e.hero_bitis_tarihi ? e.hero_bitis_tarihi.slice(0, 10) : "",
+      esnafta_goster: e.esnafta_goster !== false,
       vitrin_gorseli_url: e.vitrin_gorseli_url ?? "",
       vitrin_odak: e.vitrin_odak ?? "50% 50%",
       gecici_paket_servis_kapali_bitis: e.gecici_paket_servis_kapali_bitis ?? null,
@@ -655,6 +676,13 @@ export default function EsnaflarAltSekmesi({
         paket: f.paket,
         paket_bitis_tarihi: f.paket_bitis_tarihi.trim() || null,
         kurucu_uye: f.kurucu_uye,
+        sponsorlu: f.sponsorlu,
+        sponsor_bitis: f.sponsor_bitis.trim() || null,
+        siparis_url: f.siparis_url.trim() || null,
+        kampanya_metni: f.kampanya_metni.trim() || null,
+        hero_goster: f.hero_goster,
+        hero_bitis_tarihi: f.hero_goster ? f.hero_bitis_tarihi.trim() || null : null,
+        esnafta_goster: f.esnafta_goster,
         vitrin_gorseli_url: f.vitrin_gorseli_url.trim() || null,
         vitrin_odak: f.vitrin_gorseli_url.trim() ? f.vitrin_odak || "50% 50%" : "50% 50%",
         gecici_paket_servis_kapali_bitis: f.gecici_paket_servis_kapali_bitis,
@@ -1452,6 +1480,106 @@ export default function EsnaflarAltSekmesi({
             </label>
           </div>
 
+          {/* Sponsorlu Vitrin Ayarları */}
+          <div className="space-y-2 rounded-xl border border-orange-200 bg-orange-50/50 p-3">
+            <p className="text-xs font-extrabold uppercase tracking-wide text-vurgu">
+              Sponsorlu Vitrin Ayarları
+            </p>
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-lacivert">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-vurgu"
+                checked={f.sponsorlu}
+                onChange={(e) => setF((prev) => ({ ...prev, sponsorlu: e.target.checked }))}
+              />
+              Sponsorlu Olarak Öne Çıkar
+            </label>
+            <label className="block text-xs text-slate-600">
+              Sponsorluk Bitiş Tarihi (boşsa süresiz)
+              <input
+                type="date"
+                className={`${ADMIN_GIRDI} mt-1`}
+                value={f.sponsor_bitis}
+                onChange={(e) => setF((prev) => ({ ...prev, sponsor_bitis: e.target.value }))}
+              />
+            </label>
+            <input
+              className={ADMIN_GIRDI}
+              placeholder="Online Sipariş / Web Linki (https://...)"
+              value={f.siparis_url}
+              onChange={(e) => setF((prev) => ({ ...prev, siparis_url: e.target.value }))}
+            />
+            <input
+              className={ADMIN_GIRDI}
+              placeholder="Kampanya Metni (örn: Mahalle sakinlerine %15 indirim)"
+              value={f.kampanya_metni}
+              onChange={(e) => setF((prev) => ({ ...prev, kampanya_metni: e.target.value }))}
+            />
+            <p className="text-[11px] text-slate-500">
+              Vitrin görseli aşağıdaki mevcut Vitrin Görseli (esnaf-gorselleri) alanından yüklenir.
+            </p>
+          </div>
+
+          {/* Ana Sayfa Hero Vitrini Ayarları */}
+          {(() => {
+            const bugunStr = bugunTarihInput();
+            const aktifHeroSayi = isletmeler.filter(
+              (x) =>
+                x.aktif &&
+                x.hero_goster &&
+                (!x.hero_bitis_tarihi || x.hero_bitis_tarihi.slice(0, 10) >= bugunStr)
+            ).length;
+            return (
+              <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-lacivert">
+                    Ana Sayfa Hero Vitrini
+                  </p>
+                  <span
+                    className={`text-xs font-bold ${
+                      aktifHeroSayi >= 5 ? "text-acil" : "text-emerald-700"
+                    }`}
+                  >
+                    Aktif Hero: {aktifHeroSayi} / 5
+                  </span>
+                </div>
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-lacivert">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-vurgu"
+                    checked={f.hero_goster}
+                    onChange={(e) => setF((prev) => ({ ...prev, hero_goster: e.target.checked }))}
+                  />
+                  Ana Sayfa Hero&apos;da da göster
+                </label>
+                {f.hero_goster && (
+                  <label className="block text-xs text-slate-600">
+                    Hero Bitiş Tarihi (boşsa süresiz)
+                    <input
+                      type="date"
+                      className={`${ADMIN_GIRDI} mt-1`}
+                      value={f.hero_bitis_tarihi}
+                      onChange={(e) =>
+                        setF((prev) => ({ ...prev, hero_bitis_tarihi: e.target.value }))
+                      }
+                    />
+                  </label>
+                )}
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-lacivert"
+                    checked={f.esnafta_goster}
+                    onChange={(e) =>
+                      setF((prev) => ({ ...prev, esnafta_goster: e.target.checked }))
+                    }
+                  />
+                  Esnaf listesinde de göster
+                </label>
+              </div>
+            );
+          })()}
+
           <div>
             <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-600">
               Eklenen Tarih
@@ -1877,6 +2005,16 @@ export default function EsnaflarAltSekmesi({
                   {e.paket_bitis_tarihi && (
                     <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-slate-600">
                       Bitiş: {kisaTarihTr(e.paket_bitis_tarihi)}
+                    </span>
+                  )}
+                  {e.sponsorlu && (
+                    <span className="rounded-full border border-orange-300 bg-orange-50 px-2 py-0.5 font-bold text-vurgu">
+                      Sponsorlu
+                    </span>
+                  )}
+                  {e.hero_goster && (
+                    <span className="rounded-full border border-emerald-300 bg-emerald-100 px-2 py-0.5 font-bold text-emerald-900">
+                      Hero
                     </span>
                   )}
                 </div>

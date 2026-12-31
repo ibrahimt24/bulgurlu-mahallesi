@@ -61,6 +61,13 @@ export interface EsnafIsletme {
   paket?: "standart" | "mahalle_destekcisi";
   paket_bitis_tarihi?: string | null;
   kurucu_uye?: boolean;
+  sponsorlu?: boolean;
+  sponsor_bitis?: string | null;
+  siparis_url?: string | null;
+  kampanya_metni?: string | null;
+  hero_goster?: boolean;
+  hero_bitis_tarihi?: string | null;
+  esnafta_goster?: boolean;
   gecici_paket_servis_kapali_bitis?: string | null;
   gecici_sadece_nakit_bitis?: string | null;
   menu_guncelleme_tarihi: string | null;

@@ -9,7 +9,7 @@ import type {
 } from "@/components/admin/esnaf-sistemi/tipler";
 
 export const GUVENLI_ISLETME_SUTUNLARI =
-  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,web_sitesi,pin_ikonu,pin_rengi,calisma_saatleri,aciklama,ek_aciklama,isletme_tipi,paket,paket_bitis_tarihi,kurucu_uye,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,nakit,kredi_karti,banka_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,vitrin_odak,hayvan_dostu,gecici_paket_servis_kapali_bitis,gecici_sadece_nakit_bitis,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
+  "id,bolge_id,kategori_id,ad,adres,lat,lng,telefon,whatsapp,instagram,web_sitesi,pin_ikonu,pin_rengi,calisma_saatleri,aciklama,ek_aciklama,isletme_tipi,paket,paket_bitis_tarihi,kurucu_uye,sponsorlu,sponsor_bitis,siparis_url,kampanya_metni,hero_goster,hero_bitis_tarihi,esnafta_goster,gel_al_aktif,paket_aktif,min_paket_tutari,kapida_nakit,kapida_kart,yemek_karti,nakit,kredi_karti,banka_karti,randevu_aktif,menu_gorselleri,vitrin_gorseli_url,vitrin_odak,hayvan_dostu,gecici_paket_servis_kapali_bitis,gecici_sadece_nakit_bitis,menu_guncelleme_tarihi,aktif,olusturma_tarihi,guncelleme_tarihi";
 
 export function geciciDurumAktifMi(bitis?: string | null): boolean {
   if (!bitis) return false;
@@ -26,6 +26,30 @@ export function mahalleDestekcisiAktifMi(
     new Date()
   );
   return isletme.paket_bitis_tarihi.slice(0, 10) >= bugun;
+}
+
+export function esnafIsletmeSponsorAktifMi(
+  isletme?: { sponsorlu?: boolean | null; sponsor_bitis?: string | null } | null,
+  bugun?: string
+): boolean {
+  if (!isletme || isletme.sponsorlu !== true) return false;
+  if (!isletme.sponsor_bitis) return true;
+  const referansGun =
+    bugun ??
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+  return isletme.sponsor_bitis.slice(0, 10) >= referansGun;
+}
+
+export function esnafIsletmeHeroAktifMi(
+  isletme?: { hero_goster?: boolean | null; hero_bitis_tarihi?: string | null } | null,
+  bugun?: string
+): boolean {
+  if (!isletme || isletme.hero_goster !== true) return false;
+  if (!isletme.hero_bitis_tarihi) return true;
+  const referansGun =
+    bugun ??
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+  return isletme.hero_bitis_tarihi.slice(0, 10) >= referansGun;
 }
 
 export function geciciDurumSaatMetni(bitis?: string | null): string {

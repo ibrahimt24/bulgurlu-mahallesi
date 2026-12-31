@@ -37,6 +37,9 @@ import KayipBulunanSekmesi, { type KayipFiltre, type KayipIlanOgesi } from "@/co
 import EsnafSekmesi from "@/components/portal/EsnafSekmesi";
 import DuyurularSekmesi from "@/components/portal/DuyurularSekmesi";
 import BelediyeTalepModal from "@/components/portal/BelediyeTalepModal";
+import EsnafIsletmeDetayModal from "@/components/esnaf-panel/EsnafIsletmeDetayModal";
+import { aktifEsnafSistemiGetir, esnafIsletmeHeroAktifMi, type EsnafSistemiVeri } from "@/lib/esnafSistemi";
+import type { EsnafIsletme } from "@/components/admin/esnaf-sistemi/tipler";
 
 const SEKME_SIRASI: PortalSekme[] = ["ana", "harita", "kayip", "esnaf", "duyurular"];
 const LAST_SEEN_DUYURU_KEY = "bulgurlu_last_seen_duyuru_id";
@@ -393,6 +396,22 @@ export default function PortalClient({
 
   const [modalMod, setModalMod] = useState<null | "genel" | "kayip">(null);
   const [belediyeModalAcik, setBelediyeModalAcik] = useState(false);
+  const [esnafSisVeri, setEsnafSisVeri] = useState<EsnafSistemiVeri>({
+    bolgeler: [],
+    kategoriler: [],
+    isletmeler: [],
+  });
+  const [seciliHeroIsletme, setSeciliHeroIsletme] = useState<EsnafIsletme | null>(null);
+
+  useEffect(() => {
+    let iptal = false;
+    void aktifEsnafSistemiGetir(aktifMahalle).then((veri) => {
+      if (!iptal) setEsnafSisVeri(veri);
+    });
+    return () => {
+      iptal = true;
+    };
+  }, [aktifMahalle]);
   const [buyukGorsel, setBuyukGorsel] = useState<BuyukGorsel | null>(null);
   const [kirikGorseller, setKirikGorseller] = useState<Record<string, boolean>>({});
   const [gordumHedef, setGordumHedef] = useState<GordumHedef | null>(null);
@@ -842,7 +861,44 @@ export default function PortalClient({
       return +new Date(b.created_at) - +new Date(a.created_at);
     });
 
+  const heroEsnafIsletmeleri = esnafSisVeri.isletmeler.filter((e) =>
+    esnafIsletmeHeroAktifMi(e, bugun)
+  );
+  const heroIsletmeMap = new Map<string, EsnafIsletme>();
+  const heroEsnafKartlari: Esnaf[] = heroEsnafIsletmeleri.map((e) => {
+    heroIsletmeMap.set(e.id, e);
+    return {
+      id: e.id,
+      isletme_adi: e.ad,
+      kategori: "diger",
+      mahalle_id: aktifMahalle,
+      telefon: e.telefon ?? "",
+      whatsapp_no: e.whatsapp ?? null,
+      adres: e.adres ?? null,
+      instagram_url: e.instagram ?? null,
+      web_sitesi: e.web_sitesi ?? null,
+      aciklama: e.aciklama ?? null,
+      sira_no: 0,
+      aktif_mi: true,
+      sponsorlu: Boolean(e.sponsorlu),
+      sponsor_bitis: e.sponsor_bitis ?? null,
+      siparis_url: e.siparis_url ?? null,
+      kampanya_metni: e.kampanya_metni ?? null,
+      gorsel_url: e.vitrin_gorseli_url ?? null,
+      hero_goster: true,
+      hero_bitis_tarihi: e.hero_bitis_tarihi ?? null,
+      esnafta_goster: e.esnafta_goster !== false,
+      created_at: e.olusturma_tarihi,
+    };
+  });
+  const birlesikHeroSponsorlar = [...heroEsnafKartlari, ...sponsorlar].slice(0, 5);
+
   const sponsorIncele = (s: Esnaf) => {
+    const yeniIsletme = heroIsletmeMap.get(s.id);
+    if (yeniIsletme) {
+      setSeciliHeroIsletme(yeniIsletme);
+      return;
+    }
     esnafTiklaSay(s.id);
     setSeciliEsnaf(s);
   };
@@ -1066,7 +1122,7 @@ export default function PortalClient({
             }}
             haberler={haberler}
             ozelKart={ozelKart}
-            sponsorlar={sponsorlar}
+            sponsorlar={birlesikHeroSponsorlar}
             onSponsorIncele={sponsorIncele}
             akisFiltre={akisFiltre}
             onAkisFiltreDegistir={setAkisFiltre}
@@ -1216,6 +1272,7 @@ export default function PortalClient({
             kirikGorseller={kirikGorseller}
             onGorselHata={gorselHataIsaretle}
             onEsnafSec={setSeciliEsnaf}
+            esnafRehberiBos={esnaf.length === 0}
           />
         )}
 
@@ -1442,6 +1499,15 @@ export default function PortalClient({
         onClose={() => setBelediyeModalAcik(false)}
         aktifMahalle={aktifMahalle}
       />
+
+      {seciliHeroIsletme && (
+        <EsnafIsletmeDetayModal
+          isletme={seciliHeroIsletme}
+          kategori={esnafSisVeri.kategoriler.find((k) => k.id === seciliHeroIsletme.kategori_id) ?? null}
+          bolge={esnafSisVeri.bolgeler.find((b) => b.id === seciliHeroIsletme.bolge_id) ?? null}
+          onKapat={() => setSeciliHeroIsletme(null)}
+        />
+      )}
 
       {/* "Gördüm / Haber Ver" Hızlı Geri Bildirim Modalı */}
       {gordumHedef && (

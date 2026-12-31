@@ -51,7 +51,7 @@ import {
 import { esnafTiklaSay } from "@/lib/esnaf";
 import { ESNAF_ETIKET, facebookUrlOlustur, haritaAra, instagramUrlOlustur, waLink, webSitesiUrlOlustur, type Esnaf, type EsnafKategori } from "@/lib/types";
 import { VARSAYILAN_MAHALLE, type MahalleId } from "@/lib/mahalleler";
-import { aktifEsnafSistemiGetir, mahalleDestekcisiAktifMi, type EsnafSistemiVeri } from "@/lib/esnafSistemi";
+import { aktifEsnafSistemiGetir, esnafIsletmeSponsorAktifMi, mahalleDestekcisiAktifMi, type EsnafSistemiVeri } from "@/lib/esnafSistemi";
 import EsnafIsletmeDetayModal from "@/components/esnaf-panel/EsnafIsletmeDetayModal";
 import EsnafTalepModal from "@/components/esnaf-panel/EsnafTalepModal";
 import type { EsnafIsletme } from "@/components/admin/esnaf-sistemi/tipler";
@@ -141,6 +141,7 @@ export interface EsnafSekmesiProps {
   kirikGorseller: Record<string, boolean>;
   onGorselHata: (key: string) => void;
   onEsnafSec: (x: Esnaf) => void;
+  esnafRehberiBos?: boolean;
 }
 
 export default function EsnafSekmesi({
@@ -153,6 +154,7 @@ export default function EsnafSekmesi({
   kirikGorseller,
   onGorselHata,
   onEsnafSec,
+  esnafRehberiBos = false,
 }: EsnafSekmesiProps) {
   const [siralama, setSiralama] = useState<EsnafSiralama>("varsayilan");
   const [menuAcik, setMenuAcik] = useState(false);
@@ -181,8 +183,15 @@ export default function EsnafSekmesi({
   }, [aktifMahalle]);
 
   const filtreliEsnafIsletmeler = useMemo(() => {
-    if (esnafSisKat === "tumu") return esnafSisVeri.isletmeler;
-    return esnafSisVeri.isletmeler.filter((e) => e.kategori_id === esnafSisKat);
+    const gorunur = esnafSisVeri.isletmeler.filter((e) => e.esnafta_goster !== false);
+    const katFiltreli =
+      esnafSisKat === "tumu" ? gorunur : gorunur.filter((e) => e.kategori_id === esnafSisKat);
+    return [...katFiltreli].sort((a, b) => {
+      const aSp = esnafIsletmeSponsorAktifMi(a) ? 1 : 0;
+      const bSp = esnafIsletmeSponsorAktifMi(b) ? 1 : 0;
+      if (aSp !== bSp) return bSp - aSp;
+      return a.ad.localeCompare(b.ad, "tr");
+    });
   }, [esnafSisVeri.isletmeler, esnafSisKat]);
 
   const filtreKaymaOlc = useCallback(() => {
@@ -244,6 +253,8 @@ export default function EsnafSekmesi({
 
   return (
     <div className="mt-4">
+      {!esnafRehberiBos && (
+      <>
       <h2 className="mb-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#1e3d32] sm:text-[13px] dark:text-emerald-300">Esnaf &amp; Acil Hizmet Rehberi</h2>
       <div
         ref={filtreRef}
@@ -603,9 +614,11 @@ export default function EsnafSekmesi({
           )}
         </div>
       )}
+      </>
+      )}
 
       {/* YENİ ESNAF SİSTEMİ İŞLETMELERİ (İzole) */}
-      {esnafSisVeri.isletmeler.length > 0 && (
+      {esnafSisVeri.isletmeler.some((e) => e.esnafta_goster !== false) && (
         <section className="mt-5 space-y-2.5">
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#1B4332] dark:text-emerald-300">
             Doğrulanmış Yerel İşletmeler
@@ -664,12 +677,24 @@ export default function EsnafSekmesi({
                       </span>
                     )}
                   </div>
-                  {mahalleDestekcisiAktifMi(isl) && (
-                    <div className="mt-1.5 flex items-center gap-1.5">
-                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-emerald-300/80 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:border-emerald-700/60 dark:bg-emerald-950/60 dark:text-emerald-200">
-                        <HeartHandshake className="h-3 w-3 shrink-0" /> Mahalle Destekçisi
-                      </span>
+                  {(esnafIsletmeSponsorAktifMi(isl) || mahalleDestekcisiAktifMi(isl)) && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      {esnafIsletmeSponsorAktifMi(isl) && (
+                        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-amber-300/80 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/50 dark:text-amber-200">
+                          <Sparkles className="h-3 w-3 shrink-0" /> Sponsorlu
+                        </span>
+                      )}
+                      {mahalleDestekcisiAktifMi(isl) && (
+                        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-emerald-300/80 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:border-emerald-700/60 dark:bg-emerald-950/60 dark:text-emerald-200">
+                          <HeartHandshake className="h-3 w-3 shrink-0" /> Mahalle Destekçisi
+                        </span>
+                      )}
                     </div>
+                  )}
+                  {esnafIsletmeSponsorAktifMi(isl) && isl.kampanya_metni && (
+                    <p className="mt-1 inline-flex max-w-full items-center rounded-full border border-orange-200/80 bg-orange-50 px-2.5 py-0.5 text-[11px] font-medium text-[#EA580C] dark:border-orange-800/50 dark:bg-orange-950/40 dark:text-orange-200">
+                      {isl.kampanya_metni}
+                    </p>
                   )}
                   {isl.adres && (
                     <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">{isl.adres}</p>
