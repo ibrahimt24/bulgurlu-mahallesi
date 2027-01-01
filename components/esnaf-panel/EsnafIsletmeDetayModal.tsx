@@ -458,7 +458,7 @@ export default function EsnafIsletmeDetayModal({
             {gorseller.length > 0 && (
               <div className="mt-4 w-full min-w-0 max-w-full">
                 <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#1B4332] dark:text-emerald-300">
-                  {esnafGaleriBasligi(kategori?.slug, kategori?.ad)} ({gorseller.length})
+                  {katalogHref ? "HAFTALIK BÜLTEN" : esnafGaleriBasligi(kategori?.slug, kategori?.ad)} ({gorseller.length})
                 </p>
                 <div className="flex w-full min-w-0 max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {gorseller.map((src, idx) => (
