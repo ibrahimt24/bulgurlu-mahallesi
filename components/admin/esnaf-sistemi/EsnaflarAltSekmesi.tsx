@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  FileUp,
   ImageIcon,
   ImagePlus,
   Loader2,
@@ -272,6 +273,9 @@ export default function EsnaflarAltSekmesi({
   const [haritaAcik, setHaritaAcik] = useState(false);
   const [vitrinYukleniyor, setVitrinYukleniyor] = useState(false);
   const [galeriYukleniyor, setGaleriYukleniyor] = useState(false);
+  const [pdfYukleniyor, setPdfYukleniyor] = useState(false);
+  const [pdfIlerleme, setPdfIlerleme] = useState("");
+  const [pdfGuncellendi, setPdfGuncellendi] = useState(false);
   const [seciliPaketDk, setSeciliPaketDk] = useState<number | null>(null);
   const [seciliNakitDk, setSeciliNakitDk] = useState<number | null>(null);
   const surukleBasRef = useRef<{
@@ -326,6 +330,7 @@ export default function EsnaflarAltSekmesi({
   const galeriInputRef = useRef<HTMLInputElement>(null);
   const vitrinDosyaRef = useRef<HTMLInputElement>(null);
   const menuDosyaRef = useRef<HTMLInputElement>(null);
+  const pdfDosyaRef = useRef<HTMLInputElement>(null);
 
   const ESNAF_BUCKET = "esnaf-gorselleri";
 
@@ -389,6 +394,92 @@ export default function EsnaflarAltSekmesi({
       setHata("Görsel sıkıştırılamadı veya yüklenemedi.");
     } finally {
       setGaleriYukleniyor(false);
+    }
+  };
+
+  const pdfKatalogYukle = async (dosya: File | null) => {
+    if (!dosya) return;
+    if (dosya.type !== "application/pdf" && !dosya.name.toLowerCase().endsWith(".pdf")) {
+      setHata("Lütfen geçerli bir PDF dosyası seçin.");
+      return;
+    }
+    setHata("");
+    setPdfYukleniyor(true);
+    setPdfIlerleme("PDF okunuyor...");
+    try {
+      const pdfjsLib = await import("pdfjs-dist");
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+
+      const buffer = await dosya.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      const toplam = pdf.numPages;
+      if (toplam === 0) {
+        setHata("PDF dosyasında sayfa bulunamadı.");
+        return;
+      }
+
+      const supabase = createClient();
+      const klasor = duzenleId || "admin-yeni";
+      const yeniUrller: string[] = [];
+
+      for (let sayfaNo = 1; sayfaNo <= toplam; sayfaNo++) {
+        setPdfIlerleme(`Sayfa ${sayfaNo} / ${toplam} yükleniyor...`);
+        const page = await pdf.getPage(sayfaNo);
+        const bazViewport = page.getViewport({ scale: 1 });
+        const hedefGenislik = 1200;
+        const olcek = Math.min(2, Math.max(1, hedefGenislik / Math.max(1, bazViewport.width)));
+        const viewport = page.getViewport({ scale: olcek });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(viewport.width));
+        canvas.height = Math.max(1, Math.round(viewport.height));
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas bağlamı oluşturulamadı.");
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+
+        const blob = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob(
+            (b) => (b ? resolve(b) : reject(new Error(`Sayfa ${sayfaNo} görsele çevrilemedi.`))),
+            "image/jpeg",
+            0.85
+          );
+        });
+        canvas.width = 0;
+        canvas.height = 0;
+
+        const hamDosya = new File([blob], `katalog-${sayfaNo}.jpg`, { type: "image/jpeg" });
+        const sikisik = await gorselSikistir(hamDosya, 1200, 0.82);
+        const uzanti = sikisik.name.split(".").pop() || "webp";
+        const yol = `${klasor}/katalog-${Date.now()}-${sayfaNo}.${uzanti}`;
+
+        const { error: uploadErr } = await supabase.storage
+          .from(ESNAF_BUCKET)
+          .upload(yol, sikisik, { contentType: sikisik.type || "image/webp" });
+        if (uploadErr) {
+          throw new Error(`Sayfa ${sayfaNo} yüklenemedi: ${uploadErr.message}`);
+        }
+
+        const publicUrl = supabase.storage.from(ESNAF_BUCKET).getPublicUrl(yol).data.publicUrl;
+        yeniUrller.push(publicUrl);
+      }
+
+      if (yeniUrller.length > 0) {
+        setF((prev) => ({
+          ...prev,
+          menu_gorselleri: [...prev.menu_gorselleri, ...yeniUrller],
+        }));
+        setPdfGuncellendi(true);
+        setPdfIlerleme(`${yeniUrller.length} sayfa başarıyla eklendi. Kaydetmeyi unutmayın.`);
+      }
+    } catch (err) {
+      setHata(err instanceof Error ? err.message : "PDF işlenirken bir hata oluştu.");
+      setPdfIlerleme("");
+    } finally {
+      setPdfYukleniyor(false);
     }
   };
 
@@ -695,6 +786,7 @@ export default function EsnaflarAltSekmesi({
         ...(tarihDegisti && f.olusturma_tarihi
           ? { olusturma_tarihi: tarihInputToIso(f.olusturma_tarihi) }
           : {}),
+        ...(pdfGuncellendi ? { menu_guncelleme_tarihi: new Date().toISOString() } : {}),
         menu_gorselleri: f.menu_gorselleri,
       };
 
@@ -709,6 +801,8 @@ export default function EsnaflarAltSekmesi({
       }
 
       const yeniKayitMi = !duzenleId;
+      setPdfGuncellendi(false);
+      setPdfIlerleme("");
       formSifirla();
       await onYenile();
 
@@ -1835,21 +1929,38 @@ export default function EsnaflarAltSekmesi({
             );
           })()}
 
-          {/* Menü / Ürün / Galeri Görselleri (0–10) */}
+          {/* Menü / Katalog / Ürün Görselleri */}
           <div className="space-y-2 rounded-xl border border-slate-200 bg-gumus/40 p-2.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-[11px] font-bold uppercase tracking-wide text-lacivert">
-                Menü / Ürün Görselleri ({f.menu_gorselleri.length} / 10)
+                Menü / Katalog Görselleri ({f.menu_gorselleri.length})
               </p>
-              <button
-                type="button"
-                disabled={galeriYukleniyor || f.menu_gorselleri.length >= 10}
-                onClick={() => menuDosyaRef.current?.click()}
-                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-lacivert hover:bg-slate-50 disabled:opacity-50"
-              >
-                {galeriYukleniyor ? <Loader2 size={12} className="animate-spin" /> : <ImagePlus size={12} />}
-                {galeriYukleniyor ? "Yükleniyor…" : "Görsel Ekle"}
-              </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {f.menu_gorselleri.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={pdfYukleniyor || galeriYukleniyor}
+                    onClick={() => {
+                      setF((prev) => ({ ...prev, menu_gorselleri: [] }));
+                      setPdfGuncellendi(true);
+                      setPdfIlerleme("");
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                  >
+                    <Trash2 size={11} />
+                    Tümünü Temizle
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={galeriYukleniyor || pdfYukleniyor}
+                  onClick={() => menuDosyaRef.current?.click()}
+                  className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-lacivert hover:bg-slate-50 disabled:opacity-50"
+                >
+                  {galeriYukleniyor ? <Loader2 size={12} className="animate-spin" /> : <ImagePlus size={12} />}
+                  {galeriYukleniyor ? "Yükleniyor…" : "Görsel Ekle"}
+                </button>
+              </div>
               <input
                 ref={menuDosyaRef}
                 type="file"
@@ -1861,6 +1972,34 @@ export default function EsnaflarAltSekmesi({
                   void menuGorselEkle(sec);
                 }}
               />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={pdfYukleniyor || galeriYukleniyor}
+                onClick={() => pdfDosyaRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-100 disabled:opacity-60"
+              >
+                {pdfYukleniyor ? <Loader2 size={12} className="animate-spin" /> : <FileUp size={12} />}
+                <span>
+                  {pdfYukleniyor ? "PDF İşleniyor..." : "PDF'ten Otomatik Sayfa Çıkar & Yükle"}
+                </span>
+              </button>
+              <input
+                ref={pdfDosyaRef}
+                type="file"
+                accept="application/pdf"
+                className="hidden"
+                onChange={(ev) => {
+                  const sec = ev.target.files?.[0] ?? null;
+                  ev.target.value = "";
+                  void pdfKatalogYukle(sec);
+                }}
+              />
+              {pdfIlerleme && (
+                <span className="text-[11px] font-medium text-emerald-700">{pdfIlerleme}</span>
+              )}
             </div>
 
             {f.menu_gorselleri.length === 0 ? (
