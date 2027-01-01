@@ -10,6 +10,7 @@ import {
   FileUp,
   ImageIcon,
   ImagePlus,
+  Link2,
   Loader2,
   LocateFixed,
   MapPin,
@@ -479,6 +480,44 @@ export default function EsnaflarAltSekmesi({
       setHata(err instanceof Error ? err.message : "PDF işlenirken bir hata oluştu.");
       setPdfIlerleme("");
     } finally {
+      setPdfYukleniyor(false);
+    }
+  };
+
+  const pdfLinktenYukle = async () => {
+    const hedefUrl = f.katalog_url.trim();
+    if (!hedefUrl) {
+      setHata("Önce Güncel Katalog Linki alanına geçerli bir https:// PDF bağlantısı girin.");
+      return;
+    }
+    setHata("");
+    setPdfYukleniyor(true);
+    setPdfIlerleme("Bağlantıdan PDF indiriliyor...");
+    try {
+      const res = await fetch("/api/admin/pdf-proxy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: hedefUrl }),
+      });
+      if (!res.ok) {
+        let mesaj = `PDF indirilemedi (HTTP ${res.status}).`;
+        try {
+          const j = await res.json();
+          if (typeof j?.error === "string" && j.error.trim()) mesaj = j.error;
+        } catch {
+          // json değilse varsayılan mesaj
+        }
+        setHata(mesaj);
+        setPdfIlerleme("");
+        setPdfYukleniyor(false);
+        return;
+      }
+      const blob = await res.blob();
+      const dosya = new File([blob], "katalog.pdf", { type: "application/pdf" });
+      await pdfKatalogYukle(dosya);
+    } catch {
+      setHata("PDF bağlantısına ulaşılamadı. Lütfen bağlantıyı kontrol edip tekrar deneyin.");
+      setPdfIlerleme("");
       setPdfYukleniyor(false);
     }
   };
@@ -1985,6 +2024,15 @@ export default function EsnaflarAltSekmesi({
                 <span>
                   {pdfYukleniyor ? "PDF İşleniyor..." : "PDF'ten Otomatik Sayfa Çıkar & Yükle"}
                 </span>
+              </button>
+              <button
+                type="button"
+                disabled={pdfYukleniyor || galeriYukleniyor || !f.katalog_url.trim()}
+                onClick={() => void pdfLinktenYukle()}
+                className="inline-flex items-center gap-1.5 rounded-full border border-sky-300 bg-sky-50 px-3 py-1.5 text-[11px] font-semibold text-sky-900 transition hover:bg-sky-100 disabled:opacity-50"
+              >
+                {pdfYukleniyor ? <Loader2 size={12} className="animate-spin" /> : <Link2 size={12} />}
+                <span>Linkten PDF Çek &amp; Yükle</span>
               </button>
               <input
                 ref={pdfDosyaRef}
