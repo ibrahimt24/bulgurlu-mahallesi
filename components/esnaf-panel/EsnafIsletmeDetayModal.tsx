@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, ChevronUp, Clock, FileText, Globe, HeartHandshake, MapPin, MessageCircle, Phone, Store, User, X } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, Clock, ExternalLink, FileText, Globe, HeartHandshake, MapPin, MessageCircle, Phone, Store, User, X } from "lucide-react";
 import { useSwipeToDismiss } from "@/lib/useSwipeToDismiss";
 import DragHandle from "@/components/DragHandle";
 import LightboxModal from "@/components/LightboxModal";
@@ -78,6 +78,10 @@ export default function EsnafIsletmeDetayModal({
 
   const temizAciklama = (isletme.aciklama ?? "").trim();
   const temizEkAciklama = (isletme.ek_aciklama ?? "").trim();
+  const katalogHref = esnafWebSitesiLinki(isletme.katalog_url);
+  const marketMi =
+    (kategori?.slug ?? "").toLocaleLowerCase("tr-TR").includes("market") ||
+    (kategori?.ad ?? "").toLocaleLowerCase("tr-TR").includes("market");
   const vitrinUrl = isletme.vitrin_gorseli_url?.trim() || null;
   const vitrinOdak = vitrinOdakParse(isletme.vitrin_odak);
   const ozelVitrinOdak = vitrinOdak.x !== 50 || vitrinOdak.y !== 50;
@@ -310,10 +314,10 @@ export default function EsnafIsletmeDetayModal({
               )}
             </div>
 
-            {/* Web Sitesi & Ek Açıklama Rozetleri */}
-            {(webHref || temizEkAciklama) && (
+            {/* Web Sitesi, Ek Açıklama & Güncel Katalog Rozetleri */}
+            {(webHref || temizEkAciklama || katalogHref || (marketMi && gorseller.length > 0)) && (
               <div className="mt-3 space-y-2">
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
                   {temizEkAciklama && (
                     <button
                       type="button"
@@ -330,6 +334,33 @@ export default function EsnafIsletmeDetayModal({
                       )}
                     </button>
                   )}
+                  {(katalogHref || (marketMi && gorseller.length > 0)) &&
+                    (gorseller.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          esnafHareketKaydet(isletme.id, "menu_goruntuleme");
+                          setLightboxIdx(0);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 dark:border-amber-600/50 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-900/50"
+                      >
+                        <BookOpen size={12} className="shrink-0" />
+                        <span>Güncel Katalog</span>
+                      </button>
+                    ) : (
+                      katalogHref && (
+                        <a
+                          href={katalogHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 transition hover:bg-amber-100 dark:border-amber-600/50 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-900/50"
+                        >
+                          <BookOpen size={12} className="shrink-0" />
+                          <span>Güncel Katalog</span>
+                          <ExternalLink size={11} className="shrink-0" />
+                        </a>
+                      )
+                    ))}
                   {webHref && (
                     <a
                       href={webHref}
@@ -552,6 +583,22 @@ export default function EsnafIsletmeDetayModal({
         baslangicIdx={lightboxIdx ?? 0}
         alt={`${isletme.ad} menü görseli`}
         onKapat={() => setLightboxIdx(null)}
+        altKatman={
+          katalogHref
+            ? () => (
+                <a
+                  href={katalogHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/60 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-black/80"
+                >
+                  <span>Resmi Bülteni Aç</span>
+                  <ExternalLink size={12} className="shrink-0" />
+                </a>
+              )
+            : undefined
+        }
       />
 
       <LightboxModal

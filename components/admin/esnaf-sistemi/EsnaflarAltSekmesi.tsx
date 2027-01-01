@@ -119,6 +119,7 @@ interface EsnafFormState {
   whatsapp: string;
   instagram: string;
   web_sitesi: string;
+  katalog_url: string;
   pin_ikonu: string;
   pin_rengi: string;
   calisma_saatleri: string;
@@ -166,6 +167,7 @@ const BOS_FORM = (bolgeId = "", kategoriId = ""): EsnafFormState => ({
   whatsapp: "",
   instagram: "",
   web_sitesi: "",
+  katalog_url: "",
   pin_ikonu: "varsayilan",
   pin_rengi: "",
   calisma_saatleri: "",
@@ -478,6 +480,7 @@ export default function EsnaflarAltSekmesi({
       whatsapp: e.whatsapp ?? "",
       instagram: e.instagram ?? "",
       web_sitesi: e.web_sitesi ?? "",
+      katalog_url: e.katalog_url ?? "",
       pin_ikonu: esnafPinIkonuNormalize(e.pin_ikonu) ?? "varsayilan",
       pin_rengi: e.pin_rengi ?? "",
       calisma_saatleri: e.calisma_saatleri ?? "",
@@ -655,6 +658,7 @@ export default function EsnaflarAltSekmesi({
         whatsapp: f.whatsapp.trim() || null,
         instagram: f.instagram.trim() || null,
         web_sitesi: f.web_sitesi.trim() || null,
+        katalog_url: f.katalog_url.trim() || null,
         pin_ikonu: esnafPinIkonuNormalize(f.pin_ikonu) ?? "varsayilan",
         pin_rengi: f.pin_rengi.trim() || null,
         calisma_saatleri: f.calisma_saatleri.trim() || null,
@@ -1133,6 +1137,12 @@ export default function EsnaflarAltSekmesi({
             placeholder="Web Sitesi (https://...)"
             value={f.web_sitesi}
             onChange={(e) => setF({ ...f, web_sitesi: e.target.value })}
+          />
+          <input
+            className={ADMIN_GIRDI}
+            placeholder="Güncel Katalog Linki (https://...)"
+            value={f.katalog_url}
+            onChange={(e) => setF({ ...f, katalog_url: e.target.value })}
           />
 
           {(() => {
