@@ -68,19 +68,42 @@ export interface EsnafSistemiVeri {
   isletmeler: EsnafIsletme[];
 }
 
-export function vitrinOdakParse(deger?: string | null): { x: number; y: number } {
-  const m = (deger ?? "").trim().match(/^(\d{1,3})%\s+(\d{1,3})%$/);
-  if (!m) return { x: 50, y: 50 };
-  const x = Math.max(0, Math.min(100, Number(m[1])));
-  const y = Math.max(0, Math.min(100, Number(m[2])));
-  if (!Number.isFinite(x) || !Number.isFinite(y)) return { x: 50, y: 50 };
-  return { x, y };
+export type VitrinOdakMod = "cover" | "contain";
+
+export interface VitrinOdak {
+  x: number;
+  y: number;
+  zoom: number;
+  mod: VitrinOdakMod;
 }
 
-export function vitrinOdakFormatla(x: number, y: number): string {
+export function vitrinOdakParse(deger?: string | null): VitrinOdak {
+  const m = (deger ?? "")
+    .trim()
+    .match(/^(\d{1,3})%\s+(\d{1,3})%(?:\s+(\d{2,3})%)?(?:\s+(cover|contain))?$/i);
+  if (!m) return { x: 50, y: 50, zoom: 100, mod: "cover" };
+  const x = Math.max(0, Math.min(100, Number(m[1])));
+  const y = Math.max(0, Math.min(100, Number(m[2])));
+  const hamZoom = m[3] ? Number(m[3]) : 100;
+  const zoom = Number.isFinite(hamZoom) ? Math.max(50, Math.min(250, Math.round(hamZoom))) : 100;
+  const mod: VitrinOdakMod = m[4]?.toLowerCase() === "contain" ? "contain" : "cover";
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return { x: 50, y: 50, zoom: 100, mod: "cover" };
+  return { x, y, zoom, mod };
+}
+
+export function vitrinOdakFormatla(
+  x: number,
+  y: number,
+  zoom = 100,
+  mod: VitrinOdakMod = "cover"
+): string {
   const cx = Math.max(0, Math.min(100, Math.round(x)));
   const cy = Math.max(0, Math.min(100, Math.round(y)));
-  return `${cx}% ${cy}%`;
+  const cz = Math.max(50, Math.min(250, Math.round(zoom)));
+  const temizMod: VitrinOdakMod = mod === "contain" ? "contain" : "cover";
+  if (cz === 100 && temizMod === "cover") return `${cx}% ${cy}%`;
+  if (temizMod === "contain") return `${cx}% ${cy}% ${cz}% contain`;
+  return `${cx}% ${cy}% ${cz}%`;
 }
 
 export function esnafInstagramLinki(deger?: string | null): string | null {

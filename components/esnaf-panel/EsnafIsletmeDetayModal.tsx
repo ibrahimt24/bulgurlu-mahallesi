@@ -84,8 +84,11 @@ export default function EsnafIsletmeDetayModal({
     (kategori?.ad ?? "").toLocaleLowerCase("tr-TR").includes("market");
   const vitrinUrl = isletme.vitrin_gorseli_url?.trim() || null;
   const vitrinOdak = vitrinOdakParse(isletme.vitrin_odak);
-  const ozelVitrinOdak = vitrinOdak.x !== 50 || vitrinOdak.y !== 50;
   const vitrinPosition = `${vitrinOdak.x}% ${vitrinOdak.y}%`;
+  const vitrinScale = vitrinOdak.zoom / 100;
+  const hamOdak = (isletme.vitrin_odak ?? "").trim();
+  const vitrinContain =
+    vitrinOdak.mod === "contain" || !hamOdak || hamOdak === "50% 50%";
 
   const gorseller = useMemo(
     () =>
@@ -176,12 +179,16 @@ export default function EsnafIsletmeDetayModal({
                   aria-label="Vitrin görselini büyüt"
                   className="relative block h-full w-full overflow-hidden transition active:scale-[0.99]"
                 >
-                  {ozelVitrinOdak ? (
+                  {!vitrinContain ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={vitrinUrl}
                       alt={`${isletme.ad} vitrin görseli`}
-                      style={{ objectPosition: vitrinPosition }}
+                      style={{
+                        objectPosition: vitrinPosition,
+                        transform: vitrinScale !== 1 ? `scale(${vitrinScale})` : undefined,
+                        transformOrigin: vitrinPosition,
+                      }}
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -197,7 +204,11 @@ export default function EsnafIsletmeDetayModal({
                       <img
                         src={vitrinUrl}
                         alt={`${isletme.ad} vitrin görseli`}
-                        style={{ objectPosition: vitrinPosition }}
+                        style={{
+                          objectPosition: vitrinPosition,
+                          transform: vitrinScale !== 1 ? `scale(${vitrinScale})` : undefined,
+                          transformOrigin: vitrinPosition,
+                        }}
                         className="relative z-10 h-full w-full object-contain object-center"
                       />
                     </>

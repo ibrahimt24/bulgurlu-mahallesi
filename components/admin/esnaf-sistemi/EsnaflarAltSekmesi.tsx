@@ -1864,8 +1864,18 @@ export default function EsnaflarAltSekmesi({
           {/* Vitrin / Kapak Görseli + Odak Noktası */}
           {(() => {
             const odak = vitrinOdakParse(f.vitrin_odak);
-            const odakAyarla = (nx: number, ny: number) =>
-              setF((prev) => ({ ...prev, vitrin_odak: vitrinOdakFormatla(nx, ny) }));
+            const odakAyarla = (
+              nx: number,
+              ny: number,
+              nz = odak.zoom,
+              nmod = odak.mod
+            ) =>
+              setF((prev) => ({
+                ...prev,
+                vitrin_odak: vitrinOdakFormatla(nx, ny, nz, nmod),
+              }));
+            const odakPos = `${odak.x}% ${odak.y}%`;
+            const scaleDeger = odak.zoom / 100;
             return (
               <div className="space-y-2 rounded-xl border border-slate-200 bg-gumus/40 p-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1930,38 +1940,124 @@ export default function EsnaflarAltSekmesi({
                       onPointerCancel={() => { surukleBasRef.current = null; }}
                       className="relative h-36 w-full cursor-grab touch-none select-none overflow-hidden rounded-xl border border-slate-200 bg-stone-100 active:cursor-grabbing"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={f.vitrin_gorseli_url}
-                        alt="Vitrin önizleme"
-                        draggable={false}
-                        style={{ objectPosition: `${odak.x}% ${odak.y}%` }}
-                        className="pointer-events-none h-full w-full select-none object-cover"
-                      />
+                      {odak.mod === "contain" ? (
+                        <>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={f.vitrin_gorseli_url}
+                            alt=""
+                            aria-hidden="true"
+                            draggable={false}
+                            className="pointer-events-none absolute inset-0 h-full w-full scale-110 select-none object-cover opacity-55 blur-xl"
+                          />
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={f.vitrin_gorseli_url}
+                            alt="Vitrin önizleme"
+                            draggable={false}
+                            style={{
+                              objectPosition: odakPos,
+                              transform: scaleDeger !== 1 ? `scale(${scaleDeger})` : undefined,
+                              transformOrigin: odakPos,
+                            }}
+                            className="pointer-events-none relative z-10 h-full w-full select-none object-contain"
+                          />
+                        </>
+                      ) : (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={f.vitrin_gorseli_url}
+                          alt="Vitrin önizleme"
+                          draggable={false}
+                          style={{
+                            objectPosition: odakPos,
+                            transform: scaleDeger !== 1 ? `scale(${scaleDeger})` : undefined,
+                            transformOrigin: odakPos,
+                          }}
+                          className="pointer-events-none h-full w-full select-none object-cover"
+                        />
+                      )}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1">
-                      <div className="flex items-center gap-1">
-                        {([["←", -5, 0], ["↑", 0, -5], ["↓", 0, 5], ["→", 5, 0]] as const).map(([ik, dx, dy]) => (
+                    <div className="space-y-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2">
+                      {/* Konum yön okları (görseli ok yönüne taşır) + Mod + Sıfırla */}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1">
+                          {([["←", 5, 0], ["↑", 0, 5], ["↓", 0, -5], ["→", -5, 0]] as const).map(([ik, dx, dy]) => (
+                            <button
+                              key={ik}
+                              type="button"
+                              onClick={() => odakAyarla(odak.x + dx, odak.y + dy)}
+                              aria-label={`Görseli ${ik === "←" ? "sola" : ik === "→" ? "sağa" : ik === "↑" ? "yukarı" : "aşağı"} taşı`}
+                              className="flex h-7 w-7 items-center justify-center rounded border border-slate-200 text-xs font-bold text-lacivert hover:bg-slate-50 active:scale-95"
+                            >
+                              {ik}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="flex items-center gap-1">
                           <button
-                            key={ik}
                             type="button"
-                            onClick={() => odakAyarla(odak.x + dx, odak.y + dy)}
-                            className="flex h-6 w-6 items-center justify-center rounded border border-slate-200 text-xs font-bold text-lacivert hover:bg-slate-50"
+                            onClick={() => odakAyarla(odak.x, odak.y, odak.zoom, "cover")}
+                            className={`rounded border px-2 py-0.5 text-[10.5px] font-semibold transition ${
+                              odak.mod === "cover"
+                                ? "border-vurgu bg-orange-50 text-vurgu"
+                                : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                            }`}
                           >
-                            {ik}
+                            Kapla
                           </button>
-                        ))}
+                          <button
+                            type="button"
+                            onClick={() => odakAyarla(odak.x, odak.y, odak.zoom, "contain")}
+                            className={`rounded border px-2 py-0.5 text-[10.5px] font-semibold transition ${
+                              odak.mod === "contain"
+                                ? "border-vurgu bg-orange-50 text-vurgu"
+                                : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                            }`}
+                          >
+                            Sığdır
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => odakAyarla(50, 50, 100, "cover")}
+                            className="rounded border border-slate-200 px-2 py-0.5 text-[10.5px] font-semibold text-lacivert hover:bg-slate-50"
+                          >
+                            Sıfırla
+                          </button>
+                        </div>
                       </div>
-                      <span className="text-[11px] font-semibold tabular-nums text-slate-600">
-                        {odak.x}% {odak.y}%
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => odakAyarla(50, 50)}
-                        className="rounded border border-slate-200 px-2 py-0.5 text-[10.5px] font-semibold text-lacivert hover:bg-slate-50"
-                      >
-                        Ortala
-                      </button>
+                      {/* Yakınlaştırma (Zoom) -/+ ve sürgü */}
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => odakAyarla(odak.x, odak.y, odak.zoom - 10)}
+                          aria-label="Küçült"
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-slate-200 text-xs font-bold text-lacivert hover:bg-slate-50 active:scale-95"
+                        >
+                          −
+                        </button>
+                        <input
+                          type="range"
+                          min={50}
+                          max={250}
+                          step={5}
+                          value={odak.zoom}
+                          onChange={(e) => odakAyarla(odak.x, odak.y, Number(e.target.value))}
+                          aria-label="Görsel yakınlaştırma"
+                          className="h-1.5 w-full cursor-pointer accent-vurgu"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => odakAyarla(odak.x, odak.y, odak.zoom + 10)}
+                          aria-label="Büyüt"
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-slate-200 text-xs font-bold text-lacivert hover:bg-slate-50 active:scale-95"
+                        >
+                          +
+                        </button>
+                        <span className="w-10 shrink-0 text-right text-[11px] font-semibold tabular-nums text-slate-600">
+                          {odak.zoom}%
+                        </span>
+                      </div>
                     </div>
                   </div>
                 )}
