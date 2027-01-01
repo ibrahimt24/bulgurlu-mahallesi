@@ -23,6 +23,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { telefonMaskele } from "@/lib/formYardimci";
 import { gorselSikistir } from "@/lib/gorselSikistir";
+import { storageGorselSil, storageGorselleriSil } from "@/lib/storageSil";
 import { koordinatCoz, tersGeocodeAdresGetir } from "@/lib/esnaf";
 import {
   esnafInstagramEtiketi,
@@ -1980,9 +1981,11 @@ export default function EsnaflarAltSekmesi({
                     type="button"
                     disabled={pdfYukleniyor || galeriYukleniyor}
                     onClick={() => {
+                      const silinecekler = [...f.menu_gorselleri];
                       setF((prev) => ({ ...prev, menu_gorselleri: [] }));
                       setPdfGuncellendi(true);
                       setPdfIlerleme("");
+                      void storageGorselleriSil(ESNAF_BUCKET, silinecekler);
                     }}
                     className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
                   >
@@ -2079,6 +2082,8 @@ export default function EsnaflarAltSekmesi({
                           ...prev,
                           menu_gorselleri: prev.menu_gorselleri.filter((_, i) => i !== idx),
                         }));
+                        setPdfGuncellendi(true);
+                        void storageGorselSil(ESNAF_BUCKET, url);
                       }}
                       className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white shadow hover:bg-red-600"
                     >

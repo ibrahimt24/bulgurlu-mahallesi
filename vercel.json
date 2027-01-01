@@ -3,6 +3,7 @@
     { "path": "/api/import-mahalle-places", "schedule": "0 4 1 * *" },
     { "path": "/api/nobetci-eczane", "schedule": "5 6 * * *" },
     { "path": "/api/nobetci-eczane", "schedule": "45 15 * * *" },
-    { "path": "/api/cron/hikaye-temizle", "schedule": "0 3 * * *" }
+    { "path": "/api/cron/hikaye-temizle", "schedule": "0 3 * * *" },
+    { "path": "/api/cron/katalog-temizle", "schedule": "0 3 * * *" }
   ]
 }
