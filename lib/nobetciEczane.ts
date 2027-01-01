@@ -160,21 +160,45 @@ async function ieoUskudarCek(telefonHaritasi: Map<string, string>): Promise<Canl
     const sessionRes = await fetch(`${IEO_GATE}?action=session`, {
       headers: IEO_HEADERS,
       cache: "no-store",
-      signal: AbortSignal.timeout(4500),
+      signal: AbortSignal.timeout(8000),
     });
-    if (!sessionRes.ok) return [];
+    if (!sessionRes.ok) {
+      console.error("[nobetci-eczane][ieo] session isteği başarısız:", {
+        status: sessionRes.status,
+        statusText: sessionRes.statusText,
+      });
+      return [];
+    }
     const sessionJson = await sessionRes.json();
     const token: string | undefined = sessionJson?.data?.token;
-    if (!sessionJson?.success || !token) return [];
+    if (!sessionJson?.success || !token) {
+      console.error("[nobetci-eczane][ieo] session token alınamadı:", {
+        success: sessionJson?.success,
+        hasToken: Boolean(token),
+      });
+      return [];
+    }
 
     const districtRes = await fetch(`${IEO_GATE}?action=district&id=31`, {
       headers: { ...IEO_HEADERS, "X-Web-Token": token },
       cache: "no-store",
-      signal: AbortSignal.timeout(4500),
+      signal: AbortSignal.timeout(8000),
     });
-    if (!districtRes.ok) return [];
+    if (!districtRes.ok) {
+      console.error("[nobetci-eczane][ieo] district isteği başarısız:", {
+        status: districtRes.status,
+        statusText: districtRes.statusText,
+      });
+      return [];
+    }
     const districtJson = await districtRes.json();
-    if (!districtJson?.success || !Array.isArray(districtJson.data)) return [];
+    if (!districtJson?.success || !Array.isArray(districtJson.data)) {
+      console.error("[nobetci-eczane][ieo] district yanıtı geçersiz:", {
+        success: districtJson?.success,
+        isArray: Array.isArray(districtJson?.data),
+      });
+      return [];
+    }
 
     const nobetTarihi = aktifNobetTarihiIstanbul();
     const liste: HamIeoEczane[] = districtJson.data;
@@ -206,7 +230,13 @@ async function ieoUskudarCek(telefonHaritasi: Map<string, string>): Promise<Canl
 
     kayitlar.sort((a, b) => (a.mesafe_km ?? 999) - (b.mesafe_km ?? 999));
     return kayitlar;
-  } catch {
+  } catch (err) {
+    const isTimeout =
+      err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    console.error("[nobetci-eczane][ieo] istek hatası:", {
+      timeout: isTimeout,
+      mesaj: err instanceof Error ? err.message : String(err),
+    });
     return [];
   }
 }
@@ -256,7 +286,9 @@ export async function canliNobetciEczaneleriGetir(force = false): Promise<{
     return { kaynak: "collectapi", nobetTarihi, liste: collectSonuc.kayitlar };
   }
 
-  return { kaynak: "bos", nobetTarihi, liste: canliOnbellek?.liste ?? [] };
+  const gecerliOnbellek =
+    canliOnbellek && canliOnbellek.anahtar === anahtar ? canliOnbellek.liste : [];
+  return { kaynak: "bos", nobetTarihi, liste: gecerliOnbellek };
 }
 
 /** Supabase'deki manuel/özel kayıtları en üste sabitler, altına canlı API listesini mükerrersiz ekler. */
@@ -289,7 +321,28 @@ export async function nobetciEczaneleriSenkronizeEt(): Promise<{
   }
 
   const hedefTarih = aktifNobetTarihiIstanbul();
-  const satirlar = liste.map((e) => ({
+  const guncelListe = liste.filter((e) => {
+    const kayitTarihi = (e.nobet_tarihi ?? "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(kayitTarihi)) return true;
+    return kayitTarihi >= hedefTarih;
+  });
+
+  if (!guncelListe.length) {
+    const ornekTarih = liste[0]?.nobet_tarihi ?? "-";
+    console.warn("[nobetci-eczane] Kaynaktan dönen liste hedef tarihten eski, DB güncellenmedi:", {
+      hedefTarih,
+      kaynakTarih: ornekTarih,
+      kayitSayisi: liste.length,
+    });
+    return {
+      ok: false,
+      eklenen: 0,
+      hata: `Kaynak liste henüz güncellenmedi (kaynak tarih: ${ornekTarih}, hedef tarih: ${hedefTarih})`,
+      durum: 409,
+    };
+  }
+
+  const satirlar = guncelListe.map((e) => ({
     eczane_adi: e.eczane_adi,
     mahalle: e.mahalle,
     adres: e.adres,
